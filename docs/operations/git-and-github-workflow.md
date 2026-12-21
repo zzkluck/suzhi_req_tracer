@@ -1,6 +1,10 @@
 # Git 与 GitHub 多人协作流程
 
-本仓库已在本地初始化：默认分支 `main`、本地提交身份 `SSY TraceWeave Maintainers <maintainers@traceweave.local>`、annotated tag `v0.1.0-rc2`。**未配置任何远端、未推送、未创建 GitHub 仓库**（当前没有 GitHub URL/`gh` CLI/凭据）。下面是维护者获授权后把本地仓库接入 GitHub 的步骤。建议 **Private 仓库**：航空文档、客户上下文与代码指纹敏感，且 LICENSE/第三方 NOTICE 尚待法务复核。
+本仓库已于 2026-12-21 接入 GitHub 远端 **<https://github.com/zzkluck/suzhi_req_tracer>**（由 `zzkluck` 授权推送；原 `sushi_req_tracer` 已由 GitHub 重定向到新名）。默认分支 `main` 跟踪 `origin/main`，annotated tag `v0.1.0-rc2` 指向最初的 rc2 源码快照 `e7cf7925…`；后续 CI 可移植性/文档提交保留在 `main` 上，不移除或移动既有标签。仓库本地提交身份为 `zzkluck <zzkluck@qq.com>`；最初四个导入/协作文档提交保留中性作者 `SSY TraceWeave Maintainers <maintainers@traceweave.local>`。
+
+> **可见性与法务提醒**：仓库在接入时被设置为 **Public**；项目文档默认建议 Private（航空文档、客户端上下文与代码指纹敏感，且 LICENSE/第三方 NOTICE 尚待源所有者/法务复核）。如希望限制访问，请在 GitHub 仓库 Settings → General → Danger Zone → Change repository visibility 改为 Private，并复核协作者/派生仓库权限。
+
+首次推送已完成，下面的通用步骤保留给新维护者/重建远端时参考：
 
 ## 1. 首次接入私有 GitHub 仓库
 
