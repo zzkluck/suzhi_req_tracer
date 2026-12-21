@@ -225,7 +225,8 @@ class AuditCase(unittest.TestCase):
 
         project = self.create_project(name)
         pid = project["id"]
-        source = self.import_source_ok(pid, make_zip(CMAKE_SOURCE))
+        archive_raw = make_zip(CMAKE_SOURCE)
+        source = self.import_source_ok(pid, archive_raw)
         snap = self.import_snapshot_ok(pid, **snapshot_kwargs)
         status, _headers, build, raw = self.json_request("POST", f"/api/projects/{pid}/evidence-builds", {})
         self.assertEqual(status, 202, raw[:400])
@@ -242,6 +243,10 @@ class AuditCase(unittest.TestCase):
             "requirementSnapshotId": snap["id"],
             "evidenceRevisionId": eid,
             "detail": activated["project"],
+            # make_zip() uses the current zip timestamp; return the exact bytes
+            # uploaded so callers can assert the bound content hash without
+            # regenerating a different archive after a clock tick.
+            "archiveRaw": archive_raw,
         }
 
     def prepare_second_ready_evidence(self, pid: str) -> dict[str, Any]:

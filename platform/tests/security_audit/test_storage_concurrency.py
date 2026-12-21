@@ -259,8 +259,9 @@ class StorageConcurrencyTests(AuditCase):
             self.assertRegex(job["id"], r"^job_[0-9a-f]{16}$")
         for entry in detail["audit"]:
             self.assertRegex(entry["id"], r"^aud_[0-9a-f]{16}$")
-        # Uploaded archive hash is the SHA-256 of the submitted bytes and git-addressed blob.
-        archive_raw = make_zip(CMAKE_SOURCE)
+        # Uploaded archive hash is the SHA-256 of the exact submitted bytes
+        # returned by prepare_active, not of a fresh zip regenerated later.
+        archive_raw = ctx["archiveRaw"]
         digest = sha256_bytes(archive_raw)
         self.assertEqual(detail["sourceRevisions"][0]["sha256"], digest)
         blob = self.root / "data" / "blobs" / "archives" / f"{digest}.bin"
