@@ -9,7 +9,7 @@ import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Optional
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from .errors import NotFoundError, PlatformError, ValidationError
 from .service import PlatformService
@@ -221,6 +221,10 @@ class PlatformHandler(BaseHTTPRequestHandler):
         self._send(200, data, _mime_for(path), headers={"Cache-Control": cache_control}, csp=csp)
 
     def _redirect(self, location: str) -> None:
+        # Defence in depth: this handler only emits internal Locations, but never
+        # allow decoded URL data to smuggle CR/LF/NUL into the response headers.
+        if any(ch in location for ch in "\r\n\x00"):
+            raise ValidationError("重定向地址非法")
         self.send_response(302)
         self.send_header("Location", location)
         self.send_header("Content-Length", "0")
@@ -235,11 +239,18 @@ class PlatformHandler(BaseHTTPRequestHandler):
             # The request body (if any) was not consumed; do not reuse the connection.
             self.close_connection = True
             raise ValidationError("Content-Type 必须为 application/json")
-        transfer_encoding = (self.headers.get("Transfer-Encoding") or "").strip().lower()
+        transfer_encoding = ", ".join(
+            value.strip().lower() for value in (self.headers.get_all("Transfer-Encoding") or [])
+        )
         if transfer_encoding and transfer_encoding != "identity":
             self.close_connection = True
             raise ValidationError("不支持分块传输的请求体，请提供 Content-Length")
-        raw_length = self.headers.get("Content-Length")
+        content_lengths = self.headers.get_all("Content-Length") or []
+        if len(content_lengths) > 1:
+            # Multiple Content-Length fields are a classic smuggling vector.
+            self.close_connection = True
+            raise ValidationError("Content-Length 无效")
+        raw_length = content_lengths[0] if content_lengths else None
         if raw_length is None or raw_length.strip() == "":
             length = 0
         else:
@@ -274,10 +285,16 @@ class PlatformHandler(BaseHTTPRequestHandler):
             raise ValidationError("请求体必须是 UTF-8 编码的 JSON") from None
         try:
             value = json.loads(text)
-        except ValueError:
+        except (ValueError, RecursionError):
             raise ValidationError("请求体不是有效的 JSON") from None
         if not isinstance(value, dict):
             raise ValidationError("请求体必须是 JSON 对象")
+        # Reject unpaired surrogates and non-finite numbers up front: they cannot
+        # be stored as UTF-8 or rendered as strict JSON and must be client errors.
+        try:
+            json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        except (UnicodeEncodeError, ValueError, RecursionError):
+            raise ValidationError("请求体包含无法编码的 Unicode 字符或非有限数值") from None
         return value
 
     # -- dispatch ----------------------------------------------------------
@@ -287,8 +304,29 @@ class PlatformHandler(BaseHTTPRequestHandler):
         segments = [unquote(part) for part in split.path.split("/") if part != ""]
         return segments, parse_qs(split.query, keep_blank_values=True)
 
+    def _reject_declared_body_on_get(self) -> bool:
+        """A GET/HEAD-like body would be left unread and desynchronise keep-alive."""
+
+        transfer_encoding = ", ".join(
+            value.strip().lower() for value in (self.headers.get_all("Transfer-Encoding") or [])
+        )
+        content_lengths = self.headers.get_all("Content-Length") or []
+        has_body = len(content_lengths) > 1 or bool(transfer_encoding and transfer_encoding != "identity")
+        if len(content_lengths) == 1:
+            try:
+                has_body = has_body or int(content_lengths[0].strip()) > 0
+            except ValueError:
+                has_body = True
+        if not has_body:
+            return False
+        self.close_connection = True
+        self._send_error(400, "VALIDATION_ERROR", "GET 请求不支持请求体")
+        return True
+
     def do_GET(self) -> None:  # noqa: N802
         try:
+            if self._reject_declared_body_on_get():
+                return
             segments, query = self._segments_and_query()
             if segments and segments[0] == "api":
                 self._handle_api_get(segments, query)
@@ -501,7 +539,9 @@ class PlatformHandler(BaseHTTPRequestHandler):
         pid = segments[1]
         rest = segments[2:]
         if not rest:
-            self._redirect(f"/studio/{pid}/index.html")
+            # pid is URL-decoded above and may contain arbitrary characters; encode
+            # it again so it cannot inject response headers (CR/LF) or break Location.
+            self._redirect(f"/studio/{quote(pid, safe='')}/index.html")
             return
         if len(rest) == 1 and rest[0] in _STUDIO_MODEL_NAMES:
             data = service.studio_model(pid, rest[0])
