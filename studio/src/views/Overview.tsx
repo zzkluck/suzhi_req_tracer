@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ToastMessage, TraceModel, ViewId } from '../types';
-import { displayTimestamp, getLinkedLocations, shortHash } from '../data/model';
+import { defaultStudioTarget, displayTimestamp, getLinkedLocations, isDemoModel, shortHash } from '../data/model';
 import { Icon } from '../components/Icons';
 
 type OverviewFilter = 'all' | 'anchored' | 'gap';
@@ -26,6 +26,8 @@ export function Overview({
   const [filter, setFilter] = useState<OverviewFilter>('all');
   const { stats } = model;
   const snapshot = model.sources.doorsSnapshots[0];
+  const isDemo = isDemoModel(model);
+  const defaultRequirementId = defaultStudioTarget(model)?.requirementId;
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -64,9 +66,19 @@ export function Overview({
               <span className="overview-project">{model.project.name}</span>
             </div>
             <div className="overview-badges">
-              <span className="meta-chip meta-chip-demo">合成演示数据</span>
-              <span className="meta-chip">基线 <strong>{model.project.baseline}</strong></span>
-              <span className="meta-plain">DO-178C Level C 风格 · 合成演示</span>
+              {isDemo ? (
+                <>
+                  <span className="meta-chip meta-chip-demo">合成演示数据</span>
+                  <span className="meta-chip">基线 <strong>{model.project.baseline}</strong></span>
+                  <span className="meta-plain">DO-178C Level C 风格 · 合成演示</span>
+                </>
+              ) : (
+                <>
+                  <span className="meta-chip meta-chip-real">当前项目快照</span>
+                  <span className="meta-chip">基线 <strong>{model.project.baseline}</strong></span>
+                  <span className="meta-plain">本地导入 · 非认证证据</span>
+                </>
+              )}
             </div>
             <p className="overview-desc">
               查看 {stats.requirements} 条低层需求（LLR）的代码证据覆盖情况，并处理尚未建立锚点的条目。
@@ -276,7 +288,7 @@ export function Overview({
                       <tr>
                         <td colSpan={5} className="ll-empty-cell">
                           <strong>没有找到匹配的需求</strong>
-                          <span>试试编号（如 SSY-LLR-001）或标题关键词。</span>
+                          <span>试试编号（如 {model.requirements[0]?.id ?? '需求编号'}）或标题关键词。</span>
                           <button
                             type="button"
                             className="text-btn"
@@ -351,7 +363,8 @@ export function Overview({
                 <button
                   type="button"
                   className="btn btn-primary btn-block"
-                  onClick={() => onOpenRequirement('SSY-LLR-003')}
+                  disabled={!defaultRequirementId}
+                  onClick={() => defaultRequirementId && onOpenRequirement(defaultRequirementId)}
                   data-action="enter-studio"
                 >
                   进入追溯工作台
@@ -375,7 +388,7 @@ export function Overview({
               </div>
             </section>
 
-            <details className="source-details">
+                <details className="source-details">
               <summary>
                 <span className="source-summary-main">
                   <Icon name="layers" size={16} />
@@ -387,6 +400,8 @@ export function Overview({
                 <Icon name="chevronRight" size={15} className="source-chevron" />
               </summary>
               <div className="source-body">
+                {snapshot ? (
+                  <>
                 <dl className="source-kv">
                   <div><dt>DOORS 模块</dt><dd>{snapshot.module} · v{snapshot.moduleVersion}</dd></div>
                   <div><dt>离线快照</dt><dd>{snapshot.file}</dd></div>
@@ -419,12 +434,18 @@ export function Overview({
                 <p className="source-foot">
                   {model.tool.name} v{model.tool.version} · schema {model.schemaVersion} · 生成于 {displayTimestamp(model.generatedAt)}
                 </p>
+                  </>
+                ) : (
+                  <p className="source-foot">当前项目快照未包含 DOORS 来源条目。</p>
+                )}
               </div>
             </details>
           </aside>
         </div>
         <footer className="overview-foot">
-          本页为合成演示；DO-178C Level C 为风格参考，不主张符合性或认证。标注覆盖率 ≠ 验证通过。
+          {isDemo
+            ? '本页为合成演示；DO-178C Level C 为风格参考，不主张符合性或认证。标注覆盖率 ≠ 验证通过。'
+            : '数据来自当前项目快照；本地导入 · 非认证证据，不主张符合性或认证。标注覆盖率 ≠ 验证通过。'}
         </footer>
       </div>
     </main>

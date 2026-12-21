@@ -166,10 +166,12 @@ export function Lineage({
   onOpenRequirement,
   onNavigate,
   intent,
+  demo = false,
 }: {
   onOpenRequirement: (requirementId: string, locationUid?: string) => void;
   onNavigate: (view: ViewId) => void;
   intent?: LineageIntent | null;
+  demo?: boolean;
 }) {
   const [dataset, setDataset] = useState<FocusDataset | null>(() =>
     typeof window !== 'undefined' && !/^https?:$/.test(window.location.protocol) ? buildFocusDataset(extendedModel) : null,
@@ -685,7 +687,11 @@ export function Lineage({
               <div className="focus-start" data-focus-start>
                 <span className="focus-start-icon"><Icon name="locate" size={24} /></span>
                 <strong>输入一条需求或代码位置，开始聚焦追溯</strong>
-                <p>可搜编号（如 <code>SSY-HLR-005</code>）、中文关键词（如 <code>看门狗</code>）、函数符号（如 <code>adm_alert_update</code>）或文件名。结果分页显示，不会把 {formatNumber(counts.requirements)} 条需求铺成一张图。</p>
+                {demo ? (
+                  <p>可搜编号（如 <code>SSY-HLR-005</code>）、中文关键词（如 <code>看门狗</code>）、函数符号（如 <code>adm_alert_update</code>）或文件名。结果分页显示，不会把 {formatNumber(counts.requirements)} 条需求铺成一张图。</p>
+                ) : (
+                  <p>可搜编号（如 <code>{examples[0] ?? '需求编号'}</code>）、中文关键词、函数符号（如 <code>{examples[2] ?? '函数符号'}</code>）或文件名。结果分页显示，不会把 {formatNumber(counts.requirements)} 条需求铺成一张图。</p>
+                )}
                 <div className="focus-example-label">试试真实示例</div>
                 <div className="focus-examples">
                   {examples.map((value, index) => (
@@ -1121,8 +1127,15 @@ export function Lineage({
         </div>
 
         <footer className="focus-foot">
-          <span>Quiet Precision · 合成演示数据，非真实航电软件，不构成适航或认证证据。</span>
-          <span className="focus-foot-source">数据：冻结 R4 基础模型 + hierarchy overlay（{dataset?.meta.sourceLabel ?? '索引载入中'}）{dataset?.meta.scaled ? ' · 规模压测快照' : ''} · 仅局部展开，不绘制全量图谱</span>
+          <span>
+            {demo
+              ? 'Quiet Precision · 合成演示数据，非真实航电软件，不构成适航或认证证据。'
+              : 'Quiet Precision · 数据来自当前项目快照 · 本地导入，非认证证据，不构成适航或认证证据。'}
+          </span>
+          <span className="focus-foot-source">
+            {demo ? '数据：冻结 R4 基础模型 + hierarchy overlay' : '数据：当前项目 extended 快照（base + hierarchy overlay）'}
+            （{dataset?.meta.sourceLabel ?? '索引载入中'}）{dataset?.meta.scaled ? ' · 规模压测快照' : ''} · 仅局部展开，不绘制全量图谱
+          </span>
         </footer>
       </div>
     </main>

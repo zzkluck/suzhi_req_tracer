@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ImportSession, StudioTarget, ToastMessage, TraceModel, ViewId } from './types';
-import { loadSnapshot, triggerCsvDownload } from './data/model';
+import {
+  defaultStudioTarget,
+  hasKnowableRequirementId,
+  loadSnapshot,
+  triggerCsvDownload,
+} from './data/model';
 import { loadImportSession, saveImportSession } from './data/session';
 import { Header } from './components/Header';
 import { Icon } from './components/Icons';
@@ -20,7 +25,6 @@ interface AppRoute {
   lineageId?: string;
 }
 
-const DEFAULT_TARGET: StudioTarget = { requirementId: 'SSY-LLR-003', locationUid: 'loc-0005' };
 const ROUTE_VIEWS = new Set<ViewId>(['overview', 'studio', 'graph', 'gaps', 'assurance', 'import', 'lineage']);
 
 function safeDecode(value: string): string {
@@ -57,7 +61,7 @@ function readRouteFromLocation(): AppRoute {
   }
   if (view === 'lineage') {
     const lineageId = segments[1] ?? '';
-    if (/^SSY-(TOP|HLR|LLR)-\d{3,6}$/.test(lineageId) || /^code:.{1,320}$/.test(lineageId)) return { view, lineageId };
+    if (/^[A-Za-z0-9_.:-]{1,400}$/.test(lineageId)) return { view, lineageId };
   }
   return { view };
 }
@@ -68,7 +72,7 @@ export function App() {
   const [bootWarning, setBootWarning] = useState<string | null>(null);
   const [initialRoute] = useState<AppRoute>(() => readRouteFromLocation());
   const [view, setView] = useState<ViewId>(initialRoute.view);
-  const [target, setTarget] = useState<StudioTarget>(initialRoute.target ?? DEFAULT_TARGET);
+  const [target, setTarget] = useState<StudioTarget | null>(initialRoute.target ?? null);
   const [importSession, setImportSession] = useState<ImportSession>(() => loadImportSession());
   const [coverageIntent, setCoverageIntent] = useState<{ filter: CoverageFilter; focusId?: string }>({
     filter: 'all',
@@ -111,6 +115,17 @@ export function App() {
   useEffect(() => {
     if (bootWarning) notify('已载入内嵌快照', bootWarning, 'warning');
   }, [bootWarning, notify]);
+
+  // Derive the workbench target from the loaded model: keep an explicit hash/
+  // route target that exists in this snapshot, otherwise use a stable dynamic
+  // default (legacy demo SSY-LLR-003 only when that row actually exists).
+  useEffect(() => {
+    if (!model) return;
+    setTarget((previous) => {
+      if (previous && hasKnowableRequirementId(model, previous.requirementId)) return previous;
+      return defaultStudioTarget(model);
+    });
+  }, [model]);
 
   useEffect(() => {
     saveImportSession(importSession);
@@ -168,11 +183,13 @@ export function App() {
     if (next === 'graph' || next === 'gaps') setCoverageIntent({ filter: 'all' });
     if (next === 'lineage') setLineageIntent(null);
     setView(next);
-    writeRoute({ view: next, target: next === 'studio' ? target : undefined });
+    writeRoute({ view: next, target: next === 'studio' ? target ?? undefined : undefined });
   }, [target, writeRoute]);
 
   const openLineage = useCallback((id?: string) => {
-    const validId = id && /^SSY-(TOP|HLR|LLR)-\d{3,6}$/.test(id) ? id : undefined;
+    const validId = typeof id === 'string' && /^[A-Za-z0-9_.:-]{1,400}$/.test(id)
+      ? id
+      : undefined;
     setLineageIntent({ id: validId, nonce: Date.now() });
     setView('lineage');
     writeRoute({ view: 'lineage', lineageId: validId });
@@ -239,8 +256,8 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
-      <Header view={view} onNavigate={navigate} onOpenCommand={() => setCommandOpen(true)} />
+    <div className={`app-shell ${model.demo === true ? 'is-demo' : 'is-real'}`}>
+      <Header model={model} view={view} onNavigate={navigate} onOpenCommand={() => setCommandOpen(true)} />
 
       {view === 'overview' && (
         <Overview
@@ -251,7 +268,7 @@ export function App() {
           onNotify={notify}
         />
       )}
-      {view === 'studio' && (
+      {view === 'studio' && target && (
         <Studio
           model={model}
           target={target}
@@ -263,6 +280,15 @@ export function App() {
           }}
           onNotify={notify}
         />
+      )}
+      {view === 'studio' && !target && (
+        <main className="view studio-view" data-view="studio" data-empty="true">
+          <div className="overview-card" role="status" style={{ margin: '48px auto', maxWidth: 600, padding: 28 }}>
+            <h1>追溯工作台</h1>
+            <h2>当前项目快照没有可展示的需求</h2>
+            <p>项目的模型已加载，但快照中没有需求条目（<code>requirements: []</code>）。请先导入需求快照并生成证据模型，再回到追溯工作台。</p>
+          </div>
+        </main>
       )}
       {(view === 'graph' || view === 'gaps') && (
         <Coverage
@@ -286,6 +312,7 @@ export function App() {
       {view === 'lineage' && (
         <Lineage
           intent={lineageIntent}
+          demo={model.demo === true}
           onOpenRequirement={openRequirement}
           onNavigate={navigate}
         />

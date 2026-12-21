@@ -1,4 +1,4 @@
-import type { ViewId } from '../types';
+import type { TraceModel, ViewId } from '../types';
 import { BrandMark, Icon, type IconName } from './Icons';
 
 export const NAV_ITEMS: Array<{
@@ -15,10 +15,12 @@ export const NAV_ITEMS: Array<{
 ];
 
 export function Header({
+  model,
   view,
   onNavigate,
   onOpenCommand,
 }: {
+  model: TraceModel;
   view: ViewId;
   onNavigate: (view: ViewId) => void;
   onOpenCommand: () => void;
@@ -91,9 +93,18 @@ export function Header({
             <i className="offline-dot" aria-hidden="true" />
             本地离线
           </span>
-          <span className="demo-pill" title="合成演示数据，非真实航电软件，不构成适航或认证证据">
-            合成演示
-          </span>
+          {model.demo === true ? (
+            <span className="demo-pill" title="合成演示数据，非真实航电软件，不构成适航或认证证据">
+              合成演示
+            </span>
+          ) : (
+            <span
+              className="snapshot-pill"
+              title={`数据来自当前项目快照：${model.project.name} · 基线 ${model.project.baseline} · 本地导入，非认证证据`}
+            >
+              {model.project.name} · 基线 {model.project.baseline}
+            </span>
+          )}
         </div>
       </div>
     </header>

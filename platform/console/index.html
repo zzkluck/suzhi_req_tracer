@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="SSY TraceWeave 项目中心：从真实 CMake 工程与需求快照生成、激活可追溯证据模型。">
+  <title>项目中心 · SSY TraceWeave</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5fd6'/%3E%3Cpath d='M8 11h16M8 16h10M8 21h16' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+            <rect x="1" y="1" width="30" height="30" rx="8" fill="#1d5fd6"/>
+            <path d="M8 11h16M8 16h10M8 21h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="21" cy="16" r="2.2" fill="#9cc0ff"/>
+            <circle cx="21" cy="21" r="2.2" fill="#fff"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">SSY TraceWeave</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-page">项目中心</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="privacy-hint" title="项目、任务与证据模型保存在部署 TraceWeave 服务的主机上；浏览器只在本地记住上次选中的项目。">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+            <path d="M10 2.5 4 5v4.4c0 3.6 2.5 6.8 6 8.1 3.5-1.3 6-4.5 6-8.1V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="m7.4 10 1.8 1.8 3.5-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          本地 / 私有部署 · 数据保存在本机服务
+        </span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="项目导航">
+        <div class="sidebar-head">
+          <div>
+            <p class="eyebrow">工作区</p>
+            <h2 class="sidebar-title">项目</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-project" data-action="open-new-project">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            新建项目
+          </button>
+        </div>
+        <div id="project-list" class="project-list" aria-busy="true">
+          <p class="sidebar-note">正在读取项目…</p>
+        </div>
+        <div class="sidebar-foot">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>浏览器只记住上次选中的项目；项目数据始终以服务端为准。</span>
+        </div>
+      </aside>
+
+      <main id="main" class="main" tabindex="-1">
+        <div id="global-error" class="error-slot" role="alert"></div>
+
+        <section id="view-loading" class="view-loading" aria-live="polite" aria-busy="true">
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <span class="sr-only">正在加载工作区…</span>
+        </section>
+
+        <!-- 空状态：没有任何项目 -->
+        <section id="empty-state" class="empty-state" hidden aria-labelledby="empty-title">
+          <div class="empty-hero">
+            <p class="eyebrow">项目中心</p>
+            <h1 id="empty-title">把真实项目接入 TraceWeave</h1>
+            <p class="lead">从真实的 CMake 工程与需求快照出发，生成可追溯、可激活的证据模型，再进入旗舰追溯界面查看。</p>
+            <button type="button" class="btn btn-primary btn-lg" data-action="open-new-project">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              新建第一个项目
+            </button>
+          </div>
+
+          <ol class="onboarding-steps" aria-label="接入真实项目的三个步骤">
+            <li class="onboarding-step">
+              <span class="onboarding-num" aria-hidden="true">1</span>
+              <div>
+                <h2>输入源码</h2>
+                <p>上传 CMake 项目的源码归档，或填写服务器允许根目录内的本地路径。后台会执行真实的 CMake configure 与扫描，并报告纳入的目标、翻译单元与排除项。</p>
+              </div>
+            </li>
+            <li class="onboarding-step">
+              <span class="onboarding-num" aria-hidden="true">2</span>
+              <div>
+                <h2>导入需求</h2>
+                <p>提交顶层需求（TOP）、高级需求（HLR）、低级需求（LLR）与追溯链接四份 CSV。平台只保存与校验为需求快照，不会写回 DOORS。</p>
+              </div>
+            </li>
+            <li class="onboarding-step">
+              <span class="onboarding-num" aria-hidden="true">3</span>
+              <div>
+                <h2>生成并激活证据</h2>
+                <p>选择源码版本与需求快照构建追溯模型，查看覆盖率与缺口，再由人工设为当前生效版本，打开旗舰追溯平台。</p>
+              </div>
+            </li>
+          </ol>
+
+          <p class="empty-foot">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.6M8 5.1v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            平台不会自动填充演示项目。所有内容都来自你在项目中实际提交的源码与需求文件。
+          </p>
+        </section>
+
+        <!-- 项目工作区 -->
+        <section id="workspace" class="workspace" hidden aria-labelledby="project-title">
+          <header class="project-head">
+            <div class="project-head-main">
+              <p class="eyebrow">当前项目</p>
+              <h1 id="project-title"></h1>
+              <p class="project-desc" id="project-desc"></p>
+              <p class="project-meta">
+                <span id="project-updated"></span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span class="meta-id">项目 ID <code id="project-id"></code></span>
+                <button type="button" class="copy-btn" data-action="copy" data-copy="" id="project-id-copy" aria-label="复制项目 ID" title="复制项目 ID">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.5v-.2A1.3 1.3 0 0 0 9.2 2H3.8A1.3 1.3 0 0 0 2.5 3.3v5.4A1.3 1.3 0 0 0 3.8 10h.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </button>
+              </p>
+            </div>
+          </header>
+
+          <section id="active-panel" class="active-panel" aria-live="polite" aria-label="当前生效版本"></section>
+
+          <div class="steps">
+
+            <!-- 步骤 1 -->
+            <article class="step-card" id="step-source" aria-labelledby="step-source-title">
+              <header class="step-head">
+                <span class="step-num" aria-hidden="true">01</span>
+                <div class="step-heading">
+                  <h2 id="step-source-title">输入源码 <span class="step-tag">真实 CMake 项目</span></h2>
+                  <p>提交源码后由后台执行真实的 CMake configure 与扫描；浏览器不会解析或编译你的工程。</p>
+                </div>
+                <span class="pill pill-idle" id="pill-source">待输入</span>
+              </header>
+              <div class="step-body">
+                <div class="error-slot" data-error-slot="source" role="alert"></div>
+
+                <div class="tabs" role="tablist" aria-label="源码输入方式">
+                  <button type="button" class="tab" id="tab-upload" role="tab" aria-selected="true" aria-controls="panel-upload" tabindex="0" data-source-tab="upload">上传源码归档</button>
+                  <button type="button" class="tab" id="tab-path" role="tab" aria-selected="false" aria-controls="panel-path" tabindex="-1" data-source-tab="path">服务器本地路径</button>
+                </div>
+
+                <div id="panel-upload" class="tab-panel" role="tabpanel" aria-labelledby="tab-upload">
+                  <label class="dropzone" for="source-archive" id="source-dropzone">
+                    <input type="file" id="source-archive" accept=".zip,.tar.gz,.tgz,.tar,application/zip,application/gzip,application/x-tar">
+                    <span class="dropzone-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M4.5 15.5v2.2A2.3 2.3 0 0 0 6.8 20h10.4a2.3 2.3 0 0 0 2.3-2.3v-2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="dropzone-text">
+                      <strong>选择或拖入源码归档</strong>
+                      <span>支持 .zip / .tar.gz / .tgz / .tar；浏览器上传上限约 24 MiB，更大的归档请使用服务器本地路径。</span>
+                    </span>
+                    <span class="btn btn-secondary btn-sm dropzone-btn" aria-hidden="true">选择文件</span>
+                  </label>
+                  <p class="file-meta" id="source-archive-meta" hidden></p>
+                </div>
+
+                <div id="panel-path" class="tab-panel" role="tabpanel" aria-labelledby="tab-path" hidden>
+                  <div class="field">
+                    <label for="source-path">服务器上的源码目录或归档路径 <span class="req-star">*</span></label>
+                    <input type="text" id="source-path" class="mono-input" autocomplete="off" spellcheck="false" placeholder="例如 /srv/traceweave/sources/adm-core" aria-describedby="source-path-hint">
+                    <p class="hint" id="source-path-hint">仅限管理员在服务端配置的允许根目录内。浏览器不会读取该路径，由后台服务直接访问；超出允许根会被服务端拒绝。</p>
+                  </div>
+                </div>
+
+                <div class="field-grid two">
+                  <div class="field">
+                    <label for="source-preset">CMake preset <span class="optional">可选</span></label>
+                    <input type="text" id="source-preset" class="mono-input" autocomplete="off" spellcheck="false" placeholder="例如 adm-core" aria-describedby="source-preset-hint">
+                    <p class="hint" id="source-preset-hint">会原样传给真实的 <code>cmake --preset</code>。留空时使用服务端默认配置；preset 不存在或工具链缺失会由服务端报错。</p>
+                  </div>
+                  <div class="field">
+                    <label for="source-display-name">显示名 <span class="optional">可选</span></label>
+                    <input type="text" id="source-display-name" autocomplete="off" maxlength="160" placeholder="例如 ADM 飞控核心源码" aria-describedby="source-display-hint">
+                    <p class="hint" id="source-display-hint">仅在项目中心内区分不同源码版本；留空时使用归档文件名或路径名。</p>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="btn-source-submit" data-action="submit-source">开始扫描源码</button>
+                  <span class="form-note" id="source-submit-note">提交后会创建后台任务，通常需要数十秒到数分钟。</span>
+                </div>
+
+                <div class="job-panel" data-job-slot="source" hidden>
+                  <div class="job-head">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="job-message" data-job-message>正在排队…</span>
+                    <span class="job-pct" data-job-pct>0%</span>
+                  </div>
+                  <div class="progress" role="progressbar" aria-label="源码扫描任务进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-job-bar><span class="progress-fill"></span></div>
+                </div>
+
+                <section class="history" aria-labelledby="source-history-title">
+                  <h3 class="history-title" id="source-history-title">源码版本 <span class="count-badge" id="source-count">0</span></h3>
+                  <div id="source-list" class="record-list"></div>
+                </section>
+              </div>
+            </article>
+
+            <!-- 步骤 2 -->
+            <article class="step-card" id="step-requirements" aria-labelledby="step-req-title">
+              <header class="step-head">
+                <span class="step-num" aria-hidden="true">02</span>
+                <div class="step-heading">
+                  <h2 id="step-req-title">导入需求快照 <span class="step-tag">四份 CSV · 保存并校验</span></h2>
+                  <p>上传真实的需求导出文件。导入只是保存与校验，<strong>不会自动批准、不会写回 DOORS</strong>，也不会成为当前证据，直到生成并激活证据模型。</p>
+                </div>
+                <span class="pill pill-idle" id="pill-requirements">待导入</span>
+              </header>
+              <div class="step-body">
+                <div class="error-slot" data-error-slot="requirements" role="alert"></div>
+
+                <div class="field-grid two">
+                  <div class="field">
+                    <label for="req-label">快照名称 <span class="req-star">*</span></label>
+                    <input type="text" id="req-label" value="需求快照" autocomplete="off" maxlength="120" aria-describedby="req-label-hint">
+                    <p class="hint" id="req-label-hint">用于在快照列表中识别这一次导入，例如「飞控基线 2026.12」。</p>
+                  </div>
+                  <div class="field">
+                    <label for="req-baseline">基线说明 <span class="optional">可选</span></label>
+                    <input type="text" id="req-baseline" autocomplete="off" maxlength="160" placeholder="例如 DOORS 基线 v2.4 / 变更单 CR-018" aria-describedby="req-baseline-hint">
+                    <p class="hint" id="req-baseline-hint">只作为本地备注保存，不会修改或同步 DOORS。</p>
+                  </div>
+                </div>
+
+                <fieldset class="req-files">
+                  <legend>需求文件 <span class="legend-note">四项均为必需，按文件读取为 UTF-8 文本提交</span></legend>
+
+                  <div class="req-file-row">
+                    <div class="req-file-label">
+                      <label for="req-top"><strong>顶层需求</strong> <span class="role-chip">TOP</span></label>
+                      <span class="hint">必需 · DOORS 九列 CSV</span>
+                    </div>
+                    <div class="req-file-control">
+                      <input type="file" id="req-top" data-req-role="top" accept=".csv,.txt,text/csv,text/plain">
+                      <span class="file-chip" id="req-top-meta">未选择文件</span>
+                    </div>
+                  </div>
+
+                  <div class="req-file-row">
+                    <div class="req-file-label">
+                      <label for="req-high"><strong>高级需求</strong> <span class="role-chip">HLR</span></label>
+                      <span class="hint">必需 · DOORS 九列 CSV</span>
+                    </div>
+                    <div class="req-file-control">
+                      <input type="file" id="req-high" data-req-role="high" accept=".csv,.txt,text/csv,text/plain">
+                      <span class="file-chip" id="req-high-meta">未选择文件</span>
+                    </div>
+                  </div>
+
+                  <div class="req-file-row">
+                    <div class="req-file-label">
+                      <label for="req-low"><strong>低级需求</strong> <span class="role-chip">LLR</span></label>
+                      <span class="hint">必需 · DOORS 九列 CSV</span>
+                    </div>
+                    <div class="req-file-control">
+                      <input type="file" id="req-low" data-req-role="low" accept=".csv,.txt,text/csv,text/plain">
+                      <span class="file-chip" id="req-low-meta">未选择文件</span>
+                    </div>
+                  </div>
+
+                  <div class="req-file-row">
+                    <div class="req-file-label">
+                      <label for="req-links"><strong>追溯链接</strong> <span class="role-chip">LINKS</span></label>
+                      <span class="hint">必需 · doors-trace-links-v1 CSV</span>
+                    </div>
+                    <div class="req-file-control">
+                      <input type="file" id="req-links" data-req-role="links" accept=".csv,.txt,text/csv,text/plain">
+                      <span class="file-chip" id="req-links-meta">未选择文件</span>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="btn-req-submit" data-action="submit-requirements">保存并校验需求快照</button>
+                  <span class="form-note" id="req-submit-note">校验失败会指出出错的文件、行或列，不会保存半成品快照。</span>
+                </div>
+
+                <div class="job-panel" data-job-slot="requirements" hidden></div>
+
+                <section class="history" aria-labelledby="snapshot-history-title">
+                  <h3 class="history-title" id="snapshot-history-title">需求快照 <span class="count-badge" id="snapshot-count">0</span></h3>
+                  <div id="snapshot-list" class="record-list"></div>
+                </section>
+              </div>
+            </article>
+
+            <!-- 步骤 3 -->
+            <article class="step-card" id="step-evidence" aria-labelledby="step-evidence-title">
+              <header class="step-head">
+                <span class="step-num" aria-hidden="true">03</span>
+                <div class="step-heading">
+                  <h2 id="step-evidence-title">生成并激活证据模型 <span class="step-tag">构建 · 人工激活</span></h2>
+                  <p>将源码扫描结果与需求快照关联为追溯证据模型。激活是本地人工决定，不等于 DOORS 审批；旧版本会保留，可随时回滚。</p>
+                </div>
+                <span class="pill pill-idle" id="pill-evidence">待构建</span>
+              </header>
+              <div class="step-body">
+                <div class="error-slot" data-error-slot="evidence" role="alert"></div>
+
+                <div class="field-grid two">
+                  <div class="field">
+                    <label for="evidence-source">源码版本 <span class="req-star">*</span></label>
+                    <select id="evidence-source" aria-describedby="evidence-source-hint"></select>
+                    <p class="hint" id="evidence-source-hint">仅列出扫描就绪的源码版本，默认最新。</p>
+                  </div>
+                  <div class="field">
+                    <label for="evidence-snapshot">需求快照 <span class="req-star">*</span></label>
+                    <select id="evidence-snapshot" aria-describedby="evidence-snapshot-hint"></select>
+                    <p class="hint" id="evidence-snapshot-hint">暂存或已生效的快照均可用于构建，默认最新。</p>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="btn-evidence-submit" data-action="submit-evidence">生成追溯模型</button>
+                  <span class="form-note" id="evidence-submit-note">构建期间可以继续切换项目；完成后在此激活。</span>
+                </div>
+
+                <div class="job-panel" data-job-slot="evidence" hidden>
+                  <div class="job-head">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="job-message" data-job-message>正在排队…</span>
+                    <span class="job-pct" data-job-pct>0%</span>
+                  </div>
+                  <div class="progress" role="progressbar" aria-label="证据模型构建任务进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-job-bar><span class="progress-fill"></span></div>
+                </div>
+
+                <section class="history" aria-labelledby="evidence-history-title">
+                  <h3 class="history-title" id="evidence-history-title">证据模型版本 <span class="count-badge" id="evidence-count">0</span></h3>
+                  <div id="evidence-list" class="record-list"></div>
+                </section>
+
+                <p class="policy-note">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.6M8 5.1v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  新快照可以与旧版本并存；激活新版本不会删除历史版本，之后仍可重新激活任意就绪版本完成回滚。
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <details class="audit-card" id="audit-card">
+            <summary>
+              <span>操作记录与任务历史</span>
+              <span class="audit-hint">仅显示服务端保留的最近记录</span>
+            </summary>
+            <div class="audit-body" id="audit-body"></div>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="new-project-dialog" class="dialog" aria-labelledby="new-project-title">
+    <form id="new-project-form" novalidate>
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">新建项目</p>
+          <h2 id="new-project-title">创建一个追溯项目</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-dialog" aria-label="关闭新建项目对话框">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div id="new-project-error" class="form-error" role="alert" hidden></div>
+      <div class="field">
+        <label for="np-name">项目名称 <span class="req-star">*</span></label>
+        <input id="np-name" name="name" type="text" autocomplete="off" maxlength="120" placeholder="例如 ADM 飞控核心" aria-describedby="np-name-hint">
+        <p class="hint" id="np-name-hint">用于在项目列表中识别。项目创建后从空状态开始，不包含任何演示数据。</p>
+      </div>
+      <div class="field">
+        <label for="np-desc">描述 <span class="optional">可选</span></label>
+        <textarea id="np-desc" name="description" rows="2" maxlength="500" placeholder="例如 飞控核心 CMake 工程与 DOORS 需求基线"></textarea>
+      </div>
+      <details class="advanced" id="np-advanced">
+        <summary>高级选项 · 需求编号识别规则</summary>
+        <div class="field">
+          <label for="np-pattern">编号正则表达式 <span class="optional">可选</span></label>
+          <input id="np-pattern" name="idPattern" type="text" class="mono-input" autocomplete="off" spellcheck="false" placeholder="留空自动推导，例如 ^ADM-[A-Z]+-\d+$" aria-describedby="np-pattern-hint">
+          <p class="hint" id="np-pattern-hint">这是识别需求编号的规则。留空时，平台会根据需求文件自动推导编号格式；若需求编号有固定写法，可填一个正则表达式，例如 <code>^ADM-[A-Z]+-\d+$</code> 可以匹配 <code>ADM-SYS-001</code>。不确定时请留空。</p>
+        </div>
+      </details>
+      <footer class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-action="close-dialog">取消</button>
+        <button type="submit" class="btn btn-primary" id="np-submit">创建项目</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+  <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -79,6 +79,16 @@ jobs:
       - name: Scale lab tests (19)
         run: python3 -m unittest discover -s scale_lab/tests -v
 
+      - name: Platform backend and baseline diff tests (96; fake ingestion, stdlib)
+        env:
+          PYTHONPATH: platform
+        run: python3 -m unittest discover -s platform/tests -t platform -v
+
+      - name: Platform real ingestion tests (32; CMake + Ninja, ADM + generated ACME)
+        env:
+          PYTHONPATH: platform
+        run: python3 -m unittest discover -s platform/tests/ingestion -v
+
   frontend-build:
     name: frontend-build (${{ matrix.component }}, Node ${{ matrix.node }})
     runs-on: ubuntu-latest

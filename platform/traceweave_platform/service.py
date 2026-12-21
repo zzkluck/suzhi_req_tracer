@@ -1,0 +1,1540 @@
+"""Platform service layer: validation, transactions, artifacts, jobs, audit.
+
+All HTTP handlers call into :class:`PlatformService`; nothing in here knows
+about HTTP.  Long-running ingestion work happens in background jobs, while
+API-visible state transitions are recorded atomically in SQLite.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import json
+import logging
+import os
+import re
+import secrets
+import shutil
+import threading
+from pathlib import Path
+from typing import Any, Mapping, Optional
+
+from . import SERVICE_NAME, __version__
+from .archive import (
+    copy_source_tree,
+    extract_archive,
+    remove_tree,
+    require_archive_kind,
+    tree_digest,
+)
+from .config import PlatformConfig
+from .diffing import DiffError, derive_baseline_diff
+from .errors import (
+    ConflictError,
+    IngestionError,
+    IngestionUnavailable,
+    InternalError,
+    NotFoundError,
+    PlatformError,
+    ValidationError,
+)
+from .jobs import JobManager
+from .pipeline import RealPipeline
+from .storage import Storage
+from .util import (
+    atomic_write_bytes,
+    atomic_write_json,
+    clean_actor,
+    clean_filename,
+    clean_text,
+    json_dumps,
+    name_key,
+    new_id,
+    require_object,
+    safe_relpath_under,
+    sha256_bytes,
+    utc_now,
+)
+
+logger = logging.getLogger("traceweave_platform")
+
+ROLES = ("top", "high", "low", "links")
+SOURCE_SUMMARY_KEYS = (
+    "targetsTotal",
+    "targetsIncluded",
+    "translationUnits",
+    "headers",
+    "generated",
+    "excluded",
+    "uniqueSourceFiles",
+)
+LEVEL_KEYS = ("top", "high", "low", "links", "traceGaps", "issues")
+JOB_KINDS = ("source_scan", "evidence_build")
+SOURCE_PRESET_NAME = "auto"
+
+
+# ---------------------------------------------------------------------------
+# Pure helpers
+# ---------------------------------------------------------------------------
+
+
+def _coerce_int(value: Any) -> Optional[int]:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, list):
+        return len(value)
+    if isinstance(value, str) and value.strip().lstrip("+-").isdigit():
+        return int(value.strip())
+    if isinstance(value, Mapping):
+        for key in ("count", "rows", "total", "n", "value", "items", "length"):
+            if key in value:
+                if key == "items" and isinstance(value[key], list):
+                    return len(value[key])
+                got = _coerce_int(value[key])
+                if got is not None:
+                    return got
+    return None
+
+
+def _first_int(*values: Any) -> Optional[int]:
+    for value in values:
+        got = _coerce_int(value)
+        if got is not None:
+            return got
+    return None
+
+
+def _first_str(*values: Any) -> Optional[str]:
+    for value in values:
+        if isinstance(value, str) and value.strip():
+            return value
+    return None
+
+
+def normalize_counts(result: Mapping[str, Any]) -> dict[str, int]:
+    """Extract ``{top, high, low, links}`` ints from ingestion's validation result."""
+
+    containers: list[Mapping[str, Any]] = []
+    for key in ("counts", "statistics", "stats", "summary"):
+        candidate = result.get(key)
+        if isinstance(candidate, Mapping):
+            containers.append(candidate)
+    containers.append(result)
+    counts: dict[str, int] = {}
+    missing: list[str] = []
+    for role in ROLES:
+        found: Optional[int] = None
+        for container in containers:
+            if role in container.keys():
+                found = _coerce_int(container[role])
+                if found is not None:
+                    break
+        if found is None:
+            for alias in (role + "Count", role + "_count", role + "s"):
+                found = _coerce_int(result.get(alias))
+                if found is not None:
+                    break
+        if found is None:
+            missing.append(role)
+        else:
+            counts[role] = max(0, found)
+    if missing:
+        raise IngestionError("需求校验结果缺少计数统计：" + ", ".join(missing))
+    return counts
+
+
+def normalize_source_scan(scan: Mapping[str, Any], info: Mapping[str, Any]) -> tuple[dict[str, int], dict[str, Optional[str]]]:
+    """Derive SourceRevision.summary and identity fields from a scan document."""
+
+    def mapping(value: Any) -> Mapping[str, Any]:
+        return value if isinstance(value, Mapping) else {}
+
+    scan_summary = mapping(scan.get("summary"))
+    info_summary = mapping(info.get("summary"))
+    cmake = mapping(scan.get("cmake"))
+    config = mapping(scan.get("config"))
+    tool_versions = mapping(scan.get("toolVersions"))
+    preset_info = mapping(scan.get("preset"))
+    summary: dict[str, int] = {}
+    for key in SOURCE_SUMMARY_KEYS:
+        value = _first_int(scan_summary.get(key), info_summary.get(key), info.get(key), 0)
+        summary[key] = max(0, int(value or 0))
+    fields = {
+        "buildType": _first_str(
+            info.get("buildType"),
+            scan.get("buildType"),
+            cmake.get("buildType"),
+            config.get("buildType"),
+            preset_info.get("buildType"),
+        ),
+        "generator": _first_str(
+            info.get("generator"),
+            cmake.get("generator"),
+            scan.get("generator"),
+            tool_versions.get("generator"),
+        ),
+        "cmakeVersion": _first_str(
+            info.get("cmakeVersion"),
+            cmake.get("version"),
+            scan.get("cmakeVersion"),
+            tool_versions.get("cmake"),
+        ),
+    }
+    return summary, fields
+
+
+def normalize_evidence_summary(raw: Any, base_model: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the stable EvidenceRevision.summary shape from ingestion's result."""
+
+    data: dict[str, Any] = dict(raw) if isinstance(raw, Mapping) else {}
+    if isinstance(raw, Mapping):
+        inner = raw.get("summary")
+        if isinstance(inner, Mapping):
+            for key, value in inner.items():
+                data.setdefault(key, value)
+    stats = base_model.get("stats") if isinstance(base_model.get("stats"), Mapping) else {}
+
+    def pick(*keys: str) -> int:
+        for source in (data, stats):
+            for key in keys:
+                if key in source and source[key] is not None:
+                    got = _coerce_int(source[key])
+                    if got is not None:
+                        return max(0, got)
+        return 0
+
+    requirements = pick("requirements", "totalRequirements", "requirementCount")
+    covered = pick("covered", "coveredRequirements", "coveredCount")
+    gaps = pick("gaps", "gapCount", "gapRequirements")
+    valid_locations = pick("validLocations", "validLocationCount")
+    orphan_refs = pick("orphanReferences", "orphanReferenceCount")
+    total_annotations = pick("totalAnnotations", "annotationCount")
+    issues = pick("issues", "issueCount")
+
+    coverage_raw = data.get("coveragePct", stats.get("coveragePct"))
+    coverage: Optional[float] = None
+    if coverage_raw is not None and not isinstance(coverage_raw, bool):
+        try:
+            coverage = float(coverage_raw)
+            if coverage != coverage:  # NaN
+                coverage = None
+        except (TypeError, ValueError):
+            coverage = None
+    if coverage is None:
+        coverage = (100.0 * covered / requirements) if requirements else 0.0
+    coverage = round(max(0.0, min(100.0, coverage)), 2)
+
+    levels_in = data.get("levels") if isinstance(data.get("levels"), Mapping) else {}
+    levels: dict[str, int] = {}
+    for key in LEVEL_KEYS:
+        value = _coerce_int(levels_in.get(key)) if isinstance(levels_in, Mapping) else None
+        if value is None:
+            fallback_keys = {
+                "traceGaps": ("traceGaps", "traceGapCount"),
+                "issues": ("levelIssues", "hierarchyIssues"),
+            }.get(key, (key, f"{key}Count"))
+            value = 0
+            for fallback in fallback_keys:
+                candidate = _coerce_int(levels_in.get(fallback)) if isinstance(levels_in, Mapping) else None
+                if candidate is not None:
+                    value = candidate
+                    break
+        levels[key] = max(0, int(value or 0))
+    return {
+        "requirements": requirements,
+        "covered": covered,
+        "gaps": gaps,
+        "coveragePct": coverage,
+        "validLocations": valid_locations,
+        "orphanReferences": orphan_refs,
+        "totalAnnotations": total_annotations,
+        "issues": issues,
+        "levels": levels,
+    }
+
+
+def _json_loads(text: Any, default: Any = None) -> Any:
+    if not isinstance(text, str) or not text:
+        return default
+    try:
+        return json.loads(text)
+    except (TypeError, ValueError):
+        return default
+
+
+def _public_project(row: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "description": row["description"],
+        "idPattern": row["id_pattern"],
+        "createdAt": row["created_at"],
+        "updatedAt": row["updated_at"],
+    }
+
+
+def _public_source(row: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "status": row["status"],
+        "displayName": row["display_name"],
+        "filename": row["filename"],
+        "sha256": row["sha256"],
+        "sizeBytes": int(row["size_bytes"] or 0),
+        "preset": row["preset"],
+        "buildType": row["build_type"],
+        "generator": row["generator"],
+        "cmakeVersion": row["cmake_version"],
+        "createdAt": row["created_at"],
+        "updatedAt": row["updated_at"],
+        "error": row["error"],
+        "summary": _json_loads(row["summary_json"]),
+    }
+
+
+def _public_requirement(row: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "label": row["label"],
+        "baseline": row["baseline"],
+        "status": row["status"],
+        "createdAt": row["created_at"],
+        "counts": _json_loads(row["counts_json"], {}),
+        "files": _json_loads(row["files_json"], []),
+    }
+
+
+def _public_evidence(row: Mapping[str, Any], active_id: Optional[str]) -> dict[str, Any]:
+    keys = row.keys() if hasattr(row, "keys") else []
+    return {
+        "id": row["id"],
+        "status": row["status"],
+        "sourceRevisionId": row["source_revision_id"],
+        "requirementSnapshotId": row["requirement_snapshot_id"],
+        "createdAt": row["created_at"],
+        "updatedAt": row["updated_at"],
+        "sourceLabel": row["source_label"] if "source_label" in keys else None,
+        "requirementLabel": row["requirement_label"] if "requirement_label" in keys else None,
+        "error": row["error"],
+        "summary": _json_loads(row["summary_json"]),
+        "isActive": bool(active_id is not None and row["id"] == active_id),
+    }
+
+
+def _public_job(row: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "projectId": row["project_id"],
+        "kind": row["kind"],
+        "status": row["status"],
+        "progress": int(row["progress"] or 0),
+        "message": row["message"] or "",
+        "error": row["error"],
+        "resultId": row["result_id"],
+        "createdAt": row["created_at"],
+        "updatedAt": row["updated_at"],
+        "startedAt": row["started_at"],
+        "finishedAt": row["finished_at"],
+    }
+
+
+def _public_audit(row: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "ts": row["ts"],
+        "actor": row["actor"],
+        "action": row["action"],
+        "detail": _json_loads(row["detail_json"], {}),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Service
+# ---------------------------------------------------------------------------
+
+
+class PlatformService:
+    def __init__(
+        self,
+        config: PlatformConfig,
+        pipeline: Any = None,
+        *,
+        start_workers: bool = True,
+    ) -> None:
+        self.config = config
+        self.data_dir = Path(config.data_dir).expanduser().resolve()
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self._projects_dir = self.data_dir / "projects"
+        self._blobs_dir = self.data_dir / "blobs" / "archives"
+        self._tmp_dir = self.data_dir / "tmp"
+        for directory in (self._projects_dir, self._blobs_dir, self._tmp_dir):
+            directory.mkdir(parents=True, exist_ok=True)
+        self.storage = Storage(self.data_dir)
+        self.pipeline = pipeline if pipeline is not None else RealPipeline()
+        self._locks_guard = threading.Lock()
+        self._locks: dict[str, threading.RLock] = {}
+        self._closed = False
+        self.recovered_jobs = 0
+        self._cleanup_tmp()
+        self._recover_interrupted()
+        self.jobs = JobManager(self, workers=config.workers, enabled=start_workers)
+
+    # -- lifecycle ---------------------------------------------------------
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        try:
+            self.jobs.shutdown(wait=True)
+        finally:
+            self.storage.close()
+            self._closed = True
+
+    def _cleanup_tmp(self) -> None:
+        try:
+            children = list(self._tmp_dir.iterdir())
+        except OSError:
+            return
+        for child in children:
+            try:
+                if child.is_dir() and not child.is_symlink():
+                    shutil.rmtree(child, ignore_errors=True)
+                else:
+                    child.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    def _recover_interrupted(self) -> int:
+        """Mark jobs/revisions left queued/running by a crash as failed.
+
+        Design choice: interrupted work is *not* silently re-queued (CMake
+        configure can execute arbitrary project code, so re-running it without
+        an explicit user action is undesirable).  The user re-submits.
+        """
+
+        jobs = self.storage.query_all("SELECT * FROM jobs WHERE status IN ('queued','running') ORDER BY created_at, rowid")
+        src_rows = self.storage.query_all("SELECT id, snapshot_rel FROM source_revisions WHERE status IN ('queued','running')")
+        ev_rows = self.storage.query_all("SELECT id, project_id, artifact_rel FROM evidence_revisions WHERE status IN ('queued','building')")
+        if not jobs and not src_rows and not ev_rows:
+            return 0
+        now = utc_now()
+        message = "服务在作业完成前重启，作业已中断，请重新发起。"
+        with self.storage.transaction() as conn:
+            for job in jobs:
+                payload = _json_loads(job["payload_json"], {}) or {}
+                kind = job["kind"]
+                result_id = job["result_id"]
+                if not result_id:
+                    result_id = payload.get("sourceRevisionId") if kind == "source_scan" else payload.get("evidenceRevisionId")
+                conn.execute(
+                    "UPDATE jobs SET status='failed', message=?, error=?, result_id=COALESCE(result_id, ?), updated_at=?, finished_at=COALESCE(finished_at, ?) "
+                    "WHERE id=? AND status IN ('queued','running')",
+                    ("服务重启后作业已中断", message, result_id, now, now, job["id"]),
+                )
+                self._audit(conn, job["project_id"], "job_interrupted", {"jobId": job["id"], "kind": kind, "resultId": result_id}, "system", ts=now)
+                conn.execute("UPDATE projects SET updated_at=? WHERE id=?", (now, job["project_id"]))
+            conn.execute(
+                "UPDATE source_revisions SET status='failed', error=?, updated_at=? WHERE status IN ('queued','running')",
+                (message, now),
+            )
+            conn.execute(
+                "UPDATE evidence_revisions SET status='failed', error=?, updated_at=? WHERE status IN ('queued','building')",
+                (message, now),
+            )
+        for row in src_rows:
+            self._remove_artifact_rel(row["snapshot_rel"])
+        for row in ev_rows:
+            self._remove_artifact_rel(row["artifact_rel"] or f"projects/{row['project_id']}/evidence-revisions/{row['id']}")
+        self.recovered_jobs = len(jobs)
+        if jobs:
+            logger.warning("recovered %d interrupted job(s) after restart", len(jobs))
+        return len(jobs)
+
+    # -- low level helpers -------------------------------------------------
+
+    def _project_lock(self, pid: str) -> threading.RLock:
+        with self._locks_guard:
+            lock = self._locks.get(pid)
+            if lock is None:
+                lock = threading.RLock()
+                self._locks[pid] = lock
+            return lock
+
+    def _abs(self, rel: Optional[str]) -> Path:
+        if not rel:
+            raise InternalError("内部制品路径缺失")
+        path = safe_relpath_under(self.data_dir, rel)
+        if path is None:
+            raise InternalError("内部制品路径越界")
+        return path
+
+    def _remove_artifact_rel(self, rel: Optional[str]) -> None:
+        if not rel:
+            return
+        try:
+            path = safe_relpath_under(self.data_dir, rel)
+            if path is not None and path.exists() and path != self.data_dir:
+                remove_tree(path)
+        except OSError:
+            pass
+
+    def _audit(
+        self,
+        conn: Any,
+        pid: str,
+        action: str,
+        detail: Optional[Mapping[str, Any]] = None,
+        actor: str = "local-user",
+        ts: Optional[str] = None,
+    ) -> None:
+        conn.execute(
+            "INSERT INTO audit_log (id, project_id, ts, actor, action, detail_json) VALUES (?,?,?,?,?,?)",
+            (new_id("aud"), pid, ts or utc_now(), actor, action, json_dumps(dict(detail or {}))),
+        )
+
+    def _touch_project(self, conn: Any, pid: str, ts: str) -> None:
+        conn.execute("UPDATE projects SET updated_at=? WHERE id=?", (ts, pid))
+
+    def _new_job(self, conn: Any, pid: str, kind: str, payload: Mapping[str, Any], ts: str) -> str:
+        jid = new_id("job")
+        conn.execute(
+            "INSERT INTO jobs (id, project_id, kind, status, progress, message, error, result_id, created_at, updated_at, payload_json) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            (jid, pid, kind, "queued", 0, "已排队，等待执行", None, None, ts, ts, json_dumps(dict(payload))),
+        )
+        return jid
+
+    def _submit_job(self, jid: str) -> None:
+        try:
+            self.jobs.submit(jid)
+        except Exception:
+            logger.exception("could not submit job %s", jid)
+            try:
+                self.mark_job_crashed(jid)
+            except Exception:
+                logger.exception("could not mark job %s as crashed", jid)
+
+    def _ensure_project(self, pid: Any) -> Any:
+        if not isinstance(pid, str) or not pid:
+            raise NotFoundError("项目不存在")
+        row = self.storage.query_one("SELECT * FROM projects WHERE id=?", (pid,))
+        if row is None:
+            raise NotFoundError("项目不存在", details={"projectId": pid})
+        return row
+
+    def _job_row(self, jid: str) -> Any:
+        row = self.storage.query_one("SELECT * FROM jobs WHERE id=?", (jid,))
+        if row is None:
+            raise NotFoundError("作业不存在", details={"jobId": jid})
+        return row
+
+    def _progress(self, jid: str, progress: int, message: str) -> None:
+        now = utc_now()
+        with self.storage.transaction() as conn:
+            conn.execute(
+                "UPDATE jobs SET progress=?, message=?, updated_at=? WHERE id=? AND status='running'",
+                (int(progress), message, now, jid),
+            )
+
+    # -- health / projects -------------------------------------------------
+
+    def health(self) -> dict[str, Any]:
+        return {"status": "ok", "service": SERVICE_NAME, "version": __version__}
+
+    def _active_from_rows(self, project: Mapping[str, Any], evidence_id: Optional[str], source_id: Optional[str], req_id: Optional[str]) -> Optional[dict[str, Any]]:
+        if not project["active_evidence_id"] or not source_id:
+            return None
+        return {
+            "evidenceRevisionId": project["active_evidence_id"],
+            "sourceRevisionId": source_id,
+            "requirementSnapshotId": req_id,
+            "activatedAt": project["active_activated_at"],
+            "actor": project["active_actor"],
+            "studioUrl": f"/studio/{project['id']}/index.html",
+        }
+
+    def create_project(self, body: Any, *, actor: Optional[str] = None) -> dict[str, Any]:
+        data = require_object(body)
+        actor = clean_actor(data.get("actor") if data.get("actor") is not None else actor)
+        name = clean_text(data.get("name"), "name", required=True, min_len=1, max_len=120, allow_newlines=False)
+        assert name is not None
+        description = clean_text(data.get("description"), "description", max_len=4000, default="")
+        if description is None:
+            description = ""
+        raw_pattern = data.get("idPattern")
+        pattern: Optional[str] = None
+        if raw_pattern is not None:
+            pattern = clean_text(raw_pattern, "idPattern", required=True, max_len=512, allow_newlines=False)
+            assert pattern is not None
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                raise ValidationError("idPattern 不是合法的正则表达式", details={"reason": str(exc.msg), "position": exc.pos}) from None
+        key = name_key(name)
+        now = utc_now()
+        with self.storage.transaction() as conn:
+            existing = conn.execute("SELECT id FROM projects WHERE name_key=?", (key,)).fetchone()
+            if existing is not None:
+                raise ConflictError("已存在同名项目", details={"conflictingProjectId": existing["id"]})
+            for _ in range(8):
+                pid = new_id("prj")
+                if conn.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone() is None:
+                    break
+            else:  # pragma: no cover
+                raise InternalError("无法生成唯一项目 ID")
+            conn.execute(
+                "INSERT INTO projects (id, name, name_key, description, id_pattern, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
+                (pid, name, key, description, pattern, now, now),
+            )
+            self._audit(conn, pid, "create_project", {"name": name}, actor, ts=now)
+            row = conn.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
+        return {"project": _public_project(row)}
+
+    def list_projects(self) -> dict[str, Any]:
+        rows = self.storage.query_all(
+            "SELECT p.*, e.source_revision_id AS active_source_id, e.requirement_snapshot_id AS active_req_id "
+            "FROM projects p LEFT JOIN evidence_revisions e ON e.id = p.active_evidence_id "
+            "ORDER BY p.updated_at DESC, p.created_at DESC, p.rowid DESC"
+        )
+        projects: list[dict[str, Any]] = []
+        for row in rows:
+            projects.append(
+                {
+                    "id": row["id"],
+                    "name": row["name"],
+                    "description": row["description"],
+                    "updatedAt": row["updated_at"],
+                    "activeSummary": self._active_from_rows(row, row["active_evidence_id"], row["active_source_id"], row["active_req_id"]),
+                }
+            )
+        return {"projects": projects}
+
+    def project_detail(self, pid: str) -> dict[str, Any]:
+        project = self._ensure_project(pid)
+        active_id = project["active_evidence_id"]
+        source_rows = self.storage.query_all(
+            "SELECT * FROM source_revisions WHERE project_id=? ORDER BY created_at DESC, rowid DESC", (pid,)
+        )
+        req_rows = self.storage.query_all(
+            "SELECT * FROM requirement_snapshots WHERE project_id=? ORDER BY created_at DESC, rowid DESC", (pid,)
+        )
+        evidence_rows = self.storage.query_all(
+            "SELECT e.*, s.display_name AS source_label, r.label AS requirement_label FROM evidence_revisions e "
+            "JOIN source_revisions s ON s.id = e.source_revision_id "
+            "JOIN requirement_snapshots r ON r.id = e.requirement_snapshot_id "
+            "WHERE e.project_id=? ORDER BY e.created_at DESC, e.rowid DESC",
+            (pid,),
+        )
+        job_rows = self.storage.query_all(
+            "SELECT * FROM jobs WHERE project_id=? ORDER BY created_at DESC, rowid DESC LIMIT 50", (pid,)
+        )
+        audit_rows = self.storage.query_all(
+            "SELECT * FROM audit_log WHERE project_id=? ORDER BY seq DESC LIMIT 50", (pid,)
+        )
+        active: Optional[dict[str, Any]] = None
+        if active_id:
+            for row in evidence_rows:
+                if row["id"] == active_id:
+                    active = {
+                        "evidenceRevisionId": active_id,
+                        "sourceRevisionId": row["source_revision_id"],
+                        "requirementSnapshotId": row["requirement_snapshot_id"],
+                        "activatedAt": project["active_activated_at"],
+                        "actor": project["active_actor"],
+                        "studioUrl": f"/studio/{pid}/index.html",
+                    }
+                    break
+        return {
+            "project": {
+                "id": project["id"],
+                "name": project["name"],
+                "description": project["description"],
+                "idPattern": project["id_pattern"],
+                "createdAt": project["created_at"],
+                "updatedAt": project["updated_at"],
+            },
+            "sourceRevisions": [_public_source(row) for row in source_rows],
+            "requirementSnapshots": [_public_requirement(row) for row in req_rows],
+            "evidenceRevisions": [_public_evidence(row, active_id) for row in evidence_rows],
+            "active": active,
+            "jobs": [_public_job(row) for row in job_rows],
+            "audit": [_public_audit(row) for row in audit_rows],
+        }
+
+    def project_exists(self, pid: str) -> bool:
+        return self.storage.query_one("SELECT 1 AS x FROM projects WHERE id=?", (pid,)) is not None
+
+    def project_has_active(self, pid: str) -> bool:
+        row = self.storage.query_one("SELECT active_evidence_id FROM projects WHERE id=?", (pid,))
+        return bool(row is not None and row["active_evidence_id"])
+
+    def get_job(self, jid: str) -> dict[str, Any]:
+        return _public_job(self._job_row(jid))
+
+    def get_audit(self, pid: str, limit: int = 50) -> dict[str, Any]:
+        self._ensure_project(pid)
+        limit = max(1, min(int(limit), 500))
+        rows = self.storage.query_all("SELECT * FROM audit_log WHERE project_id=? ORDER BY seq DESC LIMIT ?", (pid, limit))
+        return {"audit": [_public_audit(row) for row in rows]}
+
+    def get_source_revision(self, pid: str, sid: str) -> dict[str, Any]:
+        self._ensure_project(pid)
+        row = self.storage.query_one("SELECT * FROM source_revisions WHERE id=? AND project_id=?", (sid, pid))
+        if row is None:
+            raise NotFoundError("源码版本不存在")
+        return {"sourceRevision": _public_source(row)}
+
+    def get_evidence_revision(self, pid: str, eid: str) -> dict[str, Any]:
+        project = self._ensure_project(pid)
+        row = self.storage.query_one(
+            "SELECT e.*, s.display_name AS source_label, r.label AS requirement_label FROM evidence_revisions e "
+            "JOIN source_revisions s ON s.id=e.source_revision_id JOIN requirement_snapshots r ON r.id=e.requirement_snapshot_id "
+            "WHERE e.id=? AND e.project_id=?",
+            (eid, pid),
+        )
+        if row is None:
+            raise NotFoundError("证据版本不存在")
+        return {"evidenceRevision": _public_evidence(row, project["active_evidence_id"])}
+
+    # -- source imports ----------------------------------------------------
+
+    def _resolve_allowed_source_path(self, value: Any) -> Path:
+        if not self.config.allow_source_roots:
+            raise ValidationError(
+                "未启用服务端 sourcePath 导入：启动时未配置 --allow-source-root；请改用 archiveBase64 上传",
+                details={"reason": "source_path_disabled"},
+            )
+        if not isinstance(value, str) or not value.strip() or "\x00" in value:
+            raise ValidationError("sourcePath 必须是非空字符串")
+        raw = Path(value.strip()).expanduser()
+        try:
+            resolved = raw.resolve(strict=True)
+        except (OSError, RuntimeError):
+            raise ValidationError("sourcePath 必须指向存在的目录", details={"reason": "not_found"}) from None
+        if not resolved.is_dir():
+            raise ValidationError("sourcePath 必须指向目录", details={"reason": "not_directory"})
+        for root in self.config.allow_source_roots:
+            try:
+                root_resolved = Path(root).expanduser().resolve(strict=True)
+            except (OSError, RuntimeError):
+                continue
+            try:
+                resolved.relative_to(root_resolved)
+            except ValueError:
+                continue
+            return resolved
+        raise ValidationError("sourcePath 不在允许的源码根目录白名单内", details={"reason": "outside_allowed_roots"})
+
+    def import_source(self, pid: str, body: Any) -> dict[str, Any]:
+        data = require_object(body)
+        actor = clean_actor(data.get("actor"))
+        has_path = data.get("sourcePath") is not None
+        has_archive = data.get("archiveBase64") is not None
+        if has_path == has_archive:
+            raise ValidationError("必须且只能提供 sourcePath 或 archiveBase64 之一")
+        display_name_in = data.get("displayName")
+        if display_name_in is not None:
+            display_name_in = clean_text(display_name_in, "displayName", required=True, max_len=160, allow_newlines=False)
+        raw_preset = data.get("preset")
+        preset_for_scan: Optional[str] = None
+        if raw_preset is not None:
+            preset_for_scan = clean_text(raw_preset, "preset", required=True, max_len=64, allow_newlines=False)
+            assert preset_for_scan is not None
+            if not re.fullmatch(r"[A-Za-z0-9_.:-]+", preset_for_scan):
+                raise ValidationError("preset 只能包含字母、数字、下划线、点、冒号或连字符")
+        preset_stored = preset_for_scan or SOURCE_PRESET_NAME
+        self._ensure_project(pid)
+        now = utc_now()
+        blobs_dir = self._blobs_dir
+        archive_bytes: Optional[bytes] = None
+        archive_sha: Optional[str] = None
+        archive_filename: Optional[str] = None
+        source_resolved: Optional[Path] = None
+        if has_path:
+            raw_path = data.get("sourcePath")
+            source_resolved = self._resolve_allowed_source_path(raw_path)
+            filename = source_resolved.name or "source"
+            display_name = display_name_in or filename
+        else:
+            raw_b64 = data.get("archiveBase64")
+            if not isinstance(raw_b64, str):
+                raise ValidationError("archiveBase64 必须是 base64 字符串")
+            archive_filename = clean_filename(data.get("archiveFilename"), "archiveFilename")
+            require_archive_kind(archive_filename)
+            try:
+                cleaned = "".join(raw_b64.split())
+                archive_bytes = base64.b64decode(cleaned, validate=True)
+            except (binascii.Error, ValueError):
+                raise ValidationError("archiveBase64 不是合法的 base64 数据") from None
+            if not archive_bytes:
+                raise ValidationError("归档内容为空")
+            if len(archive_bytes) > self.config.limits.max_upload_bytes:
+                raise PlatformError(
+                    f"归档大小超过上限（最多 {self.config.limits.max_upload_bytes} 字节）",
+                    code="PAYLOAD_TOO_LARGE",
+                    status=413,
+                    details={"limit": self.config.limits.max_upload_bytes},
+                )
+            archive_sha = sha256_bytes(archive_bytes)
+            filename = archive_filename
+            display_name = display_name_in or archive_filename
+            blob = blobs_dir / f"{archive_sha}.bin"
+            if not blob.exists():
+                atomic_write_bytes(blob, archive_bytes)
+        assert display_name is not None
+        sid = new_id("src")
+        snapshot_rel = f"projects/{pid}/source-revisions/{sid}/snapshot"
+        with self.storage.transaction() as conn:
+            if conn.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone() is None:
+                raise NotFoundError("项目不存在")
+            payload: dict[str, Any] = {"sourceRevisionId": sid}
+            if has_path:
+                origin = "source_path"
+                assert source_resolved is not None
+                raw_rel = None
+                source_root_str: Optional[str] = str(source_resolved)
+                sha = ""
+                size_bytes = 0
+                filled_filename = source_resolved.name or "source"
+            else:
+                origin = "archive"
+                assert archive_sha is not None and archive_bytes is not None and archive_filename is not None
+                raw_rel = f"blobs/archives/{archive_sha}.bin"
+                source_root_str = None
+                sha = archive_sha
+                size_bytes = len(archive_bytes)
+                filled_filename = archive_filename
+            jid = self._new_job(conn, pid, "source_scan", payload, now)
+            conn.execute(
+                "INSERT INTO source_revisions (id, project_id, status, display_name, filename, sha256, size_bytes, preset, "
+                "created_at, updated_at, error, snapshot_rel, source_root, origin, archive_sha256, raw_rel, job_id) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    sid, pid, "queued", display_name, filled_filename, sha, size_bytes, preset_stored,
+                    now, now, None, snapshot_rel, source_root_str, origin, archive_sha if origin == "archive" else None,
+                    raw_rel, jid,
+                ),
+            )
+            conn.execute("UPDATE jobs SET result_id=? WHERE id=?", (sid, jid))
+            detail: dict[str, Any] = {"sourceRevisionId": sid, "origin": origin, "filename": filled_filename}
+            if origin == "archive":
+                detail.update({"archiveSha256": archive_sha, "sizeBytes": size_bytes})
+            else:
+                detail.update({"sourceRoot": source_root_str})
+            if preset_for_scan:
+                detail["preset"] = preset_for_scan
+            self._audit(conn, pid, "source_import_started", detail, actor, ts=now)
+            self._touch_project(conn, pid, now)
+            src_row = conn.execute("SELECT * FROM source_revisions WHERE id=?", (sid,)).fetchone()
+            job_row = conn.execute("SELECT * FROM jobs WHERE id=?", (jid,)).fetchone()
+        self._submit_job(jid)
+        return {"sourceRevision": _public_source(src_row), "job": _public_job(job_row)}
+
+    # -- requirement snapshots --------------------------------------------
+
+    def import_requirement_snapshot(self, pid: str, body: Any) -> dict[str, Any]:
+        data = require_object(body)
+        actor = clean_actor(data.get("actor"))
+        self._ensure_project(pid)
+        label = clean_text(data.get("label"), "label", required=True, min_len=1, max_len=160, allow_newlines=False)
+        assert label is not None
+        baseline = clean_text(data.get("baseline"), "baseline", max_len=160, default=None, allow_newlines=False)
+        raw_files = data.get("files")
+        if not isinstance(raw_files, Mapping):
+            raise ValidationError("files 必须是包含 top/high/low/links 四个角色的对象")
+        extra = sorted(set(str(k) for k in raw_files.keys()) - set(ROLES))
+        if extra:
+            raise ValidationError("files 只允许 top、high、low、links 四个角色", details={"unexpected": extra})
+        files_bytes: dict[str, bytes] = {}
+        file_infos: list[dict[str, Any]] = []
+        for role in ROLES:
+            entry = raw_files.get(role)
+            if not isinstance(entry, Mapping):
+                raise ValidationError(f"files.{role} 为必填项，且必须是包含 content 的对象")
+            content = entry.get("content")
+            if not isinstance(content, str):
+                raise ValidationError(f"files.{role}.content 必须是 UTF-8 文本字符串")
+            try:
+                raw = content.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValidationError(f"files.{role}.content 无法编码为 UTF-8") from None
+            filename = clean_filename(entry.get("filename"), f"files.{role}.filename", default=f"{role}.csv")
+            files_bytes[role] = raw
+            file_infos.append({"role": role, "filename": filename, "sha256": sha256_bytes(raw), "bytes": len(raw)})
+        # Synchronous validation through the ingestion layer; failures never write.
+        try:
+            result = self.pipeline.validate_requirements(dict(files_bytes))
+        except PlatformError:
+            raise
+        except Exception:
+            logger.exception("validate_requirements crashed")
+            raise InternalError("需求校验内部错误") from None
+        if not isinstance(result, Mapping):
+            raise InternalError("需求校验结果格式异常")
+        try:
+            counts = normalize_counts(result)
+        except IngestionError:
+            raise InternalError("需求校验结果格式异常") from None
+        rid = new_id("req")
+        final_rel = f"projects/{pid}/requirement-snapshots/{rid}"
+        final_dir = self._abs(final_rel)
+        staging = self._tmp_dir / f"req-{rid}-{secrets.token_hex(6)}"
+        now = utc_now()
+        published = False
+        try:
+            (staging / "files").mkdir(parents=True, exist_ok=False)
+            for role in ROLES:
+                (staging / "files" / f"{role}.csv").write_bytes(files_bytes[role])
+            atomic_write_json(staging / "validation.json", {"counts": counts, "result": result})
+            final_dir.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(staging, final_dir)
+            published = True
+            with self.storage.transaction() as conn:
+                if conn.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone() is None:
+                    raise NotFoundError("项目不存在")
+                conn.execute(
+                    "INSERT INTO requirement_snapshots (id, project_id, label, baseline, status, created_at, updated_at, counts_json, files_json, artifacts_rel) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (rid, pid, label, baseline, "staged", now, now, json_dumps(counts), json_dumps(file_infos), final_rel),
+                )
+                self._audit(conn, pid, "snapshot_imported", {"requirementSnapshotId": rid, "label": label, "counts": counts}, actor, ts=now)
+                self._touch_project(conn, pid, now)
+                row = conn.execute("SELECT * FROM requirement_snapshots WHERE id=?", (rid,)).fetchone()
+        except BaseException:
+            if published and final_dir.exists():
+                remove_tree(final_dir)
+            raise
+        finally:
+            if staging.exists():
+                remove_tree(staging)
+        return {"requirementSnapshot": _public_requirement(row), "project": self.project_detail(pid)}
+
+    def activate_requirement_snapshot(self, pid: str, rid: str, body: Any = None) -> dict[str, Any]:
+        data = body if body is not None else {}
+        data = require_object(data)
+        actor = clean_actor(data.get("actor"))
+        with self._project_lock(pid):
+            now = utc_now()
+            with self.storage.transaction() as conn:
+                project = conn.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
+                if project is None:
+                    raise NotFoundError("项目不存在")
+                row = conn.execute("SELECT * FROM requirement_snapshots WHERE id=? AND project_id=?", (rid, pid)).fetchone()
+                if row is None:
+                    raise NotFoundError("需求快照不存在")
+                if row["status"] == "failed":
+                    raise ConflictError("已失败的需求快照不能激活")
+                if row["status"] != "active":
+                    previous = conn.execute(
+                        "SELECT id FROM requirement_snapshots WHERE project_id=? AND status='active' AND id<>?", (pid, rid)
+                    ).fetchone()
+                    conn.execute(
+                        "UPDATE requirement_snapshots SET status='superseded', updated_at=? WHERE project_id=? AND status='active' AND id<>?",
+                        (now, pid, rid),
+                    )
+                    conn.execute(
+                        "UPDATE requirement_snapshots SET status='active', updated_at=? WHERE id=?", (now, rid)
+                    )
+                    self._touch_project(conn, pid, now)
+                    self._audit(
+                        conn, pid, "snapshot_activated",
+                        {"requirementSnapshotId": rid, "previousActiveSnapshotId": previous["id"] if previous else None},
+                        actor, ts=now,
+                    )
+        return {"project": self.project_detail(pid)}
+
+    # -- evidence builds ---------------------------------------------------
+
+    def create_evidence_build(self, pid: str, body: Any) -> dict[str, Any]:
+        data = body if body is not None else {}
+        data = require_object(data)
+        actor = clean_actor(data.get("actor"))
+        self._ensure_project(pid)
+        generated_at_raw = data.get("generatedAt")
+        generated_at: Optional[str] = None
+        if generated_at_raw is not None:
+            generated_at = clean_text(generated_at_raw, "generatedAt", required=True, max_len=64, allow_newlines=False)
+        src_arg = data.get("sourceRevisionId")
+        req_arg = data.get("requirementSnapshotId")
+        if src_arg is not None and (not isinstance(src_arg, str) or not src_arg.strip()):
+            raise ValidationError("sourceRevisionId 必须是非空字符串")
+        if req_arg is not None and (not isinstance(req_arg, str) or not req_arg.strip()):
+            raise ValidationError("requirementSnapshotId 必须是非空字符串")
+        with self._project_lock(pid):
+            now = utc_now()
+            with self.storage.transaction() as conn:
+                project = conn.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
+                if project is None:
+                    raise NotFoundError("项目不存在")
+                if src_arg is not None:
+                    source = conn.execute("SELECT * FROM source_revisions WHERE id=? AND project_id=?", (src_arg.strip(), pid)).fetchone()
+                    if source is None:
+                        raise NotFoundError("源码版本不存在", details={"sourceRevisionId": src_arg})
+                    if source["status"] != "ready":
+                        raise ConflictError("所选源码版本尚未就绪，无法用于构建证据", details={"status": source["status"]})
+                else:
+                    source = conn.execute(
+                        "SELECT * FROM source_revisions WHERE project_id=? AND status='ready' ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                        (pid,),
+                    ).fetchone()
+                    if source is None:
+                        raise ConflictError("没有已就绪的源码版本，请先导入源码并等待扫描成功")
+                if req_arg is not None:
+                    snapshot = conn.execute(
+                        "SELECT * FROM requirement_snapshots WHERE id=? AND project_id=?", (req_arg.strip(), pid)
+                    ).fetchone()
+                    if snapshot is None:
+                        raise NotFoundError("需求快照不存在", details={"requirementSnapshotId": req_arg})
+                    if snapshot["status"] == "failed":
+                        raise ConflictError("所选需求快照已失败，无法用于构建证据")
+                else:
+                    snapshot = conn.execute(
+                        "SELECT * FROM requirement_snapshots WHERE project_id=? AND status IN ('staged','active') "
+                        "ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                        (pid,),
+                    ).fetchone()
+                    if snapshot is None:
+                        raise ConflictError("没有可用的 staged/active 需求快照，请先导入需求快照")
+                eid = new_id("ev")
+                payload: dict[str, Any] = {"evidenceRevisionId": eid}
+                if generated_at is not None:
+                    payload["generatedAt"] = generated_at
+                jid = self._new_job(conn, pid, "evidence_build", payload, now)
+                conn.execute(
+                    "INSERT INTO evidence_revisions (id, project_id, status, source_revision_id, requirement_snapshot_id, created_at, updated_at, job_id) "
+                    "VALUES (?,?,?,?,?,?,?,?)",
+                    (eid, pid, "queued", source["id"], snapshot["id"], now, now, jid),
+                )
+                conn.execute("UPDATE jobs SET result_id=? WHERE id=?", (eid, jid))
+                self._audit(
+                    conn, pid, "evidence_build_started",
+                    {"evidenceRevisionId": eid, "sourceRevisionId": source["id"], "requirementSnapshotId": snapshot["id"]},
+                    actor, ts=now,
+                )
+                self._touch_project(conn, pid, now)
+                row = conn.execute(
+                    "SELECT e.*, s.display_name AS source_label, r.label AS requirement_label FROM evidence_revisions e "
+                    "JOIN source_revisions s ON s.id=e.source_revision_id JOIN requirement_snapshots r ON r.id=e.requirement_snapshot_id "
+                    "WHERE e.id=?",
+                    (eid,),
+                ).fetchone()
+                job_row = conn.execute("SELECT * FROM jobs WHERE id=?", (jid,)).fetchone()
+                active_id = project["active_evidence_id"]
+        self._submit_job(jid)
+        return {"evidenceRevision": _public_evidence(row, active_id), "job": _public_job(job_row)}
+
+    def _artifact_path(self, pid: str, eid: str, filename: str) -> Path:
+        return self.data_dir / "projects" / pid / "evidence-revisions" / eid / filename
+
+    def _read_json_object(self, path: Path, label: str, *, conflict: bool = False) -> dict[str, Any]:
+        try:
+            raw = path.read_bytes()
+        except OSError:
+            if conflict:
+                raise ConflictError("证据制品缺失，无法使用", details={"artifact": label}) from None
+            raise IngestionError("证据构建输出缺少 " + label) from None
+        try:
+            value = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            if conflict:
+                raise ConflictError("证据制品损坏（不是有效 JSON）", details={"artifact": label}) from None
+            raise IngestionError("证据构建输出 " + label + " 不是有效的 JSON") from None
+        if not isinstance(value, dict):
+            if conflict:
+                raise ConflictError("证据制品损坏（顶层不是对象）", details={"artifact": label}) from None
+            raise IngestionError("证据构建输出 " + label + " 顶层不是 JSON 对象")
+        return value
+
+    def _validate_base_model(self, base: Mapping[str, Any]) -> None:
+        missing = [
+            key
+            for key in ("schemaVersion", "project", "stats", "sources", "codeContents", "requirements", "codeLocations", "issues", "gaps", "orphans")
+            if key not in base
+        ]
+        if missing:
+            raise IngestionError("证据构建输出 trace-model.json 不符合 traceweave/v1：缺少 " + ", ".join(missing))
+        if base.get("schemaVersion") != "traceweave/v1":
+            raise IngestionError("证据构建输出 trace-model.json 的 schemaVersion 不是 traceweave/v1")
+        for key in ("project", "stats", "codeContents"):
+            if not isinstance(base.get(key), dict):
+                raise IngestionError(f"证据构建输出 trace-model.json 的 {key} 不是对象")
+        # The frozen engine emits ``sources`` as an object (doorsSnapshots /
+        # codeFiles / markdownDocuments); older fixtures used an array.  Both
+        # are accepted here; the studio's isTraceModel only requires it to be
+        # truthy.
+        if not isinstance(base.get("sources"), (dict, list)):
+            raise IngestionError("证据构建输出 trace-model.json 的 sources 不是对象或数组")
+        for key in ("requirements", "codeLocations", "issues", "gaps", "orphans"):
+            if not isinstance(base.get(key), list):
+                raise IngestionError(f"证据构建输出 trace-model.json 的 {key} 不是数组")
+        stats = base.get("stats") or {}
+        for key in ("requirements", "coveragePct"):
+            if not isinstance(stats.get(key), (int, float)) or isinstance(stats.get(key), bool):
+                raise IngestionError(f"证据构建输出 trace-model.json 的 stats.{key} 不是数字")
+
+    def _validate_evidence_artifacts(self, artifact_dir: Path) -> tuple[dict[str, Any], dict[str, Any], Optional[dict[str, Any]]]:
+        base = self._read_json_object(artifact_dir / "trace-model.json", "trace-model.json")
+        self._validate_base_model(base)
+        extended = self._read_json_object(artifact_dir / "trace-model.extended.json", "trace-model.extended.json")
+        self._validate_base_model(extended)
+        if not isinstance(extended.get("hierarchy"), dict):
+            raise IngestionError("证据构建输出 trace-model.extended.json 缺少 hierarchy 对象")
+        overlay_path = artifact_dir / "hierarchy-overlay.json"
+        overlay: Optional[dict[str, Any]] = None
+        if overlay_path.is_file():
+            overlay = self._read_json_object(overlay_path, "hierarchy-overlay.json")
+            if overlay != extended.get("hierarchy"):
+                raise IngestionError("证据构建输出 trace-model.extended.json 的 hierarchy 与 hierarchy-overlay.json 不一致")
+        return base, extended, overlay
+
+    def _run_source_scan(self, job: Any, payload: Mapping[str, Any]) -> None:
+        pid = job["project_id"]
+        sid = payload.get("sourceRevisionId")
+        rev = self.storage.query_one("SELECT * FROM source_revisions WHERE id=? AND project_id=?", (sid, pid))
+        if rev is None:
+            raise InternalError("源码版本不存在")
+        final_dir = self._abs(rev["snapshot_rel"])
+        scan_path = self.data_dir / "projects" / pid / "source-revisions" / sid / "scan.json"
+        staging = self._tmp_dir / f"src-{sid}-{secrets.token_hex(6)}"
+        published = False
+        try:
+            staging.mkdir(parents=True, exist_ok=False)
+            if rev["origin"] == "archive":
+                raw = self._abs(rev["raw_rel"])
+                if not raw.is_file():
+                    raise InternalError("源码归档内容缺失")
+                self._progress(job["id"], 25, "正在安全解压源码归档")
+                extract_archive(raw, rev["filename"], staging, limits=self.config.limits)
+            else:
+                source_root = self._resolve_allowed_source_path(rev["source_root"])
+                self._progress(job["id"], 25, "正在复制源码快照")
+                copy_source_tree(source_root, staging, limits=self.config.limits)
+            snapshot_digest = tree_digest(staging)
+            snapshot_bytes = 0
+            for base_dir, _dirs, names in os.walk(staging):
+                for name in names:
+                    try:
+                        snapshot_bytes += os.stat(os.path.join(base_dir, name)).st_size
+                    except OSError:
+                        pass
+            final_dir.parent.mkdir(parents=True, exist_ok=True)
+            if final_dir.exists():
+                raise InternalError("源码快照目录已存在，无法发布")
+            os.replace(staging, final_dir)
+            staging = None  # type: ignore[assignment]
+            published = True
+            self._progress(job["id"], 45, "正在执行 CMake 源码扫描")
+            preset = rev["preset"]
+            scan_preset = None if preset in (None, "", SOURCE_PRESET_NAME) else preset
+            scan, info = self.pipeline.scan_source(final_dir, preset=scan_preset, generated_at=None)
+            if not isinstance(scan, Mapping):
+                raise IngestionError("源码扫描未返回有效结果")
+            scan = dict(scan)
+            info = dict(info) if isinstance(info, Mapping) else {}
+            summary, fields = normalize_source_scan(scan, info)
+            try:
+                scan_text = json_dumps(scan)
+            except (TypeError, ValueError):
+                raise IngestionError("源码扫描结果无法序列化为 JSON") from None
+            atomic_write_bytes(scan_path, scan_text.encode("utf-8"))
+            now = utc_now()
+            with self.storage.transaction() as conn:
+                if conn.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone() is None:
+                    raise InternalError("项目不存在")
+                cur = conn.execute(
+                    "UPDATE source_revisions SET status='ready', build_type=?, generator=?, cmake_version=?, summary_json=?, error=NULL, "
+                    "sha256=CASE WHEN origin='source_path' THEN ? ELSE sha256 END, "
+                    "size_bytes=CASE WHEN origin='source_path' THEN ? ELSE size_bytes END, updated_at=? "
+                    "WHERE id=? AND status='running'",
+                    (fields["buildType"], fields["generator"], fields["cmakeVersion"], json_dumps(summary), snapshot_digest, snapshot_bytes, now, sid),
+                )
+                if cur.rowcount != 1:
+                    raise InternalError("源码版本状态已变化，无法完成扫描")
+                conn.execute(
+                    "UPDATE jobs SET status='succeeded', progress=100, message=?, error=NULL, result_id=?, updated_at=?, finished_at=? "
+                    "WHERE id=? AND status='running'",
+                    ("源码扫描完成", sid, now, now, job["id"]),
+                )
+                self._touch_project(conn, pid, now)
+                self._audit(
+                    conn, pid, "source_scanned",
+                    {"sourceRevisionId": sid, "targetsIncluded": summary["targetsIncluded"], "targetsTotal": summary["targetsTotal"]},
+                    "system", ts=now,
+                )
+            published = False  # committed; artifact now belongs to a ready revision
+        except BaseException:
+            if staging is not None:
+                remove_tree(staging)
+            if published:
+                remove_tree(final_dir)
+                try:
+                    scan_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise
+
+    def _run_evidence_build(self, job: Any, payload: Mapping[str, Any]) -> None:
+        pid = job["project_id"]
+        eid = payload.get("evidenceRevisionId")
+        generated_at = payload.get("generatedAt")
+        ev = self.storage.query_one("SELECT * FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid))
+        if ev is None:
+            raise InternalError("证据版本不存在")
+        project = self.storage.query_one("SELECT * FROM projects WHERE id=?", (pid,))
+        source = self.storage.query_one("SELECT * FROM source_revisions WHERE id=?", (ev["source_revision_id"],))
+        req = self.storage.query_one("SELECT * FROM requirement_snapshots WHERE id=?", (ev["requirement_snapshot_id"],))
+        if project is None or source is None or req is None:
+            raise InternalError("构建证据所需的项目、源码或需求快照不存在")
+        if source["status"] != "ready":
+            raise ConflictError("源码版本尚未就绪，无法构建证据")
+        snapshot_dir = self._abs(source["snapshot_rel"])
+        scan_path = self.data_dir / "projects" / pid / "source-revisions" / source["id"] / "scan.json"
+        if not snapshot_dir.is_dir() or not scan_path.is_file():
+            raise InternalError("源码快照或扫描结果缺失")
+        try:
+            scan = json.loads(scan_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise InternalError("源码扫描结果无法读取") from None
+        if not isinstance(scan, dict):
+            raise InternalError("源码扫描结果格式异常")
+        req_dir = self.data_dir / "projects" / pid / "requirement-snapshots" / req["id"] / "files"
+        requirement_files: dict[str, Path] = {}
+        for role in ROLES:
+            path = req_dir / f"{role}.csv"
+            if not path.is_file():
+                raise InternalError(f"需求快照文件缺失：{role}")
+            requirement_files[role] = path
+        final_dir = self.data_dir / "projects" / pid / "evidence-revisions" / eid
+        artifact_rel = f"projects/{pid}/evidence-revisions/{eid}"
+        staging = self._tmp_dir / f"evidence-{eid}-{secrets.token_hex(6)}"
+        published = False
+        try:
+            staging.mkdir(parents=True, exist_ok=False)
+            self._progress(job["id"], 35, "正在生成证据模型")
+            raw_summary = self.pipeline.build_evidence_bundle(
+                source_dir=snapshot_dir,
+                scan=scan,
+                requirement_files=requirement_files,
+                out_dir=staging,
+                project_name=project["name"],
+                baseline=req["baseline"],
+                id_pattern=project["id_pattern"],
+                generated_at=generated_at,
+            )
+            base, extended, overlay = self._validate_evidence_artifacts(staging)
+            summary = normalize_evidence_summary(raw_summary, base)
+            atomic_write_json(
+                staging / "build-info.json",
+                {
+                    "summary": summary,
+                    "generatedAt": generated_at,
+                    "baseline": req["baseline"],
+                    "hasHierarchyOverlay": overlay is not None,
+                    "ingestionWarnings": raw_summary.get("warnings", []) if isinstance(raw_summary, Mapping) else [],
+                },
+            )
+            final_dir.parent.mkdir(parents=True, exist_ok=True)
+            if final_dir.exists():
+                raise InternalError("证据制品目录已存在，无法发布")
+            os.replace(staging, final_dir)
+            staging = None  # type: ignore[assignment]
+            published = True
+            now = utc_now()
+            with self.storage.transaction() as conn:
+                if conn.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone() is None:
+                    raise InternalError("项目不存在")
+                cur = conn.execute(
+                    "UPDATE evidence_revisions SET status='ready', summary_json=?, artifact_rel=?, error=NULL, updated_at=? "
+                    "WHERE id=? AND status='building'",
+                    (json_dumps(summary), artifact_rel, now, eid),
+                )
+                if cur.rowcount != 1:
+                    raise InternalError("证据版本状态已变化，无法完成构建")
+                conn.execute(
+                    "UPDATE jobs SET status='succeeded', progress=100, message=?, error=NULL, result_id=?, updated_at=?, finished_at=? "
+                    "WHERE id=? AND status='running'",
+                    ("证据模型已就绪", eid, now, now, job["id"]),
+                )
+                self._touch_project(conn, pid, now)
+                self._audit(
+                    conn, pid, "evidence_ready",
+                    {
+                        "evidenceRevisionId": eid,
+                        "sourceRevisionId": source["id"],
+                        "requirementSnapshotId": req["id"],
+                        "requirements": summary["requirements"],
+                        "covered": summary["covered"],
+                        "gaps": summary["gaps"],
+                        "coveragePct": summary["coveragePct"],
+                    },
+                    "system", ts=now,
+                )
+            published = False  # committed; artifact now belongs to a ready revision
+        except BaseException:
+            if staging is not None:
+                remove_tree(staging)
+            if published and final_dir.exists():
+                remove_tree(final_dir)
+            raise
+
+    # -- job execution -----------------------------------------------------
+
+    def run_job(self, jid: str) -> None:
+        job = self.storage.query_one("SELECT * FROM jobs WHERE id=?", (jid,))
+        if job is None or job["status"] != "queued":
+            return
+        pid = job["project_id"]
+        kind = job["kind"]
+        with self._project_lock(pid):
+            job = self.storage.query_one("SELECT * FROM jobs WHERE id=?", (jid,))
+            if job is None or job["status"] != "queued":
+                return
+            payload = _json_loads(job["payload_json"], {})
+            if not isinstance(payload, dict):
+                payload = {}
+            now = utc_now()
+            running_message = "正在扫描源码" if kind == "source_scan" else "正在构建证据模型"
+            with self.storage.transaction() as conn:
+                cur = conn.execute(
+                    "UPDATE jobs SET status='running', progress=5, message=?, started_at=?, updated_at=? WHERE id=? AND status='queued'",
+                    (running_message, now, now, jid),
+                )
+                if cur.rowcount != 1:
+                    return
+                result_id = payload.get("sourceRevisionId") if kind == "source_scan" else payload.get("evidenceRevisionId")
+                if kind == "source_scan":
+                    conn.execute(
+                        "UPDATE source_revisions SET status='running', updated_at=? WHERE id=? AND project_id=? AND status='queued'",
+                        (now, result_id, pid),
+                    )
+                elif kind == "evidence_build":
+                    conn.execute(
+                        "UPDATE evidence_revisions SET status='building', updated_at=? WHERE id=? AND project_id=? AND status='queued'",
+                        (now, result_id, pid),
+                    )
+                else:
+                    raise InternalError("未知的作业类型")
+            try:
+                if kind == "source_scan":
+                    self._run_source_scan(job, payload)
+                elif kind == "evidence_build":
+                    self._run_evidence_build(job, payload)
+                else:  # pragma: no cover - guarded above
+                    raise InternalError("未知的作业类型")
+            except PlatformError as exc:
+                if not isinstance(exc, (IngestionError, ConflictError)):
+                    logger.warning("job %s failed: %s", jid, exc.message)
+                self._finalize_job_failure(jid, exc.message, "ingestion" if isinstance(exc, IngestionError) else "service")
+            except Exception:
+                logger.exception("unexpected failure in job %s", jid)
+                self._finalize_job_failure(jid, "内部错误：作业执行失败（服务端已记录日志）", "internal")
+
+    def _finalize_job_failure(self, jid: str, error_message: str, error_kind: str = "service") -> None:
+        message = (error_message or "作业执行失败").strip()
+        if len(message) > 1000:
+            message = message[:997] + "..."
+        fresh = self.storage.query_one("SELECT * FROM jobs WHERE id=?", (jid,))
+        if fresh is None or fresh["status"] in ("succeeded", "failed"):
+            return
+        pid = fresh["project_id"]
+        with self._project_lock(pid):
+            fresh = self.storage.query_one("SELECT * FROM jobs WHERE id=?", (jid,))
+            if fresh is None or fresh["status"] in ("succeeded", "failed"):
+                return
+            payload = _json_loads(fresh["payload_json"], {}) or {}
+            kind = fresh["kind"]
+            now = utc_now()
+            with self.storage.transaction() as conn:
+                conn.execute(
+                    "UPDATE jobs SET status='failed', message=?, error=?, result_id=COALESCE(result_id, ?), updated_at=?, finished_at=? "
+                    "WHERE id=? AND status NOT IN ('succeeded','failed')",
+                    ("作业失败", message, payload.get("sourceRevisionId") or payload.get("evidenceRevisionId"), now, now, jid),
+                )
+                if kind == "source_scan":
+                    sid = payload.get("sourceRevisionId")
+                    conn.execute(
+                        "UPDATE source_revisions SET status='failed', error=?, updated_at=? WHERE id=? AND project_id=? AND status IN ('queued','running')",
+                        (message, now, sid, pid),
+                    )
+                    action = "source_scan_failed"
+                    detail = {"sourceRevisionId": sid, "jobId": jid, "errorKind": error_kind, "error": message[:300]}
+                else:
+                    eid = payload.get("evidenceRevisionId")
+                    conn.execute(
+                        "UPDATE evidence_revisions SET status='failed', error=?, updated_at=? WHERE id=? AND project_id=? AND status IN ('queued','building')",
+                        (message, now, eid, pid),
+                    )
+                    action = "evidence_build_failed"
+                    detail = {"evidenceRevisionId": eid, "jobId": jid, "errorKind": error_kind, "error": message[:300]}
+                self._touch_project(conn, pid, now)
+                self._audit(conn, pid, action, detail, "system", ts=now)
+
+    def mark_job_crashed(self, jid: str) -> None:
+        row = self.storage.query_one("SELECT * FROM jobs WHERE id=?", (jid,))
+        if row is None or row["status"] in ("succeeded", "failed"):
+            return
+        self._finalize_job_failure(jid, "内部错误：作业执行失败（服务端已记录日志）", "internal")
+
+    # -- activation --------------------------------------------------------
+
+    def _verify_ready_evidence_files(self, ev: Any) -> Path:
+        rel = ev["artifact_rel"] or f"projects/{ev['project_id']}/evidence-revisions/{ev['id']}"
+        artifact_dir = self._abs(rel)
+        try:
+            base = self._read_json_object(artifact_dir / "trace-model.json", "trace-model.json", conflict=True)
+            self._validate_base_model(base)
+            extended = self._read_json_object(artifact_dir / "trace-model.extended.json", "trace-model.extended.json", conflict=True)
+            self._validate_base_model(extended)
+            if not isinstance(extended.get("hierarchy"), dict):
+                raise ConflictError("证据制品损坏，无法激活", details={"artifact": "trace-model.extended.json"})
+        except ConflictError:
+            raise
+        except PlatformError:
+            raise ConflictError("证据制品缺失或损坏，无法激活") from None
+        except Exception:
+            raise ConflictError("证据制品缺失或损坏，无法激活") from None
+        return artifact_dir
+
+    def activate_evidence(self, pid: str, eid: str, body: Any = None) -> dict[str, Any]:
+        data = body if body is not None else {}
+        data = require_object(data)
+        actor = clean_actor(data.get("actor"))
+        with self._project_lock(pid):
+            now = utc_now()
+            with self.storage.transaction() as conn:
+                project = conn.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
+                if project is None:
+                    raise NotFoundError("项目不存在")
+                ev = conn.execute("SELECT * FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid)).fetchone()
+                if ev is None:
+                    raise NotFoundError("证据版本不存在")
+                if ev["status"] != "ready":
+                    raise ConflictError(
+                        "仅状态为 ready 的证据版本可以激活", details={"status": ev["status"]}
+                    )
+                if project["active_evidence_id"] == eid:
+                    pass  # idempotent no-op: already active
+                else:
+                    self._verify_ready_evidence_files(ev)
+                    source = conn.execute("SELECT * FROM source_revisions WHERE id=?", (ev["source_revision_id"],)).fetchone()
+                    req = conn.execute("SELECT * FROM requirement_snapshots WHERE id=?", (ev["requirement_snapshot_id"],)).fetchone()
+                    if source is None or source["status"] != "ready" or req is None:
+                        raise ConflictError("证据版本引用的源码或需求快照已不可用，无法激活")
+                    previous = project["active_evidence_id"]
+                    conn.execute(
+                        "UPDATE requirement_snapshots SET status='superseded', updated_at=? WHERE project_id=? AND id<>? AND status<>'failed'",
+                        (now, pid, req["id"]),
+                    )
+                    conn.execute(
+                        "UPDATE requirement_snapshots SET status='active', updated_at=? WHERE id=? AND project_id=?",
+                        (now, req["id"], pid),
+                    )
+                    conn.execute(
+                        "UPDATE projects SET active_evidence_id=?, active_activated_at=?, active_actor=?, updated_at=? WHERE id=?",
+                        (eid, now, actor, now, pid),
+                    )
+                    self._audit(
+                        conn, pid, "evidence_activated",
+                        {
+                            "evidenceRevisionId": eid,
+                            "sourceRevisionId": ev["source_revision_id"],
+                            "requirementSnapshotId": ev["requirement_snapshot_id"],
+                            "previousEvidenceRevisionId": previous,
+                        },
+                        actor, ts=now,
+                    )
+        return {"project": self.project_detail(pid)}
+
+    # -- models / studio ---------------------------------------------------
+
+    def get_evidence_model(self, pid: str, eid: str, kind: str = "extended") -> tuple[bytes, str]:
+        mapping = {"base": ("trace-model.json", "base"), "extended": ("trace-model.extended.json", "extended"), "hierarchy": ("hierarchy-overlay.json", "hierarchy")}
+        if kind not in mapping:
+            raise ValidationError("kind 只支持 base、extended、hierarchy")
+        filename_in, label = mapping[kind]
+        self._ensure_project(pid)
+        ev = self.storage.query_one("SELECT * FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid))
+        if ev is None:
+            raise NotFoundError("证据版本不存在")
+        if ev["status"] != "ready":
+            raise ConflictError("证据版本尚未就绪，无法读取模型", details={"status": ev["status"]})
+        path = self._artifact_path(pid, eid, filename_in)
+        try:
+            data = path.read_bytes()
+        except OSError:
+            raise NotFoundError("模型文件不存在", details={"kind": kind}) from None
+        return data, f"traceweave-{eid}-{label}.json"
+
+    # -- baseline diff (read-only) -----------------------------------------
+
+    def diff_evidence(self, pid: str, from_id: str, to_id: str) -> dict[str, Any]:
+        """Deterministically compare two ready evidence revisions of one project.
+
+        Read-only: reads ``trace-model.extended.json`` from both immutable
+        revisions, calls :func:`derive_baseline_diff` and never changes the
+        active pointer, snapshots or audit log.  Unknown or cross-project
+        revisions are 404; non-ready revisions and missing/corrupt/invalid
+        models are 409 with a stable error code.
+        """
+
+        self._ensure_project(pid)
+        models: list[dict[str, Any]] = []
+        for side, eid in (("from", from_id), ("to", to_id)):
+            ev = self.storage.query_one(
+                "SELECT id, status FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid)
+            )
+            if ev is None:
+                raise NotFoundError("证据版本不存在", details={"evidenceRevisionId": eid, "side": side})
+            if ev["status"] != "ready":
+                raise ConflictError(
+                    "证据版本尚未就绪，无法比较差异",
+                    details={"evidenceRevisionId": eid, "side": side, "status": ev["status"]},
+                )
+            path = self._artifact_path(pid, eid, "trace-model.extended.json")
+            try:
+                model = self._read_json_object(path, "trace-model.extended.json", conflict=True)
+            except ConflictError:
+                raise ConflictError(
+                    "证据制品缺失或损坏，无法比较差异",
+                    details={"evidenceRevisionId": eid, "side": side, "artifact": "trace-model.extended.json"},
+                ) from None
+            models.append(model)
+        try:
+            return derive_baseline_diff(models[0], models[1])
+        except DiffError as exc:
+            raise ConflictError(
+                "证据模型无法比较差异",
+                details={"reason": exc.code, "path": exc.path},
+            ) from None
+
+    def studio_model(self, pid: str, filename: str) -> bytes:
+        kind_map = {
+            "trace-model.json": "base",
+            "trace-model.extended.json": "extended",
+            "hierarchy-model.json": "hierarchy",
+            "hierarchy-demo.json": "hierarchy",
+        }
+        if filename not in kind_map:
+            raise NotFoundError("模型文件不存在")
+        project = self._ensure_project(pid)
+        active = project["active_evidence_id"]
+        if not active:
+            raise NotFoundError(
+                "该项目尚未激活证据版本；请先在项目中心导入源码与需求并激活证据",
+                code="NO_ACTIVE_EVIDENCE",
+                details={"projectId": pid},
+            )
+        ev = self.storage.query_one("SELECT id FROM evidence_revisions WHERE id=? AND project_id=?", (active, pid))
+        if ev is None:
+            raise NotFoundError("该项目尚未激活证据版本", code="NO_ACTIVE_EVIDENCE", details={"projectId": pid})
+        try:
+            data, _name = self.get_evidence_model(pid, active, kind_map[filename])
+        except ConflictError:
+            raise NotFoundError("该项目尚无已就绪的激活证据版本", code="NO_ACTIVE_EVIDENCE") from None
+        except NotFoundError:
+            raise
+        return data

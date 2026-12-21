@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "projects": {
+    "admArchive": {
+      "id": "prj_115e8ce999518e35",
+      "name": "ADM Real Input Acceptance",
+      "activeEvidenceRevisionId": "ev_5219123f6805d151",
+      "modelSha256": {
+        "trace-model.json": "5ece67027e2a80caee440daa0ec95f65952e766af739b838eb8b2b34c6ba8bc4",
+        "trace-model.extended.json": "9ecd00fa31819d7621057574e9cfd0067b6fc4703cc84d31e7c86e83ef83af25",
+        "hierarchy-model.json": "2801a97b4eba3b631072935570fc22616ae8b19f9d0be1941d93b9511363e948"
+      },
+      "auditCount": 10,
+      "sourceRevisions": 1,
+      "requirementSnapshots": 2,
+      "evidenceRevisions": 2
+    },
+    "admSourcePath": {
+      "id": "prj_8f2f2a814cd1e637",
+      "name": "ADM Source Path Acceptance",
+      "activeEvidenceRevisionId": "ev_bdf20a18b6eecd8c",
+      "modelSha256": {
+        "trace-model.json": "3e7fb71f270b5a46e019e2c4d182823160fb4172d79275aad5493de77581c16e",
+        "trace-model.extended.json": "afa65add01bdffdc4839a9ad4856710aacc4f740f51cb03bc05e97242c3e4f01",
+        "hierarchy-model.json": "8b994d452f701d280cee4be50d2dcbf8c0176f4d0bd985547b0dee6be6a524cc"
+      },
+      "auditCount": 7,
+      "sourceRevisions": 1,
+      "requirementSnapshots": 1,
+      "evidenceRevisions": 1
+    },
+    "acme": {
+      "id": "prj_abae1fe058dbc1f9",
+      "name": "ACME Flight Controller Acceptance",
+      "activeEvidenceRevisionId": "ev_2a0d4031e50b565c",
+      "modelSha256": {
+        "trace-model.json": "9f0c8f198f903f2a1d0a6113d9f3616184eec24b97290895c64214dbd0746194",
+        "trace-model.extended.json": "b410e46f7b500fe5ad93ee3476cdc50ed8738b8fdcc868cd5e1cd4bc796d4824",
+        "hierarchy-model.json": "eea0e68bb4d1fd52c633d653b7d83e39d10384e6c7098e27ef85dda069b26d88"
+      },
+      "auditCount": 7,
+      "sourceRevisions": 1,
+      "requirementSnapshots": 1,
+      "evidenceRevisions": 1
+    }
+  },
+  "diffAfterRestart": {
+    "requirementsAdded": 0,
+    "requirementsRemoved": 0,
+    "requirementsChanged": 1,
+    "linksAdded": 0,
+    "linksRemoved": 0,
+    "linksChanged": 0,
+    "codeLocationsAdded": 0,
+    "codeLocationsRemoved": 0,
+    "codeLocationsChanged": 0,
+    "totalChanges": 1,
+    "suspectCandidateCount": 3
+  }
+}

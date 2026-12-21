@@ -1,0 +1,688 @@
+{
+  "startedAt": "2026-12-21T17:07:25.298Z",
+  "finishedAt": "2026-12-21T17:07:40.914Z",
+  "baseUrl": "http://127.0.0.1:50774/",
+  "viewport": {
+    "desktop": "1280x900",
+    "mobile": "390x844"
+  },
+  "summary": {
+    "total": 117,
+    "passed": 117,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "checks": [
+    {
+      "name": "空状态标题为「把真实项目接入 TraceWeave」",
+      "ok": true,
+      "detail": "把真实项目接入 TraceWeave"
+    },
+    {
+      "name": "空状态说明 3 个步骤",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "空环境不预置任何项目",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "空状态时不渲染项目工作区",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "1280 空状态无横向溢出",
+      "ok": true,
+      "detail": "{\"sw\":1280,\"iw\":1280,\"bw\":1280}"
+    },
+    {
+      "name": "390 空状态无横向溢出",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390,\"bw\":390}"
+    },
+    {
+      "name": "新建项目对话框打开且标题正确",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "空名称客户端校验提示",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "高级选项说明编号正则用途",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "非法 idPattern 正则给出明确错误",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "创建成功后自动选中新项目",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "项目描述与更新时间可见",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "侧栏出现唯一选中项目",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "API 列表含新项目且无 activeSummary",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "localStorage 记住选中项目 id",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "初始三步均为待办状态",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "未激活时顶部不出现旗舰入口",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "创建成功 toast 提示",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "重名 409 错误显示在对话框内",
+      "ok": true,
+      "detail": "已存在名为「ADM 飞控核心」的项目，请换一个名称。"
+    },
+    {
+      "name": "刷新后仍选中上次项目并加载详情",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "源码输入提供上传与服务器路径两个选项",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "选择归档后显示文件名与大小",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "提交后按钮禁用防止重复提交",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "归档上传任务展示后台进度（queued → running → ready）",
+      "ok": true,
+      "detail": "[{\"key\":\"已进入队列，等待后台处理|0%\",\"msg\":\"已进入队列，等待后台处理\",\"pct\":\"0%\",\"aria\":\"0\"},{\"key\":\"正在执行 CMake configure…|35%\",\"msg\":\"正在执行 CMake configure…\",\"pct\":\"35%\",\"aria\":\"35\"},{\"key\":\"正在扫描源码并生成编译数据库…|70%\",\"msg\":\"正在扫描源码并生成编译数据库…\",\"pct\":\"70%\",\"aria\":\"70\"}]"
+    },
+    {
+      "name": "上传归档任务完成后出现就绪记录",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mock 收到真实 base64 归档（名称/大小/哈希）",
+      "ok": true,
+      "detail": "{\"filename\":\"sensor-core.zip\",\"sizeBytes\":39,\"status\":\"ready\"}"
+    },
+    {
+      "name": "归档任务完成后提交按钮恢复",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "失败任务显示服务端错误信息与重试按钮",
+      "ok": true,
+      "detail": "源码提交失败\nCMake configure 失败：服务器路径 /srv/traceweave/sources/missing-core 不存在，或该目录缺少可用的 CMakePresets.json。\n重试\n关闭"
+    },
+    {
+      "name": "失败源码记录显示失败状态与排查建议",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "错误横幅可关闭",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "切换到服务器本地路径面板",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "服务器路径任务展示后台进度",
+      "ok": true,
+      "detail": "[{\"key\":\"已进入队列，等待后台处理|0%\",\"msg\":\"已进入队列，等待后台处理\",\"pct\":\"0%\",\"aria\":\"0\"},{\"key\":\"正在执行 CMake configure…|35%\",\"msg\":\"正在执行 CMake configure…\",\"pct\":\"35%\",\"aria\":\"35\"},{\"key\":\"正在扫描源码并生成编译数据库…|70%\",\"msg\":\"正在扫描源码并生成编译数据库…\",\"pct\":\"70%\",\"aria\":\"70\"}]"
+    },
+    {
+      "name": "最新源码记录显示 preset/生成器/CMake 版本",
+      "ok": true,
+      "detail": "ADM 飞控核心源码 adm-core · 0 B · 2026-12-22 01:07 已就绪 纳入目标 6/ 7 总数 翻译单元 42 头文件 58 生成文件 3 排除 1 唯一源文件 37 preset adm-core 构建类型 Release 生成器 Ninja CMake 版本 3.29.6 归档 SHA-256 fd9bc845a417…"
+    },
+    {
+      "name": "源码摘要：纳入目标 6/7、翻译单元 42、头文件 58、排除 1、唯一源文件 37",
+      "ok": true,
+      "detail": "{\"纳入目标\":\"6/ 7 总数\",\"翻译单元\":\"42\",\"头文件\":\"58\",\"生成文件\":\"3\",\"排除\":\"1\",\"唯一源文件\":\"37\"}"
+    },
+    {
+      "name": "源码摘要其余统计正确",
+      "ok": true,
+      "detail": "{\"纳入目标\":\"6/ 7 总数\",\"翻译单元\":\"42\",\"头文件\":\"58\",\"生成文件\":\"3\",\"排除\":\"1\",\"唯一源文件\":\"37\"}"
+    },
+    {
+      "name": "服务器路径版本由 API 生成（preset 传给后端）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "步骤 2 明示只保存校验、不写回 DOORS、不自动成为证据",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "四类文件均标注必需与格式提示",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "缺少需求文件时给出明确提示",
+      "ok": true,
+      "detail": "需求快照操作失败\n请选择全部四份需求文件，还缺少：顶层需求 TOP、高级需求 HLR、低级需求 LLR、追溯链接 LINKS。\n关闭"
+    },
+    {
+      "name": "客户端校验失败不产生快照",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "选择四个文件后显示名称与大小",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "表头列数不足的 422 指出文件/行/列",
+      "ok": true,
+      "detail": "需求快照操作失败\n需求快照校验失败：top-requirements.csv 第 1 行 表头只有 4 列，至少需要 5 列（以逗号分隔）。\ntop-requirements.csv TOP 第 1 行 列「表头」：表头只有 4 列，至少需要 5 列（以逗号分隔）。\n重试\n关闭"
+    },
+    {
+      "name": "422 校验失败不保存半成品快照",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "422 错误横幅带重试按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "坏行 422 指出第 2 行与「需求编号」列",
+      "ok": true,
+      "detail": "需求快照操作失败\n需求快照校验失败：top-requirements.csv 第 2 行 需求编号为空或不符合编号规则。\ntop-requirements.csv TOP 第 2 行 列「需求编号」：需求编号为空或不符合编号规则。\n重试\n关闭"
+    },
+    {
+      "name": "校验通过后保存为已暂存需求快照",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "成功后错误横幅清除",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "快照显示 label / baseline / 计数 TOP 2 · HLR 3 · LLR 4 · 链接 2",
+      "ok": true,
+      "detail": "{\"顶层 TOP\":\"2\",\"高级 HLR\":\"3\",\"低级 LLR\":\"4\",\"追溯链接\":\"2\"}"
+    },
+    {
+      "name": "快照列出 4 个文件及短哈希（title 为完整哈希）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "staged 快照提供次要「激活快照」按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "API 保存的需求快照 staged 且 counts 完整",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "表单成功提交后重置（label 恢复默认）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "源码下拉只列出就绪版本（默认最新 adm-core）",
+      "ok": true,
+      "detail": "[\"ADM 飞控核心源码 · preset adm-core · 2026-12-22 01:07\",\"传感器核心源码 · preset sensor-core · 2026-12-22 01:07\"]"
+    },
+    {
+      "name": "需求快照下拉列出可用快照及计数",
+      "ok": true,
+      "detail": "[\"飞控基线 2026.12（DOORS 基线 v2.4） · TOP 2 / HLR 3 / LLR 4 / 链接 2\"]"
+    },
+    {
+      "name": "就绪后「生成追溯模型」按钮可用",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "提交构建后按钮禁用",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "证据构建任务展示后台进度",
+      "ok": true,
+      "detail": "[{\"key\":\"已进入队列，等待后台处理|0%\",\"msg\":\"已进入队列，等待后台处理\",\"pct\":\"0%\",\"aria\":\"0\"},{\"key\":\"正在解析需求快照与源码索引…|40%\",\"msg\":\"正在解析需求快照与源码索引…\",\"pct\":\"40%\",\"aria\":\"40\"},{\"key\":\"正在关联标注与追溯链接…|75%\",\"msg\":\"正在关联标注与追溯链接…\",\"pct\":\"75%\",\"aria\":\"75\"}]"
+    },
+    {
+      "name": "API 证据版本 ready 且 summary 字段齐全",
+      "ok": true,
+      "detail": "{\"requirements\":9,\"covered\":8,\"gaps\":1,\"coveragePct\":88.9,\"validLocations\":10,\"orphanReferences\":1,\"totalAnnotations\":18,\"issues\":0,\"levels\":{\"top\":2,\"high\":3,\"low\":4,\"links\":2,\"traceGaps\":1,\"issues\":0}}"
+    },
+    {
+      "name": "证据卡片显示覆盖率与核心统计",
+      "ok": true,
+      "detail": "证据模型 ev_315df1861e 2026-12-22 01:07 · 源码：传感器核心源码 · 快照：飞控基线 2026.12 就绪 需求覆盖率 88.9%已覆盖 8 / 9 条需求 缺口 1 条 标注总数 18 问题 0 项 需求总数 requirements 9 已覆盖 covered 8 缺口 gaps 1 有效位置 validLocations 10 孤立引用 orphanReferences 1 标注总数 totalAnnotations 18 问题 issues 0 顶层 TOP 2 条需求 高级 HLR 3 条需求 低级 LLR 4 条需求 追溯链接 LINKS 2 条需求"
+    },
+    {
+      "name": "证据统计数值正确（requirements 9 / covered 8 / gaps 1 / validLocations 10 / orphanReferences 1 / totalAnnotations 18 / issues 0）",
+      "ok": true,
+      "detail": "{\"需求总数 requirements\":\"9\",\"已覆盖 covered\":\"8\",\"缺口 gaps\":\"1\",\"有效位置 validLocations\":\"10\",\"孤立引用 orphanReferences\":\"1\",\"标注总数 totalAnnotations\":\"18\",\"问题 issues\":\"0\"}"
+    },
+    {
+      "name": "分层统计显示 top 2 / high 3 / low 4 / links 2 / traceGaps 1",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "分层 chip 文案包含各层数量",
+      "ok": true,
+      "detail": "顶层 TOP 2 条需求 高级 HLR 3 条需求 低级 LLR 4 条需求 追溯链接 LINKS 2 条需求 追溯缺口 1 处 层级问题 0 处"
+    },
+    {
+      "name": "就绪版本提供模型下载链接",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "模型下载接口返回 JSON",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "激活前顶部仍为未生效且无 CTA",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "激活接口 503 显示中文错误横幅与重试按钮",
+      "ok": true,
+      "detail": "证据模型操作失败\n平台服务暂时不可用，请稍后重试。\n重试\n关闭"
+    },
+    {
+      "name": "激活失败后服务端 active 仍为空、页面无 CTA",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "激活失败后按钮恢复可用以便重试",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "重试后激活成功且错误横幅清除",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "主 CTA 文案为「打开旗舰追溯平台 →」",
+      "ok": true,
+      "detail": "打开旗舰追溯平台\n→"
+    },
+    {
+      "name": "主 CTA href = active.studioUrl（/studio/{pid}/index.html）",
+      "ok": true,
+      "detail": "/studio/prj_37b82a375f/index.html"
+    },
+    {
+      "name": "主 CTA 新标签打开并带 rel=noopener",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "顶部当前生效摘要显示证据版本/时间/操作人",
+      "ok": true,
+      "detail": "当前生效的证据版本 已生效 证据模型 ev_315df1861e · 源码 src_9a9b4d7bd2 · 需求快照 req_9999b05a75 激活时间 2026-12-22 01:07:38 操作人 local-user 打开旗舰追溯平台 →"
+    },
+    {
+      "name": "证据卡片标记当前生效并移除激活按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "步骤状态与侧栏徽标更新为已生效",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "激活成功 toast 提示",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "API active 指针、isActive、快照 active 状态一致",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "API 项目列表 activeSummary 已更新",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "点击 CTA 在新标签打开旗舰界面地址",
+      "ok": true,
+      "detail": "http://127.0.0.1:50774/studio/prj_37b82a375f/index.html · ADM 飞控核心 · 旗舰追溯平台"
+    },
+    {
+      "name": "刷新后保留选中项目与生效版本详情",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "仅一个就绪版本时提示需要两个版本且不显示比较按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mock：第二需求快照已保存（staged）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mock：第二证据构建已提交",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mock：第二证据构建就绪（ready）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "两个就绪版本后出现差异工作台与两个版本选择器",
+      "ok": true,
+      "detail": "ev_315df1861e -> ev_c78f29bbdb"
+    },
+    {
+      "name": "差异工作台标明只读与机器候选边界",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "差异结果展示修改需求/总变化 1/疑似候选 2 摘要",
+      "ok": true,
+      "detail": "版本差异 · 基线对比 只读对比两个已就绪的证据版本，不改变当前生效版本。机器候选未确认，仅作复核提示，不是 invalid，不写回来源。 只读 旧版本（from） ev_c78f29bbdb · 2026-12-22 01:07 ev_315df1861e · 2026-12-22 01:07 · 当前生效 → 新版本（to） ev_c78f29bbdb · 2026-12-22 01:07 ev_315df1861e · 2026-12-22 01:07 · 当前生效 比较版本差异 旧 ev_315df1861e → 新 ev_c78f29bbdb · schema traceweave.baseline-diff/v1 新增需求 0 删除需求 0 修改需求 1 新增链接 0 删除链接 0 修改链接 0 代"
+    },
+    {
+      "name": "差异结果明示候选不计入总变化且不是 invalid",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "修改需求展示 ID、字段与旧/新完整值",
+      "ok": true,
+      "detail": "MOCK-LLR-001 模拟需求：输出通道使能 正文 text 正文 text 旧值 old 旧基线正文：飞控基线 2026.12 新值 new 新基线正文：飞控基线 2026.12 B（修订）"
+    },
+    {
+      "name": "两条疑似候选都标记未确认机器候选",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "候选展示层次链接与代码位置两类关系及触发字段",
+      "ok": true,
+      "detail": "疑似受影响关系 · 机器候选（2 条，未确认） 机器候选未确认（unconfirmed）：仅基于两版显式关系与实质字段变更的只读复核提示，不是 invalid、不是缺陷或完整影响结论，不写回来源，不改变当前生效版本；是否受影响需人工复核。 未确认 · 机器候选 MOCK-HLR-001 --refines--> MOCK-LLR-001 hierarchy-link-endpoint-substantive-change 状态 unconfirmed · 规则 hierarchy-link-endpoint-substantive-change · 候选序号 suspect-0001 downstream · MOCK-LLR-00"
+    },
+    {
+      "name": "候选区没有写回/批准/拒绝动作按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "同版本对比显示零差异（总变化 0 / 无疑似候选）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "查看差异不改 active 指针、生效版本与快照状态",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "新项目从空状态开始，不串用旧项目数据",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "切换到新项目后 localStorage 更新",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "切回第一个项目恢复其生效状态与入口",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "切换后 localStorage 与 hash 同步",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "再次刷新仍为切回后的项目",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "1280 就绪页无横向溢出",
+      "ok": true,
+      "detail": "{\"sw\":1280,\"iw\":1280,\"bw\":1280}"
+    },
+    {
+      "name": "所有可见表单控件都有标签关联",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "所有可见按钮有可读名称",
+      "ok": true,
+      "detail": "unnamed=0"
+    },
+    {
+      "name": "390 就绪页无横向溢出",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390,\"bw\":390}"
+    },
+    {
+      "name": "390 无元素超出视口右边界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390 所有可见按钮高度 ≥ 32px",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390 主 CTA 高度 ≥ 40px 且可点",
+      "ok": true,
+      "detail": "cta height=44"
+    },
+    {
+      "name": "390 窄屏堆叠为单栏（侧栏与主区各占视口宽）",
+      "ok": true,
+      "detail": "{\"layout\":\"block\",\"cols\":\"248px minmax(0px, 1fr)\",\"sidebarW\":390,\"mainW\":390}"
+    },
+    {
+      "name": "390 滚动到步骤 1 仍无横向溢出",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390,\"bw\":390}"
+    },
+    {
+      "name": "390 滚动到步骤 2 仍无横向溢出",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390,\"bw\":390}"
+    },
+    {
+      "name": "390 滚动到步骤 3 仍无横向溢出",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390,\"bw\":390}"
+    },
+    {
+      "name": "prefers-reduced-motion 下动画/过渡近乎关闭",
+      "ok": true,
+      "detail": "1e-06s"
+    },
+    {
+      "name": "1280 桌面为两栏（左项目列表约 284px + 右工作区）",
+      "ok": true,
+      "detail": "{\"display\":\"grid\",\"sidebarW\":284,\"mainW\":996}"
+    },
+    {
+      "name": "标签页支持方向键切换",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "方向键切回上传标签",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "浏览器 console 无非预期错误（0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器无未捕获 pageerror（0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无任何外部网络请求（0）",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console": {
+    "unexpectedErrors": [],
+    "expectedHttpFailureLogs": [
+      "Failed to load resource: the server responded with a status of 409 (Conflict)",
+      "Failed to load resource: the server responded with a status of 422 (Unprocessable Content)",
+      "Failed to load resource: the server responded with a status of 422 (Unprocessable Content)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  },
+  "pageErrors": [],
+  "externalRequests": [],
+  "requestCount": 77,
+  "observedErrors": {
+    "duplicate": "已存在名为「ADM 飞控核心」的项目，请换一个名称。",
+    "sourceJob": "源码提交失败\nCMake configure 失败：服务器路径 /srv/traceweave/sources/missing-core 不存在，或该目录缺少可用的 CMakePresets.json。\n重试\n关闭",
+    "reqMissing": "需求快照操作失败\n请选择全部四份需求文件，还缺少：顶层需求 TOP、高级需求 HLR、低级需求 LLR、追溯链接 LINKS。\n关闭",
+    "reqHeader": "需求快照操作失败\n需求快照校验失败：top-requirements.csv 第 1 行 表头只有 4 列，至少需要 5 列（以逗号分隔）。\ntop-requirements.csv TOP 第 1 行 列「表头」：表头只有 4 列，至少需要 5 列（以逗号分隔）。\n重试\n关闭",
+    "reqRow": "需求快照操作失败\n需求快照校验失败：top-requirements.csv 第 2 行 需求编号为空或不符合编号规则。\ntop-requirements.csv TOP 第 2 行 列「需求编号」：需求编号为空或不符合编号规则。\n重试\n关闭",
+    "activate503": "证据模型操作失败\n平台服务暂时不可用，请稍后重试。\n重试\n关闭"
+  },
+  "jobProgress": {
+    "sourceUpload": [
+      {
+        "key": "已进入队列，等待后台处理|0%",
+        "msg": "已进入队列，等待后台处理",
+        "pct": "0%",
+        "aria": "0"
+      },
+      {
+        "key": "正在执行 CMake configure…|35%",
+        "msg": "正在执行 CMake configure…",
+        "pct": "35%",
+        "aria": "35"
+      },
+      {
+        "key": "正在扫描源码并生成编译数据库…|70%",
+        "msg": "正在扫描源码并生成编译数据库…",
+        "pct": "70%",
+        "aria": "70"
+      }
+    ],
+    "sourcePath": [
+      {
+        "key": "已进入队列，等待后台处理|0%",
+        "msg": "已进入队列，等待后台处理",
+        "pct": "0%",
+        "aria": "0"
+      },
+      {
+        "key": "正在执行 CMake configure…|35%",
+        "msg": "正在执行 CMake configure…",
+        "pct": "35%",
+        "aria": "35"
+      },
+      {
+        "key": "正在扫描源码并生成编译数据库…|70%",
+        "msg": "正在扫描源码并生成编译数据库…",
+        "pct": "70%",
+        "aria": "70"
+      }
+    ],
+    "evidenceBuild": [
+      {
+        "key": "已进入队列，等待后台处理|0%",
+        "msg": "已进入队列，等待后台处理",
+        "pct": "0%",
+        "aria": "0"
+      },
+      {
+        "key": "正在解析需求快照与源码索引…|40%",
+        "msg": "正在解析需求快照与源码索引…",
+        "pct": "40%",
+        "aria": "40"
+      },
+      {
+        "key": "正在关联标注与追溯链接…|75%",
+        "msg": "正在关联标注与追溯链接…",
+        "pct": "75%",
+        "aria": "75"
+      }
+    ]
+  },
+  "screenshots": [
+    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/integration/platform/docs/preview-console-empty.png",
+    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/integration/platform/docs/preview-console-project-ready.png"
+  ]
+}

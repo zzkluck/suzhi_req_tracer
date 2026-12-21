@@ -1,6 +1,6 @@
 # SSY TraceWeave 溯织 · Quiet Precision 旗舰离线工作台（rc2 · 聚焦追溯）
 
-面向 DO-178C Level C 风格航空航电需求—代码追溯的离线界面。浅色、克制、高对比的 **Quiet Precision** 设计：以任务、证据与当前焦点为中心。**合成演示数据，非真实航电软件，不构成适航或认证证据。**
+面向 DO-178C Level C 风格航空航电需求—代码追溯的离线界面。浅色、克制、高对比的 **Quiet Precision** 设计：以任务、证据与当前焦点为中心。**内嵌 demo 为合成演示数据，非真实航电软件，不构成适航或认证证据；真实导入模式按 `model.demo` 动态显示当前项目快照。**
 
 > **rc2 发布阻断项已处理**：第五项主导航由旧「需求全景」改为 **「聚焦追溯」**（`ViewId` 与内部 deep-link 路径仍为 `lineage`，兼容旧链接/后退）。旧的四列全量节点/连线图已从渲染、文案、CSS 入口与最终截图中移除，只在 `data-focus` 检索结果页与选中项的局部证据链上建 DOM；真实 6,000 需求夹具实测通过。
 >
@@ -29,11 +29,19 @@ node scripts/capture.mjs        # 15 张；写 qa-artifacts/capture-summary.json
 - 脚本优先读取环境变量 `CHROME_BIN`；未设置时回退到当前用户主目录下的 Playwright 缓存 `~/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell`。`studio/scripts/qa.mjs` 的可选 pypdf 文本抽取可用 `PYTHON_BIN` 指定 Python。
 - QA 6k 场景通过 Playwright `route` 注入 `scale_lab/build/trace-model.extended.json` 与 `trace-model.json`；**6k 大夹具不打包进 dist**，生产 demo dist 仍很小（24 条 demo + 13 个代码块）。
 
+### 真实导入模式（`model.demo === false`）与 demo 条件化（integration，2026-12-22）
+
+- **不再对真实模型写死 SSY demo 默认**：`src/data/model.ts` 的 `defaultStudioTarget(model)` 在模型确实含 `SSY-LLR-003` 时保留旧 demo 默认（`SSY-LLR-003` + `loc-0005` 若存在）；否则按需求数组顺序选首个有 linked 代码锚点的需求（无锚点选首条需求），并取首个 linked 锚点；空模型返回 `null`，App 渲染明确空态「当前项目快照没有可展示的需求」而不是报错 ID。显式 hash/路由目标若存在于当前模型则优先保留。
+- **不再依赖 `SSY-LLR-` 前缀**：Studio 需求 ID 显示由 `splitRequirementId` 拆 prefix/ordinal；CodeViewer 注释 token 按当前模型的需求与 codeLocations ID 构建匹配（不再固定 `SSY-LLR-\d{3}`）；孤立引用/`getOrphanLocations` 按模型判断；Lineage 示例自动取当前模型的 HLR/LLR/真实 symbol；CommandPalette 的缺口/孤立计数、导出行数、空态示例均从模型计算；session 处置键正则放宽为通用安全 ID。
+- **文案按 `model.demo` 条件化**：`demo:true` 保留旧「合成演示」徽标/页脚/`DO-178C Level C 风格 · 合成演示` 与旧导出文件名/说明（demo QA **276/276** 全保留）；`demo:false` 时 Header 显示 `.snapshot-pill`（真实 `project.name · 基线 baseline`）、Overview 显示「当前项目快照 / 基线 / 本地导入 · 非认证证据」、页脚/覆盖与缺口/Studio 证据信任条/证据报告（含打印）/聚焦追溯页脚改为“数据来自当前项目快照，本地导入 · 非认证证据”，不出现合成演示/DO-178C 风格 UI 标签；导出 CSV/报告仍保留「覆盖率 ≠ 验证通过、非认证证据」边界声明。Header 在真实模式使用紧凑布局避免长项目名/基线挤压导航。
+- **基线来源**：真实 `project.baseline` 来自用户提交需求快照的 `baseline`；省略时真实 ingestion 默认 `Imported snapshot`（不是 `ADM-SYNTHETIC-*`）。验收确认 ADM 提交 `FLIGHT-ACCEPTANCE-A`、sourcePath 项目省略→`Imported snapshot`、ACME `ACME-B1`。
+- **验收**：`npm run build` 后 `CHROME_BIN=… node scripts/qa.mjs`（4319 服务 `studio/dist`）→ demo **276/276**，failed=0，consoleErrors=0，legacy=121/121。真实后端+真 ingestion 的 `platform/tests/e2e/browser_acceptance.mjs` → **67/67 PASS**：真实 ADM 总览无合成标签、基线 `FLIGHT-ACCEPTANCE-A`；ACME 非 SSY 项目点旗舰「追溯工作台」不传路由即默认 `ACME-SRS-001`，显示 `Increment`、`src/engine.c`、`acme_next @satisfies ACME-SRS-001`，五视图正常，无「未找到需求标识 SSY-LLR-003」；截图 `platform/docs/preview-e2e-flagship.png`、`preview-e2e-flagship-acme.png`、`preview-e2e-flagship-acme-studio.png`，细节 `platform/docs/E2E-ACCEPTANCE.md`。独立「导入项目」离线 onboarding 示例页（`ProjectImport`/`onboardingDemo`）仍是内置合成示例并保持明确标注，不读取当前模型。
+
 ### 最终构建指纹（rc2）
 
 | 产物 | 大小 | SHA-256 |
 |---|---:|---|
-| `studio/dist/index.html` | 1,071,054 B | `bea3892d5ad3aa6b9e337a0427d4c5622c8477796026d6f7a110411e6ed07172` |
+| `studio/dist/index.html`（integration 动态真实模式重建后；原 rc2 demo 指纹 1,071,054 B `bea3892d…d07172`） | 1,077,141 B | `e67e31acfd1a7229183af081d8efc27f8ea55b4b55d3719e1be6ef81f5a0f006` |
 | `studio/dist/trace-model.json`（= `src/data/trace-model.json` = `public/trace-model.json`） | 116,462 B | `524f4012dea44ddfb15f29303382b0e8031c830174eea862dd10cd57fb716e39` |
 | `studio/dist/trace-model.extended.json`（= `src/data/hierarchy-model.json` = `public/trace-model.extended.json`） | 177,845 B | `e1b7970832949830c8f87dab408fb7d2a5510690a3ba8ce9293ac7df8cd736f7` |
 
@@ -175,4 +183,4 @@ docs/screenshots/premium-*.png # 15张最终截图（旧 premium-lineage-* 已�
 scale_lab/**                   # 只读 6k 压测夹具/基准（不打包、不属于 studio 交付修改）
 ```
 
-**一句话**：rc2 旗舰把旧全图改成「聚焦追溯」——首屏搜索+分页结果，选中后只展示真实局部上下游/代码链；真实 6k 夹具下 boot **477ms**、搜索 **15ms**、高扇出 HLR-0007 详情 **22ms / DOM 603 / 下游 343 分页20行**；最终 QA **276/276**，dist SHA-256 `bea3892d…07172`（1,071,054 B），模型哈希 `524f4012…716e39` / `e1b79708…36f7` 不变。
+**一句话**：rc2 旗舰把旧全图改成「聚焦追溯」——首屏搜索+分页结果，选中后只展示真实局部上下游/代码链；真实 6k 夹具下 boot **477ms**、搜索 **15ms**、高扇出 HLR-0007 详情 **22ms / DOM 603 / 下游 343 分页20行**；最终 QA **276/276**，模型哈希 `524f4012…716e39` / `e1b79708…36f7` 不变。integration 加入 `model.demo` 条件化/动态默认后重新构建：dist SHA-256 `e67e31ac…a0f006`（1,077,141 B），demo QA 仍 **276/276**。

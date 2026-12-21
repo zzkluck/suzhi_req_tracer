@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { TraceModel, ViewId } from '../types';
-import { getLinkedLocations, ordinalFromId } from '../data/model';
+import { getLinkedLocations, isDemoModel, ordinalFromId } from '../data/model';
 import { Icon } from '../components/Icons';
 
 type TriageFilter = 'all' | 'gap' | 'orphan';
@@ -75,6 +75,9 @@ export function Coverage({
   };
   const visible = anomalies.filter((item) => filter === 'all' || item.kind === filter);
   const { stats } = model;
+  const isDemo = isDemoModel(model);
+  const gapDefinitionIds = model.gaps.slice(0, 2).map((gap) => gap.requirementId).join(' · ') || '—';
+  const orphanDefinitionId = model.orphans[0]?.requirementId ?? '—';
 
   return (
     <main className="view coverage-view page-view" data-view="coverage">
@@ -208,7 +211,7 @@ export function Coverage({
                 <div>
                   <div className="definition-title">缺口 <span>{counts.gap} 条</span></div>
                   <p>需求已定义且状态为 Approved，但源码中没有指向它的有效 <code>@satisfies</code> 标注。</p>
-                  <div className="definition-ids">SSY-LLR-008 · SSY-LLR-009</div>
+                  <div className="definition-ids">{gapDefinitionIds}</div>
                 </div>
               </div>
               <div className="definition-divider" />
@@ -217,7 +220,7 @@ export function Coverage({
                 <div>
                   <div className="definition-title">孤立引用 <span>{counts.orphan} 条</span></div>
                   <p>源码标注引用的编号在快照中不存在，无法归属到任何一条 LLR，也不计入有效覆盖。</p>
-                  <div className="definition-ids definition-ids-danger">SSY-LLR-099 → 未定义</div>
+                  <div className="definition-ids definition-ids-danger">{orphanDefinitionId} → 未定义</div>
                 </div>
               </div>
             </section>
@@ -257,13 +260,17 @@ export function Coverage({
               <Icon name="info" size={15} />
               <p>
                 <strong>覆盖率与异常清单均基于当前离线快照。</strong>
-                结果为合成演示，不构成软件缺陷结论、验证通过或适航批准。
+                {isDemo
+                  ? '结果为合成演示，不构成软件缺陷结论、验证通过或适航批准。'
+                  : '数据来自当前项目快照，本地导入 · 非认证证据，不构成软件缺陷结论、验证通过或适航批准。'}
               </p>
             </div>
           </aside>
         </div>
         <footer className="overview-foot">
-          本页为合成演示；DO-178C Level C 为风格参考，不主张符合性或认证。
+          {isDemo
+            ? '本页为合成演示；DO-178C Level C 为风格参考，不主张符合性或认证。'
+            : '本页数据来自当前项目快照；本地导入 · 非认证证据，不主张符合性或认证。'}
         </footer>
       </div>
     </main>

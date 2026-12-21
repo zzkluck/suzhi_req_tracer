@@ -18,7 +18,21 @@ interface CodeViewerProps {
 
 const CODE_RE =
   /(\b(?:if|else|for|while|do|return|switch|case|break|continue|default|goto|sizeof|typedef|struct|enum|union|static|extern|const|volatile|inline|restrict)\b)|(\b(?:void|bool|char|short|int|long|float|double|signed|unsigned|size_t|uint8_t|uint16_t|uint32_t|uint64_t|int8_t|int16_t|int32_t|int64_t|adm_[a-z_]+_t)\b)|(\b(?:UINT32_C|UINT64_C|INT32_C|INT64_C|UINT8_C|true|false|NULL)\b)|(\b(?:0[xX][0-9A-Fa-f]+|\d+[uUlL]*)\b)|([A-Za-z_]\w*)(?=\s*\()|(\b[A-Z][A-Z0-9_]{2,}\b)/g;
-const DOXY_RE = /(@[A-Za-z]+(?:\[[^\]]*\])?|SSY-LLR-\d{3})/g;
+function commentTokenPattern(model: TraceModel): RegExp {
+  const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const ids = Array.from(
+    new Set([
+      ...model.requirements.map((requirement) => requirement.id),
+      ...model.codeLocations.map((location) => location.requirementId),
+    ]),
+  )
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map(escape);
+  // `@satisfies` and other @tags plus only requirement/orphan ids present in
+  // the loaded snapshot are clickable — no ID prefix is hard-coded.
+  return new RegExp(`(@[A-Za-z]+(?:\\[[^\\]]*\\])?${ids.length ? `|${ids.join('|')}` : ''})`, 'g');
+}
 
 function highlightCode(text: string, keyBase: string, preprocessor: boolean): ReactNode[] {
   if (preprocessor) {
@@ -64,9 +78,9 @@ function renderComment(
   const out: ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
-  DOXY_RE.lastIndex = 0;
+  const tokenPattern = commentTokenPattern(model);
   let seq = 0;
-  while ((match = DOXY_RE.exec(text))) {
+  while ((match = tokenPattern.exec(text))) {
     if (match.index > last) out.push(text.slice(last, match.index));
     const value = match[0];
     if (value.startsWith('@')) {
@@ -530,7 +544,11 @@ export function CodeViewer({
         ) : (
           <div className="code-foot-hint">
             <span className="live-pip" aria-hidden="true" />
-            <span>注释中的 <code>SSY-LLR</code> 标识可点击跳转</span>
+            {model.demo === true ? (
+              <span>注释中的 <code>SSY-LLR</code> 标识可点击跳转</span>
+            ) : (
+              <span>注释中的需求编号标识可点击跳转</span>
+            )}
           </div>
         )}
         <div className="code-foot-range">
