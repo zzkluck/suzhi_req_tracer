@@ -73,7 +73,7 @@
     "package": "node scripts/build.mjs && vsce package --allow-missing-repository --baseContentUrl 'https://example.invalid/traceweave-local/ssy-traceweave-shell/blob/main/' --baseImagesUrl 'https://example.invalid/traceweave-local/ssy-traceweave-shell/raw/main/' --out dist/ssy-traceweave-shell-0.1.0.vsix"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "@types/vscode": "1.85.0",
     "@vscode/test-electron": "4.0.0",
     "@vscode/vsce": "4.1.1",
