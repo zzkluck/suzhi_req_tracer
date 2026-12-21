@@ -53,7 +53,7 @@ code --install-extension "$(pwd)/vscode-extension/dist/ssy-traceweave-shell-0.1.
 
 - VSIX 约 1.88 MB、27 个归档条目，SHA-256 `720e1a78…2cee1`；已用 VS Code 1.151.0 CLI 在全新 profile **真实安装成功**，单测 **24/24**、真实 extension-host 集成 **18/18**；详见 [vscode-extension/README.md](vscode-extension/README.md)、[verification/SUMMARY.md](vscode-extension/verification/SUMMARY.md)。
 - 只读 canonical JSON 展示 `@satisfies` 的 CodeLens/需求卡片/Hover/DocumentLink/状态栏；**不连 DOORS/Doxygen、不重新解析或计算缺口**。它是可选薄壳，不是主验收前端。
-- 注意：扩展自带 `demo-workspace/.traceweave/trace-model.json` 是较早演示副本（SHA `2edd708a…`，仅生成时间不同、统计相同）；要看最新冻结演示请用旗舰/`web` 或把 `traceweave.modelPath` 指向 `engine/build/demo/trace-model.json`（最终模型 `524f4012…`）。扩展自身只认模型结构，不依赖某个哈希。
+- 注意：扩展自带 `demo-workspace/.traceweave/trace-model.json` 是较早演示副本（SHA `2edd708a…`，与引擎最终模型仅 `generatedAt` 不同，其余字段完全一致，单测断言并允许这一时间差）；要看最新冻结演示请用旗舰/`web` 或把 `traceweave.modelPath` 指向 `engine/build/demo/trace-model.json`（最终模型 `524f4012…`）。扩展自身只认模型结构，不依赖某个哈希。
 
 ### 4. 离线引擎 CLI 与合成 ADM 演示
 

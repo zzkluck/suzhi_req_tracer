@@ -54,16 +54,18 @@ macOS 如未把 `code` 加入 PATH，可在 VS Code 命令面板执行 `Shell Co
 
 ```
 vscode-extension/demo-workspace/
-├── .traceweave/trace-model.json     ← 离线引擎最终产物的逐字节副本
+├── .traceweave/trace-model.json     ← 较早生成的演示模型副本（与引擎最终模型仅 generatedAt 不同）
 ├── include/adm.h
 ├── src/*.c                          ← 与 engine/build/demo 的 codeContents 一致的真实源文件
 ├── requirements/                    ← DOORS 快照 CSV / Markdown 说明
 └── tests/
 ```
 
-`.traceweave/trace-model.json` 是 `engine/build/demo/trace-model.json` 的原始内容副本（未改统计、保留 `demo: true`、`schemaVersion: "traceweave/v1"`），SHA-256：
+`.traceweave/trace-model.json` 是 `engine/build/demo/trace-model.json` 的较早演示副本：除 `generatedAt`（副本 `2026-12-17T02:38:25Z`，引擎最终模型 `2026-12-17T04:53:14Z`）外，schema、project identity、requirements、codeLocations、issues、gaps、orphans、stats、tool 元数据与 codeContents 逐项相同；未改统计，保留 `demo: true`、`schemaVersion: "traceweave/v1"`。副本原始字节 SHA-256：
 
 `2edd708a7bc4b7aea0aecd1a55ba74f431a3bd6403d3f30fe546deb593c1db65`
+
+单元测试解析两份模型，断言 `generatedAt` 都是合法时间戳且其余字段完全一致（不是逐字节相同）；任一侧的内容漂移都会失败。
 
 模型：12 条需求、10 条已锚定、2 个缺口、14 个有效位置 + 1 个孤立引用 = 15 个标注；`stats.coveragePct = 83.3`。演示源代码是合成航电示例，不是真实适航软件。
 
@@ -125,6 +127,8 @@ vscode-extension/demo-workspace/
 | 真实扩展宿主集成测试 | `npm run test:integration`（`@vscode/test-electron` 4.0.0 启动 VS Code **1.151.0** stable，Electron 43.8.13；真实 `--extensionDevelopmentPath` + `ExtensionTestsPath`） | **18 / 18 检查通过**（见 `verification/integration-vscode.log`，含每次 PASS 与退出码） |
 | VSIX 打包与内容核对 | `npm run package` / `unzip -t` / 解压比对 | **成功**：`dist/ssy-traceweave-shell-0.1.0.vsix`，27 个条目、约 1.9 MB；`unzip -t` 无错误；仅含 `extension/dist/extension.js`、`package.json`、`README`、`LICENSE`、`screenshots/` 与 `demo-workspace/`，**不含** `node_modules`、`.vscode-test`、`src`、`test`、`scripts`、`verification`。解压后的 `extension/dist/extension.js` 与工作区 bundle SHA-256 相同，包内模型副本 SHA-256 仍为 `2edd…db65`。日志：`verification/vsce-package.log`、`verification/vsix-contents.txt`、`verification/vsix-sha256.txt` |
 | VSIX 真实安装 | VS Code 1.151.0 CLI：`--user-data-dir=/tmp/tw-install-u --extensions-dir=/tmp/tw-install-e --install-extension dist/ssy-traceweave-shell-0.1.0.vsix --force` | **成功，退出码 0**：`Extension 'ssy-traceweave-shell-0.1.0.vsix' was successfully installed.`；`--list-extensions --show-versions` 输出 `traceweave-local.ssy-traceweave-shell@0.1.0`；安装目录含 `dist/`、`screenshots/`、`demo-workspace/`（见 `verification/vsix-install.log`） |
+
+2026-12-22 更新：`npm run test:unit` 已纳入 CI（vscode-extension 的 `frontend-build` job：typecheck + build + unit）。原断言误要求已过时的内置 demo 副本与 `engine/build/demo/trace-model.json` 逐字节相同；两者只差 `generatedAt`。现改为验证除 `generatedAt` 外所有字段完全一致；本地 Node v24.13.0 实测 **24/24 通过**。未改 demo 数据、扩展产品代码、VSIX 或冻结产物。
 
 真实扩展宿主里 **实测** 的内容（不是单测替代）：
 

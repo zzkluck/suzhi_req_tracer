@@ -7,6 +7,21 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    # Propose only security, patch and minor updates automatically. Semver-major
+    # upgrades (TypeScript 7, Vite 8, plugin-react 6, @types/node 26, ...) need
+    # a coordinated migration and must be opened deliberately.
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+    # Keep related patch/minor bumps together so peer-coupled packages such as
+    # @types/react and @types/react-dom are not split into ERESOLVE PRs.
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: npm
     directory: /web
     schedule:
@@ -14,6 +29,16 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: npm
     directory: /vscode-extension
     schedule:
@@ -21,6 +46,16 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -28,3 +63,13 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"

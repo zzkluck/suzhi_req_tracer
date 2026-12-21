@@ -41,9 +41,9 @@
 | `vscode-extension`: `npm ci` | **rc 0**，added 155 packages |
 | `vscode-extension`: `npm run typecheck` | **rc 0**，无错误 |
 | `vscode-extension`: `npm run build`（esbuild） | **rc 0**，`built dist/extension.js` |
-| `vscode-extension`: `npm run test:unit`（`node --test dist/test/unit.test.js`） | **rc 1：24 tests，23 pass，1 fail**。失败 `loads the real final engine model copy (schema, identity, stats)`：断言 demo 副本与 `engine/build/demo/trace-model.json` 字节相同。实测 SHA-256 `2edd708a…1db65`（`vscode-extension/demo-workspace/.traceweave/trace-model.json`）≠ `524f4012…716e39`（引擎最终模型）；根 README 已说明扩展内置副本是较早演示副本（仅生成时间不同、统计相同）。作者工作区原始两文件哈希已不同，属**基线既有缺陷/过时断言**，不是 Git 整理引入，本次未改产品代码或测试断言。 |
+| `vscode-extension`: `npm run test:unit`（`node --test dist/test/unit.test.js`） | 2026-12-21 快照时为 **rc 1：24 tests，23 pass，1 fail**（**2026-12-22 已修复并纳入 CI，见下文“CI 稳定性修复”**）。失败 `loads the real final engine model copy (schema, identity, stats)`：断言 demo 副本与 `engine/build/demo/trace-model.json` 字节相同。实测 SHA-256 `2edd708a…1db65`（`vscode-extension/demo-workspace/.traceweave/trace-model.json`）≠ `524f4012…716e39`（引擎最终模型）；两份 JSON 仅 `generatedAt` 不同，其余字段完全一致。作者工作区原始两文件哈希已不同，属**基线既有缺陷/过时断言**，不是 Git 整理引入，当时未改产品代码或测试断言。 |
 
-- **CI 范围**：`.github/workflows/ci.yml` 的 `frontend-build` 对 studio/web 跑 `npm ci && npm run build`；对 vscode-extension 只跑 `npm ci && npm run typecheck && npm run build`（上述三项本地 rc 0）。**有意不纳入 `npm run test:unit`**，避免把上述既有失败变成必红检查；需另立 issue 决定是同步较早 demo 副本并在分发时保留 MIT 许可文本，还是修正断言/文档。修复前不要把 24/24 写成当前结果（`vscode-extension/verification/SUMMARY.md` 的 24/24 是作者机历史记录，当时副本字节相同；现在实测为 23/24）。
+- **CI 范围**：`.github/workflows/ci.yml` 的 `frontend-build` 对 studio/web 跑 `npm ci && npm run build`；对 vscode-extension 跑 `npm ci && npm run typecheck && npm run build`（上述三项本地 rc 0）。**2026-12-22 起 `npm run test:unit` 也已纳入 vscode-extension 的 CI job**，历史问题已修复，见下文“CI 稳定性修复”。
 - `npm` 首次尝试因沙箱不能写作者主目录 `~/.npm` 日志失败，随后用 `npm_config_cache=/tmp/... npm_config_logs_dir=/tmp/...` 重试成功；未改仓库文件、无全局配置改动。
 
 ## 明确未运行/未验证（不宣称通过）
@@ -59,7 +59,15 @@
 - **首次运行 `50840379132`（push e7cf792）**：`frontend-build (studio, Node 22)`、`frontend-build (web, Node 22)`、`frontend-build (vscode-extension, Node 22)` 三项 **success**；`python-core (Python 3.12)` 在 `Project import tests (26)` 失败（`Ran 26 tests`，2 failures）。engine 299、hierarchy 78 已通过。失败原因是 Ubuntu runner 自带 CMake **4.5.1**，测试却把 `cmake.version` / `toolVersions.cmake` 写死为作者机 **4.3.3**（`test_importer.py` 两处）；导入产品逻辑与扫描结果本身正常。
 - **修复提交 `fa4ef784`（仅 `project_import/tests/test_importer.py`）**：改为断言版本是合法的 `X.Y.Z`、`toolVersions.cmake` 与 `cmake.version` 一致、离线 reply 版本与 fresh 扫描一致；不再钉死作者机版本。本地 `PYTHONPATH=project_import python3 -m unittest discover -s project_import/tests` 26 tests OK。未改产品代码，未重建/修改任何冻结 rc2 归档；`v0.1.0-rc2` 标签保持指向 `e7cf7925…`，`main` 前进到修复与文档提交。
 - **复跑 `50840932676`（push fa4ef784）**：**4/4 jobs success** — `python-core (Python 3.12)`、`frontend-build (studio, Node 22)`、`frontend-build (web, Node 22)`、`frontend-build (vscode-extension, Node 22)` 全部成功，0 失败。至此 CI 声明的 Ubuntu + Python 3.12 + Node 22 环境已由 GitHub 托管 runner 实际验证；Linux CMake 4.5.1 的 project_import 26 项通过。GitHub Actions 仅代表这些自动化作业；前述 Safari/Playwright、真实 VS Code 集成、真实 DOORS/Doxygen 等仍未由 CI 验证。
-- VS Code 扩展的本地单测 23 pass / 1 fail 仍为已知基线既有问题；CI 的扩展 job 实际只跑 `typecheck` 与 `build`，没有把该失败单测放入门禁，不得表述为扩展单测全过。
+- VS Code 扩展的本地单测 23 pass / 1 fail 是 2026-12-21 快照时的已知基线问题，**已于 2026-12-22 修复并纳入 CI**（见下文“CI 稳定性修复”）：vscode-extension 的 `frontend-build` job 现在实际运行 `typecheck` + `build` + `test:unit`，本地 Node v24.13.0 为 24/24 通过。
+
+## CI 稳定性修复（2026-12-22，分支 `fix/ci-stability`）
+
+- **扩展单测（唯一失败项）**：原断言 `loads the real final engine model copy (schema, identity, stats)` 要求 `vscode-extension/demo-workspace/.traceweave/trace-model.json` 与 `engine/build/demo/trace-model.json` 原始字节相同（两者 SHA-256 分别为 `2edd708a…db65`、`524f4012…716e39`）。实际解析两份 JSON 后，**唯一不同的字段是 `generatedAt`**（副本 `2026-12-17T02:38:25Z`，引擎最终模型 `2026-12-17T04:53:14Z`）；schemaVersion、project、tool、sources、requirements、codeLocations、issues、gaps、orphans、stats、codeContents、demo 全部相同。这是过时断言，不是模型数据损坏。
+- **测试修复**（仅 `vscode-extension/test/unit/suite.ts`）：改为解析两份模型，断言两边 `generatedAt` 存在且可解析为时间戳，并断言除 `generatedAt` 外的完整对象 `deepEqual`；测试名称同步更新。保留对内置副本自身 SHA-256（`2edd708a…db65`）、字节数、`demo: true`、`schemaVersion` 与统计的原有断言。任一份模型在需求、代码位置、问题、缺口、孤儿、统计或 codeContents 上漂移都会失败。未改 demo 数据、扩展产品代码、VSIX 或任何冻结/发布产物，无需重打包。
+- **本地验证**（Node v24.13.0，npm 11.12.1，`npm ci` 后）：`npm run typecheck` rc 0；`npm run build` rc 0；`npm run test:unit` rc 0，**tests 24 / pass 24 / fail 0**。修复前同一环境为 23 pass / 1 fail。
+- **CI 门禁**（`.github/workflows/ci.yml`）：`frontend-build` 的 vscode-extension 步骤现在运行 `npm run typecheck`、`npm run build`、`npm run test:unit`，该失败项不再是 CI 盲区。三个官方 Action 升级到 Node 24 runtime 的大版本：`actions/checkout@v7`、`actions/setup-python@v7`、`actions/setup-node@v7`（不依赖 Node 20 弃用回退；在分支 PR 的 GitHub 托管 CI 上实测）。
+- **Dependabot 去噪**（`.github/dependabot.yml`）：四个 ecosystem 忽略 `version-update:semver-major` 的 version updates（安全更新仍会照常提出），并将 minor/patch version updates 按目录分组，避免 `@types/react` 与 `@types/react-dom` 这类 peer 耦合依赖被拆成单独 ERESOLVE 的 PR。既有语义化大版本 PR 的逐项处置（更新分支复验 / 关闭并注明需单独迁移）见 PR 讨论与最终交付记录。
 
 ## 冻结产物与仓库完整性核对
 
