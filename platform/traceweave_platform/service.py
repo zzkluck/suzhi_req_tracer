@@ -40,6 +40,11 @@ from .errors import (
 )
 from .jobs import JobManager
 from .pipeline import RealPipeline
+from .review_package import (
+    ReviewPackageError,
+    build_review_package,
+    review_package_filename,
+)
 from .storage import Storage
 from .util import (
     atomic_write_bytes,
@@ -1524,6 +1529,118 @@ class PlatformService:
                 "证据模型无法比较差异",
                 details={"reason": exc.code, "path": exc.path},
             ) from None
+
+    # -- deterministic review quality package (R6, read-only) ---------------
+
+    def _review_package_evidence_view(self, pid: str, ev_row: Any, active_id: Optional[str]) -> dict[str, Any]:
+        """Public evidence shape plus whitelisted source/snapshot scope metadata."""
+
+        joined = self.storage.query_one(
+            "SELECT e.*, s.display_name AS source_label, r.label AS requirement_label FROM evidence_revisions e "
+            "JOIN source_revisions s ON s.id=e.source_revision_id JOIN requirement_snapshots r ON r.id=e.requirement_snapshot_id "
+            "WHERE e.id=? AND e.project_id=?",
+            (ev_row["id"], pid),
+        )
+        if joined is None:  # pragma: no cover - the row was just read under the same project
+            raise NotFoundError("证据版本不存在")
+        view = _public_evidence(joined, active_id)
+        source = self.storage.query_one(
+            "SELECT * FROM source_revisions WHERE id=? AND project_id=?", (ev_row["source_revision_id"], pid)
+        )
+        if source is not None:
+            public_source = _public_source(source)
+            view["sourceMetadata"] = {
+                key: public_source.get(key)
+                for key in (
+                    "id",
+                    "displayName",
+                    "filename",
+                    "sha256",
+                    "sizeBytes",
+                    "preset",
+                    "buildType",
+                    "generator",
+                    "cmakeVersion",
+                    "summary",
+                )
+            }
+        snapshot = self.storage.query_one(
+            "SELECT * FROM requirement_snapshots WHERE id=? AND project_id=?", (ev_row["requirement_snapshot_id"], pid)
+        )
+        if snapshot is not None:
+            public_snapshot = _public_requirement(snapshot)
+            view["requirementSnapshot"] = {
+                key: public_snapshot.get(key) for key in ("id", "label", "baseline", "status", "counts", "files")
+            }
+        return view
+
+    def review_package(self, pid: str, eid: str, compare_to: Optional[str] = None) -> tuple[bytes, str]:
+        """Generate an on-demand, deterministic, read-only review quality package.
+
+        Only a ``ready`` evidence revision owned by the project is allowed.
+        ``compare_to`` optionally names another ready revision of the same
+        project (the old/baseline side of ``baseline-diff.json``).  No writes
+        occur: the active pointer, audit log, snapshots and artifact bytes are
+        untouched and no package is cached or persisted.
+        """
+
+        project = self._ensure_project(pid)
+        active_id = project["active_evidence_id"]
+        ev = self.storage.query_one(
+            "SELECT * FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid)
+        )
+        if ev is None:
+            raise NotFoundError("证据版本不存在", details={"evidenceRevisionId": eid})
+        if ev["status"] != "ready":
+            raise ConflictError(
+                "证据版本尚未就绪，无法生成审阅质量包",
+                details={"status": ev["status"], "evidenceRevisionId": eid},
+            )
+        artifact_rel = ev["artifact_rel"] or f"projects/{pid}/evidence-revisions/{eid}"
+        evidence_dir = self._abs(artifact_rel)
+        evidence_view = self._review_package_evidence_view(pid, ev, active_id)
+        compare_payload: Optional[dict[str, Any]] = None
+        if compare_to is not None:
+            old = self.storage.query_one(
+                "SELECT * FROM evidence_revisions WHERE id=? AND project_id=?", (compare_to, pid)
+            )
+            if old is None:
+                raise NotFoundError(
+                    "对比基线证据版本不存在", details={"evidenceRevisionId": compare_to, "side": "compareTo"}
+                )
+            if old["status"] != "ready":
+                raise ConflictError(
+                    "对比基线证据版本尚未就绪，无法生成审阅质量包",
+                    details={"evidenceRevisionId": compare_to, "side": "compareTo", "status": old["status"]},
+                )
+            old_rel = old["artifact_rel"] or f"projects/{pid}/evidence-revisions/{compare_to}"
+            compare_payload = {
+                "evidence": self._review_package_evidence_view(pid, old, active_id),
+                "evidence_dir": self._abs(old_rel),
+            }
+        audit_rows = self.storage.query_all(
+            "SELECT * FROM audit_log WHERE project_id=? ORDER BY seq DESC LIMIT 200", (pid,)
+        )
+        audit_events = [_public_audit(row) for row in audit_rows]
+        try:
+            data, _manifest = build_review_package(
+                project=_public_project(project),
+                evidence=evidence_view,
+                evidence_dir=evidence_dir,
+                audit_events=audit_events,
+                compare_to=compare_payload,
+            )
+        except DiffError as exc:
+            raise ConflictError(
+                "证据模型无法比较差异，无法生成审阅质量包",
+                details={"reason": exc.code, "path": exc.path},
+            ) from None
+        except ReviewPackageError as exc:
+            details: dict[str, Any] = {"reason": exc.code}
+            if exc.artifact:
+                details["artifact"] = exc.artifact
+            raise ConflictError("证据制品缺失或损坏，无法生成审阅质量包", details=details) from None
+        return data, review_package_filename(project["name"], eid)
 
     def studio_model(self, pid: str, filename: str) -> bytes:
         kind_map = {

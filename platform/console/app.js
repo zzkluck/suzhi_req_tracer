@@ -64,6 +64,7 @@
     lastReqPayload: null,
     dialogSubmitting: false,
     diff: { fromId: null, toId: null, loading: false, result: null, error: null, loaded: null },
+    reviewBase: {},
   };
 
   // ── 小工具 ──────────────────────────────────────────────────────────────
@@ -498,6 +499,7 @@
     state.lastSourcePayload = null;
     state.lastReqPayload = null;
     state.diff = { fromId: null, toId: null, loading: false, result: null, error: null, loaded: null };
+    state.reviewBase = {};
     resetSourceFileInput();
     resetRequirementForm();
     const pathEl = $('source-path'); if (pathEl) pathEl.value = '';
@@ -868,6 +870,72 @@
     else select.value = '';
   }
 
+  // ── 审阅与交付：只读、可选的基线对比审阅质量包 ZIP ─────────────────────
+
+  function reviewPackageUrl(pid, eid, baselineId) {
+    const base = `/api/projects/${encodeURIComponent(pid)}/evidence-revisions/${encodeURIComponent(eid)}/review-package`;
+    return baselineId ? `${base}?compareTo=${encodeURIComponent(baselineId)}` : base;
+  }
+
+  function reviewDeliveryHtml(detail, e, readyEvs) {
+    const st = EVIDENCE_STATUS[e.status] || { label: e.status || '未知' };
+    if (e.status !== 'ready') {
+      return `<div class="delivery-box is-disabled" data-delivery-box data-evidence-id="${esc(e.id)}" aria-label="审阅与交付">
+        <div class="delivery-head"><span class="delivery-title">审阅与交付</span><span class="pill pill-neutral">仅就绪版本可用</span></div>
+        <p class="delivery-hint">当前证据版本状态为「${esc(st.label)}」，仅就绪（ready）证据可生成只读审阅质量包。</p>
+        <button type="button" class="btn btn-secondary" disabled aria-disabled="true" data-review-package-disabled data-evidence-id="${esc(e.id)}" title="仅状态为 ready 的证据版本可下载审阅质量包">下载审阅质量包 ZIP</button>
+      </div>`;
+    }
+    const pid = detail.project.id;
+    const activeId = detail.active ? detail.active.evidenceRevisionId : null;
+    const others = (readyEvs || []).filter((x) => x.id !== e.id);
+    let baseline = state.reviewBase[e.id] || '';
+    if (!others.some((x) => x.id === baseline)) baseline = '';
+    state.reviewBase[e.id] = baseline || null;
+    const url = reviewPackageUrl(pid, e.id, baseline);
+    const selectId = `review-baseline-${safeFilename(e.id)}`;
+    let compareControl = '';
+    if (others.length) {
+      const options = others.map((o) => `<option value="${esc(o.id)}"${o.id === baseline ? ' selected' : ''}>${esc(diffVersionLabel(o, activeId))}</option>`).join('');
+      compareControl = `<div class="delivery-controls">
+          <label class="delivery-field" for="${esc(selectId)}"><span>对比基线版本（可选）</span>
+            <select id="${esc(selectId)}" data-review-baseline="${esc(e.id)}">
+              <option value="">不对比（仅当前版本）</option>
+              ${options}
+            </select>
+          </label>
+        </div>`;
+    }
+    const compareHint = !others.length
+      ? '目前只有一个就绪版本，仅可下载当前版本；出现第二个就绪版本后可选对比基线（不选则不含 baseline-diff.json）。'
+      : (baseline
+        ? `已选择对比基线：包内附加 baseline-diff.json（旧 ${shortId(baseline, 22)} → 新 ${shortId(e.id, 22)}），含需求旧/新正文，不含源代码正文。`
+        : '未选择对比基线：包内只含当前证据版本，不含 baseline-diff.json。');
+    return `<div class="delivery-box" data-delivery-box data-evidence-id="${esc(e.id)}" aria-label="审阅与交付">
+      <div class="delivery-head"><span class="delivery-title">审阅与交付</span><span class="pill pill-neutral">只读 · 可校验 ZIP</span></div>
+      <p class="delivery-hint delivery-notice">只读分析证据包；默认移除源代码正文（<code>codeContents</code>）；非认证、未签批、非电子签名、不写回。含脱敏模型、追踪矩阵 CSV、自包含离线摘要 HTML 与 <code>SHA256SUMS.txt</code>；可选附加版本差异 baseline-diff.json（含需求旧/新正文）。</p>
+      ${compareControl}
+      <div class="delivery-actions">
+        <a class="btn btn-primary delivery-download" data-review-package data-evidence-id="${esc(e.id)}" href="${esc(url)}" download title="下载只读审阅质量包 ZIP；按需由服务端确定性生成，不修改生效版本、审计或原始证据">下载审阅质量包 ZIP</a>
+        <span class="delivery-hint" data-review-compare-hint>${compareHint}</span>
+      </div>
+    </div>`;
+  }
+
+  function updateReviewPackageLink(eid, baseline) {
+    const detail = state.detail;
+    if (!detail || !detail.project) return;
+    const pid = detail.project.id;
+    const link = Array.from(document.querySelectorAll('a[data-review-package]')).find((a) => a.getAttribute('data-evidence-id') === eid);
+    if (link) link.setAttribute('href', reviewPackageUrl(pid, eid, baseline));
+    const hint = link && link.closest('[data-delivery-box]') ? link.closest('[data-delivery-box]').querySelector('[data-review-compare-hint]') : null;
+    if (hint) {
+      hint.textContent = baseline
+        ? `已选择对比基线：包内附加 baseline-diff.json（旧 ${shortId(baseline, 22)} → 新 ${shortId(eid, 22)}），含需求旧/新正文，不含源代码正文。`
+        : '未选择对比基线：包内只含当前证据版本，不含 baseline-diff.json。';
+    }
+  }
+
   function renderEvidenceList(detail) {
     const box = $('evidence-list');
     if (!box) return;
@@ -880,6 +948,7 @@
     const srcById = new Map((detail.sourceRevisions || []).map((s) => [s.id, s]));
     const snapById = new Map((detail.requirementSnapshots || []).map((s) => [s.id, s]));
     const activeId = detail.active ? detail.active.evidenceRevisionId : null;
+    const readyEvs = evs.filter((x) => x.status === 'ready');
     let html = evs.map((e) => {
       const isActive = !!e.isActive || activeId === e.id;
       const st = EVIDENCE_STATUS[e.status] || { tone: 'neutral', label: e.status || '未知' };
@@ -944,6 +1013,7 @@
           ${isActive ? '' : '<span class="record-hint">激活后顶部会出现「打开旗舰追溯平台」入口。</span>'}
         </div>`;
       }
+      html += reviewDeliveryHtml(detail, e, readyEvs);
       html += '</article>';
       return html;
     }).join('');
@@ -1757,6 +1827,12 @@
     else if (t.id === 'evidence-snapshot') { state.selection.snapshotId = t.value || null; syncButtons(); }
     else if (t.id === 'diff-from') { state.diff.fromId = t.value || null; }
     else if (t.id === 'diff-to') { state.diff.toId = t.value || null; }
+    else if (t.dataset && t.dataset.reviewBaseline) {
+      const eid = t.dataset.reviewBaseline;
+      const baseline = t.value || '';
+      state.reviewBase[eid] = baseline || null;
+      updateReviewPackageLink(eid, baseline);
+    }
   }
 
   function onDocumentKeydown(event) {

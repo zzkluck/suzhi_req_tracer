@@ -435,6 +435,44 @@ class PlatformHandler(BaseHTTPRequestHandler):
             len(segments) == 6
             and segments[:2] == ["api", "projects"]
             and segments[3] == "evidence-revisions"
+            and segments[5] == "review-package"
+        ):
+            pid, eid = segments[2], segments[4]
+            unknown_params = sorted(set(query) - {"compareTo"})
+            if unknown_params:
+                raise ValidationError(
+                    "不支持的查询参数：" + ", ".join(unknown_params),
+                    details={"allowed": ["compareTo"], "unknown": unknown_params},
+                )
+            compare_to: Optional[str] = None
+            if "compareTo" in query:
+                values = query["compareTo"]
+                if len(values) != 1:
+                    raise ValidationError("compareTo 只能提供一个值")
+                candidate = values[0]
+                if (
+                    not candidate
+                    or candidate != candidate.strip()
+                    or len(candidate) > 128
+                    or any(ord(ch) < 32 or ord(ch) == 127 for ch in candidate)
+                ):
+                    raise ValidationError("compareTo 必须是非空证据版本 ID")
+                compare_to = candidate
+            data, filename = service.review_package(pid, eid, compare_to)
+            self._send(
+                200,
+                data,
+                "application/zip",
+                headers={
+                    "Cache-Control": "no-store",
+                    "Content-Disposition": f'attachment; filename="{filename}"',
+                },
+            )
+            return
+        if (
+            len(segments) == 6
+            and segments[:2] == ["api", "projects"]
+            and segments[3] == "evidence-revisions"
             and segments[5] == "model"
         ):
             pid, eid = segments[2], segments[4]
