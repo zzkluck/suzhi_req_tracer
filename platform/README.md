@@ -50,6 +50,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 - 不可变需求快照：一次提交 TOP/HLR/LLR/links 四份 UTF-8 CSV 文本；同步校验与计数（top/high/low/links）；失败 422 不落盘；`staged → active → superseded`；可单独激活/切回。
 - 证据构建：后台 `evidence_build` 调用 ingestion 写出 `trace-model.json`、`trace-model.extended.json`、`hierarchy-overlay.json`；产出稳定摘要（requirements/covered/gaps/coveragePct/validLocations/orphanReferences/totalAnnotations/issues/levels）。
 - 证据生效：只允许 `ready` 且制品完整合法的证据激活；`active` 指针指向证据（并给出对应源码、需求快照、actor、时间、`studioUrl`）；旧证据保留为 `ready` 并可再次激活（回滚）；需求快照随激活切换 `active` / `superseded`。
+- 只读基线差异：`GET /api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` 读取同项目两个 `ready` 证据的 `trace-model.extended.json`，直接返回 `derive_baseline_diff` 的 `traceweave.baseline-diff/v1` 对象（需求/链接/代码锚点的新增、删除、字段级变化与 `suspectCandidates` 未确认机器候选）；不改变 active、快照、文件或审计。项目中心已提供只读差异工作台。
 - 后台作业：`ThreadPoolExecutor` 有界线程池 + `jobs` 表；`queued → running → succeeded | failed`，进度/消息/错误/开始与结束时间均持久化；进程重启时把遗留 `queued/running` 作业与对应版本标为 `failed`（**不自动重排队**，原因见 §8）。
 - 审计：追加式 `audit_log`（SQLite trigger 禁止 UPDATE/DELETE）；记录 actor（默认 `local-user`，可由请求体 `actor` 指定任意显示名，仅作审计标记，**不是认证**）。
 - 旗舰托管：`/studio/{pid}/...` 静态服务 `--studio-dist`，四个模型名覆盖为该项目**当前 active 证据**的动态内容；无 active 时模型路径 404 `NO_ACTIVE_EVIDENCE`、页面 409 友好页；`/studio/{pid}/` 重定向 `index.html`。
@@ -142,6 +143,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 | POST | `/api/projects/{pid}/evidence-builds` | `{sourceRevisionId?, requirementSnapshotId?, generatedAt?, actor?}` | 202 `{"evidenceRevision": EvidenceRevision, "job": Job}`，后台 `evidence_build` |
 | POST | `/api/projects/{pid}/evidence-revisions/{eid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；非 ready / 制品损坏 409 |
 | GET | `/api/projects/{pid}/evidence-revisions/{eid}/model?kind=extended&download=1` | — | 200 裸模型 JSON（默认 extended 即 `trace-model.extended.json`）。`kind=base|extended|hierarchy`（额外）；`download=1` 加 `Content-Disposition: attachment; filename="traceweave-{eid}-{kind}.json"`；`Cache-Control: no-store`。未 ready 409，未知 404 |
+| GET | `/api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` | — | 200 裸 `traceweave.baseline-diff/v1` JSON（`summary`/`requirements`/`links`/`codeLocations`/`suspectCandidates`/`danglingRelations`/`dimensions`/`notComparable`/`warnings`；`old` 为 `fromId`，`new` 为 `toId`，方向固定）。两端必须属于同项目（跨项目/未知 404 `NOT_FOUND`）且状态均为 `ready`（否则 409 `CONFLICT`，`details.status/side/evidenceRevisionId`）；制品缺失/损坏或模型结构非法同样 409 `CONFLICT`（`details.reason/path` 或 `details.artifact`）。只读：不改 active/审计/制品，无缓存副作用，`Cache-Control: no-store`。`fromId == toId` 返回零差异。 |
 
 `source-imports` 细节：
 - `archiveBase64` 为纯 base64（忽略空白；不要 data URL 前缀），`archiveFilename` 必填且扩展名为 `.zip` / `.tar.gz` / `.tgz` / `.tar`（也接受 `.tar.bz2`/`.tbz2`/`.tar.xz`/`.txz`），其它 400。归档字节按 SHA-256 内容寻址保存到 `data-dir/blobs/archives/{sha256}.bin`；解压/复制在后台完成。
@@ -278,13 +280,13 @@ summary = build_evidence_bundle(*, source_dir, scan, requirement_files, out_dir,
 
 ## 7. 测试与验证记录
 
-测试仅用 stdlib `unittest`，位于 `platform/tests/`（`fakes.FakePipeline` 实现同一三函数契约，测试不依赖 CMake/ingestion 是否已合入）。运行：
+测试仅用 stdlib `unittest`，位于 `platform/tests/`（`fakes.FakePipeline` 实现同一三函数契约，后端/API 与 diff 测试不依赖 CMake）。运行：
 
 ```bash
 PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -v
 ```
 
-**实际结果：32 个测试全部通过（`Ran 32 tests in 2.7s — OK`）**，在 Python 3.14.6 / macOS 上运行；覆盖：
+**实际结果（integration 分支最终）：`Ran 96 tests in 3.5s — OK`**（`test_platform.py` 34 个 = 原 32 个 + 2 个只读 diff 端点测试；`test_diffing.py` 62 个）；另真实 ingestion `platform/tests/ingestion` **32 tests OK**。原后端 32 个测试的覆盖：
 
 - 空项目 create/list/detail、400 校验（name/description/idPattern/actor）、重名 409、多项目隔离、updatedAt 排序、UTF-8 `ensure_ascii=False`；
 - 归档上传（zip 与 tar.gz）后台 `source_scan` 状态流转、跳过 `.git`/build 规则、内容寻址 blob、scan.json、preset/displayName；
@@ -295,6 +297,8 @@ PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -
 - 重启持久（项目/版本/active/模型/审计）、重启恢复中断作业（failed 不重排队）、手动驱动队列；
 - 上传/请求 body 上限 413、Content-Type/JSON 解析 400、405 与方法/无 CORS、安全头、静态 console 与路径穿越、缺失 console 503 友好、studio 重定向/无 active 409 友好/四模型覆盖/静态资源/穿越拒绝、缺 studio-dist 503 但模型仍可用；
 - 审计只追加（DB 触发器拒绝 UPDATE/DELETE）、actor 记录与审计动作。
+
+**基线差异端点（2 个新增后端测试）**：用带小型真实 hierarchy overlay 的 `_RichDiffPipeline` 对同项目两次 ready 构建比较：第二版仅改一条 LLR 正文 → `requirementsChanged=1`、`totalChanges=1`、`suspectCandidateCount=2`（1 条层次链接 + 1 条代码锚点，均 `unconfirmed`），`changes.text.old/new` 完整；反向旧新互换；同版本零差异且输出确定；GET 前后项目详情/active/审计/制品字节完全相同；未知/跨项目/非 ready（queued/building）返回稳定 404/409，损坏/非法模型 409 并带 `reason`/`artifact` 详情。真实 HTTP 端到端结果见 `platform/docs/E2E-ACCEPTANCE.md`。
 
 另做了**真实 ingestion 临时合入烟测**（未写入本分支源码；把本分支 `platform/traceweave_platform` 与 platform-ingest 分支 `feat/platform-ingest` 的 `da676b2`（含 `ingestion/`）复制到 `/tmp` 临时目录，符号链接冻结的 `engine/project_import/hierarchy` 与 `examples`）：
 
@@ -307,7 +311,7 @@ PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -
 
 ## 8. 已知限制与集成注意
 
-- 本分支**不含** `platform/console/**` 与 `platform/traceweave_platform/ingestion/**`（分别由 platform-ui、platform-ingest 工作流提交）；最终 `feat/platform-*` 合并时直接合并即可，接口已按 lead 合同与双方消息对齐。
+- integration 分支已合入 `platform/console/**`（platform-ui）与 `platform/traceweave_platform/ingestion/**`（platform-ingest）；`traceweave_platform` 顶层已是普通包。真实端到端验收使用真 ingestion、真 `studio/dist` 与真实浏览器，见 `platform/docs/E2E-ACCEPTANCE.md`。
 - 单进程内 SQLite 连接由 RLock 串行化（WAL 开启）；多个服务进程指向同一 data-dir 未受支持。`workers=2` 可同时跑两个作业，但同一项目的激活/构建状态写入为事务化的。
 - `ProjectDetail` 无分页，适合 Phase 1 本地规模；作业结果只保留在 DB 中，不额外做历史归档。
 - 归档/源码中跳过 `node_modules`、含 `CMakeCache.txt` 的 build tree 等；若合法的 CMake 工程把 `CMakeCache.txt` 作为源码数据（罕见）会被跳过；源目录若根下已有 in-source build 结果会被忽略，configure 会在临时 build dir 重新生成。
@@ -327,4 +331,5 @@ PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -
 | `traceweave_platform/archive.py` | 安全 zip/tar 解压、源码树复制/摘要/清理 |
 | `traceweave_platform/pipeline.py` | 惰性导入并包装真实 ingestion 三函数 |
 | `traceweave_platform/config.py`, `errors.py`, `util.py` | 配置/上限、错误类型、时间/ID/原子写等工具 |
-| `tests/fakes.py`, `tests/test_platform.py` | FakePipeline 与 32 个 API/状态机/安全测试 |
+| `tests/fakes.py`, `tests/test_platform.py` | FakePipeline 与 34 个 API/状态机/安全/差异端点测试 |
+| `diffing.py`, `docs/DIFFING.md` | 确定性只读基线差异与疑似候选规则（`derive_baseline_diff`）；已接入只读 HTTP 端点与项目中心差异工作台 |

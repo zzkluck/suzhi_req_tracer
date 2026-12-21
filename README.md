@@ -13,6 +13,31 @@
 
 ---
 
+## 真实输入平台 Phase 1（v0.2.0-alpha，项目中心 + 真实 ingestion + 基线差异）
+
+在原有离线演示/旗舰基础上，本分支新增**本地单用户真实输入服务** `platform/`：输入真实 CMake 工程与真实三层需求 CSV（TOP/HLR/LLR + links），经冻结的 `project_import` / `engine` / `hierarchy` 生成不可变、可激活/回滚的证据版本，按项目 SQLite + 文件制品持久化。前端为 `/` 的零依赖**项目中心**（`platform/console/`）和托管的既有**旗舰视图** `/studio/{pid}/index.html`。它不会写回 DOORS/源码，也不调用外部服务或模型。
+
+```bash
+# 1) 构建既有旗舰（生成被忽略的 studio/dist；同时 npm ci 安装依赖）
+(cd studio && npm ci --no-audit --no-fund && npm run build)
+
+# 2) 启动真实平台（仓库根执行；数据只写 .local/platform-data）
+PYTHONPATH=platform python3 -m traceweave_platform serve \
+  --host 127.0.0.1 --port 4320 \
+  --data-dir .local/platform-data \
+  --allow-source-root "$PWD/examples" \
+  --studio-dist "$PWD/studio/dist"
+```
+
+- 打开 <http://127.0.0.1:4320/>：空环境没有预置 demo；新建项目 → 上传源码 zip（或白名单根内 `sourcePath`）→ 保存/校验四份需求快照（保留原始 UTF-8 BOM/CRLF 字节）→ 生成并等待就绪 → 人工「设为当前生效版本」→ 顶部 CTA 打开 `/studio/{pid}/index.html`。
+- `evidence-revisions/{eid}/model?kind=base|extended|hierarchy` 下载模型；`/studio/{pid}/trace-model.json`、`trace-model.extended.json`、`hierarchy-model.json`/`hierarchy-demo.json` 始终映射该项目当前 active 证据。
+- **只读基线差异**：`GET /api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` 对同项目两个 ready 版本返回 `traceweave.baseline-diff/v1`（需求/链接/代码锚点新增、删除、字段级修改；`suspectCandidates` 仅为**未确认机器候选**，不是 invalid，不写回、不改变 active，也不写审计）。项目中心「证据模型版本」下方有「版本差异 · 基线对比」只读工作台；需要至少两个 ready 版本。契约与边界见 [platform/docs/DIFFING.md](platform/docs/DIFFING.md)。
+- **测试**：`PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -v`（**96 OK** = 后端/API 34 + diff 62，使用 Fake ingestion、stdlib；已纳入 CI）与 `PYTHONPATH=platform python3 -m unittest discover -s platform/tests/ingestion -v`（**32 OK**，真实 CMake + Ninja；已纳入 CI）。项目中心 mock 浏览器检查 `node platform/console/tests/ui_check.mjs`（**117/117**，本地 Playwright，不在 CI 安装浏览器）；真实服务验收脚本见 [platform/tests/e2e/README.md](platform/tests/e2e/README.md)。
+- **真实端到端实测（2026-12-22，本机 macOS arm64 / Python 3.14.6 / CMake 4.3.3 / Ninja 1.13.2）**：真实 `examples/cmake-adm`（`preset=adm-core`，zip 上传与白名单 `sourcePath` 各一项目）扫描纳入目标 1/1、translationUnits 8、headers 1、uniqueSourceFiles 9；真实 ADM 四份 CSV 计数 `4/8/12/25`，证据就绪汇总 `requirements 12 / covered 10 / gaps 2 / coveragePct 83.3 / validLocations 14 / orphanReferences 1 / totalAnnotations 15 / issues 1`、`demo:false`。对第二份仅修改 `SSY-LLR-003` 正文的 ADM 快照构建第二个 ready 版本并调用 diff：`requirementsChanged=1, totalChanges=1, suspectCandidateCount=3`，全部 `unconfirmed`，active/审计不变。另导入生成的 ACME 前缀 CMake 工程（ID 全为 `ACME-*`）：`3/1/2/33.3%/1/1/2/1`，模型输出无 `SSY`，三项目并存且重启后 active/模型哈希/审计保留。真实浏览器：项目中心空态/新建/详情/CTA/真实 diff（含旧新正文与 3 条未确认候选）及旗舰五导航/聚焦 `SSY-LLR-003` 均通过 **47/47**，console error 0、pageerror 0、外部请求 0；截图 `platform/docs/preview-e2e-console.png`、`platform/docs/preview-e2e-flagship.png`、`platform/docs/preview-e2e-flagship-lineage.png`。
+- **边界（不要夸大）**：Phase 1 是本地单用户工具，**无登录/认证/会话/RBAC/团队隔离**（`actor` 仅审计标签）、无 TLS/CSRF token/限流；SQLite 单库单进程（多服务进程共享 data-dir 不受支持）；无分页/搜索/增量构建/删除/GC/DOORS 连接器；CMake scan 会执行导入工程的 CMake 脚本，**只对可信源码运行**，不是沙箱；机器候选仅基于两版显式关系与 title/text 变更，不是完整影响集，无人工处置/写回。既有旗舰页面仍保留合成演示文案/默认 `SSY-LLR-003` 目标等演示壳假设（真实 ADM 数据与项目名正常显示；非 `SSY-*` 项目总览/API 正常，但旗舰「追溯工作台」默认目标对 ACME 会提示标识不在快照中）。完整 API、数据目录与限制见 [platform/README.md](platform/README.md)。
+
+---
+
 ## 当前能运行看什么
 
 **当前内网试用首选归档（rc2 已定稿冻结、current）**：发布资产 `release/ssy-traceweave-0.1.0-rc2.zip`（**49,775,340 B**，SHA-256 `e88e72af3e9202a427ee327fa18543bd5728cc8b789d426f44dfb2cebe68e8fb`；备选 tar.gz **49,337,779 B**，SHA-256 `38687524b3ce313e9e9153b66f93f0d2f96314892d17ae59c6a08827de298fe0`；`builtAtUtc 2026-12-17T08:56:45Z`）。**GitHub 仓库不提交 release 归档**；获取、上传与校验见 [docs/releases/README.md](docs/releases/README.md) 与 [v0.1.0-rc2 发布摘要](docs/releases/v0.1.0-rc2.md)（作者机校验原件 `release/README.md`、`release/LATEST.json` 为本地忽略文件）。rc2 离线指南：[根 rc2 副本](DEPLOYMENT-AND-USAGE-GUIDE-rc2.html)（**1,411,699 B**，SHA-256 `f6f8e42782a94cafff70b39ecb59ba503aaba674711f36c1c8597d381bcaef32`，字节与包内 rc2 指南相同）；可重建源与说明见 [deployment-guide/README.md](deployment-guide/README.md)。**rc2 自检：干净解压后 9/9 套件 590 项通过 + 1 项环境相关自动 SKIP、0 失败；浏览器冒烟 17/17。**
