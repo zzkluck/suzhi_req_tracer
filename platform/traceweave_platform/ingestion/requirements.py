@@ -213,8 +213,12 @@ def _validate_links(raw: bytes) -> int:
         if reason.startswith(prefix):
             reason = reason[len(prefix):]
         row_match = _ROW_RE.search(reason)
-        row = int(row_match.group(1)) if row_match else (1 if "header" in reason.lower() else None)
-        column: Optional[Any] = "header" if "header" in reason.lower() else None
+        header_problem = any(
+            token in reason.lower()
+            for token in ("header", "missing required column", "empty", "bom", "final record", "invalid utf-8", "nul")
+        )
+        row = int(row_match.group(1)) if row_match else (1 if header_problem else None)
+        column: Optional[Any] = "header" if header_problem else None
         extra: Dict[str, Any] = {}
         missing_match = re.search(r"missing required column\(s\):\s*(.+)$", reason)
         if missing_match:

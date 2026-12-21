@@ -66,7 +66,7 @@ def classify_code(code: str) -> str:
 
     for prefix, category in _CATEGORY_PREFIXES:
         if code == prefix or code.startswith(prefix):
-            return category
+            return CATEGORIES.get(category, category)
     return "internal"
 
 
