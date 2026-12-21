@@ -6,12 +6,12 @@
 
 | 项目 | 值 |
 |---|---|
-| 默认分支 | `main`（`git init -b main`，无远端、未推送） |
+| 默认分支与远端 | `main` 跟踪 `origin/main`；`origin = https://github.com/zzkluck/suzhi_req_tracer.git`（2026-12-21 首次推送；原 `sushi_req_tracer` 由 GitHub 重定向到新名） |
 | 初始导入 `e61a8ef` | `chore: import SSY TraceWeave rc2 source and verified docs`；1032 tracked files、51,299,326 bytes（48.92 MiB） |
 | `25efd86` | `chore: add GitHub collaboration, CI and release documentation`（LICENSE、协作/安全/发布摘要、CI/模板、README 范围说明） |
 | `474b8f9` | `test: rebase archived Doxygen XML paths for clean clones`（仅 `bridges/.../tests/test_bridge.py`；产品代码与归档 XML 字节未改） |
 | `v0.1.0-rc2` | **annotated tag**，指向包含验证记录与最终 CI 范围的 `main` HEAD；只标记源码快照，不含 `release/**` 归档/`dist`/VSIX。实际 commit 与 tag 对象以 `git rev-parse v0.1.0-rc2` / `git show v0.1.0-rc2` 为准（tag 正文不能包含自身指向的 commit 哈希）。 |
-| 本地身份 | `SSY TraceWeave Maintainers <maintainers@traceweave.local>`（仅仓库 `.git/config`，无全局 Git 配置修改；不是个人邮箱） |
+| 本地身份 | 仓库本地 `zzkluck <zzkluck@qq.com>`（首次推送后按所有者提供的信息设置，无全局 Git 配置修改）。最初四个提交保留中性作者 `SSY TraceWeave Maintainers <maintainers@traceweave.local>`；后续提交 `fa4ef784` 修复 CI 中过窄的 CMake 版本断言（仅测试），由 `zzkluck` 提交。 |
 
 ## 范围与完整性
 

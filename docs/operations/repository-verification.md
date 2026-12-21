@@ -4,7 +4,7 @@
 
 ## 环境
 
-- macOS arm64（Darwin），Python **3.14.6**，Node **v24.13.0**，npm **11.12.1**，CMake **4.3.3**，Ninja **1.13.2**；git 2.50.1。（CI 工作流声明 Python 3.12、Node 22：**尚未在 GitHub Actions 或本地 3.12/22 实际运行**。）
+- 本地验证：macOS arm64（Darwin），Python **3.14.6**，Node **v24.13.0**，npm **11.12.1**，CMake **4.3.3**，Ninja **1.13.2**；git 2.50.1。GitHub 托管的首次运行另见下文“GitHub Actions 首轮实测”。
 - Clone 来源：本机仓库（仅 tracked 内容 + tag/branch）；`git status --short` 在 clone 与执行测试/构建后均为空（生成物都在忽略路径）。
 - 先 clone 于 `25efd86` 跑全部 Python 套件；发现 bridges 1 个失败后在 `474b8f9` 只修测试并**重新 clone** 复跑 bridges 得到 27 OK；其他套件未受该测试文件改动影响，结果沿用 `25efd86` clone。随后 frontend 安装/构建在同一新 clone 执行（其 HEAD 为 `474b8f9`）。最终文档/CI 范围提交只改 CI/CONTRIBUTING/本记录与 baseline，不改源码/测试。
 
@@ -48,10 +48,18 @@
 
 ## 明确未运行/未验证（不宣称通过）
 
-- **GitHub Actions 没有实际在 GitHub 上运行**：无远端、无凭据、未 push/未创建仓库。`.github/workflows/ci.yml` 只做了 YAML 语法解析（Ruby Psych）与本地等价命令实测；ubuntu-latest、Python 3.12、Node 22、全新 npm registry 下载的 CI 环境未验证。`project_import` 在 Linux/GCC 的 CMake configure 与 mac 结果可能有平台差异；CI 可能首次运行需调整。
+- GitHub Actions 首轮实测发现一处 Linux runner 相关的测试版本断言问题并已修复，结论见下文；CI 仍只覆盖 Python 官方测试集与前端 build/typecheck，不含浏览器自动化 QA、真实 VS Code 集成或打包重建。
 - 未运行 Chromium/Playwright QA（studio 276、web 30、deployment-guide QA、delivery-report/qa、scale_lab UI probe 等）；未运行真实 VS Code extension-host 集成（18/18 历史）、`vsce package`/安装；未运行 Doxygen/DOORS 实机、Windows PowerShell/DXL/DOORS 真实集成。
 - 未运行 `packaging/build_release.py`、`packaging/run_selfcheck.py`、`render_release_summary.py`、`deployment-guide/build.py`、`delivery-report/build.py`、`onboarding/build-demo.py` 等会写冻结产物/大生成的脚本；未重建/移动/删除 `release/**`。未提交任何 release 归档。
-- 未验证 GitHub 分支保护、Secret scanning、Dependabot、Private vulnerability reporting 是否可用（需组织设置/付费方案）；未执行任何 push/PR/Release 创建。
+- 未配置/验证 GitHub 分支保护、Secret scanning、Private vulnerability reporting 等组织设置（需维护者在仓库 Settings 中确认）；已推送 main 与标签，未手动创建 PR 或 Release（Dependabot 自动开启了依赖升级 PR）。
+
+## GitHub Actions 首轮实测（2026-12-21，推送后）
+
+- 远端：<https://github.com/zzkluck/suzhi_req_tracer>（原 `sushi_req_tracer` 已改名并由 GitHub 重定向）；推送 `main`（`e7cf7925…`）与 annotated tag `v0.1.0-rc2`，远端引用与本地一致。
+- **首次运行 `50840379132`（push e7cf792）**：`frontend-build (studio, Node 22)`、`frontend-build (web, Node 22)`、`frontend-build (vscode-extension, Node 22)` 三项 **success**；`python-core (Python 3.12)` 在 `Project import tests (26)` 失败（`Ran 26 tests`，2 failures）。engine 299、hierarchy 78 已通过。失败原因是 Ubuntu runner 自带 CMake **4.5.1**，测试却把 `cmake.version` / `toolVersions.cmake` 写死为作者机 **4.3.3**（`test_importer.py` 两处）；导入产品逻辑与扫描结果本身正常。
+- **修复提交 `fa4ef784`（仅 `project_import/tests/test_importer.py`）**：改为断言版本是合法的 `X.Y.Z`、`toolVersions.cmake` 与 `cmake.version` 一致、离线 reply 版本与 fresh 扫描一致；不再钉死作者机版本。本地 `PYTHONPATH=project_import python3 -m unittest discover -s project_import/tests` 26 tests OK。未改产品代码，未重建/修改任何冻结 rc2 归档；`v0.1.0-rc2` 标签保持指向 `e7cf7925…`，`main` 前进到修复与文档提交。
+- **复跑 `50840932676`（push fa4ef784）**：**4/4 jobs success** — `python-core (Python 3.12)`、`frontend-build (studio, Node 22)`、`frontend-build (web, Node 22)`、`frontend-build (vscode-extension, Node 22)` 全部成功，0 失败。至此 CI 声明的 Ubuntu + Python 3.12 + Node 22 环境已由 GitHub 托管 runner 实际验证；Linux CMake 4.5.1 的 project_import 26 项通过。GitHub Actions 仅代表这些自动化作业；前述 Safari/Playwright、真实 VS Code 集成、真实 DOORS/Doxygen 等仍未由 CI 验证。
+- VS Code 扩展的本地单测 23 pass / 1 fail 仍为已知基线既有问题；CI 的扩展 job 实际只跑 `typecheck` 与 `build`，没有把该失败单测放入门禁，不得表述为扩展单测全过。
 
 ## 冻结产物与仓库完整性核对
 
