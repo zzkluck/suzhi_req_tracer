@@ -119,6 +119,8 @@ async function overflowOffenders(page) {
     const out = [];
     for (const el of document.querySelectorAll('body *')) {
       if (el.closest('.sr-only') || el.classList.contains('skip-link') || el.closest('dialog:not([open])')) continue;
+      // Intentionally horizontally scrollable table: descendants are clipped by .cov-table-wrap, document itself must not overflow.
+      if (el.closest('.cov-table-wrap')) continue;
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
       const r = el.getBoundingClientRect();
@@ -545,6 +547,167 @@ async function main() {
     check('同版本对比显示零差异（总变化 0 / 无疑似候选）', /总变化 0 条/.test(sameText) && /疑似候选 0 条/.test(sameText) && sameText.includes('两版本之间未发现需求、链接或代码锚点的字段变化'));
     const apiDiffAfter = (await getJson(baseUrl(`api/projects/${pid}`))).body;
     check('查看差异不改 active 指针、生效版本与快照状态', apiDiffAfter.active.evidenceRevisionId === eid && apiDiffAfter.evidenceRevisions.filter((e) => e.isActive).length === 1 && apiDiffBefore.active.activatedAt === apiDiffAfter.active.activatedAt && apiDiffAfter.audit.length === apiDiffBefore.audit.length);
+
+    // ── 6b-R4. 覆盖与缺口多口径只读工作台（真实 HTTP 过滤/分页；无单一质量分） ─
+    log('\n[6b-R4] 覆盖与缺口多口径只读工作台');
+    const covWorkbench = page.locator('#coverage-workbench');
+    await page.waitForSelector('#coverage-workbench [data-coverage-stat="annotated"]', { timeout: 10000 });
+    const covText = await covWorkbench.innerText();
+    const covStat = async (kind) => {
+      const loc = page.locator(`#coverage-workbench [data-coverage-stat="${kind}"]`);
+      return { label: await loc.locator('dt').innerText(), value: await loc.locator('.cov-stat-value').innerText(), sub: await loc.locator('.cov-stat-sub').innerText() };
+    };
+    const csAnnotated = await covStat('annotated');
+    const csGaps = await covStat('gaps');
+    const csOrphans = await covStat('orphans');
+    const csAnchors = await covStat('anchors');
+    const csTrace = await covStat('trace-gaps');
+    const csTest = await covStat('test-evidence');
+    check('R4 覆盖工作台出现且固定免责声明：标注覆盖≠验证通过；只读分析，不是适航批准', (await covWorkbench.count()) === 1 && (await page.locator('[data-coverage-disclaimer]').innerText()).includes('标注覆盖≠验证通过；只读分析，不是适航批准') && covText.includes('不提供单一质量分或合规率') && covText.includes('只读'), (await page.locator('[data-coverage-disclaimer]').innerText()).slice(0, 160));
+    check('R4 口径 A 标注覆盖独立显示 3/4 · 75.0%，副文案声明不代表验证通过', csAnnotated.value === '3/4 · 75.0%' && csAnnotated.label.includes('代码标注覆盖') && csAnnotated.sub.includes('不代表验证通过') && csAnnotated.sub.includes('@satisfies'), JSON.stringify(csAnnotated));
+    check('R4 口径 B 声明缺口独立显示 1（不得与覆盖相加/相混）', csGaps.value === '1' && csGaps.label.includes('声明缺口') && csGaps.sub.includes('无有效代码锚点'), JSON.stringify(csGaps));
+    check('R4 口径 C 孤立引用独立显示 1 且标注非需求行、不计入覆盖', csOrphans.value === '1' && csOrphans.sub.includes('非需求行') && csOrphans.sub.includes('不计入覆盖'), JSON.stringify(csOrphans));
+    check('R4 有效锚点 / 全部标注分开口径显示 4/5', csAnchors.value === '4/5' && csAnchors.label.includes('有效锚点') && csAnchors.sub.includes('含孤立'), JSON.stringify(csAnchors));
+    check('R4 口径 D 层间缺口独立显示 1 且不改变 LLR 覆盖', csTrace.value === '1' && csTrace.sub.includes('不改变 LLR 覆盖') && csTrace.sub.includes('hierarchy.traceGaps'), JSON.stringify(csTrace));
+    check('R4 口径 E 测试证据显示未采集/不适用，不伪装 0%/100% 通过率', csTest.value === '未采集/不适用' && csTest.sub.includes('不显示通过率') && !/通过率\s*[:：]?\s*(0|100)%/.test(covText), JSON.stringify(csTest));
+    check('R4 摘要显示 9 条已定义需求（TOP 2 · HLR 3 · LLR 4）且无单一质量分卡片', covText.includes('已定义需求 9 条') && covText.includes('TOP 2') && covText.includes('HLR 3') && covText.includes('LLR 4') && !/质量分\s*[:：]\s*\d/.test(covText) && !covText.includes('合规率：'));
+    const covActions = await covWorkbench.locator('button').evaluateAll((els) => els.map((e) => e.getAttribute('data-action')));
+    check('R4 工作台只有只读导航控件（视图/搜索/分页/清空），无激活/保存/处置按钮', covActions.every((a) => ['coverage-view', 'coverage-search', 'coverage-clear', 'coverage-prev', 'coverage-next', 'coverage-retry'].includes(a)), covActions.join(','));
+    check('R4 五个视图标签与当前 all 选中状态', (await covWorkbench.locator('.cov-tab').allInnerTexts()).join('|') === '全部|已标注|声明缺口|孤立引用|层间缺口' && (await covWorkbench.locator('.cov-tab.is-active').getAttribute('data-view')) === 'all');
+    check('R4 两个就绪版本时可选择证据版本，默认绑定当前生效版本', (await page.locator('#coverage-evidence option').count()) === 2 && (await page.locator('#coverage-evidence').inputValue()) === eid && (await covWorkbench.getAttribute('data-coverage-evidence-id')) === eid);
+    check('R4 服务端分页第 1 页 5 条（TOP2+HLR3）并显示页码信息', (await covWorkbench.locator('[data-coverage-row]').count()) === 5 && (await covWorkbench.locator('[data-coverage-row]').evaluateAll((els) => els.map((e) => e.getAttribute('data-coverage-row')))).join(',') === 'MOCK-TOP-001,MOCK-TOP-002,MOCK-HLR-001,MOCK-HLR-002,MOCK-HLR-003' && covText.includes('当前条件共 9 条') && covText.includes('第 1–5 条 · 每页 5 条 · 共 9 条') && await covWorkbench.locator('[data-action="coverage-prev"]').isDisabled() && !(await covWorkbench.locator('[data-action="coverage-next"]').isDisabled()), covText.replace(/\s+/g, ' ').slice(0, 280));
+    check('R4 非 LLR 行显示非 LLR·不适用且无代码锚点', (await covWorkbench.locator('[data-coverage-row="MOCK-TOP-001"]').innerText()).includes('非 LLR · 不适用') && (await covWorkbench.locator('[data-coverage-row="MOCK-HLR-001"]').innerText()).includes('非 LLR · 不适用'));
+    check('R4 all 视图未把孤立引用混入需求表（99 不在 row 中）', (await covWorkbench.locator('[data-coverage-row="MOCK-LLR-099"]').count()) === 0 && (await covWorkbench.locator('[data-coverage-row]').count()) === 5);
+    const covShot = path.join(DOCS_DIR, 'preview-console-coverage.png');
+    await page.setViewportSize({ width: 1280, height: 1280 });
+    await page.waitForTimeout(120);
+    await page.evaluate(() => { const el = document.querySelector('#coverage-workbench'); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72)); });
+    await page.waitForTimeout(180);
+    const covBox = await covWorkbench.boundingBox();
+    if (covBox) await page.screenshot({ path: covShot, clip: { x: Math.max(0, covBox.x), y: Math.max(0, covBox.y), width: Math.min(covBox.width, 1280), height: covBox.height } });
+    screenshots.push(covShot);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.waitForTimeout(150);
+    // 翻页（服务端 offset/limit）
+    await covWorkbench.locator('[data-action="coverage-next"]').click();
+    await page.waitForFunction(() => document.querySelector('#coverage-workbench')?.textContent.includes('第 6–9 条 · 每页 5 条 · 共 9 条'), null, { timeout: 8000 });
+    const page2Rows = await covWorkbench.locator('[data-coverage-row]').evaluateAll((els) => els.map((e) => e.getAttribute('data-coverage-row')));
+    check('R4 下一页请求 offset=5：第 2 页为 4 条 LLR，上一页可用/下一页禁用', page2Rows.join(',') === 'MOCK-LLR-001,MOCK-LLR-002,MOCK-LLR-003,MOCK-LLR-004' && !(await covWorkbench.locator('[data-action="coverage-prev"]').isDisabled()) && await covWorkbench.locator('[data-action="coverage-next"]').isDisabled() && allRequests.some((u) => u.includes(`/evidence-revisions/${eid}/coverage?`) && u.includes('offset=5') && u.includes('limit=5')), page2Rows.join(','));
+    const covRow3 = await covWorkbench.locator('[data-coverage-row="MOCK-LLR-001"]');
+    check('R4 已标注 LLR 行显示已标注/锚点数量并支持下钻锚点文件符号', (await covRow3.innerText()).includes('已标注') && (await covRow3.locator('details.cov-anchor summary').innerText()).includes('2') && (await covRow3.locator('details.cov-anchor').evaluate((el) => { el.open = true; return el.innerText; })).includes('src/mock.c') && (await covRow3.locator('details.cov-anchor').innerText()).includes('mock_fn_1'));
+    const covRow4 = await covWorkbench.locator('[data-coverage-row="MOCK-LLR-004"]');
+    check('R4 声明缺口 LLR 行显示声明缺口徽标、no-code-anchor、无锚点', (await covRow4.innerText()).includes('声明缺口') && (await covRow4.innerText()).includes('no-code-anchor') && (await covRow4.locator('details.cov-anchor').count()) === 0);
+    // 已标注 tab
+    await covWorkbench.locator('.cov-tab[data-view="annotated"]').click();
+    await page.waitForFunction(() => document.querySelector('#coverage-workbench .cov-tab.is-active')?.getAttribute('data-view') === 'annotated' && document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 3, null, { timeout: 8000 });
+    check('R4 已标注视图只返回 3 条已标注 LLR，分页重置 offset=0', (await covWorkbench.locator('[data-coverage-row]').evaluateAll((els) => els.map((e) => e.getAttribute('data-coverage-row')))).join(',') === 'MOCK-LLR-001,MOCK-LLR-002,MOCK-LLR-003' && covText.includes('') && allRequests.some((u) => u.includes(`/evidence-revisions/${eid}/coverage?`) && u.includes('view=annotated') && u.includes('offset=0')));
+    // 声明缺口 tab
+    await covWorkbench.locator('.cov-tab[data-view="gaps"]').click();
+    await page.waitForFunction(() => document.querySelector('#coverage-workbench .cov-tab.is-active')?.getAttribute('data-view') === 'gaps' && document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 1, null, { timeout: 8000 });
+    check('R4 声明缺口视图只返回 MOCK-LLR-004 一条，不包含 HLR/TOP 或孤立引用', (await covWorkbench.locator('[data-coverage-row]').evaluateAll((els) => els.map((e) => e.getAttribute('data-coverage-row')))).join(',') === 'MOCK-LLR-004' && (await covWorkbench.locator('[data-coverage-panel="rows"]').innerText()).includes('当前条件共 1 条'));
+    // 层级筛选（服务端 level）
+    await covWorkbench.locator('.cov-tab[data-view="all"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 5, null, { timeout: 8000 });
+    await covWorkbench.locator('#coverage-level').selectOption('HLR');
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 3 && document.querySelector('#coverage-workbench [data-coverage-row]')?.getAttribute('data-coverage-row') === 'MOCK-HLR-001', null, { timeout: 8000 });
+    check('R4 层级筛选 HLR 返回 3 条高级需求并重置分页', (await covWorkbench.locator('[data-coverage-row]').evaluateAll((els) => els.map((e) => e.getAttribute('data-coverage-row')))).join(',') === 'MOCK-HLR-001,MOCK-HLR-002,MOCK-HLR-003' && allRequests.some((u) => u.includes(`/evidence-revisions/${eid}/coverage?`) && u.includes('level=HLR')));
+    await covWorkbench.locator('#coverage-level').selectOption('LLR');
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 4 && document.querySelector('#coverage-workbench [data-coverage-row]')?.getAttribute('data-coverage-row') === 'MOCK-LLR-001', null, { timeout: 8000 });
+    check('R4 层级筛选 LLR 返回 4 条低级需求，摘要覆盖口径不随筛选改变', (await covWorkbench.locator('[data-coverage-row]').count()) === 4 && (await covStat('annotated')).value === '3/4 · 75.0%' && (await covStat('gaps')).value === '1');
+    // 搜索 + 清空（服务端 q，含中文查询与提交）
+    await covWorkbench.locator('[data-action="coverage-clear"]').click();
+    await page.waitForFunction(() => document.querySelector('#coverage-workbench .cov-tab.is-active')?.getAttribute('data-view') === 'all' && document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 5 && document.querySelector('#coverage-level')?.value === '', null, { timeout: 8000 });
+    check('R4 清空条件恢复全部视图与第一页', (await page.locator('#coverage-level').inputValue()) === '' && (await page.locator('#coverage-q').inputValue()) === '');
+    await page.locator('#coverage-q').fill('高度解算');
+    await covWorkbench.locator('[data-action="coverage-search"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 1 && document.querySelector('#coverage-workbench [data-coverage-row]')?.getAttribute('data-coverage-row') === 'MOCK-LLR-002', null, { timeout: 8000 });
+    check('R4 搜索中文标题「高度解算」服务端返回 1 条 MOCK-LLR-002', (await covWorkbench.locator('[data-coverage-row]').innerText()).includes('高度解算') && allRequests.some((u) => u.includes(`/evidence-revisions/${eid}/coverage?`) && u.includes('q=') && u.includes(encodeURIComponent('高度解算'))));
+    await page.locator('#coverage-q').fill('  MOCK-LLR-004  ');
+    await page.locator('#coverage-q').press('Enter');
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 1 && document.querySelector('#coverage-workbench [data-coverage-row]')?.getAttribute('data-coverage-row') === 'MOCK-LLR-004', null, { timeout: 8000 });
+    check('R4 搜索大小写不敏感且去除首尾空白，回车触发服务端过滤', (await covWorkbench.locator('[data-coverage-row]').innerText()).includes('声明缺口'));
+    await page.locator('#coverage-q').fill('zzz-no-match');
+    await covWorkbench.locator('[data-action="coverage-search"]').click();
+    await page.waitForFunction(() => (document.querySelector('#coverage-workbench [data-coverage-panel="rows"]')?.textContent || '').includes('没有匹配当前搜索与筛选条件的需求行'), null, { timeout: 8000 });
+    check('R4 搜索无结果给出明确空状态且摘要仍保留全量计数', (await covWorkbench.locator('[data-coverage-row]').count()) === 0 && (await covStat('annotated')).value === '3/4 · 75.0%');
+    await covWorkbench.locator('[data-action="coverage-clear"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 5, null, { timeout: 8000 });
+    // 孤立引用独立视图
+    await covWorkbench.locator('.cov-tab[data-view="orphan-references"]').click();
+    await page.waitForSelector('#coverage-workbench [data-coverage-panel="orphans"] [data-coverage-orphan="MOCK-LLR-099"]', { timeout: 8000 });
+    const orphanPanelText = await covWorkbench.locator('[data-coverage-panel="orphans"]').innerText();
+    check('R4 孤立引用独立面板列出来源文件/符号/行与原始证据，不产生需求行', (await covWorkbench.locator('[data-coverage-row]').count()) === 0 && (await covWorkbench.locator('[data-coverage-pager]').count()) === 0 && orphanPanelText.includes('MOCK-LLR-099') && orphanPanelText.includes('src/mock_orphan.c:42') && orphanPanelText.includes('mock_orphan_symbol') && orphanPanelText.includes('@satisfies MOCK-LLR-099') && orphanPanelText.includes('不是需求行') && orphanPanelText.includes('不计入覆盖、缺口或总需求数'), orphanPanelText.replace(/\s+/g, ' ').slice(0, 300));
+    check('R4 孤立引用视图摘要仍显示独立的孤立引用 1 与 LLR 标注覆盖 3/4', (await covStat('orphans')).value === '1' && (await covStat('annotated')).value === '3/4 · 75.0%' && (await covStat('gaps')).value === '1');
+    await page.locator('#coverage-q').fill('mock_orphan_symbol');
+    await covWorkbench.locator('[data-action="coverage-search"]').click();
+    await page.waitForFunction(() => (document.querySelector('#coverage-workbench [data-coverage-panel="orphans"]')?.textContent || '').includes('src/mock_orphan.c:42'), null, { timeout: 8000 });
+    await page.locator('#coverage-q').fill('SSY-LLR-001');
+    await covWorkbench.locator('[data-action="coverage-search"]').click();
+    await page.waitForFunction(() => (document.querySelector('#coverage-workbench [data-coverage-panel="orphans"]')?.textContent || '').includes('没有匹配当前搜索的孤立引用'), null, { timeout: 8000 });
+    check('R4 孤立引用视图可被搜索筛选，且无匹配空状态不隐藏摘要计数', (await covWorkbench.locator('[data-coverage-orphan]').count()) === 0 && (await covStat('orphans')).value === '1');
+    await covWorkbench.locator('[data-action="coverage-clear"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 5, null, { timeout: 8000 });
+    // 层间缺口独立视图
+    await covWorkbench.locator('.cov-tab[data-view="traceability-gaps"]').click();
+    await page.waitForSelector('#coverage-workbench [data-coverage-panel="traceability-gaps"] [data-coverage-tracegap="MOCK-HLR-003"]', { timeout: 8000 });
+    const tracePanelText = await covWorkbench.locator('[data-coverage-panel="traceability-gaps"]').innerText();
+    check('R4 层间缺口独立面板显示 MOCK-HLR-003 kind/reason/message，不混入需求表', (await covWorkbench.locator('[data-coverage-row]').count()) === 0 && tracePanelText.includes('MOCK-HLR-003') && tracePanelText.includes('missing-downstream') && tracePanelText.includes('no-downstream-trace-link') && tracePanelText.includes('缺少下游追溯链接') && tracePanelText.includes('不改变 LLR coveragePct'), tracePanelText.replace(/\s+/g, ' ').slice(0, 320));
+    check('R4 层间缺口视图下 LLR 标注覆盖/声明缺口/有效锚点保持 3/4·75.0% /1 /4/5', (await covStat('annotated')).value === '3/4 · 75.0%' && (await covStat('gaps')).value === '1' && (await covStat('anchors')).value === '4/5');
+    await covWorkbench.locator('.cov-tab[data-view="all"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 5, null, { timeout: 8000 });
+    // 证据版本选择器：切换后向对应 revision 发起只读请求
+    await page.locator('#coverage-evidence').selectOption(eidB);
+    await page.waitForFunction((id) => document.querySelector('#coverage-workbench')?.getAttribute('data-coverage-evidence-id') === id && !document.querySelector('#coverage-workbench [data-coverage-loading]'), eidB, { timeout: 8000 });
+    check('R4 切换证据版本后从新版本 coverage 端点读取，分页/筛选重置', (await covWorkbench.getAttribute('data-coverage-evidence-id')) === eidB && (await covWorkbench.locator('[data-coverage-row]').count()) === 5 && allRequests.some((u) => u.includes(`/evidence-revisions/${eidB}/coverage?`) && u.includes('view=all') && u.includes('limit=5') && u.includes('offset=0')));
+    await page.locator('#coverage-evidence').selectOption(eid);
+    await page.waitForFunction((id) => document.querySelector('#coverage-workbench')?.getAttribute('data-coverage-evidence-id') === id && !document.querySelector('#coverage-workbench [data-coverage-loading]'), eid, { timeout: 8000 });
+    // 读取失败 → 错误横幅 + 重试（其他工作台仍可用）
+    let failCoverageOnce = true;
+    const coveragePattern = `**/api/projects/${pid}/evidence-revisions/*/coverage?**`;
+    await page.route(coveragePattern, async (route) => {
+      if (failCoverageOnce) {
+        failCoverageOnce = false;
+        await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'SERVICE_UNAVAILABLE', message: '覆盖读取暂时不可用，请重试。' } }) });
+      } else {
+        await route.continue();
+      }
+    });
+    await covWorkbench.locator('.cov-tab[data-view="annotated"]').click();
+    await page.waitForSelector('#coverage-workbench [data-coverage-error]', { timeout: 8000 });
+    const covErrText = await covWorkbench.locator('[data-coverage-error]').innerText();
+    check('R4 覆盖接口失败时显示可读错误（code/HTTP/消息）与重试按钮，不显示陈旧数据', covErrText.includes('覆盖与缺口读取失败') && covErrText.includes('SERVICE_UNAVAILABLE') && covErrText.includes('HTTP 503') && covErrText.includes('覆盖读取暂时不可用') && (await covWorkbench.locator('[data-coverage-error] [data-action="coverage-retry"]').count()) === 1 && (await covWorkbench.locator('[data-coverage-row]').count()) === 0 && (await page.locator('#diff-workbench').count()) === 1, covErrText.replace(/\s+/g, ' ').slice(0, 240));
+    await covWorkbench.locator('[data-coverage-error] [data-action="coverage-retry"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 3 && !document.querySelector('#coverage-workbench [data-coverage-error]'), null, { timeout: 8000 });
+    check('R4 点击重试后重新请求并恢复已标注视图（3 条）', (await covWorkbench.locator('[data-coverage-row]').count()) === 3 && (await covWorkbench.locator('.cov-tab.is-active').getAttribute('data-view')) === 'annotated');
+    await page.unroute(coveragePattern);
+    // XSS：模型标题按不可信数据处理，只以文本呈现，不生成节点、不执行
+    const covXssPayload = '<img src=x onerror="window.__coverageXss=1"><script>window.__coverageXss=2</script>';
+    const covXssPattern = `**/api/projects/${pid}/evidence-revisions/${eid}/coverage?**`;
+    await page.route(covXssPattern, async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      if (json.rows && json.rows.length) { json.rows[0].title = covXssPayload; json.rows[0].text = covXssPayload; }
+      await route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(json) });
+    });
+    await covWorkbench.locator('.cov-tab[data-view="all"]').click();
+    await page.waitForFunction((payload) => document.querySelector('#coverage-workbench [data-coverage-row="MOCK-TOP-001"] .cov-title-cell strong')?.textContent === payload, covXssPayload, { timeout: 8000 });
+    const covXssState = await page.evaluate(() => ({ executed: window.__coverageXss || 0, imgs: document.querySelectorAll('#coverage-workbench img').length, scripts: document.querySelectorAll('#coverage-workbench script').length, title: document.querySelector('#coverage-workbench [data-coverage-row="MOCK-TOP-001"] .cov-title-cell strong')?.textContent || '' }));
+    check('R4 恶意需求标题原样以纯文本显示（无 img/script 节点、无脚本执行）', covXssState.executed === 0 && covXssState.imgs === 0 && covXssState.scripts === 0 && covXssState.title === covXssPayload, JSON.stringify(covXssState));
+    await page.unroute(covXssPattern);
+    await covWorkbench.locator('[data-action="coverage-clear"]').click();
+    await page.waitForFunction(() => document.querySelector('#coverage-workbench [data-coverage-row="MOCK-TOP-001"] .cov-title-cell strong')?.textContent === '模拟顶层需求 01：系统任务与边界', null, { timeout: 8000 });
+    // 查看覆盖工作台不改 active、审计或证据状态
+    const covBefore = (await getJson(baseUrl(`api/projects/${pid}`))).body;
+    await covWorkbench.locator('.cov-tab[data-view="gaps"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 1, null, { timeout: 8000 });
+    const covAfter = (await getJson(baseUrl(`api/projects/${pid}`))).body;
+    check('R4 读取覆盖/切换视图/搜索/翻页不改 active、审计或证据状态（后端只读）', covAfter.active.evidenceRevisionId === covBefore.active.evidenceRevisionId && covAfter.active.activatedAt === covBefore.active.activatedAt && covAfter.audit.length === covBefore.audit.length && JSON.stringify(covAfter.evidenceRevisions.map((e) => [e.id, e.status, e.isActive])) === JSON.stringify(covBefore.evidenceRevisions.map((e) => [e.id, e.status, e.isActive])));
+    await covWorkbench.locator('.cov-tab[data-view="all"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#coverage-workbench [data-coverage-row]').length === 5, null, { timeout: 8000 });
+    const covFetchBad = await page.evaluate(async (url) => { const r = await fetch(url); return { status: r.status, body: await r.json() }; }, `/api/projects/${pid}/evidence-revisions/${eid}/coverage?view=bogus`);
+    check('mock：coverage 端点与真实后端一致，非法 view 返回 400 VALIDATION_ERROR', covFetchBad.status === 400 && covFetchBad.body?.error?.code === 'VALIDATION_ERROR');
+    const covFetchOk = await page.evaluate(async (url) => { const r = await fetch(url); return { status: r.status, body: await r.json() }; }, `/api/projects/${pid}/evidence-revisions/${eid}/coverage?view=gaps&limit=1`);
+    check('mock：coverage 端点返回 schema traceweave.coverage-workbench/v1 与五口径 summary', covFetchOk.status === 200 && covFetchOk.body.schemaVersion === 'traceweave.coverage-workbench/v1' && covFetchOk.body.summary.lowLevel.coveragePct === 75 && covFetchOk.body.rows.length === 1 && covFetchOk.body.summary.testEvidence.status === 'not-collected' && covFetchOk.body.orphanReferences.length === 0);
 
     // ── 6c. 审阅与交付：两个就绪版本的对比基线选择（排除自身，编码 compareTo） ─
     log('\n[6c] 审阅与交付（可选对比基线版本 → compareTo）');

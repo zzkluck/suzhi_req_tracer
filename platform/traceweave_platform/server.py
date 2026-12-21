@@ -6,6 +6,7 @@ import html
 import json
 import logging
 import mimetypes
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Optional
@@ -430,6 +431,57 @@ class PlatformHandler(BaseHTTPRequestHandler):
         ):
             pid, from_id, to_id = segments[2], segments[4], segments[6]
             self._send_json(200, service.diff_evidence(pid, from_id, to_id))
+            return
+        if (
+            len(segments) == 6
+            and segments[:2] == ["api", "projects"]
+            and segments[3] == "evidence-revisions"
+            and segments[5] == "coverage"
+        ):
+            pid, eid = segments[2], segments[4]
+            allowed = ["view", "q", "level", "limit", "offset"]
+            unknown_params = sorted(set(query) - set(allowed))
+            if unknown_params:
+                raise ValidationError(
+                    "不支持的查询参数：" + ", ".join(unknown_params),
+                    details={"allowed": allowed, "unknown": unknown_params},
+                )
+            for key in allowed:
+                if key in query and len(query[key]) != 1:
+                    raise ValidationError(
+                        f"查询参数 {key} 只能提供一个值",
+                        details={"parameter": key, "reason": "DUPLICATE_PARAMETER"},
+                    )
+            view_value = query.get("view", ["all"])[0]
+            q_value = query.get("q", [""])[0]
+            level_value = query.get("level", [None])[0]
+            limit_value = 100
+            offset_value = 0
+            for name in ("limit", "offset"):
+                raw_value = query.get(name, [None])[0]
+                if raw_value is None:
+                    continue
+                if not re.fullmatch(r"-?[0-9]{1,9}", raw_value):
+                    raise ValidationError(
+                        f"{name} 必须是整数",
+                        details={"parameter": name, "reason": "INVALID_" + name.upper()},
+                    )
+                if name == "limit":
+                    limit_value = int(raw_value)
+                else:
+                    offset_value = int(raw_value)
+            self._send_json(
+                200,
+                service.coverage_workbench(
+                    pid,
+                    eid,
+                    view=view_value,
+                    query=q_value,
+                    level=level_value,
+                    limit=limit_value,
+                    offset=offset_value,
+                ),
+            )
             return
         if (
             len(segments) == 6

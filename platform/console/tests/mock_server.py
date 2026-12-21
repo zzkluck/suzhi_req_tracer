@@ -46,6 +46,10 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
 CONSOLE_DIR = HERE.parent
+PLATFORM_ROOT = HERE.parents[1]
+if str(PLATFORM_ROOT) not in sys.path:
+    sys.path.insert(0, str(PLATFORM_ROOT))
+from traceweave_platform.coverage import CoverageError, derive_coverage_workbench  # noqa: E402
 MAX_BODY = 32 * 1024 * 1024
 MAX_ARCHIVE = 24 * 1024 * 1024
 ARCHIVE_EXT = re.compile(r"\.(zip|tar\.gz|tgz|tar)$", re.IGNORECASE)
@@ -595,6 +599,98 @@ class Store:
                 },
             }
 
+    def _coverage_model(self, pid: str, ev: dict) -> dict:
+        """Deterministic mock canonical model mirroring the R4 demo shape.
+
+        Counts follow the mock snapshot's levels so the workbench is coherent
+        with the project's own fixture. Labels containing ``XSS_COVERAGE``
+        inject an HTML-looking requirement title to exercise safe rendering.
+        """
+        project = self.projects.get(pid, {})
+        snap = next((s for s in self.snapshots.get(pid, []) if s["id"] == ev["requirementSnapshotId"]), None)
+        levels = (ev.get("summary") or {}).get("levels") or {}
+        n_top, n_high, n_low = int(levels.get("top", 0)), int(levels.get("high", 0)), int(levels.get("low", 0))
+        links_count = int(levels.get("links", 0))
+        xss = "XSS_COVERAGE" in str((snap or {}).get("label", ""))
+        xss_payload = '<img src=x onerror="window.__coverageXss=1">'
+        reqs: list[dict] = []
+        hierarchy_reqs: list[dict] = []
+        links: list[dict] = []
+        for i in range(1, n_top + 1):
+            item = {"id": f"MOCK-TOP-{i:03d}", "level": "TOP", "title": f"模拟顶层需求 {i:02d}：系统任务与边界", "text": "顶层任务级需求（合成 mock 数据）", "source": {"status": "Synthetic-Demo", "module": "MOCK_Top"}}
+            reqs.append(item)
+        for i in range(1, n_high + 1):
+            reqs.append({"id": f"MOCK-HLR-{i:03d}", "level": "HLR", "title": f"模拟高级需求 {i:02d}：分解与接口约束", "text": "高级需求（合成 mock 数据）", "source": {"status": "Synthetic-Demo", "module": "MOCK_High"}})
+            if n_top:
+                links.append({"id": f"mock-link-top-{i}", "upstreamId": f"MOCK-TOP-{(i - 1) % n_top + 1:03d}", "downstreamId": f"MOCK-HLR-{i:03d}", "relation": "derives"})
+        llr_titles = ["模拟低级需求一：采样输入校验", "模拟低级需求二：高度解算与限幅", "模拟低级需求三：告警输出与迟滞", "模拟低级需求四：监控诊断与恢复"]
+        for i in range(1, n_low + 1):
+            title = llr_titles[(i - 1) % len(llr_titles)] if i <= len(llr_titles) else f"模拟低级需求 {i:02d}"
+            if xss and i == 1:
+                title = xss_payload
+            reqs.append({"id": f"MOCK-LLR-{i:03d}", "level": "LLR", "title": title, "text": f"低级需求正文：{title}。合成 mock 数据，仅用于界面验证。", "source": {"status": "Approved", "module": "MOCK_Low"}})
+            if n_high:
+                links.append({"id": f"mock-link-low-{i}", "upstreamId": f"MOCK-HLR-{(i - 1) % max(1, n_high - 1) + 1:03d}", "downstreamId": f"MOCK-LLR-{i:03d}", "relation": "satisfies"})
+        locs: list[dict] = []
+        uid = 0
+        annotated = max(0, n_low - 1)
+        for j in range(annotated):
+            anchor_count = 2 if (j == 0 and n_low >= 3) else 1
+            for k in range(anchor_count):
+                uid += 1
+                locs.append({"uid": f"mock-loc-{uid:04d}", "requirementId": f"MOCK-LLR-{j + 1:03d}", "file": "src/mock.c", "symbol": f"mock_fn_{j + 1}", "anchorLine": 10 + j * 5 + k, "tag": "@satisfies", "evidence": f"@satisfies MOCK-LLR-{j + 1:03d}", "status": "linked"})
+        orphans: list[dict] = []
+        if links_count > 0:
+            orphans.append({"requirementId": "MOCK-LLR-099", "file": "src/mock_orphan.c", "line": 42, "symbol": "mock_orphan_symbol", "uid": "mock-loc-orphan", "evidence": "@satisfies MOCK-LLR-099"})
+            locs.append({"uid": "mock-loc-orphan", "requirementId": "MOCK-LLR-099", "file": "src/mock_orphan.c", "symbol": "mock_orphan_symbol", "tagLine": 42, "tag": "@satisfies", "evidence": "@satisfies MOCK-LLR-099", "status": "orphan"})
+        trace_gaps: list[dict] = []
+        for i in range(1, n_high + 1):
+            has_down = any(l["upstreamId"] == f"MOCK-HLR-{i:03d}" for l in links)
+            if not has_down:
+                trace_gaps.append({"requirementId": f"MOCK-HLR-{i:03d}", "level": "HLR", "title": f"模拟高级需求 {i:02d}：分解与接口约束", "missing": "downstream", "reason": "no-downstream-trace-link"})
+        overlay = {"schemaVersion": "traceweave.hierarchy/v1", "generatedAt": ev.get("updatedAt"), "requirements": reqs, "links": links, "traceGaps": trace_gaps, "issues": []}
+        base_reqs = [{"id": r["id"], "title": r["title"], "text": r["text"], "source": r["source"]} for r in reqs if r["level"] == "LLR"]
+        extended = {"schemaVersion": "traceweave/v1", "generatedAt": ev.get("updatedAt"), "demo": True, "project": {"name": project.get("name", "Mock 项目"), "baseline": (snap or {}).get("baseline") or "MOCK-BASELINE"}, "requirements": base_reqs, "codeLocations": locs, "issues": [], "gaps": [], "orphans": orphans, "hierarchy": overlay}
+        return extended
+
+    def coverage_workbench(self, pid: str, eid: str, query: dict[str, list[str]]) -> dict:
+        """Read-only mock for GET .../coverage using the real pure R4 module."""
+        with self.lock:
+            self._project(pid)
+            ev = next((e for e in self.evidences.get(pid, []) if e["id"] == eid), None)
+            if not ev:
+                raise ApiErr(404, "NOT_FOUND", "证据模型版本不存在。")
+            if ev["status"] != "ready":
+                raise ApiErr(409, "CONFLICT", "证据版本尚未就绪，无法生成覆盖工作台。", {"status": ev["status"], "evidenceRevisionId": eid})
+            allowed = ["view", "q", "level", "limit", "offset"]
+            unknown = sorted(set(query) - set(allowed))
+            if unknown:
+                raise ApiErr(400, "VALIDATION_ERROR", "不支持的查询参数：" + ", ".join(unknown), {"allowed": allowed, "unknown": unknown})
+            for key in allowed:
+                if key in query and len(query[key]) != 1:
+                    raise ApiErr(400, "VALIDATION_ERROR", f"查询参数 {key} 只能提供一个值", {"parameter": key, "reason": "DUPLICATE_PARAMETER"})
+            view = query.get("view", ["all"])[0]
+            q = query.get("q", [""])[0]
+            level = query.get("level", [None])[0]
+            limit, offset = 100, 0
+            for name in ("limit", "offset"):
+                raw_value = query.get(name, [None])[0]
+                if raw_value is None:
+                    continue
+                if not re.fullmatch(r"-?[0-9]{1,9}", raw_value):
+                    raise ApiErr(400, "VALIDATION_ERROR", f"{name} 必须是整数", {"parameter": name})
+                if name == "limit":
+                    limit = int(raw_value)
+                else:
+                    offset = int(raw_value)
+            model = self._coverage_model(pid, ev)
+            try:
+                return derive_coverage_workbench(model, view=view, query=q, level=level, limit=limit, offset=offset)
+            except CoverageError as exc:
+                if exc.code in ("INVALID_VIEW", "INVALID_QUERY", "INVALID_LEVEL", "INVALID_LIMIT", "INVALID_OFFSET"):
+                    raise ApiErr(400, "VALIDATION_ERROR", exc.message, {"reason": exc.code, "parameter": exc.path}) from None
+                raise ApiErr(409, "CONFLICT", "证据模型无法生成覆盖工作台", {"reason": exc.code, "path": exc.path}) from None
+
     def review_package(self, pid: str, eid: str, compare_to: str | None = None) -> tuple[bytes, str]:
         """Deterministic fake read-only review package ZIP for console UI tests.
 
@@ -968,6 +1064,17 @@ class Handler(BaseHTTPRequestHandler):
                         self._send(200, zip_bytes, "application/zip", {"Content-Disposition": f'attachment; filename="{filename}"', "X-Review-Package": "mock"})
                     except ApiErr as exc:
                         self._send(exc.status, json.dumps(exc.payload(), ensure_ascii=False).encode("utf-8"))
+                    return
+                coverage_match = re.match(r"^/api/projects/([^/]+)/evidence-revisions/([^/]+)/coverage$", path)
+                if coverage_match:
+                    try:
+                        if method != "GET":
+                            raise ApiErr(405, "METHOD_NOT_ALLOWED", "覆盖工作台仅支持只读 GET。")
+                        query = parse_qs(parsed.query, keep_blank_values=True)
+                        result = STORE.coverage_workbench(coverage_match.group(1), coverage_match.group(2), query)
+                        self._send(200, json.dumps(result, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", {"Cache-Control": "no-store"})
+                    except ApiErr as exc:
+                        self._send(exc.status, json.dumps(exc.payload(), ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
                     return
                 length_raw = self.headers.get("Content-Length") or "0"
                 try:

@@ -28,6 +28,7 @@ from .archive import (
     tree_digest,
 )
 from .config import PlatformConfig
+from .coverage import CoverageError, derive_coverage_workbench
 from .diffing import DiffError, derive_baseline_diff
 from .errors import (
     ConflictError,
@@ -1527,6 +1528,63 @@ class PlatformService:
         except DiffError as exc:
             raise ConflictError(
                 "证据模型无法比较差异",
+                details={"reason": exc.code, "path": exc.path},
+            ) from None
+
+    # -- coverage & gap workbench (R4, read-only) ---------------------------
+
+    def coverage_workbench(
+        self,
+        pid: str,
+        eid: str,
+        *,
+        view: str = "all",
+        query: str = "",
+        level: Optional[str] = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """Derive the read-only coverage/gap workbench for one ready revision.
+
+        Mirrors :meth:`diff_evidence`: only the immutable
+        ``trace-model.extended.json`` artifact is read.  The active pointer,
+        snapshots, jobs and audit log are never touched.  Cross-project or
+        unknown revisions are 404; non-ready revisions and missing/corrupt
+        models are 409 with a stable error code; invalid filter options are
+        400.  No single quality/compliance score is produced.
+        """
+
+        self._ensure_project(pid)
+        ev = self.storage.query_one(
+            "SELECT id, status FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid)
+        )
+        if ev is None:
+            raise NotFoundError("证据版本不存在", details={"evidenceRevisionId": eid})
+        if ev["status"] != "ready":
+            raise ConflictError(
+                "证据版本尚未就绪，无法生成覆盖工作台",
+                details={"evidenceRevisionId": eid, "status": ev["status"]},
+            )
+        path = self._artifact_path(pid, eid, "trace-model.extended.json")
+        try:
+            model = self._read_json_object(path, "trace-model.extended.json", conflict=True)
+        except ConflictError:
+            raise ConflictError(
+                "证据制品缺失或损坏，无法生成覆盖工作台",
+                details={"evidenceRevisionId": eid, "artifact": "trace-model.extended.json"},
+            ) from None
+        try:
+            return derive_coverage_workbench(
+                model, view=view, query=query, level=level, limit=limit, offset=offset
+            )
+        except CoverageError as exc:
+            if exc.code in ("INVALID_VIEW", "INVALID_QUERY", "INVALID_LEVEL", "INVALID_LIMIT", "INVALID_OFFSET"):
+                raise ValidationError(
+                    exc.message,
+                    details={"reason": exc.code, "parameter": exc.path},
+                ) from None
+            raise ConflictError(
+                "证据模型无法生成覆盖工作台",
                 details={"reason": exc.code, "path": exc.path},
             ) from None
 
