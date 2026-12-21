@@ -63,6 +63,7 @@
     lastSourcePayload: null,
     lastReqPayload: null,
     dialogSubmitting: false,
+    diff: { fromId: null, toId: null, loading: false, result: null, error: null, loaded: null },
   };
 
   // ── 小工具 ──────────────────────────────────────────────────────────────
@@ -496,6 +497,7 @@
     state.submitting = { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null };
     state.lastSourcePayload = null;
     state.lastReqPayload = null;
+    state.diff = { fromId: null, toId: null, loading: false, result: null, error: null, loaded: null };
     resetSourceFileInput();
     resetRequirementForm();
     const pathEl = $('source-path'); if (pathEl) pathEl.value = '';
@@ -878,7 +880,7 @@
     const srcById = new Map((detail.sourceRevisions || []).map((s) => [s.id, s]));
     const snapById = new Map((detail.requirementSnapshots || []).map((s) => [s.id, s]));
     const activeId = detail.active ? detail.active.evidenceRevisionId : null;
-    const html = evs.map((e) => {
+    let html = evs.map((e) => {
       const isActive = !!e.isActive || activeId === e.id;
       const st = EVIDENCE_STATUS[e.status] || { tone: 'neutral', label: e.status || '未知' };
       const cls = `record ${isActive ? 'is-current' : ''} ${e.status === 'failed' ? 'is-failed' : ''}`.trim();
@@ -945,7 +947,211 @@
       html += '</article>';
       return html;
     }).join('');
+    html += diffWorkbenchHtml(detail, evs);
     replaceHTML(box, html);
+  }
+
+  // ── 渲染：只读版本差异（机器候选未确认） ───────────────────────────────
+
+  const DIFF_FIELD_LABEL = { title: '标题 title', text: '正文 text', status: '状态 status', level: '层级 level' };
+
+  function diffTextValue(v) {
+    if (v === null) return 'null';
+    if (typeof v === 'string') return v === '' ? '（空字符串）' : v;
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  }
+
+  function diffStatHtml(label, value, cls = '') {
+    return `<div class="diff-stat ${cls}"><dt>${esc(label)}</dt><dd>${fmtNum(value == null ? 0 : value)}</dd></div>`;
+  }
+
+  function diffVersionLabel(e, activeId) {
+    const bits = [shortId(e.id, 20)];
+    if (e.requirementLabel) bits.push(e.requirementLabel);
+    bits.push(formatShortTime(e.createdAt));
+    if ((e.isActive || e.id === activeId)) bits.push('当前生效');
+    return bits.join(' · ');
+  }
+
+  function diffWorkbenchHtml(detail, evs) {
+    const ready = evs.filter((e) => e.status === 'ready');
+    const activeId = detail.active ? detail.active.evidenceRevisionId : null;
+    const diff = state.diff;
+    const ids = new Set(ready.map((e) => e.id));
+    let from = diff.fromId && ids.has(diff.fromId) ? diff.fromId : '';
+    let to = diff.toId && ids.has(diff.toId) ? diff.toId : '';
+    if (!from) {
+      const activeReady = ready.find((e) => e.isActive || e.id === activeId);
+      from = activeReady ? activeReady.id : (ready.length >= 2 ? ready[ready.length - 1].id : '');
+    }
+    if (!to) {
+      const other = ready.find((e) => e.id !== from);
+      to = other ? other.id : from;
+    }
+    diff.fromId = from || null;
+    diff.toId = to || null;
+
+    let html = `<section class="diff-workbench" id="diff-workbench" aria-labelledby="diff-title">
+      <header class="diff-head">
+        <div>
+          <h4 class="diff-title" id="diff-title">版本差异 · 基线对比</h4>
+          <p class="diff-sub">只读对比两个已就绪的证据版本，不改变当前生效版本。机器候选未确认，仅作复核提示，不是 invalid，不写回来源。</p>
+        </div>
+        <span class="pill pill-neutral">只读</span>
+      </header>`;
+    if (ready.length < 2) {
+      html += `<p class="diff-idle" data-diff-hint="need-two">需要两个已就绪（ready）的证据版本才能比较版本差异（当前 ${ready.length} 个）。完成第二次构建并等待就绪后，可在这里选择旧版本与新版本。</p></section>`;
+      return html;
+    }
+    const optionsFor = (selectedId) => ready.map((e) => `<option value="${esc(e.id)}"${e.id === selectedId ? ' selected' : ''}>${esc(diffVersionLabel(e, activeId))}</option>`).join('');
+    html += `<div class="diff-controls">
+        <label class="diff-field" for="diff-from"><span>旧版本（from）</span><select id="diff-from"${diff.loading ? ' disabled' : ''}>${optionsFor(from)}</select></label>
+        <span class="diff-arrow" aria-hidden="true">→</span>
+        <label class="diff-field" for="diff-to"><span>新版本（to）</span><select id="diff-to"${diff.loading ? ' disabled' : ''}>${optionsFor(to)}</select></label>
+        <button type="button" class="btn btn-secondary" id="btn-compare-diff" data-action="compare-diff" data-focus-key="compare-diff"${diff.loading ? ' disabled' : ''}>${diff.loading ? '正在比较…' : '比较版本差异'}</button>
+      </div>`;
+    if (diff.error) {
+      const code = diff.error.code ? `（<code>${esc(diff.error.code)}</code>${diff.error.status ? ` · HTTP ${esc(diff.error.status)}` : ''}）` : '';
+      html += `<div class="diff-error" role="alert"><strong>版本差异读取失败</strong>${code}：${esc(errorText(diff.error))}</div>`;
+    } else if (diff.loading) {
+      html += '<p class="diff-idle" role="status">正在读取只读差异…</p>';
+    } else if (diff.result && diff.loaded && diff.loaded.from === from && diff.loaded.to === to) {
+      html += renderDiffResult(diff.result, from, to);
+    } else {
+      html += '<p class="diff-idle">选择两个版本后点击「比较版本差异」。默认旧版本为当前生效版本，新版本为另一就绪版本；同一版本对比会得到零差异。</p>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function renderDiffSuspect(item) {
+    const triggers = Array.isArray(item.triggers) ? item.triggers : [];
+    let target;
+    if (item.relationKind === 'hierarchy-link') {
+      target = `${item.upstreamId || '?'} --${item.relation || '?'}--> ${item.downstreamId || '?'}`;
+    } else if (item.relationKind === 'code-location') {
+      const ref = item.codeLocationRef || {};
+      target = `${item.requirementId || ref.requirementId || '?'} → ${ref.file || '?'} · ${ref.symbol || '?'}（${ref.tag || '?'}）`;
+    } else {
+      target = item.relationKey || '未命名关系';
+    }
+    const triggerHtml = triggers.map((t) => `<li>${esc(t.side || '—')} · <code>${esc(t.changedArtifactId || '—')}</code> · 实质变更字段：${esc((t.changedFields || []).map((f) => DIFF_FIELD_LABEL[f] || f).join('、') || '—')}</li>`).join('');
+    return `<details class="diff-change diff-suspect">
+        <summary><span class="pill pill-warning">未确认 · 机器候选</span> <code>${esc(target)}</code><span class="diff-suspect-rule">${esc(item.ruleId || '')}</span></summary>
+        <div class="diff-suspect-body">
+          <p>状态 <code>${esc(item.status || 'unconfirmed')}</code> · 规则 <code>${esc(item.ruleId || '—')}</code> · 候选序号 ${esc(item.id || '—')}</p>
+          ${triggerHtml ? `<ul class="diff-triggers">${triggerHtml}</ul>` : ''}
+        </div>
+      </details>`;
+  }
+
+  function renderDiffResult(res, from, to) {
+    const s = res.summary || {};
+    const candidates = res.suspectCandidates || {};
+    const items = Array.isArray(candidates.items) ? candidates.items : [];
+    const req = res.requirements || {};
+    const changed = Array.isArray(req.changed) ? req.changed : [];
+    const added = Array.isArray(req.added) ? req.added : [];
+    const removed = Array.isArray(req.removed) ? req.removed : [];
+    const links = res.links || {};
+    const addedLinks = Array.isArray(links.added) ? links.added : [];
+    const removedLinks = Array.isArray(links.removed) ? links.removed : [];
+    const changedLinks = Array.isArray(links.changed) ? links.changed : [];
+    const locs = res.codeLocations || {};
+    const addedLocs = Array.isArray(locs.added) ? locs.added : [];
+    const removedLocs = Array.isArray(locs.removed) ? locs.removed : [];
+    const changedLocs = Array.isArray(locs.changed) ? locs.changed : [];
+
+    let html = `<div class="diff-result" data-diff-result="true">
+      <p class="diff-pair">旧 <code>${esc(shortId(from, 22))}</code> → 新 <code>${esc(shortId(to, 22))}</code> · schema <code>${esc(res.schemaVersion || '—')}</code>${res.comparable === false ? ' · <strong>不可比较</strong>' : ''}</p>
+      <dl class="diff-grid" aria-label="差异摘要">
+        ${diffStatHtml('新增需求', s.requirementsAdded)}
+        ${diffStatHtml('删除需求', s.requirementsRemoved)}
+        ${diffStatHtml('修改需求', s.requirementsChanged)}
+        ${diffStatHtml('新增链接', s.linksAdded)}
+        ${diffStatHtml('删除链接', s.linksRemoved)}
+        ${diffStatHtml('修改链接', s.linksChanged)}
+        ${diffStatHtml('代码位置新增', s.codeLocationsAdded)}
+        ${diffStatHtml('代码位置删除', s.codeLocationsRemoved)}
+        ${diffStatHtml('代码位置修改', s.codeLocationsChanged)}
+        ${diffStatHtml('总变化 totalChanges', s.totalChanges)}
+        ${diffStatHtml('疑似候选（未确认）', s.suspectCandidateCount, 'is-suspect')}
+      </dl>
+      <p class="diff-note">总变化 ${fmtNum(s.totalChanges || 0)} 条；疑似候选 ${fmtNum(s.suspectCandidateCount || 0)} 条是机器候选未确认的只读复核提示，<strong>不计入总变化</strong>。</p>`;
+    if (Number(s.totalChanges || 0) === 0 && !items.length) {
+      html += '<p class="diff-empty">两版本之间未发现需求、链接或代码锚点的字段变化。</p>';
+    }
+    if (changed.length) {
+      html += `<section class="diff-section" aria-label="修改的需求"><h5>修改的需求（${fmtNum(changed.length)}）</h5>`;
+      for (const item of changed.slice(0, 50)) {
+        const fields = Array.isArray(item.changedFields) ? item.changedFields : [];
+        const changes = item.changes && typeof item.changes === 'object' ? item.changes : {};
+        const rows = fields.map((f) => {
+          const c = changes[f] && typeof changes[f] === 'object' ? changes[f] : {};
+          return `<div class="diff-value-row">
+              <span class="diff-value-label">${esc(DIFF_FIELD_LABEL[f] || f)}</span>
+              <div class="diff-pair-values">
+                <div class="diff-value diff-old"><span>旧值 old</span><pre>${esc(diffTextValue(c.old))}</pre></div>
+                <div class="diff-value diff-new"><span>新值 new</span><pre>${esc(diffTextValue(c.new))}</pre></div>
+              </div>
+            </div>`;
+        }).join('');
+        html += `<details class="diff-change">
+            <summary><code>${esc(item.id || '—')}</code> ${esc(item.title || '')}<span class="diff-field-tags">${fields.map((f) => `<span class="diff-field-tag">${esc(DIFF_FIELD_LABEL[f] || f)}</span>`).join('')}</span></summary>
+            <div class="diff-value-grid">${rows}</div>
+          </details>`;
+      }
+      if (changed.length > 50) html += `<p class="diff-more">仅显示前 50 条，共 ${fmtNum(changed.length)} 条修改；完整结果请调用差异 API JSON。</p>`;
+      html += '</section>';
+    }
+    if (added.length || removed.length) {
+      const listItems = (arr) => arr.slice(0, 30).map((x) => `<li><code>${esc(x.id || '—')}</code> ${esc(x.title || '')}</li>`).join('');
+      html += `<details class="diff-raw"><summary>新增 / 删除需求明细（新增 ${fmtNum(added.length)} · 删除 ${fmtNum(removed.length)}）</summary><ul>${added.length ? `<li><strong>新增：</strong></li>${listItems(added)}` : ''}${removed.length ? `<li><strong>删除：</strong></li>${listItems(removed)}` : ''}</ul></details>`;
+    }
+    if (addedLinks.length || removedLinks.length || changedLinks.length || addedLocs.length || removedLocs.length || changedLocs.length) {
+      const linkLine = (x) => `<li><code>${esc(x.upstreamId || x.requirementId || '—')} → ${esc(x.downstreamId || x.file || '—')}</code> ${esc(x.relation || x.relationKind || '')} <code>${esc(x.status || '')}</code></li>`;
+      html += `<details class="diff-raw"><summary>链接与代码位置变更明细（链接 +${fmtNum(addedLinks.length)} / −${fmtNum(removedLinks.length)} / ~${fmtNum(changedLinks.length)} · 代码位置 +${fmtNum(addedLocs.length)} / −${fmtNum(removedLocs.length)} / ~${fmtNum(changedLocs.length)}）</summary><ul>${[...addedLinks, ...removedLinks, ...changedLinks, ...addedLocs, ...removedLocs, ...changedLocs].slice(0, 40).map(linkLine).join('')}</ul></details>`;
+    }
+    if (items.length) {
+      html += `<section class="diff-section diff-suspects" aria-label="疑似候选（未确认）">
+          <h5>疑似受影响关系 · 机器候选（${fmtNum(items.length)} 条，未确认）</h5>
+          <p class="diff-disclaimer">机器候选未确认（<code>unconfirmed</code>）：仅基于两版显式关系与实质字段变更的只读复核提示，<strong>不是 invalid</strong>、不是缺陷或完整影响结论，不写回来源，不改变当前生效版本；是否受影响需人工复核。</p>
+          ${items.slice(0, 50).map(renderDiffSuspect).join('')}
+          ${items.length > 50 ? `<p class="diff-more">仅显示前 50 条，共 ${fmtNum(items.length)} 条候选。</p>` : ''}
+        </section>`;
+    }
+    html += '</div>';
+    return html;
+  }
+
+  async function compareDiff() {
+    const detail = state.detail;
+    if (!detail || !detail.project) return;
+    const pid = detail.project.id;
+    const fromSel = $('diff-from');
+    const toSel = $('diff-to');
+    const from = (fromSel && fromSel.value) || state.diff.fromId;
+    const to = (toSel && toSel.value) || state.diff.toId;
+    if (!from || !to) return;
+    state.diff.fromId = from;
+    state.diff.toId = to;
+    state.diff.loading = true;
+    state.diff.error = null;
+    state.diff.result = null;
+    state.diff.loaded = null;
+    renderEvidenceList(detail);
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/evidence-revisions/${encodeURIComponent(from)}/diff/${encodeURIComponent(to)}`);
+      if (!state.detail || state.detail.project.id !== pid) return;
+      state.diff.result = res;
+      state.diff.loaded = { from, to };
+    } catch (err) {
+      if (!state.detail || state.detail.project.id !== pid) return;
+      state.diff.error = err;
+    } finally {
+      state.diff.loading = false;
+      if (state.detail && state.detail.project.id === pid) renderEvidenceList(state.detail);
+    }
   }
 
   function renderLevels(levels) {
@@ -1535,6 +1741,8 @@
       activateEvidence(target.getAttribute('data-evidence-id'));
     } else if (action === 'activate-snapshot') {
       activateSnapshot(target.getAttribute('data-snapshot-id'));
+    } else if (action === 'compare-diff') {
+      compareDiff();
     } else if (action === 'dismiss-toast') {
       const t = target.closest('.toast'); removeToast(t);
     }
@@ -1547,6 +1755,8 @@
     else if (t.dataset && t.dataset.reqRole) onReqFileChange(t.dataset.reqRole, t);
     else if (t.id === 'evidence-source') { state.selection.sourceId = t.value || null; syncButtons(); }
     else if (t.id === 'evidence-snapshot') { state.selection.snapshotId = t.value || null; syncButtons(); }
+    else if (t.id === 'diff-from') { state.diff.fromId = t.value || null; }
+    else if (t.id === 'diff-to') { state.diff.toId = t.value || null; }
   }
 
   function onDocumentKeydown(event) {

@@ -519,6 +519,80 @@ class Store:
                 "isActive": ev["id"] == (self.active.get(pid) or {}).get("evidenceRevisionId"),
             }
 
+    def diff_evidence(self, pid: str, old_id: str, new_id: str) -> dict:
+        """Small deterministic UI fixture of traceweave.baseline-diff/v1.
+
+        The real backend computes this from two ``trace-model.extended.json``
+        artifacts. The mock keeps only summaries, so it synthesizes a changed
+        LLR text + two unconfirmed candidates when the two revisions were
+        built from different requirement snapshots, and a zero diff otherwise.
+        """
+
+        with self.lock:
+            self._project(pid)
+            pair: list[dict] = []
+            for eid in (old_id, new_id):
+                ev = next((e for e in self.evidences[pid] if e["id"] == eid), None)
+                if not ev:
+                    raise ApiErr(404, "NOT_FOUND", "证据模型版本不存在。")
+                if ev["status"] != "ready":
+                    raise ApiErr(409, "CONFLICT", "证据版本尚未就绪，无法比较差异。")
+                pair.append(ev)
+            old_ev, new_ev = pair
+            old_snap = next((s for s in self.snapshots[pid] if s["id"] == old_ev["requirementSnapshotId"]), None)
+            new_snap = next((s for s in self.snapshots[pid] if s["id"] == new_ev["requirementSnapshotId"]), None)
+            old_label = old_snap["label"] if old_snap else ""
+            new_label = new_snap["label"] if new_snap else ""
+            changed = old_id != new_id and old_label != new_label
+            summary = {
+                "requirementsAdded": 0, "requirementsRemoved": 0, "requirementsChanged": 1 if changed else 0,
+                "linksAdded": 0, "linksRemoved": 0, "linksChanged": 0,
+                "codeLocationsAdded": 0, "codeLocationsRemoved": 0, "codeLocationsChanged": 0,
+                "totalChanges": 1 if changed else 0, "suspectCandidateCount": 2 if changed else 0,
+            }
+            requirements = {
+                "added": [],
+                "removed": [],
+                "changed": ([{
+                    "id": "MOCK-LLR-001",
+                    "title": "模拟需求：输出通道使能",
+                    "text": f"新基线正文：{new_label}",
+                    "status": "Draft",
+                    "level": "LLR",
+                    "changedFields": ["text"],
+                    "changes": {"text": {"old": f"旧基线正文：{old_label}", "new": f"新基线正文：{new_label}"}},
+                }] if changed else []),
+            }
+            items = ([
+                {
+                    "id": "suspect-0001", "relationKind": "hierarchy-link",
+                    "ruleId": "hierarchy-link-endpoint-substantive-change", "status": "unconfirmed",
+                    "upstreamId": "MOCK-HLR-001", "downstreamId": "MOCK-LLR-001", "relation": "refines",
+                    "triggers": [{"side": "downstream", "changedArtifactId": "MOCK-LLR-001", "changedFields": ["text"]}],
+                },
+                {
+                    "id": "suspect-0002", "relationKind": "code-location",
+                    "ruleId": "code-location-requirement-substantive-change", "status": "unconfirmed",
+                    "requirementId": "MOCK-LLR-001",
+                    "codeLocationRef": {"requirementId": "MOCK-LLR-001", "file": "src/control.c", "symbol": "mock_enable_output", "tag": "@satisfies"},
+                    "relation": "@satisfies",
+                    "triggers": [{"side": "requirement", "changedArtifactId": "MOCK-LLR-001", "changedFields": ["text"]}],
+                },
+            ] if changed else [])
+            return {
+                "schemaVersion": "traceweave.baseline-diff/v1",
+                "comparable": True,
+                "summary": summary,
+                "requirements": requirements,
+                "links": {"status": "comparable", "added": [], "removed": [], "changed": []},
+                "codeLocations": {"added": [], "removed": [], "changed": []},
+                "suspectCandidates": {
+                    "rulesVersion": "traceweave.suspect-rules/v1",
+                    "status": "machine-candidates-unconfirmed",
+                    "items": items,
+                },
+            }
+
     # ── 任务 ──────────────────────────────────────────────────────────────
 
     def get_job(self, jid: str) -> dict:
@@ -620,6 +694,7 @@ class Store:
             (re.compile(r"^/api/projects/([^/]+)/requirement-snapshots/([^/]+)/activate$"), {"POST": lambda m, b: self.activate_snapshot(m.group(1), m.group(2), self._json(raw_body, content_type, optional=True))}),
             (re.compile(r"^/api/projects/([^/]+)/evidence-builds$"), {"POST": lambda m, b: self.create_evidence(m.group(1), self._json(raw_body, content_type))}),
             (re.compile(r"^/api/projects/([^/]+)/evidence-revisions/([^/]+)/activate$"), {"POST": lambda m, b: self.activate_evidence(m.group(1), m.group(2), self._json(raw_body, content_type, optional=True))}),
+            (re.compile(r"^/api/projects/([^/]+)/evidence-revisions/([^/]+)/diff/([^/]+)$"), {"GET": lambda m, b: (200, self.diff_evidence(m.group(1), m.group(2), m.group(3)))}),
             (re.compile(r"^/api/projects/([^/]+)/evidence-revisions/([^/]+)/model$"), {"GET": lambda m, b: (200, self.model(m.group(1), m.group(2)))}),
             (re.compile(r"^/api/jobs/([^/]+)$"), {"GET": lambda m, b: (200, self.get_job(m.group(1)))}),
         ]

@@ -840,3 +840,58 @@ input[type="file"]:focus-visible { outline: 2px solid var(--accent); outline-off
   .pill-running::before { animation: none; opacity: 1; }
   .spinner { animation: none; border-top-color: var(--accent); border-right-color: var(--accent); }
 }
+
+/* ── 版本差异工作台（只读；机器候选未确认） ─────────────────────────── */
+
+.diff-workbench {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.diff-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.diff-title { margin: 0 0 4px; font-size: 15px; }
+.diff-sub { margin: 0; color: var(--muted); font-size: 13px; }
+.diff-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 12px; }
+.diff-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0; font-size: 12px; color: var(--muted); }
+.diff-field select { height: 36px; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 0 8px; }
+.diff-arrow { color: var(--muted); padding-bottom: 8px; }
+.diff-idle { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.diff-error { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--danger-border); border-radius: 8px; background: var(--danger-soft); color: var(--danger); overflow-wrap: anywhere; font-size: 13px; }
+.diff-result { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.diff-pair { margin: 0 0 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 8px; margin: 0; }
+.diff-stat { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.diff-stat dt { font-size: 11px; color: var(--muted); }
+.diff-stat dd { margin: 2px 0 0; font-size: 18px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.diff-stat.is-suspect { border-color: var(--warning-border); background: var(--warning-soft); }
+.diff-stat.is-suspect dd { color: var(--warning); }
+.diff-note, .diff-empty, .diff-more { margin: 10px 0 0; color: var(--text); font-size: 13px; }
+.diff-empty { color: var(--muted); }
+.diff-section { margin-top: 14px; }
+.diff-section h5 { margin: 0 0 8px; color: var(--ink); font-size: 13px; }
+.diff-change { margin-top: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.diff-change summary { cursor: pointer; font-size: 13px; overflow-wrap: anywhere; }
+.diff-field-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; }
+.diff-field-tag { padding: 0 7px; border: 1px solid var(--accent-border); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; }
+.diff-value-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.diff-value-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; }
+.diff-pair-values { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.diff-value { min-width: 0; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.diff-value > span { display: block; margin-bottom: 2px; color: var(--muted); font-size: 11px; }
+.diff-old { background: #fff7f6; border-color: var(--danger-border); }
+.diff-new { background: #f3faf5; border-color: var(--success-border); }
+.diff-value pre { margin: 0; color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-disclaimer { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-soft); color: var(--warning); font-size: 13px; line-height: 1.6; }
+.diff-suspect summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.diff-suspect-rule { color: var(--muted); font-family: var(--mono); font-size: 11px; overflow-wrap: anywhere; }
+.diff-suspect-body { margin-top: 8px; color: var(--text); font-size: 13px; }
+.diff-triggers { margin: 6px 0 0; padding-left: 18px; }
+.diff-raw { margin-top: 8px; color: var(--text); font-size: 12px; }
+.diff-raw summary { cursor: pointer; color: var(--muted); }
+.diff-raw ul { margin: 6px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .diff-pair-values { grid-template-columns: 1fr; }
+  .diff-controls .btn { width: 100%; }
+}

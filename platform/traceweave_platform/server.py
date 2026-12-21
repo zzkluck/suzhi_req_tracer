@@ -385,6 +385,15 @@ class PlatformHandler(BaseHTTPRequestHandler):
             self._send_json(200, service.get_evidence_revision(segments[2], segments[4]))
             return
         if (
+            len(segments) == 7
+            and segments[:2] == ["api", "projects"]
+            and segments[3] == "evidence-revisions"
+            and segments[5] == "diff"
+        ):
+            pid, from_id, to_id = segments[2], segments[4], segments[6]
+            self._send_json(200, service.diff_evidence(pid, from_id, to_id))
+            return
+        if (
             len(segments) == 6
             and segments[:2] == ["api", "projects"]
             and segments[3] == "evidence-revisions"

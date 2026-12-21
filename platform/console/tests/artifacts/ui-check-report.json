@@ -1,14 +1,14 @@
 {
-  "startedAt": "2026-12-21T16:52:46.744Z",
-  "finishedAt": "2026-12-21T16:53:01.819Z",
-  "baseUrl": "http://127.0.0.1:62807/",
+  "startedAt": "2026-12-21T17:07:25.298Z",
+  "finishedAt": "2026-12-21T17:07:40.914Z",
+  "baseUrl": "http://127.0.0.1:50774/",
   "viewport": {
     "desktop": "1280x900",
     "mobile": "390x844"
   },
   "summary": {
-    "total": 103,
-    "passed": 103,
+    "total": 117,
+    "passed": 117,
     "failed": 0,
     "result": "PASS"
   },
@@ -176,7 +176,7 @@
     {
       "name": "最新源码记录显示 preset/生成器/CMake 版本",
       "ok": true,
-      "detail": "ADM 飞控核心源码 adm-core · 0 B · 2026-12-22 00:52 已就绪 纳入目标 6/ 7 总数 翻译单元 42 头文件 58 生成文件 3 排除 1 唯一源文件 37 preset adm-core 构建类型 Release 生成器 Ninja CMake 版本 3.29.6 归档 SHA-256 fd9bc845a417…"
+      "detail": "ADM 飞控核心源码 adm-core · 0 B · 2026-12-22 01:07 已就绪 纳入目标 6/ 7 总数 翻译单元 42 头文件 58 生成文件 3 排除 1 唯一源文件 37 preset adm-core 构建类型 Release 生成器 Ninja CMake 版本 3.29.6 归档 SHA-256 fd9bc845a417…"
     },
     {
       "name": "源码摘要：纳入目标 6/7、翻译单元 42、头文件 58、排除 1、唯一源文件 37",
@@ -276,7 +276,7 @@
     {
       "name": "源码下拉只列出就绪版本（默认最新 adm-core）",
       "ok": true,
-      "detail": "[\"ADM 飞控核心源码 · preset adm-core · 2026-12-22 00:52\",\"传感器核心源码 · preset sensor-core · 2026-12-22 00:52\"]"
+      "detail": "[\"ADM 飞控核心源码 · preset adm-core · 2026-12-22 01:07\",\"传感器核心源码 · preset sensor-core · 2026-12-22 01:07\"]"
     },
     {
       "name": "需求快照下拉列出可用快照及计数",
@@ -306,7 +306,7 @@
     {
       "name": "证据卡片显示覆盖率与核心统计",
       "ok": true,
-      "detail": "证据模型 ev_7bbe050899 2026-12-22 00:52 · 源码：传感器核心源码 · 快照：飞控基线 2026.12 就绪 需求覆盖率 88.9%已覆盖 8 / 9 条需求 缺口 1 条 标注总数 18 问题 0 项 需求总数 requirements 9 已覆盖 covered 8 缺口 gaps 1 有效位置 validLocations 10 孤立引用 orphanReferences 1 标注总数 totalAnnotations 18 问题 issues 0 顶层 TOP 2 条需求 高级 HLR 3 条需求 低级 LLR 4 条需求 追溯链接 LINKS 2 条需求"
+      "detail": "证据模型 ev_315df1861e 2026-12-22 01:07 · 源码：传感器核心源码 · 快照：飞控基线 2026.12 就绪 需求覆盖率 88.9%已覆盖 8 / 9 条需求 缺口 1 条 标注总数 18 问题 0 项 需求总数 requirements 9 已覆盖 covered 8 缺口 gaps 1 有效位置 validLocations 10 孤立引用 orphanReferences 1 标注总数 totalAnnotations 18 问题 issues 0 顶层 TOP 2 条需求 高级 HLR 3 条需求 低级 LLR 4 条需求 追溯链接 LINKS 2 条需求"
     },
     {
       "name": "证据统计数值正确（requirements 9 / covered 8 / gaps 1 / validLocations 10 / orphanReferences 1 / totalAnnotations 18 / issues 0）",
@@ -366,7 +366,7 @@
     {
       "name": "主 CTA href = active.studioUrl（/studio/{pid}/index.html）",
       "ok": true,
-      "detail": "/studio/prj_80dfa37be9/index.html"
+      "detail": "/studio/prj_37b82a375f/index.html"
     },
     {
       "name": "主 CTA 新标签打开并带 rel=noopener",
@@ -376,7 +376,7 @@
     {
       "name": "顶部当前生效摘要显示证据版本/时间/操作人",
       "ok": true,
-      "detail": "当前生效的证据版本 已生效 证据模型 ev_7bbe050899 · 源码 src_d1a6d0b3e5 · 需求快照 req_57f54a627a 激活时间 2026-12-22 00:52:59 操作人 local-user 打开旗舰追溯平台 →"
+      "detail": "当前生效的证据版本 已生效 证据模型 ev_315df1861e · 源码 src_9a9b4d7bd2 · 需求快照 req_9999b05a75 激活时间 2026-12-22 01:07:38 操作人 local-user 打开旗舰追溯平台 →"
     },
     {
       "name": "证据卡片标记当前生效并移除激活按钮",
@@ -406,10 +406,80 @@
     {
       "name": "点击 CTA 在新标签打开旗舰界面地址",
       "ok": true,
-      "detail": "http://127.0.0.1:62807/studio/prj_80dfa37be9/index.html · ADM 飞控核心 · 旗舰追溯平台"
+      "detail": "http://127.0.0.1:50774/studio/prj_37b82a375f/index.html · ADM 飞控核心 · 旗舰追溯平台"
     },
     {
       "name": "刷新后保留选中项目与生效版本详情",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "仅一个就绪版本时提示需要两个版本且不显示比较按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mock：第二需求快照已保存（staged）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mock：第二证据构建已提交",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mock：第二证据构建就绪（ready）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "两个就绪版本后出现差异工作台与两个版本选择器",
+      "ok": true,
+      "detail": "ev_315df1861e -> ev_c78f29bbdb"
+    },
+    {
+      "name": "差异工作台标明只读与机器候选边界",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "差异结果展示修改需求/总变化 1/疑似候选 2 摘要",
+      "ok": true,
+      "detail": "版本差异 · 基线对比 只读对比两个已就绪的证据版本，不改变当前生效版本。机器候选未确认，仅作复核提示，不是 invalid，不写回来源。 只读 旧版本（from） ev_c78f29bbdb · 2026-12-22 01:07 ev_315df1861e · 2026-12-22 01:07 · 当前生效 → 新版本（to） ev_c78f29bbdb · 2026-12-22 01:07 ev_315df1861e · 2026-12-22 01:07 · 当前生效 比较版本差异 旧 ev_315df1861e → 新 ev_c78f29bbdb · schema traceweave.baseline-diff/v1 新增需求 0 删除需求 0 修改需求 1 新增链接 0 删除链接 0 修改链接 0 代"
+    },
+    {
+      "name": "差异结果明示候选不计入总变化且不是 invalid",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "修改需求展示 ID、字段与旧/新完整值",
+      "ok": true,
+      "detail": "MOCK-LLR-001 模拟需求：输出通道使能 正文 text 正文 text 旧值 old 旧基线正文：飞控基线 2026.12 新值 new 新基线正文：飞控基线 2026.12 B（修订）"
+    },
+    {
+      "name": "两条疑似候选都标记未确认机器候选",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "候选展示层次链接与代码位置两类关系及触发字段",
+      "ok": true,
+      "detail": "疑似受影响关系 · 机器候选（2 条，未确认） 机器候选未确认（unconfirmed）：仅基于两版显式关系与实质字段变更的只读复核提示，不是 invalid、不是缺陷或完整影响结论，不写回来源，不改变当前生效版本；是否受影响需人工复核。 未确认 · 机器候选 MOCK-HLR-001 --refines--> MOCK-LLR-001 hierarchy-link-endpoint-substantive-change 状态 unconfirmed · 规则 hierarchy-link-endpoint-substantive-change · 候选序号 suspect-0001 downstream · MOCK-LLR-00"
+    },
+    {
+      "name": "候选区没有写回/批准/拒绝动作按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "同版本对比显示零差异（总变化 0 / 无疑似候选）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "查看差异不改 active 指针、生效版本与快照状态",
       "ok": true,
       "detail": null
     },
@@ -540,7 +610,7 @@
   },
   "pageErrors": [],
   "externalRequests": [],
-  "requestCount": 70,
+  "requestCount": 77,
   "observedErrors": {
     "duplicate": "已存在名为「ADM 飞控核心」的项目，请换一个名称。",
     "sourceJob": "源码提交失败\nCMake configure 失败：服务器路径 /srv/traceweave/sources/missing-core 不存在，或该目录缺少可用的 CMakePresets.json。\n重试\n关闭",
@@ -612,7 +682,7 @@
     ]
   },
   "screenshots": [
-    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/platform-ui/platform/docs/preview-console-empty.png",
-    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/platform-ui/platform/docs/preview-console-project-ready.png"
+    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/integration/platform/docs/preview-console-empty.png",
+    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/integration/platform/docs/preview-console-project-ready.png"
   ]
 }

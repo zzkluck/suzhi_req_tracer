@@ -473,6 +473,66 @@ async function main() {
     await page.locator('#open-studio-cta').waitFor({ state: 'visible', timeout: 10000 });
     check('刷新后保留选中项目与生效版本详情', (await page.locator('#project-title').innerText()) === 'ADM 飞控核心' && (await page.locator('#open-studio-cta').getAttribute('href')) === `/studio/${pid}/index.html` && (await page.locator('#evidence-list .record').count()) === 1 && (await page.locator('#source-list .record').count()) === 3 && (await page.locator('#snapshot-list .record').count()) === 1 && (await page.evaluate(() => localStorage.getItem('traceweave.console.selectedProjectId'))) === pid);
 
+    // ── 6b. 只读版本差异工作台：单版本提示 → 第二版本 → 对比 → 候选 ─────
+    log('\n[6b] 只读版本差异工作台（机器候选未确认）');
+    await page.locator('#step-evidence').scrollIntoViewIfNeeded();
+    check('仅一个就绪版本时提示需要两个版本且不显示比较按钮', (await page.locator('#diff-workbench [data-diff-hint="need-two"]').count()) === 1 && (await page.locator('#diff-workbench').innerText()).includes('需要两个已就绪') && (await page.locator('#btn-compare-diff').count()) === 0);
+    const snapBRes = await fetch(baseUrl(`api/projects/${pid}/requirement-snapshots`), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        label: '飞控基线 2026.12 B（修订）', baseline: 'DOORS 基线 v2.5',
+        files: {
+          top: { filename: 'top-requirements.csv', content: goodTop },
+          high: { filename: 'high-requirements.csv', content: goodHigh },
+          low: { filename: 'low-requirements.csv', content: goodLow },
+          links: { filename: 'trace-links.csv', content: goodLinks },
+        },
+      }),
+    });
+    const snapB = snapBRes.status === 201 ? (await snapBRes.json()).requirementSnapshot : null;
+    check('mock：第二需求快照已保存（staged）', snapBRes.status === 201 && !!snapB && snapB.status === 'staged');
+    const evBuildBRes = await fetch(baseUrl(`api/projects/${pid}/evidence-builds`), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requirementSnapshotId: snapB.id }),
+    });
+    const evBuildB = evBuildBRes.status === 202 ? await evBuildBRes.json() : null;
+    check('mock：第二证据构建已提交', evBuildBRes.status === 202 && !!evBuildB && evBuildB.job.kind === 'evidence_build');
+    let jobB = null;
+    for (let i = 0; i < 120; i++) {
+      jobB = (await getJson(baseUrl(`api/jobs/${evBuildB.job.id}`))).body;
+      if (jobB.status === 'succeeded' || jobB.status === 'failed') break;
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    check('mock：第二证据构建就绪（ready）', jobB && jobB.status === 'succeeded');
+    const eidB = evBuildB.evidenceRevision.id;
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.querySelectorAll('#evidence-list .record').length === 2 && !!document.querySelector('#btn-compare-diff'), null, { timeout: 10000 });
+    check('两个就绪版本后出现差异工作台与两个版本选择器', (await page.locator('#diff-workbench').count()) === 1 && (await page.locator('#diff-from option').count()) === 2 && (await page.locator('#diff-to option').count()) === 2 && (await page.locator('#diff-from').inputValue()) === eid && (await page.locator('#diff-to').inputValue()) === eidB, `${await page.locator('#diff-from').inputValue()} -> ${await page.locator('#diff-to').inputValue()}`);
+    const wbIntro = await page.locator('#diff-workbench').innerText();
+    check('差异工作台标明只读与机器候选边界', wbIntro.includes('只读') && wbIntro.includes('不是 invalid') && wbIntro.includes('不写回来源') && wbIntro.includes('机器候选未确认'));
+    await page.locator('#btn-compare-diff').click();
+    await page.waitForSelector('#diff-workbench [data-diff-result]', { timeout: 10000 });
+    const diffText = await page.locator('#diff-workbench').innerText();
+    check('差异结果展示修改需求/总变化 1/疑似候选 2 摘要', diffText.includes('修改需求') && diffText.includes('总变化 totalChanges') && diffText.includes('疑似候选（未确认）') && /总变化 1 条/.test(diffText) && /疑似候选 2 条/.test(diffText), diffText.replace(/\s+/g, ' ').slice(0, 360));
+    check('差异结果明示候选不计入总变化且不是 invalid', diffText.includes('不计入总变化') && diffText.includes('不是 invalid'));
+    await page.locator('#diff-workbench details.diff-change').first().evaluate((el) => { el.open = true; });
+    const reqChangeText = await page.locator('#diff-workbench details.diff-change').first().innerText();
+    check('修改需求展示 ID、字段与旧/新完整值', reqChangeText.includes('MOCK-LLR-001') && reqChangeText.includes('正文 text') && reqChangeText.includes('旧值 old') && reqChangeText.includes('新值 new') && reqChangeText.includes('旧基线正文：飞控基线 2026.12') && reqChangeText.includes('新基线正文：飞控基线 2026.12 B（修订）'), reqChangeText.replace(/\s+/g, ' ').slice(0, 300));
+    const suspectCards = page.locator('#diff-workbench .diff-suspect');
+    check('两条疑似候选都标记未确认机器候选', (await suspectCards.count()) === 2 && (await suspectCards.first().innerText()).includes('未确认') && (await suspectCards.nth(1).innerText()).includes('未确认') && !(await suspectCards.first().innerText()).includes('invalid'));
+    await page.locator('#diff-workbench .diff-suspect').evaluateAll((els) => { for (const el of els) el.open = true; });
+    const suspectAll = await page.locator('#diff-workbench .diff-suspects').innerText();
+    check('候选展示层次链接与代码位置两类关系及触发字段', suspectAll.includes('MOCK-HLR-001 --refines--> MOCK-LLR-001') && suspectAll.includes('src/control.c') && suspectAll.includes('mock_enable_output') && suspectAll.includes('实质变更字段：正文 text'), suspectAll.replace(/\s+/g, ' ').slice(0, 320));
+    check('候选区没有写回/批准/拒绝动作按钮', (await page.locator('#diff-workbench .diff-suspects button').count()) === 0);
+    const apiDiffBefore = (await getJson(baseUrl(`api/projects/${pid}`))).body;
+    await page.locator('#diff-to').selectOption(eid);
+    await page.locator('#btn-compare-diff').click();
+    await page.waitForFunction(() => { const el = document.querySelector('#diff-workbench [data-diff-result]'); return !!el && el.textContent.includes('两版本之间未发现'); }, null, { timeout: 10000 });
+    const sameText = await page.locator('#diff-workbench').innerText();
+    check('同版本对比显示零差异（总变化 0 / 无疑似候选）', /总变化 0 条/.test(sameText) && /疑似候选 0 条/.test(sameText) && sameText.includes('两版本之间未发现需求、链接或代码锚点的字段变化'));
+    const apiDiffAfter = (await getJson(baseUrl(`api/projects/${pid}`))).body;
+    check('查看差异不改 active 指针、生效版本与快照状态', apiDiffAfter.active.evidenceRevisionId === eid && apiDiffAfter.evidenceRevisions.filter((e) => e.isActive).length === 1 && apiDiffBefore.active.activatedAt === apiDiffAfter.active.activatedAt && apiDiffAfter.audit.length === apiDiffBefore.audit.length);
+
     // ── 7. 第二个项目与切换 ─────────────────────────────────────────────
     log('\n[7] 新建第二个项目并切换');
     await page.locator('#btn-new-project').click();
@@ -488,7 +548,7 @@ async function main() {
     check('切换到新项目后 localStorage 更新', (await page.evaluate(() => localStorage.getItem('traceweave.console.selectedProjectId'))) === pid2 && (await page.locator('#project-title').innerText()) === '空地协同验证');
     await page.locator('.project-item', { hasText: 'ADM 飞控核心' }).click();
     await page.locator('#open-studio-cta').waitFor({ state: 'visible', timeout: 10000 });
-    check('切回第一个项目恢复其生效状态与入口', (await page.locator('#project-title').innerText()) === 'ADM 飞控核心' && (await page.locator('#open-studio-cta').getAttribute('href')) === `/studio/${pid}/index.html` && (await page.locator('#evidence-list .record').count()) === 1 && (await page.locator('.project-item[aria-current="true"]').innerText()).includes('ADM 飞控核心'));
+    check('切回第一个项目恢复其生效状态与入口', (await page.locator('#project-title').innerText()) === 'ADM 飞控核心' && (await page.locator('#open-studio-cta').getAttribute('href')) === `/studio/${pid}/index.html` && (await page.locator('#evidence-list .record').count()) === 2 && (await page.locator('.project-item[aria-current="true"]').innerText()).includes('ADM 飞控核心'));
     check('切换后 localStorage 与 hash 同步', (await page.evaluate(() => localStorage.getItem('traceweave.console.selectedProjectId'))) === pid && (await page.evaluate(() => location.hash)) === `#/projects/${pid}`);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('#open-studio-cta').waitFor({ state: 'visible', timeout: 10000 });

@@ -1409,5 +1409,309 @@ class SecurityAndStaticTests(PlatformCase):
         self.assertEqual(model.json()["schemaVersion"], "traceweave/v1")
 
 
+class _RichDiffPipeline(FakePipeline):
+    """FakePipeline whose extended models carry a small real hierarchy overlay.
+
+    The base FakePipeline emits an empty overlay (so every diff would be zero).
+    This subclass adds TOP/HLR/LLR requirements, one active hierarchy link and
+    one linked code anchor so the read-only diff endpoint can be exercised
+    through the real service/HTTP contracts without CMake.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.llr_text = "初始输入校验描述"
+
+    def build_evidence_bundle(self, **kwargs: Any) -> dict[str, Any]:
+        summary = super().build_evidence_bundle(**kwargs)
+        out_dir = Path(kwargs["out_dir"])
+        ext_path = out_dir / "trace-model.extended.json"
+        extended = json.loads(ext_path.read_text(encoding="utf-8"))
+        hierarchy = extended["hierarchy"]
+        hierarchy.update(
+            {
+                "schemaVersion": "traceweave.hierarchy/v1",
+                "levels": [
+                    {"id": "TOP", "name": "顶层", "order": 0},
+                    {"id": "HLR", "name": "高层", "order": 1},
+                    {"id": "LLR", "name": "底层", "order": 2},
+                ],
+                "requirements": [
+                    {"id": "FAKE-TOP-001", "title": "顶层目标", "text": "顶层正文", "level": "TOP", "status": "Approved"},
+                    {"id": "FAKE-HLR-001", "title": "高层需求", "text": "高层正文", "level": "HLR", "status": "Approved"},
+                    {"id": "FAKE-LLR-001", "title": "底层需求一", "text": self.llr_text, "level": "LLR", "status": "Draft"},
+                    {"id": "FAKE-LLR-002", "title": "底层需求二", "text": "不变正文", "level": "LLR", "status": "Draft"},
+                ],
+                "links": [
+                    {
+                        "id": "LNK-1",
+                        "upstreamId": "FAKE-HLR-001",
+                        "downstreamId": "FAKE-LLR-001",
+                        "relation": "refines",
+                        "status": "active",
+                    }
+                ],
+                "index": {"byRequirement": {}},
+                "traceGaps": [],
+                "issues": [],
+            }
+        )
+        extended["codeLocations"] = [
+            {
+                "uid": "loc-0001",
+                "requirementId": "FAKE-LLR-001",
+                "file": "src/main.c",
+                "symbol": "main",
+                "tag": "@satisfies",
+                "status": "linked",
+                "anchorLine": 1,
+            }
+        ]
+        # The activation check requires the overlay file to equal the
+        # extended model's hierarchy object byte-for-value.
+        (out_dir / "hierarchy-overlay.json").write_text(
+            json.dumps(hierarchy, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        ext_path.write_text(json.dumps(extended, ensure_ascii=False, indent=2), encoding="utf-8")
+        return summary
+
+
+class BaselineDiffApiTests(PlatformCase):
+    """Read-only baseline diff wired to immutable evidence revisions."""
+
+    def _rich(self) -> _RichDiffPipeline:
+        pipeline = _RichDiffPipeline()
+        self.start(fake=pipeline)
+        return pipeline
+
+    def _build(self, pid: str, pipeline: _RichDiffPipeline, text: str, generated_at: str) -> str:
+        pipeline.llr_text = text
+        resp = self.request(
+            "POST", f"/api/projects/{pid}/evidence-builds", {"generatedAt": generated_at}
+        )
+        self.assertEqual(resp.status, 202, resp.text[:500])
+        payload = resp.json()
+        job = self.wait_job(payload["job"]["id"])
+        self.assertEqual(job["status"], "succeeded", job)
+        eid = payload["evidenceRevision"]["id"]
+        self.assertEqual(job["resultId"], eid)
+        return eid
+
+    def _diff(self, pid: str, old: str, new: str) -> Response:
+        return self.request(
+            "GET", f"/api/projects/{pid}/evidence-revisions/{old}/diff/{new}"
+        )
+
+    def test_two_ready_builds_report_requirement_change_and_suspect_candidate(self) -> None:
+        pipeline = self._rich()
+        project = self.create_project("差异验收项目", description="read-only baseline diff")
+        pid = project["id"]
+        self.import_source_ok(pid)
+        snap = self.import_snapshot_ok(pid)
+        e1 = self._build(pid, pipeline, "原始正文", "2026-12-22T00:00:01Z")
+        e2 = self._build(pid, pipeline, "修改后的正文", "2026-12-22T00:00:02Z")
+        activated = self.request(
+            "POST", f"/api/projects/{pid}/evidence-revisions/{e1}/activate", {"actor": "reviewer"}
+        )
+        self.assertEqual(activated.status, 200, activated.text[:500])
+
+        before_detail = self.detail(pid)
+        self.assertEqual(before_detail["active"]["evidenceRevisionId"], e1)
+        artifact_dir = self.data_dir / "projects" / pid / "evidence-revisions"
+        old_bytes = (artifact_dir / e1 / "trace-model.extended.json").read_bytes()
+        new_bytes = (artifact_dir / e2 / "trace-model.extended.json").read_bytes()
+        audit_before = self.request("GET", f"/api/projects/{pid}/audit").json()
+
+        resp = self._diff(pid, e1, e2)
+        self.assertEqual(resp.status, 200, resp.text[:500])
+        self.assertIn("application/json", resp.headers.get("Content-Type", ""))
+        self.assertEqual(resp.headers.get("Cache-Control"), "no-store")
+        diff = resp.json()
+
+        self.assertEqual(diff["schemaVersion"], "traceweave.baseline-diff/v1")
+        self.assertIs(diff["comparable"], True)
+        self.assertEqual(diff["old"]["project"], "差异验收项目")
+        self.assertEqual(diff["new"]["project"], "差异验收项目")
+        self.assertEqual(diff["old"]["modelGeneratedAt"], "2026-12-22T00:00:01Z")
+        self.assertEqual(diff["new"]["modelGeneratedAt"], "2026-12-22T00:00:02Z")
+        self.assertEqual(
+            diff["summary"],
+            {
+                "requirementsAdded": 0,
+                "requirementsRemoved": 0,
+                "requirementsChanged": 1,
+                "linksAdded": 0,
+                "linksRemoved": 0,
+                "linksChanged": 0,
+                "codeLocationsAdded": 0,
+                "codeLocationsRemoved": 0,
+                "codeLocationsChanged": 0,
+                "totalChanges": 1,
+                "suspectCandidateCount": 2,
+            },
+        )
+        changed = diff["requirements"]["changed"]
+        self.assertEqual(len(changed), 1)
+        self.assertEqual(changed[0]["id"], "FAKE-LLR-001")
+        self.assertEqual(changed[0]["changedFields"], ["text"])
+        self.assertEqual(
+            changed[0]["changes"]["text"], {"old": "原始正文", "new": "修改后的正文"}
+        )
+
+        candidates = diff["suspectCandidates"]
+        self.assertEqual(candidates["status"], "machine-candidates-unconfirmed")
+        self.assertEqual(candidates["rulesVersion"], "traceweave.suspect-rules/v1")
+        self.assertIs(candidates["coverage"]["completeImpactSet"], False)
+        self.assertEqual(len(candidates["items"]), 2)
+        item = candidates["items"][0]
+        self.assertEqual(item["status"], "unconfirmed")
+        self.assertEqual(item["relationKind"], "hierarchy-link")
+        self.assertEqual(item["ruleId"], "hierarchy-link-endpoint-substantive-change")
+        self.assertEqual(item["upstreamId"], "FAKE-HLR-001")
+        self.assertEqual(item["downstreamId"], "FAKE-LLR-001")
+        self.assertEqual(item["relation"], "refines")
+        self.assertEqual(
+            item["triggers"],
+            [{"side": "downstream", "changedArtifactId": "FAKE-LLR-001", "changedFields": ["text"]}],
+        )
+        anchor = candidates["items"][1]
+        self.assertEqual(anchor["status"], "unconfirmed")
+        self.assertEqual(anchor["relationKind"], "code-location")
+        self.assertEqual(anchor["ruleId"], "code-location-requirement-substantive-change")
+        self.assertEqual(anchor["requirementId"], "FAKE-LLR-001")
+        self.assertEqual(
+            anchor["codeLocationRef"],
+            {"requirementId": "FAKE-LLR-001", "file": "src/main.c", "symbol": "main", "tag": "@satisfies"},
+        )
+        self.assertEqual(
+            anchor["triggers"],
+            [{"side": "requirement", "changedArtifactId": "FAKE-LLR-001", "changedFields": ["text"]}],
+        )
+        self.assertNotIn(item["status"], ("invalid", "confirmed", "approved"))
+        self.assertNotIn(anchor["status"], ("invalid", "confirmed", "approved"))
+
+        # Reversing the operands swaps old/new deterministically.
+        reverse = self._diff(pid, e2, e1)
+        self.assertEqual(reverse.status, 200, reverse.text[:500])
+        rev = reverse.json()
+        self.assertEqual(rev["summary"]["requirementsChanged"], 1)
+        self.assertEqual(rev["summary"]["totalChanges"], 1)
+        self.assertEqual(rev["summary"]["suspectCandidateCount"], 2)
+        self.assertEqual(
+            rev["requirements"]["changed"][0]["changes"]["text"],
+            {"old": "修改后的正文", "new": "原始正文"},
+        )
+
+        # Same revision compared with itself is a valid zero diff.
+        same = self._diff(pid, e1, e1)
+        self.assertEqual(same.status, 200, same.text[:500])
+        self.assertEqual(same.json()["schemaVersion"], "traceweave.baseline-diff/v1")
+        self.assertEqual(same.json()["requirements"]["changed"], [])
+        self.assertEqual(same.json()["requirements"]["added"], [])
+        self.assertEqual(same.json()["requirements"]["removed"], [])
+        self.assertEqual(same.json()["suspectCandidates"]["items"], [])
+        self.assertEqual(same.json()["summary"]["totalChanges"], 0)
+        self.assertEqual(same.json()["summary"]["suspectCandidateCount"], 0)
+        self.assertEqual(self._diff(pid, e1, e1).json(), same.json())
+
+        # Every diff call was read-only: artifacts, active pointer, audit and
+        # the full public detail are unchanged.
+        self.assertEqual((artifact_dir / e1 / "trace-model.extended.json").read_bytes(), old_bytes)
+        self.assertEqual((artifact_dir / e2 / "trace-model.extended.json").read_bytes(), new_bytes)
+        self.assertEqual(self.detail(pid), before_detail)
+        self.assertEqual(self.request("GET", f"/api/projects/{pid}/audit").json(), audit_before)
+        self.assertEqual(before_detail["active"]["requirementSnapshotId"], snap["id"])
+        self.assertEqual([ev["status"] for ev in before_detail["evidenceRevisions"]], ["ready", "ready"])
+        # Both revisions remain individually usable through the model endpoint.
+        for eid in (e1, e2):
+            model = self.request("GET", f"/api/projects/{pid}/evidence-revisions/{eid}/model")
+            self.assertEqual(model.status, 200)
+            self.assertIsInstance(model.json()["hierarchy"], dict)
+
+    def test_not_found_cross_project_non_ready_and_corrupt_models_are_stable_errors(self) -> None:
+        pipeline = self._rich()
+        project_a = self.create_project("差异错误项目 A")["id"]
+        self.import_source_ok(project_a)
+        self.import_snapshot_ok(project_a)
+        e1 = self._build(project_a, pipeline, "A 原始正文", "2026-12-22T00:00:01Z")
+
+        project_b = self.create_project("差异错误项目 B")["id"]
+        self.import_source_ok(project_b)
+        self.import_snapshot_ok(project_b)
+        eb = self._build(project_b, pipeline, "B 原始正文", "2026-12-22T00:00:01Z")
+
+        # Unknown project, unknown from/to ids and cross-project operands are 404.
+        self.assert_error(
+            self.request("GET", f"/api/projects/prj_does_not_exist/evidence-revisions/{e1}/diff/{e1}"),
+            404,
+            "NOT_FOUND",
+        )
+        err = self.assert_error(self._diff(project_a, "ev_missing", e1), 404, "NOT_FOUND")
+        self.assertEqual(err["details"]["side"], "from")
+        err = self.assert_error(self._diff(project_a, e1, "ev_missing"), 404, "NOT_FOUND")
+        self.assertEqual(err["details"]["side"], "to")
+        err = self.assert_error(self._diff(project_a, e1, eb), 404, "NOT_FOUND")
+        self.assertEqual(err["details"]["side"], "to")
+        self.assertEqual(err["details"]["evidenceRevisionId"], eb)
+        self.assert_error(self._diff(project_a, eb, e1), 404, "NOT_FOUND")
+        # A revision only becomes visible under its own project.
+        self.assertEqual(self._diff(project_b, eb, eb).status, 200)
+
+        # A second build still queued/building is 409, then succeeds once released.
+        gate = threading.Event()
+        pipeline.build_gate = gate
+        try:
+            pipeline.llr_text = "A 修改后的正文"
+            pending = self.request(
+                "POST",
+                f"/api/projects/{project_a}/evidence-builds",
+                {"generatedAt": "2026-12-22T00:00:02Z"},
+            )
+            self.assertEqual(pending.status, 202, pending.text[:500])
+            job_id = pending.json()["job"]["id"]
+            e2 = pending.json()["evidenceRevision"]["id"]
+            err = self.assert_error(self._diff(project_a, e1, e2), 409, "CONFLICT")
+            self.assertEqual(err["details"]["side"], "to")
+            self.assertEqual(err["details"]["evidenceRevisionId"], e2)
+            self.assertIn(err["details"]["status"], ("queued", "building"))
+            err = self.assert_error(self._diff(project_a, e2, e1), 409, "CONFLICT")
+            self.assertEqual(err["details"]["side"], "from")
+        finally:
+            gate.set()
+            pipeline.build_gate = None
+        job = self.wait_job(job_id)
+        self.assertEqual(job["status"], "succeeded", job)
+        ok = self._diff(project_a, e1, e2)
+        self.assertEqual(ok.status, 200, ok.text[:500])
+        self.assertEqual(ok.json()["summary"]["requirementsChanged"], 1)
+
+        # Corrupt, structurally invalid and missing artifacts are 409 without
+        # touching the active pointer or either evidence status.
+        artifact = (
+            self.data_dir / "projects" / project_a / "evidence-revisions" / e2 / "trace-model.extended.json"
+        )
+        original = artifact.read_bytes()
+        before = self.detail(project_a)
+        try:
+            artifact.write_text("{ not valid json", encoding="utf-8")
+            err = self.assert_error(self._diff(project_a, e1, e2), 409, "CONFLICT")
+            self.assertEqual(err["details"]["artifact"], "trace-model.extended.json")
+            self.assertEqual(err["details"]["evidenceRevisionId"], e2)
+
+            artifact.write_text(json.dumps({"schemaVersion": "traceweave/other"}), encoding="utf-8")
+            err = self.assert_error(self._diff(project_a, e1, e2), 409, "CONFLICT")
+            self.assertEqual(err["details"]["reason"], "unsupported-schema-version")
+            self.assertEqual(err["details"]["path"], "new.schemaVersion")
+
+            artifact.unlink()
+            err = self.assert_error(self._diff(project_a, e1, e2), 409, "CONFLICT")
+            self.assertEqual(err["details"]["artifact"], "trace-model.extended.json")
+        finally:
+            artifact.write_bytes(original)
+        self.assertEqual(self.detail(project_a), before)
+        self.assertEqual(self._diff(project_a, e1, e2).status, 200)
+        self.assertIsNone(self.detail(project_a)["active"])
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main(verbosity=2)

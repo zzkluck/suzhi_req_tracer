@@ -28,6 +28,7 @@ from .archive import (
     tree_digest,
 )
 from .config import PlatformConfig
+from .diffing import DiffError, derive_baseline_diff
 from .errors import (
     ConflictError,
     IngestionError,
@@ -1467,6 +1468,48 @@ class PlatformService:
         except OSError:
             raise NotFoundError("模型文件不存在", details={"kind": kind}) from None
         return data, f"traceweave-{eid}-{label}.json"
+
+    # -- baseline diff (read-only) -----------------------------------------
+
+    def diff_evidence(self, pid: str, from_id: str, to_id: str) -> dict[str, Any]:
+        """Deterministically compare two ready evidence revisions of one project.
+
+        Read-only: reads ``trace-model.extended.json`` from both immutable
+        revisions, calls :func:`derive_baseline_diff` and never changes the
+        active pointer, snapshots or audit log.  Unknown or cross-project
+        revisions are 404; non-ready revisions and missing/corrupt/invalid
+        models are 409 with a stable error code.
+        """
+
+        self._ensure_project(pid)
+        models: list[dict[str, Any]] = []
+        for side, eid in (("from", from_id), ("to", to_id)):
+            ev = self.storage.query_one(
+                "SELECT id, status FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid)
+            )
+            if ev is None:
+                raise NotFoundError("证据版本不存在", details={"evidenceRevisionId": eid, "side": side})
+            if ev["status"] != "ready":
+                raise ConflictError(
+                    "证据版本尚未就绪，无法比较差异",
+                    details={"evidenceRevisionId": eid, "side": side, "status": ev["status"]},
+                )
+            path = self._artifact_path(pid, eid, "trace-model.extended.json")
+            try:
+                model = self._read_json_object(path, "trace-model.extended.json", conflict=True)
+            except ConflictError:
+                raise ConflictError(
+                    "证据制品缺失或损坏，无法比较差异",
+                    details={"evidenceRevisionId": eid, "side": side, "artifact": "trace-model.extended.json"},
+                ) from None
+            models.append(model)
+        try:
+            return derive_baseline_diff(models[0], models[1])
+        except DiffError as exc:
+            raise ConflictError(
+                "证据模型无法比较差异",
+                details={"reason": exc.code, "path": exc.path},
+            ) from None
 
     def studio_model(self, pid: str, filename: str) -> bytes:
         kind_map = {

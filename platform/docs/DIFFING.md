@@ -20,7 +20,7 @@
 - 不写回 DOORS、不改代码、不改输入，也不把任何派生结果写回来源模型；不包含人工处置（disposition）、签批、工作流。
 - 不按标题相似度或语义合并：相同 stable ID 才是同一 artifact；删旧增新与字段修改是不同事实。
 - 不是 DO-330/DO-178C 等合格性工具或认证证据。仓库内 demo 是合成演示数据，不构成适航批准、符合性或认证依据。
-- 本次未实现后端 HTTP 端点或 UI 页面；第 8 节仅给出集成建议。本模块没有 `platform/traceweave_platform/__init__.py`，在仅有本模块的分支上以 namespace package 方式导入即可（见下）。
+- **集成交付（2026-12-22）**：本分支之上已接入只读 HTTP 端点 `GET /api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}`（直接返回本 v1 对象，不另包一层）与项目中心「版本差异 · 基线对比」只读工作台（summary、修改需求 old/new、未确认机器候选与触发字段）；见 `platform/README.md` §3.1 与 `platform/console/README.md`。端点不写回、不改 active/审计；本模块没有独立 `__init__.py` 的原始分支说明保留为历史。
 
 ## 2. 公开 API 与 CLI
 
@@ -346,7 +346,9 @@ PYTHONPATH=platform python3 -m traceweave_platform.diffing \
 - 没有为每次 diff 嵌入规则外影响遍历、路径枚举、人工处置、UI 文本、机器门禁；不给候选打分/排序优先级。`id` 不是稳定身份（见 4.6）。
 - 不构成 DO-330 工具鉴定、DO-178C/ISO 26262 等合格性声明或认证证据；demo 为合成演示数据，不构成适航批准或符合性依据。
 
-## 8. 给后端 / 前端集成者的建议（本次未实现）
+## 8. 给后端 / 前端集成者的建议（契约设计；只读端点与 UI 展示已在 integration 落地，其余为后续 backlog）
+
+> 集成状态：后端 `PlatformService.diff_evidence` 仅接受同项目两个 `ready` 证据版本并读取其 `trace-model.extended.json`；`404/409` 稳定映射见 `platform/README.md`。项目中心展示摘要、requirement changed 的 `changes[field].old/new` 与 `suspectCandidates`（未确认机器候选）的规则/触发字段，未实现页签式完整工作台、人工处置或写回；这些仍是 backlog。
 
 **后端（platform-backend）**：
 
