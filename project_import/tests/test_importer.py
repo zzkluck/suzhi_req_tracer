@@ -190,7 +190,10 @@ class TestDemoPresetsRealCMake(unittest.TestCase):
         self.assertEqual(self.core["project"]["sourceDir"], ".")
         self.assertEqual(self.core["project"]["name"], "adm_air_data_monitor")
         self.assertIn("synthetic demo", self.core["project"]["description"].lower())
-        self.assertEqual(self.core["cmake"]["version"], "4.3.3")
+        # The harness supports modern CMake releases; assert structural
+        # validity and internal consistency instead of freezing the version
+        # installed on one developer machine (CI runs a newer Ubuntu CMake).
+        self.assertRegex(self.core["cmake"]["version"], r"^\d+\.\d+\.\d+")
         self.assertEqual(self.core["cmake"]["generator"], "Ninja")
         self.assertEqual(self.core["cmake"]["preset"], "adm-core")
         self.assertEqual(self.core["cmake"]["buildType"], "Release")
@@ -200,7 +203,10 @@ class TestDemoPresetsRealCMake(unittest.TestCase):
         self.assertEqual(self.core["config"]["configName"], "Release")
         self.assertTrue(self.core["config"]["compiler"])
         self.assertEqual(self.core["warnings"], [])
-        self.assertEqual(self.core["toolVersions"]["cmake"], "4.3.3")
+        self.assertEqual(
+            self.core["toolVersions"]["cmake"],
+            self.core["cmake"]["version"],
+        )
         self.assertEqual(self.core["toolVersions"]["generator"], "Ninja")
         self.assertEqual(self.core["toolVersions"]["compilers"]["C"], self.core["config"]["compiler"])
 
@@ -545,7 +551,10 @@ class TestOfflineExistingReply(unittest.TestCase):
         self.assertIsNone(scan["config"]["preset"])
         self.assertEqual([p["selected"] for p in scan["presets"]], [False, False, False])
         self.assertEqual(scan["cmake"]["generator"], "Ninja")
-        self.assertEqual(scan["cmake"]["version"], "4.3.3")
+        self.assertRegex(scan["cmake"]["version"], r"^\d+\.\d+\.\d+")
+        # Reading an existing File API reply must report the producer's
+        # version, not a literal version from the machine running the test.
+        self.assertEqual(scan["cmake"]["version"], self.fresh["cmake"]["version"])
         self.assertEqual(scan["cmake"]["buildType"], "Release")
         self.assertEqual(set(scan["config"]["defines"]), {"ADM_ENABLE_EXT_DIAG=OFF", "ADM_BUILD_TESTS=OFF"})
         self.assertEqual(scan["summary"], self.fresh["summary"])
