@@ -417,10 +417,23 @@ async function main() {
     check('分层统计显示 top 2 / high 3 / low 4 / links 2 / traceGaps 1', (await page.locator('#evidence-list .level-chip').count()) >= 5 && evText.includes('追溯缺口'));
     const levelText = await page.locator('#evidence-list .level-grid').first().innerText();
     check('分层 chip 文案包含各层数量', ['顶层', 'TOP', '高级', 'HLR', '低级', 'LLR', '追溯链接', 'LINKS', '追溯缺口'].every((t) => levelText.includes(t)), levelText.replace(/\s+/g, ' ').slice(0, 200));
-    const dl = page.locator('#evidence-list .record a[download]');
+    const dl = page.locator('#evidence-list .record a[download]:not([data-review-package])');
     check('就绪版本提供模型下载链接', (await dl.count()) === 1 && (await dl.getAttribute('href')) === `/api/projects/${pid}/evidence-revisions/${eid}/model` && (await dl.innerText()).includes('下载模型'));
     const modelRes = await fetch(baseUrl(`api/projects/${pid}/evidence-revisions/${eid}/model`));
     check('模型下载接口返回 JSON', modelRes.status === 200 && (modelRes.headers.get('content-type') || '').includes('json'));
+    // ── 6a. 审阅与交付：单就绪版本提供只读审阅质量包 ZIP 下载 ────────────────
+    const pkgLinkOne = page.locator(`#evidence-list a[data-review-package][data-evidence-id="${eid}"]`);
+    const pkgHrefOne = await pkgLinkOne.getAttribute('href');
+    check('就绪证据卡出现「审阅与交付」与「下载审阅质量包 ZIP」链接', (await page.locator('#evidence-list [data-delivery-box]').count()) === 1 && (await pkgLinkOne.count()) === 1 && (await pkgLinkOne.innerText()).includes('下载审阅质量包 ZIP') && pkgHrefOne === `/api/projects/${pid}/evidence-revisions/${eid}/review-package` && (await pkgLinkOne.getAttribute('download')) !== null, pkgHrefOne);
+    const deliveryTextOne = await page.locator('#evidence-list [data-delivery-box]').innerText();
+    check('审阅与交付明示只读分析证据/移除 codeContents/非认证未签批不写回/包内容', ['审阅与交付', '只读分析证据包', '默认移除源代码正文', 'codeContents', '非认证', '未签批', '非电子签名', '不写回', '追踪矩阵 CSV', '自包含离线摘要 HTML', 'SHA256SUMS.txt'].every((t) => deliveryTextOne.includes(t)), deliveryTextOne.replace(/\s+/g, ' ').slice(0, 360));
+    check('仅一个就绪版本时不显示对比基线选择器并说明原因', (await page.locator('#evidence-list select[data-review-baseline]').count()) === 0 && deliveryTextOne.includes('目前只有一个就绪版本'));
+    const pkgFetchOne = await page.evaluate(async (href) => {
+      const r = await fetch(href);
+      const b = new Uint8Array(await r.arrayBuffer());
+      return { status: r.status, ct: r.headers.get('content-type') || '', cd: r.headers.get('content-disposition') || '', magic: Array.from(b.slice(0, 2)), len: b.length };
+    }, pkgHrefOne);
+    check('mock：审阅质量包端点返回 attachment ZIP（PK 魔数、application/zip）', pkgFetchOne.status === 200 && pkgFetchOne.ct === 'application/zip' && /^attachment; filename="[A-Za-z0-9._-]+\.zip"$/.test(pkgFetchOne.cd) && pkgFetchOne.magic[0] === 0x50 && pkgFetchOne.magic[1] === 0x4b && pkgFetchOne.len > 100, JSON.stringify(pkgFetchOne));
     check('激活前顶部仍为未生效且无 CTA', (await page.locator('#open-studio-cta').count()) === 0 && (await page.locator('#active-panel').innerText()).includes('尚未激活') && (await page.locator('#pill-evidence').innerText()).includes('待激活'));
 
     // ── 6. 激活：失败 503 → 重试 → 成功 ──────────────────────────────────
@@ -533,6 +546,40 @@ async function main() {
     const apiDiffAfter = (await getJson(baseUrl(`api/projects/${pid}`))).body;
     check('查看差异不改 active 指针、生效版本与快照状态', apiDiffAfter.active.evidenceRevisionId === eid && apiDiffAfter.evidenceRevisions.filter((e) => e.isActive).length === 1 && apiDiffBefore.active.activatedAt === apiDiffAfter.active.activatedAt && apiDiffAfter.audit.length === apiDiffBefore.audit.length);
 
+    // ── 6c. 审阅与交付：两个就绪版本的对比基线选择（排除自身，编码 compareTo） ─
+    log('\n[6c] 审阅与交付（可选对比基线版本 → compareTo）');
+    const pkgBefore = (await getJson(baseUrl(`api/projects/${pid}`))).body;
+    check('两个就绪版本各有「审阅与交付」与下载链接', (await page.locator('#evidence-list [data-delivery-box]:not(.is-disabled)').count()) === 2 && (await page.locator('#evidence-list a[data-review-package]').count()) === 2);
+    const selFor = (target) => page.locator(`#evidence-list select[data-review-baseline="${target}"]`);
+    const optsForE1 = await selFor(eid).locator('option').evaluateAll((els) => els.map((o) => o.value));
+    const optsForE2 = await selFor(eidB).locator('option').evaluateAll((els) => els.map((o) => o.value));
+    check('对比基线下拉存在于每个就绪卡并排除自身（首项为不对比）', (await page.locator('#evidence-list select[data-review-baseline]').count()) === 2 && optsForE1.length === 2 && optsForE1[0] === '' && optsForE1.includes(eidB) && !optsForE1.includes(eid) && optsForE2.length === 2 && optsForE2[0] === '' && optsForE2.includes(eid) && !optsForE2.includes(eidB), `${JSON.stringify(optsForE1)} | ${JSON.stringify(optsForE2)}`);
+    const deliveryBoxOne = await page.locator(`#evidence-list [data-delivery-box][data-evidence-id="${eid}"]`).innerText();
+    check('对比基线下拉标注「可选」并默认不对比', deliveryBoxOne.includes('对比基线版本（可选）') && deliveryBoxOne.includes('未选择对比基线') && deliveryBoxOne.includes('不含 baseline-diff.json'), deliveryBoxOne.replace(/\s+/g, ' ').slice(0, 240));
+    const pkgLinkE1 = page.locator(`#evidence-list a[data-review-package][data-evidence-id="${eid}"]`);
+    const pkgLinkE2 = page.locator(`#evidence-list a[data-review-package][data-evidence-id="${eidB}"]`);
+    check('未选择基线时两个下载 href 均只指向当前版本（无 compareTo）', (await pkgLinkE1.getAttribute('href')) === `/api/projects/${pid}/evidence-revisions/${eid}/review-package` && (await pkgLinkE2.getAttribute('href')) === `/api/projects/${pid}/evidence-revisions/${eidB}/review-package`);
+    await selFor(eid).selectOption(eidB);
+    await page.waitForFunction((u) => document.querySelector(`#evidence-list a[data-review-package][data-evidence-id="${CSS.escape(u)}"]`)?.getAttribute('href')?.includes('compareTo='), eid, { timeout: 5000 });
+    const hrefWithCompare = await pkgLinkE1.getAttribute('href');
+    const boxAfterSelect = await page.locator(`#evidence-list [data-delivery-box][data-evidence-id="${eid}"]`).innerText();
+    check('为当前版本选择另一 ready 版本后 href 编码 compareTo 且提示更新', hrefWithCompare === `/api/projects/${pid}/evidence-revisions/${eid}/review-package?compareTo=${encodeURIComponent(eidB)}` && boxAfterSelect.includes('已选择对比基线') && boxAfterSelect.includes('baseline-diff.json') && boxAfterSelect.includes('不含源代码正文'), hrefWithCompare);
+    check('选择基线只影响当前卡的 href，另一卡仍无 query', (await pkgLinkE2.getAttribute('href')) === `/api/projects/${pid}/evidence-revisions/${eidB}/review-package` && (await selFor(eidB).inputValue()) === '');
+    const pkgFetchCompare = await page.evaluate(async (href) => {
+      const r = await fetch(href);
+      const b = new Uint8Array(await r.arrayBuffer());
+      return { status: r.status, ct: r.headers.get('content-type') || '', cd: r.headers.get('content-disposition') || '', magic: Array.from(b.slice(0, 2)) };
+    }, hrefWithCompare);
+    check('mock：带 compareTo 的审阅质量包仍返回 attachment ZIP', pkgFetchCompare.status === 200 && pkgFetchCompare.ct === 'application/zip' && pkgFetchCompare.cd.startsWith('attachment; filename="') && pkgFetchCompare.magic[0] === 0x50 && pkgFetchCompare.magic[1] === 0x4b, JSON.stringify(pkgFetchCompare));
+    await selFor(eidB).selectOption(eid);
+    await page.waitForFunction((u) => document.querySelector(`#evidence-list a[data-review-package][data-evidence-id="${CSS.escape(u)}"]`)?.getAttribute('href')?.includes('compareTo='), eidB, { timeout: 5000 });
+    check('反向选择也排除自身并编码为旧→新 compareTo', (await pkgLinkE2.getAttribute('href')) === `/api/projects/${pid}/evidence-revisions/${eidB}/review-package?compareTo=${encodeURIComponent(eid)}` && (await selFor(eidB).locator('option').evaluateAll((els) => els.map((o) => o.value))).includes(eid));
+    await selFor(eid).selectOption('');
+    await selFor(eidB).selectOption('');
+    check('选择回「不对比」后 href 恢复为仅当前版本端点', (await pkgLinkE1.getAttribute('href')) === `/api/projects/${pid}/evidence-revisions/${eid}/review-package` && (await pkgLinkE2.getAttribute('href')) === `/api/projects/${pid}/evidence-revisions/${eidB}/review-package`);
+    const pkgAfter = (await getJson(baseUrl(`api/projects/${pid}`))).body;
+    check('选择对比基线/读取质量包不改 active、审计或证据状态', pkgAfter.active.evidenceRevisionId === pkgBefore.active.evidenceRevisionId && pkgAfter.active.activatedAt === pkgBefore.active.activatedAt && pkgAfter.audit.length === pkgBefore.audit.length && JSON.stringify(pkgAfter.evidenceRevisions.map((e) => [e.id, e.status, e.isActive])) === JSON.stringify(pkgBefore.evidenceRevisions.map((e) => [e.id, e.status, e.isActive])));
+
     // ── 7. 第二个项目与切换 ─────────────────────────────────────────────
     log('\n[7] 新建第二个项目并切换');
     await page.locator('#btn-new-project').click();
@@ -628,6 +675,42 @@ async function main() {
     check('标签页支持方向键切换', (await page.locator('#tab-path').getAttribute('aria-selected')) === 'true' && (await page.evaluate(() => document.activeElement.id)) === 'tab-path');
     await page.keyboard.press('ArrowLeft');
     check('方向键切回上传标签', (await page.locator('#tab-upload').getAttribute('aria-selected')) === 'true');
+
+    // ── 10. 审阅与交付负向：非 ready 证据只显示禁用按钮（无 href） ──────────
+    log('\n[10] 审阅与交付负向（failed 证据不可下载）');
+    const failSnapRes = await fetch(baseUrl(`api/projects/${pid}/requirement-snapshots`), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        label: 'FAIL_BUILD 审阅负向', baseline: 'FAIL-BL',
+        files: {
+          top: { filename: 'top-requirements.csv', content: goodTop },
+          high: { filename: 'high-requirements.csv', content: goodHigh },
+          low: { filename: 'low-requirements.csv', content: goodLow },
+          links: { filename: 'trace-links.csv', content: goodLinks },
+        },
+      }),
+    });
+    const failSnap = failSnapRes.status === 201 ? (await failSnapRes.json()).requirementSnapshot : null;
+    const failBuildRes = await fetch(baseUrl(`api/projects/${pid}/evidence-builds`), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requirementSnapshotId: failSnap.id }),
+    });
+    const failBuild = failBuildRes.status === 202 ? await failBuildRes.json() : null;
+    let failJob = null;
+    for (let i = 0; i < 120; i++) {
+      failJob = (await getJson(baseUrl(`api/jobs/${failBuild.job.id}`))).body;
+      if (failJob.status === 'succeeded' || failJob.status === 'failed') break;
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    check('mock：第三证据构建按 FAIL_BUILD 约定失败（failed）', !!failSnap && failJob && failJob.status === 'failed');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.querySelectorAll('#evidence-list .record').length === 3, null, { timeout: 10000 });
+    const failedCard = page.locator('#evidence-list .record').filter({ hasText: '构建失败' }).first();
+    const disabledPkgBtn = failedCard.locator('[data-review-package-disabled]');
+    const failedBoxText = await failedCard.locator('[data-delivery-box]').innerText();
+    check('failed 证据卡仅显示禁用的「下载审阅质量包 ZIP」按钮（无 href）', (await disabledPkgBtn.count()) === 1 && await disabledPkgBtn.isDisabled() && (await disabledPkgBtn.innerText()).includes('下载审阅质量包 ZIP') && (await failedCard.locator('a[data-review-package]').count()) === 0 && (await failedCard.locator('select[data-review-baseline]').count()) === 0, failedBoxText.replace(/\s+/g, ' ').slice(0, 200));
+    check('非就绪证据卡说明仅 ready 可生成审阅质量包', failedBoxText.includes('仅就绪版本可用') && failedBoxText.includes('仅就绪（ready）') && failedBoxText.includes('当前证据版本状态为「构建失败」'), failedBoxText.replace(/\s+/g, ' ').slice(0, 220));
+    check('两个就绪版本仍可下载，失败版本不产生可用链接', (await page.locator('#evidence-list a[data-review-package]').count()) === 2 && (await page.locator('#evidence-list [data-review-package-disabled]').count()) === 1 && (await page.locator('#evidence-list .delivery-download').count()) === 2);
   } catch (err) {
     failures.push('UNCAUGHT: ' + (err && err.message ? err.message : String(err)));
     log('\nUNCAUGHT ERROR: ' + (err && err.stack ? err.stack : err));

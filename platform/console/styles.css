@@ -895,3 +895,48 @@ input[type="file"]:focus-visible { outline: 2px solid var(--accent); outline-off
   .diff-pair-values { grid-template-columns: 1fr; }
   .diff-controls .btn { width: 100%; }
 }
+
+/* ── 审阅与交付：只读审阅质量包（可选基线对比；非认证/未签批/不写回） ── */
+
+.delivery-box {
+  margin-top: 2px;
+  padding: 12px 13px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #f8fbff 0%, var(--accent-soft) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.delivery-box.is-disabled {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+.delivery-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.delivery-title { font-size: 13px; font-weight: 680; color: var(--ink); letter-spacing: .01em; }
+.delivery-hint { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.62; overflow-wrap: anywhere; min-width: 0; }
+.delivery-notice { color: var(--ink-2); }
+.delivery-notice code, .delivery-hint code { font-family: var(--mono); font-size: 11.5px; background: rgba(255, 255, 255, .72); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+.delivery-controls { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.delivery-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px; min-width: 0; max-width: 100%; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.delivery-field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 8px;
+  font-size: 13px;
+}
+.delivery-actions { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
+.delivery-download { min-height: 36px; padding: 0 14px; font-size: 13px; text-decoration: none; white-space: normal; text-align: center; flex: 0 1 auto; max-width: 100%; }
+.delivery-actions .delivery-hint { flex: 1 1 240px; }
+.delivery-box .btn:disabled { color: #8b95a5; background: var(--surface-2); border-color: var(--border); }
+@media (max-width: 640px) {
+  .delivery-download { width: 100%; min-height: 40px; }
+  .delivery-actions .delivery-hint { flex-basis: 100%; }
+}

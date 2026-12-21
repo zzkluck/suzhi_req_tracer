@@ -31,16 +31,18 @@ import base64
 import binascii
 import hashlib
 import html
+import io
 import json
 import os
 import re
 import sys
 import threading
 import uuid
+import zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
 CONSOLE_DIR = HERE.parent
@@ -593,6 +595,109 @@ class Store:
                 },
             }
 
+    def review_package(self, pid: str, eid: str, compare_to: str | None = None) -> tuple[bytes, str]:
+        """Deterministic fake read-only review package ZIP for console UI tests.
+
+        Mirrors the real endpoint contract (ready-only, same-project baseline)
+        without reproducing the full backend generator; bytes are stable for
+        the same mock state and never modify active/audit state.
+        """
+
+        with self.lock:
+            project = self._project(pid)
+            ev = next((e for e in self.evidences[pid] if e["id"] == eid), None)
+            if not ev:
+                raise ApiErr(404, "NOT_FOUND", "证据模型版本不存在。")
+            if ev["status"] != "ready":
+                raise ApiErr(409, "CONFLICT", "证据版本尚未就绪，无法生成审阅质量包。", {"status": ev["status"], "evidenceRevisionId": eid})
+            compare_section = None
+            changed = False
+            if compare_to is not None:
+                old = next((e for e in self.evidences[pid] if e["id"] == compare_to), None)
+                if not old:
+                    raise ApiErr(404, "NOT_FOUND", "对比基线证据版本不存在。", {"evidenceRevisionId": compare_to, "side": "compareTo"})
+                if old["status"] != "ready":
+                    raise ApiErr(409, "CONFLICT", "对比基线证据版本尚未就绪，无法生成审阅质量包。", {"evidenceRevisionId": compare_to, "side": "compareTo", "status": old["status"]})
+                old_snap = next((s for s in self.snapshots[pid] if s["id"] == old["requirementSnapshotId"]), None)
+                new_snap = next((s for s in self.snapshots[pid] if s["id"] == ev["requirementSnapshotId"]), None)
+                changed = old["id"] != ev["id"] and (old_snap or {}).get("label", "") != (new_snap or {}).get("label", "")
+                compare_section = {
+                    "baselineEvidenceRevisionId": old["id"],
+                    "currentEvidenceRevisionId": eid,
+                    "containsRequirementText": True,
+                    "containsSourceCode": False,
+                    "summary": {"requirementsChanged": 1 if changed else 0, "totalChanges": 1 if changed else 0, "suspectCandidateCount": 2 if changed else 0},
+                }
+            manifest = {
+                "schemaVersion": "traceweave.review-package/v1",
+                "packageType": "traceweave.review-package",
+                "readOnly": True,
+                "readOnlyAnalysis": True,
+                "certified": False,
+                "signed": False,
+                "approval": False,
+                "eSign": False,
+                "codeContentsOmitted": True,
+                "project": {"id": pid, "name": project["name"], "description": project["description"], "baseline": "MOCK-BL"},
+                "evidence": {
+                    "id": eid,
+                    "status": ev["status"],
+                    "sourceRevisionId": ev["sourceRevisionId"],
+                    "requirementSnapshotId": ev["requirementSnapshotId"],
+                    "generatedAt": ev["updatedAt"],
+                },
+                "files": ["manifest.json", "summary.html", "README.txt", "SHA256SUMS.txt"]
+                + (["audit-log.json"] if self.audits.get(pid) else [])
+                + (["baseline-diff.json"] if compare_to is not None else []),
+                "limitations": ["只读分析证据；非认证、非适航符合性报告、未签批、非电子签名。"],
+            }
+            if compare_section is not None:
+                manifest["compareTo"] = compare_section
+            if changed:
+                manifest["files"].append("baseline-diff.json")
+            manifest["files"] = sorted(set(manifest["files"]))
+            summary_html = (
+                "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>TraceWeave 审阅证据包（Mock）</title></head><body>"
+                "<h1>TraceWeave 审阅证据包</h1><p>只读分析证据 · 非适航符合性报告 · 未签批 · 非电子签名</p>"
+                f"<p>项目：{html.escape(project['name'])} · 证据版本：{html.escape(eid)}</p>"
+                + ("<p>基线对比：旧 " + html.escape(compare_to or "") + " → 新 " + html.escape(eid) + "</p>" if compare_to else "")
+                + "</body></html>"
+            )
+            files: dict[str, bytes] = {
+                "manifest.json": (json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+                "summary.html": summary_html.encode("utf-8"),
+                "README.txt": b"TraceWeave review package (mock fixture) - read-only analysis evidence, not certified, unsigned.\n",
+            }
+            if compare_to is not None:
+                files["baseline-diff.json"] = (
+                    json.dumps(
+                        {
+                            "schemaVersion": "traceweave.baseline-diff/v1",
+                            "oldEvidenceRevisionId": compare_to,
+                            "newEvidenceRevisionId": eid,
+                            "summary": compare_section["summary"] if compare_section else {},
+                            "requirements": {"changed": [{"id": "MOCK-LLR-001", "changedFields": ["text"], "changes": {"text": {"old": "旧基线正文", "new": "新基线正文"}}}] if changed else []},
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                        sort_keys=True,
+                    )
+                    + "\n"
+                ).encode("utf-8")
+            if self.audits.get(pid):
+                files["audit-log.json"] = (json.dumps({"schemaVersion": "traceweave.review-audit-export/v1", "events": self.audits[pid][:200]}, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+            sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items()))
+            files["SHA256SUMS.txt"] = sums.encode("utf-8")
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                for name in sorted(files):
+                    info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    info.external_attr = 0o100644 << 16
+                    archive.writestr(info, files[name])
+            slug = re.sub(r"[^a-z0-9]+", "-", project["name"].lower()).strip("-") or "project"
+            return buffer.getvalue(), f"TraceWeave-review-{slug[:24]}-{eid}.zip"
+
     # ── 任务 ──────────────────────────────────────────────────────────────
 
     def get_job(self, jid: str) -> dict:
@@ -823,13 +928,15 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get("MOCK_LOG"):
             sys.stderr.write("[mock] " + (fmt % args) + "\n")
 
-    def _send(self, status: int, body: bytes, ctype: str = "application/json; charset=utf-8") -> None:
+    def _send(self, status: int, body: bytes, ctype: str = "application/json; charset=utf-8", extra_headers: dict | None = None) -> None:
         self.send_response(status)
         if status != 204:
             self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        for key, value in (extra_headers or {}).items():
+            self.send_header(key, value)
         self.end_headers()
         if self.command != "HEAD" and body:
             try:
@@ -842,6 +949,26 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
         try:
             if path.startswith("/api/"):
+                review_match = re.match(r"^/api/projects/([^/]+)/evidence-revisions/([^/]+)/review-package$", path)
+                if review_match:
+                    try:
+                        if method != "GET":
+                            raise ApiErr(405, "METHOD_NOT_ALLOWED", "审阅质量包仅支持 GET 下载。")
+                        query = parse_qs(parsed.query, keep_blank_values=True)
+                        unknown = sorted(set(query) - {"compareTo"})
+                        if unknown:
+                            raise ApiErr(400, "VALIDATION_ERROR", "不支持的查询参数：" + ", ".join(unknown), {"allowed": ["compareTo"]})
+                        compare_to = None
+                        if "compareTo" in query:
+                            values = query["compareTo"]
+                            if len(values) != 1 or not values[0].strip() or values[0] != values[0].strip():
+                                raise ApiErr(400, "VALIDATION_ERROR", "compareTo 必须提供单个非空证据版本 ID。")
+                            compare_to = values[0]
+                        zip_bytes, filename = STORE.review_package(review_match.group(1), review_match.group(2), compare_to)
+                        self._send(200, zip_bytes, "application/zip", {"Content-Disposition": f'attachment; filename="{filename}"', "X-Review-Package": "mock"})
+                    except ApiErr as exc:
+                        self._send(exc.status, json.dumps(exc.payload(), ensure_ascii=False).encode("utf-8"))
+                    return
                 length_raw = self.headers.get("Content-Length") or "0"
                 try:
                     length = int(length_raw)
