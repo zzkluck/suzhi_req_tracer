@@ -632,12 +632,25 @@ class AdmRealRunTests(unittest.TestCase):
         adm_xml = BRIDGE_DIR / "lab" / "adm" / "out" / "xml"
         if not (adm_xml / "requirements.xml").is_file():
             self.skipTest("committed real ADM Doxygen XML is absent")
-        model = build_model(
-            ADM / "requirements" / "LLR_Snapshot.doors.csv", adm_xml, code_root=ADM,
-            snapshot_label="requirements/LLR_Snapshot.doors.csv",
-            warning_log=str(BRIDGE_DIR / "lab" / "adm" / "warnings.log"),
-            generated_at="2026-12-17T04:00:00Z",
-        )
+        # The archived real Doxygen run embeds the author machine's absolute
+        # location/bodyfile paths. Rebase only those XML attributes into a
+        # temporary copy so the safety check still runs against this repo's
+        # ADM tree in any clone path or CI runner; the archived bytes on disk
+        # stay frozen and the bridge's own strict code-root validation is kept.
+        archived_root = "/Users/zzkluck/Projects/agent_workspace/vscode_ext"
+        with tempfile.TemporaryDirectory(prefix="tw-bridge-adm-xml-") as td:
+            rebased = Path(td) / "xml"
+            shutil.copytree(adm_xml, rebased)
+            for path in rebased.rglob("*.xml"):
+                raw = path.read_text(encoding="utf-8")
+                if archived_root in raw:
+                    path.write_text(raw.replace(archived_root, str(REPO_ROOT)), encoding="utf-8")
+            model = build_model(
+                ADM / "requirements" / "LLR_Snapshot.doors.csv", rebased, code_root=ADM,
+                snapshot_label="requirements/LLR_Snapshot.doors.csv",
+                warning_log=str(BRIDGE_DIR / "lab" / "adm" / "warnings.log"),
+                generated_at="2026-12-17T04:00:00Z",
+            )
         self.assertEqual(verify_model(model), [])
         self.assertEqual(model["stats"], {
             "requirements": 12, "covered": 10, "gaps": 2, "coveragePct": 83.3,
