@@ -1,0 +1,35 @@
+# CODEOWNERS 模板 — 不要直接使用；填真实团队/用户 handle 后另存为 .github/CODEOWNERS 再提交。
+#
+# GitHub 只识别仓库根、docs/ 或 .github/ 下名为 CODEOWNERS 的文件。
+# 示例中的 your-org / your-team / your-github-handle 是占位符，不是真实账号；
+# 启用前必须由组织管理员确认句柄存在且团队有写权限，否则评审请求会失败。
+# 启用后还需在 main 分支保护的 “Require review from Code Owners” 中开启。
+#
+# 语法参考：https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# 默认全部路径由核心维护团队负责（替换为真实团队句柄）
+# *                       @your-org/your-maintainers-team
+#
+# 前端 / 扩展
+# /studio/                @your-org/frontend-team
+# /web/                   @your-org/frontend-team
+# /vscode-extension/      @your-org/frontend-team
+#
+# 引擎与 Python 组件
+# /engine/                @your-org/engine-team
+# /hierarchy/             @your-org/engine-team
+# /project_import/        @your-org/engine-team
+# /onboarding/            @your-org/engine-team
+# /doors/                 @your-org/integrations-team
+# /doors_sync/            @your-org/integrations-team
+# /doxygen/               @your-org/integrations-team
+# /bridges/               @your-org/integrations-team
+#
+# 仓库/评审/发布配置与安全边界需维护者批准
+# /.github/               @your-org/your-maintainers-team @your-github-handle
+# /docs/operations/       @your-org/your-maintainers-team
+# /docs/releases/         @your-org/your-maintainers-team
+# /packaging/             @your-org/release-managers-team
+# /SECURITY.md            @your-org/your-maintainers-team
+# /LICENSE                @your-org/your-maintainers-team
+# /THIRD_PARTY_NOTICES.md @your-org/your-maintainers-team

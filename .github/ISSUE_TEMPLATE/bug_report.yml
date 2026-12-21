@@ -1,0 +1,77 @@
+name: 缺陷报告 / Bug report
+description: 报告可复现的缺陷（请只使用合成、脱敏的最小数据；安全问题请走私密渠道，不要在这里提交）
+title: "[Bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **不要粘贴真实需求/源码、客户/适航数据、凭证、cookie、token 或未脱敏日志。**
+        安全问题请按仓库根 SECURITY.md 走私密渠道（本表单不适用）。提交前请先看仓库根 CONTRIBUTING.md 与根 README 的已知边界。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 摘要
+      description: 一句话说明问题与影响。
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: 受影响组件
+      options:
+        - engine 离线引擎
+        - hierarchy 层级追溯
+        - project_import CMake 导入
+        - onboarding / DOORS 交接
+        - doors / doors_sync
+        - doxygen / bridges XML 桥
+        - studio / web 前端
+        - vscode-extension
+        - research/gtest / scale_lab
+        - packaging / docs / CI
+        - 不确定
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / commit
+      description: 如 v0.1.0-rc2 或 git rev-parse HEAD 的短哈希。
+      placeholder: "rc2 / <commit>"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最小复现步骤（合成数据）
+      description: 命令、输入结构/合成夹具、实际结果。请勿附真实数据或未脱敏绝对路径。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为与实际行为
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      placeholder: "OS/arch、Python 或 Node 版本、浏览器/CMake 等，仅列必要信息"
+  - type: textarea
+    id: logs
+    attributes:
+      label: 已脱敏日志/截图（可选）
+      description: 仅附加合成或彻底脱敏后的最小片段；不要粘贴完整模型 codeContents、原始 File API 回复或凭据。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我确认内容使用合成/脱敏数据，不含凭证、真实客户数据或个人敏感信息。
+          required: true
+        - label: 这不是未披露的安全漏洞（若是，我改走私密报告渠道）。
+          required: true
+        - label: 我已搜索现有 issue，未发现重复。
+          required: true

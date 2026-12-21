@@ -6,13 +6,18 @@
 
 > **当前首选交付是内部试用候选 rc2（`ssy-traceweave-0.1.0-rc2`，非认证正式版），不是认证产品。** rc1（`ssy-traceweave-0.1.0-rc1`）作为**历史冻结候选**原样保留、仍可下载（不重建/不覆盖）；新试用首选 rc2。演示与实测均为**合成/研究数据**；**真实 IBM Rational DOORS 8.3/9.2 尚未接入**，DXL 模板与 PowerShell/任务计划导出代理未实机验证，工具未获 DO-330 资格/任何 TQL；rc1/rc2 的 R4 后新增工作流仍属 DRAFT/原型，不构成资格范围扩展。详见下方“关键边界”和“R4 后新增工作流”。
 
+> [!IMPORTANT]
+> **GitHub 协作与仓库范围（先读）**：Git 追踪的是 rc2 正式源码、测试、文档、可复现配置与小型冻结 demo/证据输入。**`release/**` 归档/解压副本、`node_modules/**`、`studio/dist/**`、`web/dist/**`、VSIX、`.vscode-test/**`、`scale_lab/build/**`、原始红队快照 `verification/**` 等不入库**：冻结离线包走 **GitHub Releases**（由维护者上传，当前尚未创建），指纹与步骤见 [docs/releases/README.md](docs/releases/README.md)。本仓库默认应建为**私有**；分支保护、邀请协作者与首次 push 见 [CONTRIBUTING.md](CONTRIBUTING.md)、[docs/operations/git-and-github-workflow.md](docs/operations/git-and-github-workflow.md)；目录地图、忽略/清理/重建见 [docs/operations/workspace-and-git.md](docs/operations/workspace-and-git.md)；漏洞/敏感数据见 [SECURITY.md](SECURITY.md)。
+> 新 clone **没有** `release/**`、`studio/dist/**`、`web/dist/**` 或 VSIX：请按下方各组件 README 在本地 `npm ci && npm run build`（产物被忽略），或从维护者提供的 GitHub Releases/受控内部位置取得已冻结的离线包。下文部分历史/组件文档里指向 `release/...` 的路径是作者机冻结构建快照，只在本地有效；正式发布摘要以 [docs/releases/](docs/releases/README.md) 为准。许可为根 [LICENSE](LICENSE)（MIT，复制自 `vscode-extension/LICENSE`）；第三方组件汇总与待法务复核事项见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+
 ---
 
 ## 当前能运行看什么
 
-**当前内网试用首选归档（rc2 已定稿冻结、current）**：[release/ssy-traceweave-0.1.0-rc2.zip](release/ssy-traceweave-0.1.0-rc2.zip)（**49,775,340 B**，SHA-256 `e88e72af3e9202a427ee327fa18543bd5728cc8b789d426f44dfb2cebe68e8fb`；备选 tar.gz **49,337,779 B**，SHA-256 `38687524b3ce313e9e9153b66f93f0d2f96314892d17ae59c6a08827de298fe0`；`builtAtUtc 2026-12-17T08:56:45Z`）。校验/范围见 [release/README.md](release/README.md) 与 [release/LATEST.json](release/LATEST.json)；rc2 离线指南 [包内版](release/ssy-traceweave-0.1.0-rc2/DEPLOYMENT-AND-USAGE-GUIDE.html) / [根 rc2 副本](DEPLOYMENT-AND-USAGE-GUIDE-rc2.html)（**1,411,699 B**，SHA-256 `f6f8e42782a94cafff70b39ecb59ba503aaba674711f36c1c8597d381bcaef32`；构建源 [deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc2.html](deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc2.html)）。**rc2 自检：干净解压后 9/9 套件 590 项通过 + 1 项环境相关自动 SKIP、0 失败；浏览器冒烟 17/17。**
+**当前内网试用首选归档（rc2 已定稿冻结、current）**：发布资产 `release/ssy-traceweave-0.1.0-rc2.zip`（**49,775,340 B**，SHA-256 `e88e72af3e9202a427ee327fa18543bd5728cc8b789d426f44dfb2cebe68e8fb`；备选 tar.gz **49,337,779 B**，SHA-256 `38687524b3ce313e9e9153b66f93f0d2f96314892d17ae59c6a08827de298fe0`；`builtAtUtc 2026-12-17T08:56:45Z`）。**GitHub 仓库不提交 release 归档**；获取、上传与校验见 [docs/releases/README.md](docs/releases/README.md) 与 [v0.1.0-rc2 发布摘要](docs/releases/v0.1.0-rc2.md)（作者机校验原件 `release/README.md`、`release/LATEST.json` 为本地忽略文件）。rc2 离线指南：[根 rc2 副本](DEPLOYMENT-AND-USAGE-GUIDE-rc2.html)（**1,411,699 B**，SHA-256 `f6f8e42782a94cafff70b39ecb59ba503aaba674711f36c1c8597d381bcaef32`，字节与包内 rc2 指南相同）；可重建源与说明见 [deployment-guide/README.md](deployment-guide/README.md)。**rc2 自检：干净解压后 9/9 套件 590 项通过 + 1 项环境相关自动 SKIP、0 失败；浏览器冒烟 17/17。**
 
-**历史冻结（rc1，仍可下载，不重建/不覆盖）**：[release/ssy-traceweave-0.1.0-rc1.zip](release/ssy-traceweave-0.1.0-rc1.zip)（48,518,411 B，SHA-256 `756347d0aed7a6ca9935b4462f888a99b0b5169fbb979a13878e9e9f617d42e2`）；tar.gz 48,096,062 B，SHA-256 `3373aa480c830c869e3246eee178ab3a9f9b3fd712dfae3dc39b307b918bb508`；`builtAtUtc 2026-12-17T08:19:38Z`；指南 1,375,862 B，SHA-256 `ab8685a45abf732609ce36347faba1a3d870c0f73951212c77dc4c82e2261bdd`（见 [release/history/rc1/README.md](release/history/rc1/README.md)；根旧 [DEPLOYMENT-AND-USAGE-GUIDE.html](DEPLOYMENT-AND-USAGE-GUIDE.html) 仍为 rc1 历史指南，不是 rc2）。
+**历史冻结（rc1，仍可下载，不重建/不覆盖）**：历史发布资产 `release/ssy-traceweave-0.1.0-rc1.zip`（48,518,411 B，SHA-256 `756347d0aed7a6ca9935b4462f888a99b0b5169fbb979a13878e9e9f617d42e2`）；tar.gz 48,096,062 B，SHA-256 `3373aa480c830c869e3246eee178ab3a9f9b3fd712dfae3dc39b307b918bb508`；`builtAtUtc 2026-12-17T08:19:38Z`；指南 1,375,862 B，SHA-256 `ab8685a45abf732609ce36347faba1a3d870c0f73951212c77dc4c82e2261bdd`（获取与校验见 [docs/releases/v0.1.0-rc1.md](docs/releases/v0.1.0-rc1.md)；作者机历史原件 `release/history/rc1/README.md` 本地保留、不入库；根旧 [DEPLOYMENT-AND-USAGE-GUIDE.html](DEPLOYMENT-AND-USAGE-GUIDE.html) 仍为 rc1 历史指南，不是 rc2）。
 
 ### 1. 旗舰离线界面（推荐先看）
 
@@ -138,7 +143,7 @@ PYTHONPATH=engine python3 -m traceweave_engine report-gtest \
 | [docs/proposal/06-project-import-and-doors-handoff.md](docs/proposal/06-project-import-and-doors-handoff.md) | R4 后新增：CMake 项目导入后的 DOORS 工作流与信息架构（四类对账、逐条人工判定、仅评审候选补录建议、不自动写 DOORS）；配套 [onboarding/README.md](onboarding/README.md)、[project_import/README.md](project_import/README.md) |
 | [docs/proposal/08-automated-doors-snapshot-sync.md](docs/proposal/08-automated-doors-snapshot-sync.md) | R4 后新增：DOORS 快照异步请求队列 + 导出代理 + staged 不自动 active 的同步原型/设计；配套 [doors_sync/README.md](doors_sync/README.md)（48 tests，Windows 模板未实测） |
 | [docs/usability/user-trial-report.md](docs/usability/user-trial-report.md) | 独立用户试用/复测报告（431 行，含证据）：rc1 构建定向复测；仍开放若干可用性问题，不等同认证级评估 |
-| [deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc2.html](deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc2.html) / [根 rc2 副本](DEPLOYMENT-AND-USAGE-GUIDE-rc2.html) / [release 包内版](release/ssy-traceweave-0.1.0-rc2/DEPLOYMENT-AND-USAGE-GUIDE.html) | 最新离线部署与使用指南（**rc2** edition，1,411,699 B，SHA `f6f8e427…`，自包含可打印）；rc1 旧指南 [deployment-guide/…-rc1.html](deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc1.html) 保留历史（根旧 `DEPLOYMENT-AND-USAGE-GUIDE.html` 仍为 rc1 历史）。发布可读摘要 [release/README.md](release/README.md)、机器索引 [release/LATEST.json](release/LATEST.json)：**当前 rc2 final-frozen current；rc1 历史冻结仍可下载** |
+| [DEPLOYMENT-AND-USAGE-GUIDE-rc2.html](DEPLOYMENT-AND-USAGE-GUIDE-rc2.html)（根 rc2 自包含指南；源与重建见 [deployment-guide/README.md](deployment-guide/README.md)） / [根旧 rc1 历史指南](DEPLOYMENT-AND-USAGE-GUIDE.html) | 最新离线部署与使用指南（**rc2** edition，1,411,699 B，SHA `f6f8e427…`，自包含可打印）；历史 rc1 指南保留为根旧文件与 `deployment-guide/` 源（只读副本/预览为本地生成，不入库）。发布可读摘要 [docs/releases/v0.1.0-rc2.md](docs/releases/v0.1.0-rc2.md)、[docs/releases/README.md](docs/releases/README.md)：**当前 rc2 final-frozen current；rc1 历史冻结仍可下载；归档走 GitHub Releases，不入 Git** |
 | [docs/qualification/README.md](docs/qualification/README.md) | DO-330/ED-215 可裁剪工具资格材料包（**DRAFT/TEMPLATE**；13 Markdown + 自检脚本、44 条需求终态：开发候选 28 / PARTIAL 5 / NOT_VERIFIED 7 / NOT_IMPLEMENTED 4 / FAIL_OPEN 0；未获正式资格或 TQL；含 [R4 关闭史](docs/qualification/10-r4-final-verification-closure.md)） |
 | [docs/verification/evidence-redteam-report.md](docs/verification/evidence-redteam-report.md) | 独立红队四阶段最终报告（R4）：R1 HIGH/MEDIUM/LOW 发现、修复、R4 复测关闭、残余边界；[doxygen-xml-adapter-notes.md](docs/verification/doxygen-xml-adapter-notes.md) 为桥适配记录 |
 | [docs/design/ux-research-and-redesign-brief.md](docs/design/ux-research-and-redesign-brief.md) | Quiet Precision 设计依据与重设计 brief；说明深色/星图旧案退出与可读性目标 |
@@ -148,3 +153,11 @@ PYTHONPATH=engine python3 -m traceweave_engine report-gtest \
 | [studio/README.md](studio/README.md) / [web/README.md](web/README.md) / [vscode-extension/README.md](vscode-extension/README.md) | 三个客户端的运行/构建/验收边界；`research/gtest/README.md` 为测试追溯研究原型与 28 tests |
 
 **一句话记住边界：声明的归声明，执行的归执行，判定的归有权限的人。** 本仓库证明的是离线证据索引的技术可行性与可复核性，不是任何航电软件或工具已获适航批准。
+
+---
+
+## 许可证与第三方声明
+
+- 根 [LICENSE](LICENSE) 为 MIT License，逐字节复制自 `vscode-extension/LICENSE`（`Copyright (c) 2026 SSY TraceWeave local prototype contributors`），只覆盖项目贡献者原创内容；其统一适用范围待源所有者与法务复核。
+- 第三方组件/工具与许可标识汇总见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与打包模板 [`packaging/templates/THIRD-PARTY-NOTICES.md`](packaging/templates/THIRD-PARTY-NOTICES.md)。React/ReactDOM/scheduler 为 MIT；内联 `dist` 中保留第三方许可全文的义务及完整 NOTICE **尚待法务复核，当前不声明已完成合规审查**。未引入其他许可证。
+- 协作与贡献默认按 [CONTRIBUTING.md](CONTRIBUTING.md)；提交前请确认 [SECURITY.md](SECURITY.md) 的秘密/真实数据边界。公开仓库前必须完成法务和数据所有者批准。

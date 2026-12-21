@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: CI only reads the checked-out source. It never pushes,
+# creates releases, or uploads artifacts.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-core:
+    name: python-core (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      matrix:
+        python: ["3.12"]
+    steps:
+      - name: Checkout source (no release archives or node_modules)
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install Ninja for project_import real CMake configure
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          cmake --version
+          ninja --version
+
+      - name: Engine tests (299)
+        run: python3 -m unittest discover -s engine/tests -v
+
+      - name: Hierarchy tests (78)
+        working-directory: hierarchy
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Project import tests (26)
+        env:
+          PYTHONPATH: project_import
+        run: python3 -m unittest discover -s project_import/tests -v
+
+      - name: Onboarding tests (29)
+        run: python3 -m unittest discover -s onboarding/tests -v
+
+      - name: DOORS CSV and trace-link contract tests (44)
+        run: python3 -m unittest discover -s doors/tests -v
+
+      - name: DOORS snapshot sync prototype tests (48)
+        working-directory: doors_sync
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Doxygen CSV to requirements catalog generator tests (12)
+        run: python3 -m unittest discover -s doxygen/tools -p 'test_*.py' -v
+
+      - name: Doxygen XML bridge tests (27)
+        run: python3 -m unittest discover -s bridges/doxygen_xml/tests -v
+
+      - name: GTest traceability research tests (28)
+        working-directory: research/gtest
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Regenerate ignored 6k synthetic fixtures in the clean runner
+        run: python3 scale_lab/scale_data/generate.py --out-dir scale_lab/build
+
+      - name: Scale lab tests (19)
+        run: python3 -m unittest discover -s scale_lab/tests -v
+
+  frontend-build:
+    name: frontend-build (${{ matrix.component }}, Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [studio, web, vscode-extension]
+        node: ["22"]
+    defaults:
+      run:
+        working-directory: ${{ matrix.component }}
+    steps:
+      - name: Checkout source (no release archives or node_modules)
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.component }}/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck and build Studio / Web (Vite output stays local in the runner)
+        if: matrix.component != 'vscode-extension'
+        run: npm run build
+
+      - name: Typecheck, bundle and unit-test VS Code extension (headless)
+        if: matrix.component == 'vscode-extension'
+        run: |
+          npm run typecheck
+          npm run build
+          npm run test:unit
+
+      # No dist/, VSIX, Playwright QA screenshots or real VS Code integration
+      # are uploaded from CI. Chromium QA and extension-host integration need
+      # local browsers/downloads and are documented as manual/local checks.
