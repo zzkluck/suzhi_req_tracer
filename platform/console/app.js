@@ -8,6 +8,7 @@
 
   const POLL_MS = 900;
   const STORAGE_KEY = 'traceweave.console.selectedProjectId';
+  const COVERAGE_PAGE_SIZE = 5;
   const ROLES = ['top', 'high', 'low', 'links'];
   const ROLE_LABEL = {
     top: { full: '顶层需求 TOP', short: '顶层 TOP' },
@@ -64,6 +65,10 @@
     lastReqPayload: null,
     dialogSubmitting: false,
     diff: { fromId: null, toId: null, loading: false, result: null, error: null, loaded: null },
+    coverage: {
+      evidenceId: null, view: 'all', query: '', level: '', limit: COVERAGE_PAGE_SIZE, offset: 0,
+      data: null, loading: false, error: null, loaded: null, seq: 0,
+    },
     reviewBase: {},
   };
 
@@ -499,6 +504,7 @@
     state.lastSourcePayload = null;
     state.lastReqPayload = null;
     state.diff = { fromId: null, toId: null, loading: false, result: null, error: null, loaded: null };
+    state.coverage = { evidenceId: null, view: 'all', query: '', level: '', limit: COVERAGE_PAGE_SIZE, offset: 0, data: null, loading: false, error: null, loaded: null, seq: state.coverage.seq + 1 };
     state.reviewBase = {};
     resetSourceFileInput();
     resetRequirementForm();
@@ -1018,7 +1024,9 @@
       return html;
     }).join('');
     html += diffWorkbenchHtml(detail, evs);
+    html += coverageWorkbenchHtml(detail, evs);
     replaceHTML(box, html);
+    syncCoverageLoad(readyEvs, activeId);
   }
 
   // ── 渲染：只读版本差异（机器候选未确认） ───────────────────────────────
@@ -1222,6 +1230,304 @@
       state.diff.loading = false;
       if (state.detail && state.detail.project.id === pid) renderEvidenceList(state.detail);
     }
+  }
+
+  // ── 渲染：覆盖与缺口多口径只读工作台（R4） ─────────────────────────────
+
+  const COVERAGE_VIEWS = [
+    ['all', '全部'],
+    ['annotated', '已标注'],
+    ['gaps', '声明缺口'],
+    ['orphan-references', '孤立引用'],
+    ['traceability-gaps', '层间缺口'],
+  ];
+  const COVERAGE_LEVELS = [['', '全部层级'], ['LLR', 'LLR 低级'], ['HLR', 'HLR 高级'], ['TOP', 'TOP 顶层']];
+  const COVERAGE_DISCLAIMER = '标注覆盖≠验证通过；只读分析，不是适航批准';
+
+  function coverageKey(cov) {
+    return JSON.stringify([cov.evidenceId, cov.view, cov.query, cov.level, cov.limit, cov.offset]);
+  }
+
+  function syncCoverageLoad(readyEvs, activeId) {
+    const cov = state.coverage;
+    const activeReady = readyEvs.find((e) => e.isActive || e.id === activeId);
+    let wanted = cov.evidenceId && readyEvs.some((e) => e.id === cov.evidenceId) ? cov.evidenceId : null;
+    if (!wanted) wanted = activeReady ? activeReady.id : (readyEvs.length ? readyEvs[0].id : null);
+    if (wanted !== cov.evidenceId) {
+      cov.evidenceId = wanted;
+      cov.offset = 0;
+      cov.data = null;
+      cov.error = null;
+      cov.loaded = null;
+      cov.seq += 1;
+    }
+    if (!cov.evidenceId || cov.loading || cov.error || cov.loaded === coverageKey(cov)) return;
+    // Deferred so rendering stays side-effect free and renders triggered by polling do not duplicate requests.
+    setTimeout(() => { loadCoverage(); }, 0);
+  }
+
+  async function loadCoverage() {
+    const detail = state.detail;
+    const cov = state.coverage;
+    if (!detail || !detail.project || !cov.evidenceId) return;
+    const pid = detail.project.id;
+    const key = coverageKey(cov);
+    const seq = ++cov.seq;
+    cov.loading = true;
+    cov.error = null;
+    if (cov.loaded !== key) cov.data = null;
+    renderEvidenceList(detail);
+    const params = new URLSearchParams();
+    params.set('view', cov.view);
+    if (cov.query) params.set('q', cov.query);
+    if (cov.level) params.set('level', cov.level);
+    params.set('limit', String(cov.limit));
+    params.set('offset', String(cov.offset));
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/evidence-revisions/${encodeURIComponent(cov.evidenceId)}/coverage?${params.toString()}`);
+      if (state.coverage !== cov || seq !== cov.seq || !state.detail || state.detail.project.id !== pid || key !== coverageKey(cov)) return;
+      cov.data = res;
+      cov.loaded = key;
+    } catch (err) {
+      if (state.coverage !== cov || seq !== cov.seq || !state.detail || state.detail.project.id !== pid || key !== coverageKey(cov)) return;
+      cov.error = err;
+      cov.data = null;
+      cov.loaded = null;
+    } finally {
+      if (state.coverage === cov && seq === cov.seq && state.detail && state.detail.project.id === pid) {
+        cov.loading = false;
+        renderEvidenceList(state.detail);
+      }
+    }
+  }
+
+  function coverageSet(patch) {
+    const cov = state.coverage;
+    const next = Object.assign({}, cov, patch);
+    if (patch.view !== undefined || patch.query !== undefined || patch.level !== undefined || patch.evidenceId !== undefined) next.offset = 0;
+    if (patch.offset !== undefined) next.offset = Math.max(0, patch.offset);
+    next.data = null;
+    next.error = null;
+    next.loaded = null;
+    next.loading = false;
+    state.coverage = next;
+    loadCoverage();
+  }
+
+  function coverageApplySearch() {
+    const input = $('coverage-q');
+    const levelSel = $('coverage-level');
+    const q = (input ? input.value : state.coverage.query).trim();
+    const level = levelSel ? (levelSel.value || '') : state.coverage.level;
+    coverageSet({ query: q, level });
+  }
+
+  function coverageGoPage(delta) {
+    const cov = state.coverage;
+    const page = cov.data && cov.data.page ? cov.data.page : null;
+    if (!page) return;
+    if (delta > 0 && !page.hasMore) return;
+    const nextOffset = Math.max(0, Number(cov.offset || 0) + delta * Number(cov.limit || COVERAGE_PAGE_SIZE));
+    if (nextOffset === cov.offset) return;
+    coverageSet({ offset: nextOffset });
+  }
+
+  function coverageStatHtml(kind, label, value, sub, extraClass = '') {
+    return `<div class="cov-stat ${extraClass}" data-coverage-stat="${esc(kind)}">
+        <dt>${esc(label)}</dt>
+        <dd class="cov-stat-value">${esc(value)}</dd>
+        <dd class="cov-stat-sub">${esc(sub)}</dd>
+      </div>`;
+  }
+
+  function coverageAnchorsHtml(row) {
+    const anchors = Array.isArray(row.anchors) ? row.anchors : [];
+    if (!anchors.length) return '<span class="cov-muted">—</span>';
+    const items = anchors.map((a) => `<li><code>${esc(a.file || '?')}</code>${a.line != null ? `:${esc(a.line)}` : ''} · <span>${esc(a.symbol || '?')}</span> <span class="cov-muted">${esc(a.evidence || '')}</span></li>`).join('');
+    return `<details class="cov-anchor"><summary><b>${fmtNum(row.codeAnchorCount)}</b> 个有效锚点</summary><ul>${items}</ul></details>`;
+  }
+
+  function coverageBadgesHtml(row) {
+    const badges = [];
+    if (row.annotated) badges.push('<span class="pill pill-success">已标注</span>');
+    else if (row.hasGap) badges.push('<span class="pill pill-warning">声明缺口</span>');
+    else badges.push('<span class="pill pill-neutral">非 LLR · 不适用</span>');
+    if (row.hierarchy && row.hierarchy.hasTraceabilityGap) {
+      const kinds = (row.hierarchy.gapKinds || []).map((k) => k === 'missing-upstream' ? '缺上游' : k === 'missing-downstream' ? '缺下游' : k).join('、');
+      badges.push(`<span class="pill pill-warning">层间缺口${kinds ? ` · ${esc(kinds)}` : ''}</span>`);
+    }
+    return badges.join(' ');
+  }
+
+  function coverageHierarchyHtml(row) {
+    if (!row.hierarchy) return '<span class="cov-muted">未提供层间数据</span>';
+    const up = Array.isArray(row.hierarchy.upstream) ? row.hierarchy.upstream : [];
+    const down = Array.isArray(row.hierarchy.downstream) ? row.hierarchy.downstream : [];
+    return `<span title="上游：${esc(up.join('、') || '无')}；下游：${esc(down.join('、') || '无')}">上游 ${fmtNum(up.length)} · 下游 ${fmtNum(down.length)}</span>`;
+  }
+
+  function coverageRowsHtml(data, view) {
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    if (!rows.length) {
+      const msg = data.filters && data.filters.query
+        ? '没有匹配当前搜索与筛选条件的需求行。可调整搜索词、层级或切换视图。'
+        : '当前视图下没有需求行。';
+      return `<p class="cov-empty" role="status">${esc(msg)}</p>`;
+    }
+    const body = rows.map((row) => `<tr data-coverage-row="${esc(row.id)}">
+        <td><code>${esc(row.id)}</code></td>
+        <td><span class="role-chip">${esc(row.level)}</span></td>
+        <td class="cov-title-cell"><strong>${esc(row.title || '（无标题）')}</strong><div class="cov-meta">${row.status ? `状态：${esc(row.status)}` : '状态：未提供'}${row.module ? ` · 模块：${esc(row.module)}` : ''}</div></td>
+        <td>${coverageBadgesHtml(row)}${row.gapReason ? `<div class="cov-meta">${esc(row.gapReason)}</div>` : ''}</td>
+        <td>${coverageAnchorsHtml(row)}</td>
+        <td>${coverageHierarchyHtml(row)}</td>
+      </tr>`).join('');
+    return `<div class="cov-table-wrap" tabindex="0" aria-label="覆盖与缺口需求明细">
+        <table class="cov-table">
+          <thead><tr><th scope="col">需求 ID</th><th scope="col">层级</th><th scope="col">需求标题 / 来源状态</th><th scope="col">标注口径</th><th scope="col">代码锚点（可下钻）</th><th scope="col">层间关系</th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function coverageOrphansHtml(data) {
+    const groups = Array.isArray(data.orphanReferences) ? data.orphanReferences : [];
+    if (!groups.length) {
+      const q = data.filters && data.filters.query;
+      return `<p class="cov-empty" role="status">${esc(q ? '没有匹配当前搜索的孤立引用。' : '该证据模型没有孤立引用（源码标注均指向已定义需求，或未发现未定义 ID）。')}</p>`;
+    }
+    return `<ul class="cov-ref-list">${groups.map((g) => {
+      const refs = Array.isArray(g.references) ? g.references : [];
+      return `<li class="cov-ref-item" data-coverage-orphan="${esc(g.id)}">
+          <div class="cov-ref-head"><code class="cov-orphan-id">${esc(g.id)}</code> <span class="pill pill-warning">孤立引用 · ${fmtNum(g.referenceCount)} 处</span><span class="cov-meta">不是需求行；不计入覆盖、缺口或总需求数</span></div>
+          <ul class="cov-anchor">${refs.map((r) => `<li><code>${esc(r.file || '?')}${r.line != null ? `:${esc(r.line)}` : ''}</code> · <span>${esc(r.symbol || '?')}</span> <span class="cov-muted">${esc(r.evidence || '')}</span></li>`).join('')}</ul>
+        </li>`;
+    }).join('')}</ul>`;
+  }
+
+  function coverageTraceGapsHtml(data) {
+    const gaps = Array.isArray(data.traceabilityGaps) ? data.traceabilityGaps : [];
+    const h = data.summary && data.summary.hierarchy ? data.summary.hierarchy : {};
+    if (h.available === false) {
+      return '<p class="cov-empty" role="status">未提供层间数据（当前模型为 base-only、缺失或空 overlay）。这不是零缺口，不改变 LLR 标注覆盖。</p>';
+    }
+    if (!gaps.length) {
+      const q = data.filters && data.filters.query;
+      return `<p class="cov-empty" role="status">${esc(q ? '没有匹配当前搜索/层级条件的层间缺口。' : '当前层间数据中未发现 trace gaps。')}</p>`;
+    }
+    return `<ul class="cov-ref-list">${gaps.map((g) => `<li class="cov-ref-item" data-coverage-tracegap="${esc(g.requirementId)}">
+          <div class="cov-ref-head"><code>${esc(g.requirementId)}</code> <span class="role-chip">${esc(g.level || '')}</span> <span class="pill pill-warning">${esc(g.kind || g.missing || '层间缺口')}</span> <strong>${esc(g.title || '')}</strong></div>
+          <p class="cov-gap-msg">${esc(g.message || '')}</p>
+          <div class="cov-meta">原始原因：${esc(g.reason || '未提供')} · missing=<code>${esc(g.missing || '')}</code> · 只来自 hierarchy.traceGaps，不改变 LLR coveragePct</div>
+        </li>`).join('')}</ul>`;
+  }
+
+  function coverageWorkbenchHtml(detail, evs) {
+    const cov = state.coverage;
+    const ready = evs.filter((e) => e.status === 'ready');
+    let html = `<section class="coverage-workbench" id="coverage-workbench" aria-labelledby="coverage-title" data-coverage-workbench data-coverage-evidence-id="${esc(cov.evidenceId || '')}">
+      <header class="cov-head">
+        <div>
+          <h4 class="diff-title" id="coverage-title">覆盖与缺口 · 多口径工作台</h4>
+          <p class="cov-disclaimer" data-coverage-disclaimer><strong>${esc(COVERAGE_DISCLAIMER)}</strong>。不提供单一质量分或合规率；只读派生，不改当前生效版本、审计或来源。</p>
+        </div>
+        <span class="pill pill-neutral">只读</span>
+      </header>`;
+    if (!ready.length) {
+      html += '<p class="diff-idle" data-coverage-hint="no-ready">还没有已就绪（ready）的证据版本。构建完成并等待状态变为就绪后，这里会显示标注覆盖、声明缺口、孤立引用、层间缺口与测试证据口径。</p></section>';
+      return html;
+    }
+    const activeId = detail.active ? detail.active.evidenceRevisionId : null;
+    if (!cov.evidenceId || !ready.some((e) => e.id === cov.evidenceId)) {
+      const preferred = ready.find((e) => e.isActive || e.id === activeId) || ready[0];
+      cov.evidenceId = preferred.id;
+    }
+    const evidenceSelect = ready.length > 1
+      ? `<label class="cov-field" for="coverage-evidence"><span>证据版本</span><select id="coverage-evidence"${cov.loading ? ' disabled' : ''}>${ready.map((e) => `<option value="${esc(e.id)}"${e.id === cov.evidenceId ? ' selected' : ''}>${esc(diffVersionLabel(e, activeId))}</option>`).join('')}</select></label>`
+      : `<span class="cov-evidence-fixed">证据版本 <code title="${esc(cov.evidenceId)}">${esc(shortId(cov.evidenceId, 22))}</code></span>`;
+    const tabs = COVERAGE_VIEWS.map(([key, label]) => `<button type="button" class="cov-tab${cov.view === key ? ' is-active' : ''}" data-action="coverage-view" data-view="${esc(key)}" aria-pressed="${cov.view === key ? 'true' : 'false'}"${cov.loading ? ' disabled' : ''}>${esc(label)}</button>`).join('');
+    const levelOptions = COVERAGE_LEVELS.map(([value, label]) => `<option value="${esc(value)}"${cov.level === value ? ' selected' : ''}>${esc(label)}</option>`).join('');
+    html += `<div class="cov-controls">
+        ${evidenceSelect}
+        <div class="cov-tabs" role="group" aria-label="覆盖与缺口口径视图">${tabs}</div>
+        <form class="cov-search" id="coverage-search-form" role="search" aria-label="搜索覆盖与缺口需求">
+          <label class="sr-only" for="coverage-q">搜索需求 ID、标题或正文</label>
+          <input type="search" id="coverage-q" maxlength="200" autocomplete="off" placeholder="搜索 ID / 标题 / 正文" value="${esc(cov.query)}"${cov.loading ? ' disabled' : ''}>
+          <label class="sr-only" for="coverage-level">按需求层级筛选</label>
+          <select id="coverage-level"${cov.loading ? ' disabled' : ''}>${levelOptions}</select>
+          <button type="submit" class="btn btn-secondary" data-action="coverage-search"${cov.loading ? ' disabled' : ''}>搜索 / 筛选</button>
+          <button type="button" class="btn btn-secondary" data-action="coverage-clear"${cov.loading ? ' disabled' : ''}>清空条件</button>
+        </form>
+      </div>`;
+    if (cov.error) {
+      const code = cov.error.code ? `（<code>${esc(cov.error.code)}</code>${cov.error.status ? ` · HTTP ${esc(cov.error.status)}` : ''}）` : '';
+      html += `<div class="diff-error cov-error" role="alert" data-coverage-error><strong>覆盖与缺口读取失败</strong>${code}：${esc(errorText(cov.error))} <button type="button" class="btn btn-secondary" data-action="coverage-retry">重试</button></div></section>`;
+      return html;
+    }
+    if (cov.loading && !cov.data) {
+      html += '<p class="diff-idle" role="status" data-coverage-loading>正在读取只读覆盖与缺口工作台…</p></section>';
+      return html;
+    }
+    if (!cov.data || cov.loaded !== coverageKey(cov)) {
+      html += '<p class="diff-idle" role="status" data-coverage-loading>正在准备覆盖与缺口工作台…</p></section>';
+      return html;
+    }
+    const data = cov.data;
+    const s = data.summary || {};
+    const llr = s.lowLevel || {};
+    const h = s.hierarchy || {};
+    const te = s.testEvidence || {};
+    const pct = Number(llr.coveragePct);
+    const pctText = `${(isFinite(pct) ? pct : 0).toFixed(1)}%`;
+    const annotatedText = `${fmtNum(llr.annotated ?? 0)}/${fmtNum(llr.total ?? 0)} · ${pctText}`;
+    const orphanIds = Number(s.orphanIds ?? 0);
+    const orphanRefs = Number(s.orphanReferences ?? 0);
+    const traceValue = h.available ? fmtNum(h.traceGaps ?? 0) : '未提供层间数据';
+    const traceSub = h.available ? `层间追溯缺口 · 来自 hierarchy.traceGaps（不改变 LLR 覆盖）` : 'base-only / 无层间数据 · 不是零缺口';
+    let testValue = '未采集/不适用';
+    let testSub = '当前证据模型未包含测试执行投影 · 不显示通过率';
+    if (te.status === 'available') {
+      testValue = `${fmtNum(te.runs ?? 0)} 次运行 · ${fmtNum(te.cases ?? 0)} 用例`;
+      testSub = `已接受运行 ${fmtNum(te.acceptedRuns ?? 0)} · 仅执行事实计数，不代表验证通过`;
+    }
+    html += `<p class="cov-source" data-coverage-source>来源模型：${esc(data.sourceModel && data.sourceModel.projectName ? data.sourceModel.projectName : '未命名项目')}${data.sourceModel && data.sourceModel.baseline ? ` · 基线 ${esc(data.sourceModel.baseline)}` : ''}${data.sourceModel && data.sourceModel.demo === true ? ' · 合成演示（非适航证据）' : ''} · schema <code>${esc(data.schemaVersion || '—')}</code>${cov.loading ? ' · 正在刷新…' : ''}</p>
+      <dl class="cov-stats" aria-label="覆盖与缺口多口径摘要">
+        ${coverageStatHtml('annotated', '代码标注覆盖（LLR）', annotatedText, '有效 @satisfies 锚点的 LLR · 口径 A · 不代表验证通过', 'is-primary')}
+        ${coverageStatHtml('gaps', '声明缺口（LLR）', fmtNum(llr.gaps ?? 0), '无有效代码锚点的 LLR · 口径 B')}
+        ${coverageStatHtml('orphans', '孤立引用', orphanIds === orphanRefs ? fmtNum(orphanIds) : `${fmtNum(orphanIds)} 个 ID / ${fmtNum(orphanRefs)} 处`, '需求快照未定义 ID · 口径 C · 非需求行，不计入覆盖', Number(s.orphanReferences) > 0 ? 'is-warn' : '')}
+        ${coverageStatHtml('anchors', '有效锚点 / 全部标注', `${fmtNum(s.validLocations ?? 0)}/${fmtNum(s.totalAnnotations ?? 0)}`, '有效 @satisfies / 全部 codeLocations（含孤立）')}
+        ${coverageStatHtml('trace-gaps', '层间缺口', traceValue, traceSub, h.available ? (Number(h.traceGaps) > 0 ? 'is-warn' : '') : 'is-unavailable')}
+        ${coverageStatHtml('test-evidence', '测试 / 执行证据', testValue, testSub, te.status === 'available' ? '' : 'is-unavailable')}
+      </dl>
+      <p class="cov-footnote">已定义需求 ${fmtNum(s.totalRequirements ?? 0)} 条（TOP ${fmtNum((s.byLevel || {}).TOP ?? 0)} · HLR ${fmtNum((s.byLevel || {}).HLR ?? 0)} · LLR ${fmtNum((s.byLevel || {}).LLR ?? 0)}）；顶层 / 高级需求不参与 LLR 代码标注覆盖与声明缺口，层间缺口独立口径；模型问题 ${fmtNum(s.issues ?? 0)} 项。各口径独立，不合成单一分数。</p>`;
+    const view = data.filters ? data.filters.view : cov.view;
+    if (view === 'orphan-references') {
+      html += `<div class="cov-panel" data-coverage-panel="orphans"><h5>孤立引用（${fmtNum(orphanRefs)} 处 / ${fmtNum(orphanIds)} 个未定义 ID）</h5><p class="cov-panel-note">源码声明了却不在需求快照的 ID，独立列示，绝不算覆盖或缺口需求。${data.filters && data.filters.query ? `当前搜索：<code>${esc(data.filters.query)}</code>` : ''}</p>${coverageOrphansHtml(data)}</div>`;
+    } else if (view === 'traceability-gaps') {
+      html += `<div class="cov-panel" data-coverage-panel="traceability-gaps"><h5>层间追溯缺口${h.available ? `（${fmtNum(h.traceGaps ?? 0)} 条）` : ''}</h5><p class="cov-panel-note">仅来自层级追溯链接数据，不改变 LLR 标注覆盖率；无层间数据时显示未提供，不当作零缺口。${data.filters && data.filters.query ? `当前搜索：<code>${esc(data.filters.query)}</code>` : ''}</p>${coverageTraceGapsHtml(data)}</div>`;
+    } else {
+      const page = data.page || {};
+      const returned = Number(page.returned ?? 0);
+      const total = Number(page.total ?? 0);
+      const offset = Number(page.offset ?? 0);
+      const start = returned ? offset + 1 : 0;
+      const end = offset + returned;
+      html += `<div class="cov-panel" data-coverage-panel="rows"><h5>需求明细（当前条件共 ${fmtNum(total)} 条）</h5>
+        ${coverageRowsHtml(data, view)}
+        <div class="cov-pager" data-coverage-pager>
+          <span class="cov-page-info">第 ${fmtNum(start)}–${fmtNum(end)} 条 · 每页 ${fmtNum(page.limit ?? cov.limit)} 条 · 共 ${fmtNum(total)} 条</span>
+          <button type="button" class="btn btn-secondary" data-action="coverage-prev"${cov.loading || offset <= 0 ? ' disabled' : ''}>上一页</button>
+          <button type="button" class="btn btn-secondary" data-action="coverage-next"${cov.loading || !page.hasMore ? ' disabled' : ''}>下一页</button>
+        </div>
+      </div>`;
+    }
+    const notes = Array.isArray(data.notes) ? data.notes : [];
+    const limitations = Array.isArray(data.limitations) ? data.limitations : [];
+    if (notes.length || limitations.length) {
+      html += `<details class="cov-notes"><summary>口径说明与限制（${fmtNum(notes.length + limitations.length)} 条）</summary><ul>${notes.map((t) => `<li>${esc(t)}</li>`).join('')}${limitations.map((t) => `<li class="cov-limit">${esc(t)}</li>`).join('')}</ul></details>`;
+    }
+    html += '</section>';
+    return html;
   }
 
   function renderLevels(levels) {
@@ -1813,6 +2119,30 @@
       activateSnapshot(target.getAttribute('data-snapshot-id'));
     } else if (action === 'compare-diff') {
       compareDiff();
+    } else if (action === 'coverage-view') {
+      event.preventDefault();
+      if (state.coverage.loading) return;
+      const view = target.getAttribute('data-view') || 'all';
+      if (view !== state.coverage.view) coverageSet({ view });
+    } else if (action === 'coverage-search') {
+      event.preventDefault();
+      if (state.coverage.loading) return;
+      coverageApplySearch();
+    } else if (action === 'coverage-clear') {
+      event.preventDefault();
+      if (state.coverage.loading) return;
+      coverageSet({ view: 'all', query: '', level: '' });
+    } else if (action === 'coverage-prev') {
+      if (state.coverage.loading) return;
+      coverageGoPage(-1);
+    } else if (action === 'coverage-next') {
+      if (state.coverage.loading) return;
+      coverageGoPage(1);
+    } else if (action === 'coverage-retry') {
+      const cov = state.coverage;
+      if (cov.loading) return;
+      cov.error = null; cov.data = null; cov.loaded = null;
+      loadCoverage();
     } else if (action === 'dismiss-toast') {
       const t = target.closest('.toast'); removeToast(t);
     }
@@ -1827,6 +2157,8 @@
     else if (t.id === 'evidence-snapshot') { state.selection.snapshotId = t.value || null; syncButtons(); }
     else if (t.id === 'diff-from') { state.diff.fromId = t.value || null; }
     else if (t.id === 'diff-to') { state.diff.toId = t.value || null; }
+    else if (t.id === 'coverage-level') { if (!state.coverage.loading) coverageSet({ level: t.value || '' }); }
+    else if (t.id === 'coverage-evidence') { if (!state.coverage.loading && t.value) coverageSet({ evidenceId: t.value }); }
     else if (t.dataset && t.dataset.reviewBaseline) {
       const eid = t.dataset.reviewBaseline;
       const baseline = t.value || '';
@@ -1837,6 +2169,11 @@
 
   function onDocumentKeydown(event) {
     const t = event.target;
+    if (t && t.id === 'coverage-q' && event.key === 'Enter') {
+      event.preventDefault();
+      if (!state.coverage.loading) coverageApplySearch();
+      return;
+    }
     if (t && t.getAttribute && t.getAttribute('role') === 'tab' && t.hasAttribute('data-source-tab')) {
       const tabs = Array.from(document.querySelectorAll('[data-source-tab]'));
       const idx = tabs.indexOf(t);
@@ -1855,6 +2192,12 @@
     document.addEventListener('keydown', onDocumentKeydown);
     const form = $('new-project-form');
     if (form) form.addEventListener('submit', submitNewProject);
+    document.addEventListener('submit', (event) => {
+      if (event.target && event.target.id === 'coverage-search-form') {
+        event.preventDefault();
+        if (!state.coverage.loading) coverageApplySearch();
+      }
+    });
     const dlg = $('new-project-dialog');
     if (dlg) dlg.addEventListener('click', (e) => { if (e.target === dlg) closeNewProjectDialog(); });
 

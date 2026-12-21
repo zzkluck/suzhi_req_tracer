@@ -7,6 +7,8 @@
 3. **生成并激活证据模型**：选择就绪源码版本与需求快照构建追溯模型，查看覆盖率、缺口与分层统计；由人工「设为当前生效版本」，顶部随即出现 **打开旗舰追溯平台 →**（`href = active.studioUrl`，新标签 + `rel="noopener"`）。
 4. **审阅与交付（R6）**：每张 `ready` 证据卡底部提供「审阅与交付」块与 `<a download>` **「下载审阅质量包 ZIP」**（GET `/api/projects/{pid}/evidence-revisions/{eid}/review-package`）；≥2 个 ready 时每卡有「对比基线版本（可选）」下拉（排除自身；选另一 ready 时 href 追加 `?compareTo=<旧版本id>`；不选不含差异）；明示只读分析证据包、默认移除源代码正文 `codeContents`、非认证/未签批/非电子签名/不写回、包含脱敏模型/矩阵 CSV/自包含离线 HTML/`SHA256SUMS.txt` 及可选 `baseline-diff.json`。非 ready（failed 等）卡片仅显示禁用按钮（无 href）。详见 [REVIEW-PACKAGE.md](../docs/REVIEW-PACKAGE.md)。
 
+5. **覆盖与缺口多口径只读工作台（调研 R4）**：每张就绪证据下提供独立只读面板，固定声明「标注覆盖≠验证通过；只读分析，不是适航批准」。摘要卡分开显示 LLR 标注覆盖（`3/4 · 75.0%` 仅指有效 `@satisfies` 锚点）、声明缺口、孤立引用（非需求行、不计入覆盖）、有效锚点/全部标注、层间缺口（base-only 显示未提供层间数据，不显示 0 缺口）、测试/执行证据（未采集/不适用，不伪装通过率）；不提供单一质量分/合规率。视图标签全部/已标注/声明缺口/孤立引用/层间缺口，搜索（ID/标题/正文）、层级、翻页、证据版本选择都调用真实 `GET /api/projects/{pid}/evidence-revisions/{eid}/coverage` 做服务端过滤分页；孤立引用与层间缺口为独立面板，不混入需求表；锚点可展开下钻文件/符号/证据；加载/空/错误可重试；所有模型文本经 `textContent`（`esc`）安全渲染。契约见 [COVERAGE.md](../docs/COVERAGE.md)、预览 [preview-console-coverage.png](../docs/preview-console-coverage.png)。
+
 界面为 Quiet Precision 浅色风格：桌面两栏（左侧 284px 项目列表 + 右侧工作区），≤900px 堆叠为单栏，390px 无横向溢出；系统字体与内联 SVG，无 CDN、无远程字体/图片、无构建链。
 
 ## 文件
@@ -15,12 +17,13 @@
 | --- | --- |
 | `index.html` | 语义化页面骨架：顶栏、项目侧栏、空状态、三步卡片、新建项目对话框、toast 区域 |
 | `styles.css` | 设计令牌、组件、响应式与 `prefers-reduced-motion` |
-| `app.js` | 原生 ES2020 单文件应用：hash 路由、API 层、状态渲染、900ms 任务轮询、焦点/可访问性处理、只读版本差异工作台、「审阅与交付」审阅质量包下载与可选对比基线 |
+| `app.js` | 原生 ES2020 单文件应用：hash 路由、API 层、状态渲染、900ms 任务轮询、焦点/可访问性处理、只读版本差异工作台、「审阅与交付」审阅质量包下载与可选对比基线、覆盖与缺口多口径只读工作台（服务端过滤/分页/错误重试） |
 | `tests/mock_server.py` | 仅用 Python 标准库的内存 Mock 服务，实现完整契约并静态服务本目录 |
-| `tests/ui_check.mjs` | Playwright 真实浏览器端到端检查（135 项断言，含只读差异流程与审阅与交付/审阅质量包） |
+| `tests/ui_check.mjs` | Playwright 真实浏览器端到端检查（172 项断言，含只读差异、审阅与交付/审阅质量包、覆盖与缺口工作台） |
 | `tests/artifacts/` | 最近一次运行的报告 JSON 与桌面/移动端整页截图（由测试生成） |
 | `../../docs/preview-console-empty.png` | 空状态 1280×900 预览（测试真实截图） |
 | `../../docs/preview-console-project-ready.png` | 已激活项目 1280×900 预览（测试真实截图） |
+| `../../docs/preview-console-coverage.png` | 覆盖与缺口多口径只读工作台预览（mock 真实截图，874×1015） |
 
 ## 运行
 
@@ -46,13 +49,14 @@ python3 -m traceweave_platform serve --port 4320 \
 node platform/console/tests/ui_check.mjs
 ```
 
-脚本自动：用 `python3` 以随机端口启动 `mock_server.py` → 通过主工作区 `studio/node_modules/playwright-core` 与缓存 Chromium 打开页面 → 执行完整流程 → 关闭进程。可用环境变量覆盖 `PLAYWRIGHT_CORE`、`CHROMIUM_PATH`、`PYTHON_BIN`。运行结束打印 `UI_CHECK_RESULT PASS passed=135 failed=0 total=135`，报告写入 `tests/artifacts/ui-check-report.json`。
+脚本自动：用 `python3` 以随机端口启动 `mock_server.py` → 通过主工作区 `studio/node_modules/playwright-core` 与缓存 Chromium 打开页面 → 执行完整流程 → 关闭进程。可用环境变量覆盖 `PLAYWRIGHT_CORE`、`CHROMIUM_PATH`、`PYTHON_BIN`。运行结束打印 `UI_CHECK_RESULT PASS passed=172 failed=0 total=172`，报告写入 `tests/artifacts/ui-check-report.json`。
 
 最近一次结果（2026-12-22，macOS arm64 / Node v24.13.0 / playwright-core 1.66.0 / Chromium headless shell 1208）：
 
-- **117 / 117 断言通过**，覆盖：原 103 项（空状态、新建项目（空名称/非法正则/重名 409）、刷新保留选中、源码归档上传（真实 base64 + 大小/哈希校验）与服务器路径两种模式、任务 queued→running→ready 进度、失败任务错误与建议、需求快照缺文件/表头/坏行 422 错误定位、成功快照计数与哈希、证据构建进度、覆盖率与分层统计、模型下载链接、激活 503 失败横幅 + 重试、激活成功、CTA `href/target/rel` 与新标签打开、刷新后保持、第二项目隔离与切换、1280/390 无横向溢出、移动端按钮高度、表单标签、reduced-motion、标签页方向键）以及新增 14 项只读差异检查：单就绪版本提示「需要两个版本」且无比较按钮、第二快照构建就绪后出现双版本选择器（默认 active→另一 ready）、只读/机器候选边界文案、摘要（修改 1 / 总变化 1 / 候选 2）、修改需求 ID/字段/旧值 old/新值 new 完整显示、两条候选均「未确认」且无 invalid/批准按钮、层次链接与代码位置规则及 trigger 字段、同版本零差异、查看差异不改 active/审计。
+- **覆盖工作台 R4 之前的历史结果：117 / 117 断言通过**，覆盖：原 103 项（空状态、新建项目（空名称/非法正则/重名 409）、刷新保留选中、源码归档上传（真实 base64 + 大小/哈希校验）与服务器路径两种模式、任务 queued→running→ready 进度、失败任务错误与建议、需求快照缺文件/表头/坏行 422 错误定位、成功快照计数与哈希、证据构建进度、覆盖率与分层统计、模型下载链接、激活 503 失败横幅 + 重试、激活成功、CTA `href/target/rel` 与新标签打开、刷新后保持、第二项目隔离与切换、1280/390 无横向溢出、移动端按钮高度、表单标签、reduced-motion、标签页方向键）以及新增 14 项只读差异检查：单就绪版本提示「需要两个版本」且无比较按钮、第二快照构建就绪后出现双版本选择器（默认 active→另一 ready）、只读/机器候选边界文案、摘要（修改 1 / 总变化 1 / 候选 2）、修改需求 ID/字段/旧值 old/新值 new 完整显示、两条候选均「未确认」且无 invalid/批准按钮、层次链接与代码位置规则及 trigger 字段、同版本零差异、查看差异不改 active/审计。
 - 差异 UI 说明：每个证据卡片下方是「版本差异 · 基线对比」只读工作台；`GET /api/projects/{pid}/evidence-revisions/{from}/diff/{to}` 的 `summary` 以网格显示（新增/删除/修改需求、链接、代码位置、`totalChanges` 与单独高亮的 `suspectCandidateCount`），`requirements.changed` 用可展开行并排显示 `changes[field].old/new`；`suspectCandidates.items` 每条以「未确认 · 机器候选」展示规则、关系端点（层次链接 `upstreamId --relation--> downstreamId` 或代码位置 `requirementId → file · symbol（tag）`）和全部 `triggers`（side/changedArtifactId/changedFields）。没有写回/确认/拒绝操作；页面文案明示「不是 invalid、不计入总变化、不改变当前生效版本」。
-- **最新 UI 检查（合并安全加固与 R6 后）：135 / 135 断言通过**，新增 18 项审阅与交付检查：单就绪版本显示「审阅与交付」/下载链接（href 仅当前端点，无 `compareTo`）/下载属性/边界文案（只读分析证据包、默认移除源代码正文、`codeContents`、非认证、未签批、非电子签名、不写回、追踪矩阵 CSV、自包含离线摘要 HTML、`SHA256SUMS.txt`）、仅一个就绪无基线选择器及说明、mock ZIP 返回 `attachment` + `application/zip` + PK 魔数；两个就绪版本各有选择器且选项排除自身（首项「不对比」）、默认无 query、选择另一 ready 后当前卡 href 编码 `compareTo` 且提示更新、另一卡不变、反向选择同样排除自身、选择回“不对比”恢复无 query、读取/选择不改 active/审计/证据状态；失败证据卡仅显示禁用的「下载审阅质量包 ZIP」按钮（无 href、无选择器）并说明仅 ready 可生成。仍保持 console 非预期错误 0、pageerror 0、外部请求 0。
+- **最新 UI 检查（合并安全加固、R6 与覆盖工作台 R4 后）：172 / 172 断言通过**，新增 37 项覆盖与缺口工作台检查：固定免责声明与无单一质量分；独立口径卡（标注覆盖 3/4·75.0% 不代表验证通过、声明缺口 1、孤立引用 1 非需求行不计覆盖、有效锚点 4/5、层间缺口 1 不改变 LLR 覆盖、测试未采集/不适用不伪装通过率）；完整摘要与只读控件（无激活/保存/处置按钮）；五视图标签和 all 选中；就绪双版本证据选择默认 active；服务端分页第 1 页 5 条（TOP2+HLR3）/下一页 4 条 LLR（offset=5、limit=5、上一页可用/下一页禁用）；已标注 LLR 行锚点可展开下钻文件/符号/证据，缺口行 `声明缺口`/`no-code-anchor` 无锚点；已标注视图 3 条、声明缺口视图 1 条 MOCK-LLR-004；level=HLR 3 条/LLR 4 条且摘要不变；清空条件恢复；中文标题搜索「高度解算」返回 MOCK-LLR-002、大小写不敏感去空白回车提交、无结果空状态保留摘要；孤立引用独立面板（MOCK-LLR-099、文件:行、符号、原始证据、非需求行、不计入覆盖/缺口/总需求数），不产生需求行/分页，搜索筛选及空态保留摘要；层间缺口独立面板（MOCK-HLR-003 missing-downstream/no-downstream-trace-link/缺少下游追溯链接/不改变 LLR coveragePct）不混入需求表；切换证据版本重新请求新 revision 并重置分页；coverage 503 时显示错误 code/HTTP/消息与重试、不显示陈旧行，重试恢复；恶意需求标题原样纯文本显示（无 img/script 节点、无脚本执行）；读取/切换不改 active/审计/证据状态；mock coverage 端点 400 非法 view 与 v1 schema/五口径 summary 校验。仍保持 console 非预期错误 0、pageerror 0、外部请求 0。
+- **R6 阶段历史结果：135 / 135 断言通过**，新增 18 项审阅与交付检查：单就绪版本显示「审阅与交付」/下载链接（href 仅当前端点，无 `compareTo`）/下载属性/边界文案（只读分析证据包、默认移除源代码正文、`codeContents`、非认证、未签批、非电子签名、不写回、追踪矩阵 CSV、自包含离线摘要 HTML、`SHA256SUMS.txt`）、仅一个就绪无基线选择器及说明、mock ZIP 返回 `attachment` + `application/zip` + PK 魔数；两个就绪版本各有选择器且选项排除自身（首项「不对比」）、默认无 query、选择另一 ready 后当前卡 href 编码 `compareTo` 且提示更新、另一卡不变、反向选择同样排除自身、选择回“不对比”恢复无 query、读取/选择不改 active/审计/证据状态；失败证据卡仅显示禁用的「下载审阅质量包 ZIP」按钮（无 href、无选择器）并说明仅 ready 可生成。仍保持 console 非预期错误 0、pageerror 0、外部请求 0。
 - 浏览器 **非预期 console error = 0**、未捕获 pageerror = 0、外部网络请求 = 0。负向用例故意触发的 400/409/422/503 会被 Chromium 记为资源加载日志，报告单独统计为 `expectedHttpFailureLogs`，不计入非预期错误。
 - 另做了一次**真实后端全链路联调**（本地临时拼装 backend `c95b08c` + ingestion `da676b2` + 本 console，非提交脚本，真实 Chromium）：真实 CMake 工程 `examples/cmake-adm` 以 preset `adm-core` 扫描就绪（纳入目标 1/1、翻译单元 8、头文件 1、生成器 Ninja、CMake 4.3.3）；真实 ADM 四份 DOORS CSV 校验保存成功（TOP 4 / HLR 8 / LLR 12 / 链接 25）；证据构建就绪，界面显示 `12 / 10 / 2 / 83.3% / 14 / 1 / 15 / 1` 与分层 `top 4 / high 8 / low 12 / links 25 / traceGaps 1 / issues 0`；激活成功，CTA `href=/studio/{pid}/index.html`；console 错误 0、pageerror 0、外部请求 0。该联调暴露并修复了前端 `file.text()` 吞掉 DOORS CSV UTF-8 BOM 的问题（现保留 BOM），后端 `sources` 字段兼容问题已在 backend 最终提交修复。
 - **integration 最终真实服务验收（2026-12-22）**：脚本 `platform/tests/e2e/browser_acceptance.mjs` 对真后端（`/tmp` 新 data-dir）+ 真 `studio/dist` 运行 **67/67** 通过：控制台空环境通过 UI 新建项目并持久化、真实三项目列表、选中 `ADM Real Input Acceptance` 后详情显示 `83.3%` / `10 / 12`、CTA `href=/studio/{pid}/index.html`、第二 ADM 快照与真实差异工作台渲染 `总变化 1 条` / `疑似候选 3 条`、`SSY-LLR-003` 旧/新正文与 3 条未确认候选；另验证真实旗舰 `demo:false` 动态语义：ADM 页头/总览显示真实基线 `FLIGHT-ACCEPTANCE-A` 与当前项目快照（无合成标签），ACME 项目点击「追溯工作台」动态默认 `ACME-SRS-001` 显示真实需求/源码 `acme_next` 且五视图正常（含 ACME 截图 `platform/docs/preview-e2e-flagship-acme*.png`）；console error 0、pageerror 0、外部请求 0。截图见 `platform/docs/preview-e2e-console.png` 等，报告见 `platform/tests/e2e/artifacts/browser-acceptance-report.json`。
