@@ -1,7 +1,7 @@
 {
-  "startedAt": "2026-12-21T18:04:35.349Z",
-  "finishedAt": "2026-12-21T18:04:51.165Z",
-  "baseUrl": "http://127.0.0.1:53373/",
+  "startedAt": "2026-12-21T18:11:03.772Z",
+  "finishedAt": "2026-12-21T18:11:19.631Z",
+  "baseUrl": "http://127.0.0.1:55717/",
   "viewport": {
     "desktop": "1280x900",
     "mobile": "390x844"
@@ -176,7 +176,7 @@
     {
       "name": "最新源码记录显示 preset/生成器/CMake 版本",
       "ok": true,
-      "detail": "ADM 飞控核心源码 adm-core · 0 B · 2026-12-22 02:04 已就绪 纳入目标 6/ 7 总数 翻译单元 42 头文件 58 生成文件 3 排除 1 唯一源文件 37 preset adm-core 构建类型 Release 生成器 Ninja CMake 版本 3.29.6 归档 SHA-256 fd9bc845a417…"
+      "detail": "ADM 飞控核心源码 adm-core · 0 B · 2026-12-22 02:11 已就绪 纳入目标 6/ 7 总数 翻译单元 42 头文件 58 生成文件 3 排除 1 唯一源文件 37 preset adm-core 构建类型 Release 生成器 Ninja CMake 版本 3.29.6 归档 SHA-256 fd9bc845a417…"
     },
     {
       "name": "源码摘要：纳入目标 6/7、翻译单元 42、头文件 58、排除 1、唯一源文件 37",
@@ -276,7 +276,7 @@
     {
       "name": "源码下拉只列出就绪版本（默认最新 adm-core）",
       "ok": true,
-      "detail": "[\"ADM 飞控核心源码 · preset adm-core · 2026-12-22 02:04\",\"传感器核心源码 · preset sensor-core · 2026-12-22 02:04\"]"
+      "detail": "[\"ADM 飞控核心源码 · preset adm-core · 2026-12-22 02:11\",\"传感器核心源码 · preset sensor-core · 2026-12-22 02:11\"]"
     },
     {
       "name": "需求快照下拉列出可用快照及计数",
@@ -306,7 +306,7 @@
     {
       "name": "证据卡片显示覆盖率与核心统计",
       "ok": true,
-      "detail": "证据模型 ev_9f59c5acff 2026-12-22 02:04 · 源码：传感器核心源码 · 快照：飞控基线 2026.12 就绪 需求覆盖率 88.9%已覆盖 8 / 9 条需求 缺口 1 条 标注总数 18 问题 0 项 需求总数 requirements 9 已覆盖 covered 8 缺口 gaps 1 有效位置 validLocations 10 孤立引用 orphanReferences 1 标注总数 totalAnnotations 18 问题 issues 0 顶层 TOP 2 条需求 高级 HLR 3 条需求 低级 LLR 4 条需求 追溯链接 LINKS 2 条需求"
+      "detail": "证据模型 ev_ea764fd30b 2026-12-22 02:11 · 源码：传感器核心源码 · 快照：飞控基线 2026.12 就绪 需求覆盖率 88.9%已覆盖 8 / 9 条需求 缺口 1 条 标注总数 18 问题 0 项 需求总数 requirements 9 已覆盖 covered 8 缺口 gaps 1 有效位置 validLocations 10 孤立引用 orphanReferences 1 标注总数 totalAnnotations 18 问题 issues 0 顶层 TOP 2 条需求 高级 HLR 3 条需求 低级 LLR 4 条需求 追溯链接 LINKS 2 条需求"
     },
     {
       "name": "证据统计数值正确（requirements 9 / covered 8 / gaps 1 / validLocations 10 / orphanReferences 1 / totalAnnotations 18 / issues 0）",
@@ -336,7 +336,7 @@
     {
       "name": "就绪证据卡出现「审阅与交付」与「下载审阅质量包 ZIP」链接",
       "ok": true,
-      "detail": "/api/projects/prj_1a9c8c9dff/evidence-revisions/ev_9f59c5acff/review-package"
+      "detail": "/api/projects/prj_865aad6d29/evidence-revisions/ev_ea764fd30b/review-package"
     },
     {
       "name": "审阅与交付明示只读分析证据/移除 codeContents/非认证未签批不写回/包内容",
@@ -351,7 +351,7 @@
     {
       "name": "mock：审阅质量包端点返回 attachment ZIP（PK 魔数、application/zip）",
       "ok": true,
-      "detail": "{\"status\":200,\"ct\":\"application/zip\",\"cd\":\"attachment; filename=\\\"TraceWeave-review-adm-ev_9f59c5acff.zip\\\"\",\"magic\":[80,75],\"len\":2302}"
+      "detail": "{\"status\":200,\"ct\":\"application/zip\",\"cd\":\"attachment; filename=\\\"TraceWeave-review-adm-ev_ea764fd30b.zip\\\"\",\"magic\":[80,75],\"len\":2310}"
     },
     {
       "name": "激活前顶部仍为未生效且无 CTA",
@@ -386,7 +386,7 @@
     {
       "name": "主 CTA href = active.studioUrl（/studio/{pid}/index.html）",
       "ok": true,
-      "detail": "/studio/prj_1a9c8c9dff/index.html"
+      "detail": "/studio/prj_865aad6d29/index.html"
     },
     {
       "name": "主 CTA 新标签打开并带 rel=noopener",
@@ -396,7 +396,7 @@
     {
       "name": "顶部当前生效摘要显示证据版本/时间/操作人",
       "ok": true,
-      "detail": "当前生效的证据版本 已生效 证据模型 ev_9f59c5acff · 源码 src_296dcaaaa3 · 需求快照 req_4c4f8ad299 激活时间 2026-12-22 02:04:48 操作人 local-user 打开旗舰追溯平台 →"
+      "detail": "当前生效的证据版本 已生效 证据模型 ev_ea764fd30b · 源码 src_2ca43033f0 · 需求快照 req_7c9a85695e 激活时间 2026-12-22 02:11:16 操作人 local-user 打开旗舰追溯平台 →"
     },
     {
       "name": "证据卡片标记当前生效并移除激活按钮",
@@ -426,7 +426,7 @@
     {
       "name": "点击 CTA 在新标签打开旗舰界面地址",
       "ok": true,
-      "detail": "http://127.0.0.1:53373/studio/prj_1a9c8c9dff/index.html · ADM 飞控核心 · 旗舰追溯平台"
+      "detail": "http://127.0.0.1:55717/studio/prj_865aad6d29/index.html · ADM 飞控核心 · 旗舰追溯平台"
     },
     {
       "name": "刷新后保留选中项目与生效版本详情",
@@ -456,7 +456,7 @@
     {
       "name": "两个就绪版本后出现差异工作台与两个版本选择器",
       "ok": true,
-      "detail": "ev_9f59c5acff -> ev_929cca7423"
+      "detail": "ev_ea764fd30b -> ev_83ee86e8ef"
     },
     {
       "name": "差异工作台标明只读与机器候选边界",
@@ -466,7 +466,7 @@
     {
       "name": "差异结果展示修改需求/总变化 1/疑似候选 2 摘要",
       "ok": true,
-      "detail": "版本差异 · 基线对比 只读对比两个已就绪的证据版本，不改变当前生效版本。机器候选未确认，仅作复核提示，不是 invalid，不写回来源。 只读 旧版本（from） ev_929cca7423 · 2026-12-22 02:04 ev_9f59c5acff · 2026-12-22 02:04 · 当前生效 → 新版本（to） ev_929cca7423 · 2026-12-22 02:04 ev_9f59c5acff · 2026-12-22 02:04 · 当前生效 比较版本差异 旧 ev_9f59c5acff → 新 ev_929cca7423 · schema traceweave.baseline-diff/v1 新增需求 0 删除需求 0 修改需求 1 新增链接 0 删除链接 0 修改链接 0 代"
+      "detail": "版本差异 · 基线对比 只读对比两个已就绪的证据版本，不改变当前生效版本。机器候选未确认，仅作复核提示，不是 invalid，不写回来源。 只读 旧版本（from） ev_83ee86e8ef · 2026-12-22 02:11 ev_ea764fd30b · 2026-12-22 02:11 · 当前生效 → 新版本（to） ev_83ee86e8ef · 2026-12-22 02:11 ev_ea764fd30b · 2026-12-22 02:11 · 当前生效 比较版本差异 旧 ev_ea764fd30b → 新 ev_83ee86e8ef · schema traceweave.baseline-diff/v1 新增需求 0 删除需求 0 修改需求 1 新增链接 0 删除链接 0 修改链接 0 代"
     },
     {
       "name": "差异结果明示候选不计入总变化且不是 invalid",
@@ -511,12 +511,12 @@
     {
       "name": "对比基线下拉存在于每个就绪卡并排除自身（首项为不对比）",
       "ok": true,
-      "detail": "[\"\",\"ev_929cca7423\"] | [\"\",\"ev_9f59c5acff\"]"
+      "detail": "[\"\",\"ev_83ee86e8ef\"] | [\"\",\"ev_ea764fd30b\"]"
     },
     {
       "name": "对比基线下拉标注「可选」并默认不对比",
       "ok": true,
-      "detail": "审阅与交付 只读 · 可校验 ZIP 只读分析证据包；默认移除源代码正文（codeContents）；非认证、未签批、非电子签名、不写回。含脱敏模型、追踪矩阵 CSV、自包含离线摘要 HTML 与 SHA256SUMS.txt；可选附加版本差异 baseline-diff.json（含需求旧/新正文）。 对比基线版本（可选） 不对比（仅当前版本） ev_929cca7423 · 2026-12-22 02:04 下载审阅质量包 ZIP 未选择对比基线：包内只含当前证据版本，不"
+      "detail": "审阅与交付 只读 · 可校验 ZIP 只读分析证据包；默认移除源代码正文（codeContents）；非认证、未签批、非电子签名、不写回。含脱敏模型、追踪矩阵 CSV、自包含离线摘要 HTML 与 SHA256SUMS.txt；可选附加版本差异 baseline-diff.json（含需求旧/新正文）。 对比基线版本（可选） 不对比（仅当前版本） ev_83ee86e8ef · 2026-12-22 02:11 下载审阅质量包 ZIP 未选择对比基线：包内只含当前证据版本，不"
     },
     {
       "name": "未选择基线时两个下载 href 均只指向当前版本（无 compareTo）",
@@ -526,7 +526,7 @@
     {
       "name": "为当前版本选择另一 ready 版本后 href 编码 compareTo 且提示更新",
       "ok": true,
-      "detail": "/api/projects/prj_1a9c8c9dff/evidence-revisions/ev_9f59c5acff/review-package?compareTo=ev_929cca7423"
+      "detail": "/api/projects/prj_865aad6d29/evidence-revisions/ev_ea764fd30b/review-package?compareTo=ev_83ee86e8ef"
     },
     {
       "name": "选择基线只影响当前卡的 href，另一卡仍无 query",
@@ -536,7 +536,7 @@
     {
       "name": "mock：带 compareTo 的审阅质量包仍返回 attachment ZIP",
       "ok": true,
-      "detail": "{\"status\":200,\"ct\":\"application/zip\",\"cd\":\"attachment; filename=\\\"TraceWeave-review-adm-ev_9f59c5acff.zip\\\"\",\"magic\":[80,75]}"
+      "detail": "{\"status\":200,\"ct\":\"application/zip\",\"cd\":\"attachment; filename=\\\"TraceWeave-review-adm-ev_ea764fd30b.zip\\\"\",\"magic\":[80,75]}"
     },
     {
       "name": "反向选择也排除自身并编码为旧→新 compareTo",
@@ -700,7 +700,7 @@
   },
   "pageErrors": [],
   "externalRequests": [],
-  "requestCount": 86,
+  "requestCount": 85,
   "observedErrors": {
     "duplicate": "已存在名为「ADM 飞控核心」的项目，请换一个名称。",
     "sourceJob": "源码提交失败\nCMake configure 失败：服务器路径 /srv/traceweave/sources/missing-core 不存在，或该目录缺少可用的 CMakePresets.json。\n重试\n关闭",
@@ -772,7 +772,7 @@
     ]
   },
   "screenshots": [
-    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/quality-pack/platform/docs/preview-console-empty.png",
-    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/quality-pack/platform/docs/preview-console-project-ready.png"
+    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/final-verify/platform/docs/preview-console-empty.png",
+    "/Users/zzkluck/Projects/agent_workspace/vscode_ext/.local/worktrees/final-verify/platform/docs/preview-console-project-ready.png"
   ]
 }
