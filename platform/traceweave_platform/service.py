@@ -367,12 +367,26 @@ class PlatformService:
     ) -> None:
         self.config = config
         self.data_dir = Path(config.data_dir).expanduser().resolve()
-        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self._projects_dir = self.data_dir / "projects"
         self._blobs_dir = self.data_dir / "blobs" / "archives"
         self._tmp_dir = self.data_dir / "tmp"
         for directory in (self._projects_dir, self._blobs_dir, self._tmp_dir):
-            directory.mkdir(parents=True, exist_ok=True)
+            directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        # Uploaded source archives, requirement snapshots, evidence models and the
+        # SQLite database are sensitive local data.  The service is single-user:
+        # keep its data directory private even when the caller's umask is 022.
+        for directory in (
+            self.data_dir,
+            self._projects_dir,
+            self._blobs_dir.parent,
+            self._blobs_dir,
+            self._tmp_dir,
+        ):
+            try:
+                os.chmod(directory, 0o700)
+            except OSError:
+                pass
         self.storage = Storage(self.data_dir)
         self.pipeline = pipeline if pipeline is not None else RealPipeline()
         self._locks_guard = threading.Lock()

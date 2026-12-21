@@ -142,7 +142,10 @@ export function statusOf(model: TraceModel, requirementId: string): 'anchored' |
 }
 
 function csvCell(value: string | number | boolean): string {
-  const text = String(value);
+  let text = String(value);
+  // Spreadsheet formula injection guard (same policy as ProjectImport's quotedCsvCell):
+  // values from imported requirements are untrusted and may begin with = + - @ TAB CR LF.
+  if (/^[=+\-@\t\r\n]/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
@@ -249,10 +252,15 @@ export function buildTraceMatrixCsv(model: TraceModel): string {
   return rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
 
+export function csvFilenamePart(value: unknown): string {
+  return String(value ?? '').replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g, '_').slice(0, 80) || 'baseline';
+}
+
 export function triggerCsvDownload(model: TraceModel): string {
+  const baseline = csvFilenamePart(model.project.baseline);
   const filename = isDemoModel(model)
-    ? `SSY-TraceWeave_${model.project.baseline}_trace-matrix.csv`
-    : `TraceWeave_${model.project.baseline}_trace-matrix.csv`;
+    ? `SSY-TraceWeave_${baseline}_trace-matrix.csv`
+    : `TraceWeave_${baseline}_trace-matrix.csv`;
   const csv = `\uFEFF${buildTraceMatrixCsv(model)}\r\n`;
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const href = URL.createObjectURL(blob);

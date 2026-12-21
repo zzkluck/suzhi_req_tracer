@@ -7,6 +7,7 @@ enforced by triggers in addition to the absence of update/delete APIs.
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -151,6 +152,14 @@ class Storage:
             self._conn.execute("PRAGMA busy_timeout=30000")
             self._conn.executescript(SCHEMA)
             self._conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+            try:
+                os.chmod(self.db_path, 0o600)
+                for suffix in ("-wal", "-shm"):
+                    sidecar = Path(str(self.db_path) + suffix)
+                    if sidecar.exists():
+                        os.chmod(sidecar, 0o600)
+            except OSError:
+                pass
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
