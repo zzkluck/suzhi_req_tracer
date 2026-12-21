@@ -33,7 +33,7 @@ import type { TraceModel } from '../../src/types';
 
 const ROOT = process.cwd();
 const MODEL_FILE = path.join(ROOT, 'demo-workspace', '.traceweave', 'trace-model.json');
-const ORIGINAL_MODEL_FILE = path.resolve(ROOT, '..', 'engine', 'build', 'demo', 'trace-model.json');
+const ENGINE_MODEL_FILE = path.resolve(ROOT, '..', 'engine', 'build', 'demo', 'trace-model.json');
 const REAL_DIGEST = '2edd708a7bc4b7aea0aecd1a55ba74f431a3bd6403d3f30fe546deb593c1db65';
 
 const loaded = loadModelFile(MODEL_FILE);
@@ -44,14 +44,29 @@ function cloneModel(): TraceModel {
   return JSON.parse(JSON.stringify(model)) as TraceModel;
 }
 
-test('loads the real final engine model copy (schema, identity, stats)', () => {
+test('loads the bundled demo model and matches the engine final model except generatedAt', () => {
   assert.equal(loaded.ok, true);
   if (!loaded.ok) return;
   assert.equal(loaded.model.schemaVersion, 'traceweave/v1');
   assert.equal(loaded.model.demo, true);
   assert.equal(loaded.digest, REAL_DIGEST);
   assert.equal(loaded.bytes, readFileSync(path.join(ROOT, 'demo-workspace', '.traceweave', 'trace-model.json')).byteLength);
-  assert.equal(readFileSync(MODEL_FILE).equals(readFileSync(ORIGINAL_MODEL_FILE)), true, 'demo copy must be byte-identical to engine/build/demo/trace-model.json');
+
+  // The bundled demo is an earlier snapshot of the engine's final demo. The
+  // only permitted difference is the generation timestamp; everything the
+  // viewer reads (schema, project identity, requirements, code locations,
+  // issues, gaps, orphans, stats, tool metadata and embedded code contents)
+  // must still match exactly, so drift in either fixture fails this test.
+  const bundledRaw = JSON.parse(readFileSync(MODEL_FILE, 'utf8')) as Record<string, unknown>;
+  const engineRaw = JSON.parse(readFileSync(ENGINE_MODEL_FILE, 'utf8')) as Record<string, unknown>;
+  const { generatedAt: bundledGeneratedAt, ...bundledContent } = bundledRaw;
+  const { generatedAt: engineGeneratedAt, ...engineContent } = engineRaw;
+  for (const [label, generatedAt] of [['bundled', bundledGeneratedAt], ['engine', engineGeneratedAt]] as const) {
+    assert.equal(typeof generatedAt, 'string', `${label} model must record generatedAt`);
+    assert.ok(Number.isFinite(Date.parse(generatedAt as string)), `${label} generatedAt must be a parseable timestamp`);
+  }
+  assert.deepEqual(bundledContent, engineContent, 'bundled demo may differ from engine/build/demo/trace-model.json only in generatedAt');
+
   assert.deepEqual(getStats(loaded.model), {
     requirements: 12,
     covered: 10,
