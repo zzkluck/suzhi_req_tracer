@@ -79,7 +79,7 @@ jobs:
       - name: Scale lab tests (19)
         run: python3 -m unittest discover -s scale_lab/tests -v
 
-      - name: Platform backend and baseline diff tests (96; fake ingestion, stdlib)
+      - name: Platform backend, security, review-package and coverage tests (stdlib)
         env:
           PYTHONPATH: platform
         run: python3 -m unittest discover -s platform/tests -t platform -v
