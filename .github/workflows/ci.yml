@@ -27,7 +27,7 @@ jobs:
         python: ["3.12"]
     steps:
       - name: Checkout source (no release archives or node_modules)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -93,7 +93,7 @@ jobs:
         working-directory: ${{ matrix.component }}
     steps:
       - name: Checkout source (no release archives or node_modules)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
