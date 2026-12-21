@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADM 大气数据监控器（合成演示） · TraceWeave 审计摘要</title>
+<style>
+:root { color-scheme: light; --ink:#132238; --muted:#52647a; --line:#d5deea; --bg:#f4f7fb; --card:#ffffff; --accent:#0b5cab; --ok:#0d6b45; --warn:#9a4b00; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; }
+header { border-bottom: 3px solid var(--accent); padding-bottom: 16px; margin-bottom: 18px; }
+h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: .2px; }
+h2 { margin: 30px 0 10px; font-size: 18px; }
+.sub { color: var(--muted); margin: 2px 0; }
+.badge { display:inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge.linked { background:#e2f3ea; color:var(--ok); }
+.badge.gap { background:#fff0dc; color:var(--warn); }
+.badge.orphan { background:#fde8e8; color:#9b1c1c; }
+.cards { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 8px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 16px; min-width:118px; }
+.card b { display:block; font-size:22px; line-height:1.25; }
+.card span { color:var(--muted); font-size:12px; }
+.notice { background:#fff8e6; border:1px solid #e9d39a; border-left:4px solid #b7791f; padding:9px 13px; border-radius:4px; margin:12px 0; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { background:#eaf0f7; font-weight:600; white-space:nowrap; }
+tr:last-child td { border-bottom:0; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:12px; }
+code { background:#eef2f7; border-radius:3px; padding:1px 4px; overflow-wrap:anywhere; }
+ul.loc { list-style:none; margin:0; padding:0; }
+ul.loc li { margin:0 0 4px; }
+.muted { color:var(--muted); }
+.tiny { font-size:12px; }
+.empty { color:var(--muted); font-style:italic; }
+.footer { margin-top:28px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:12px; }
+h2 .count { color:var(--muted); font-weight:400; font-size:13px; margin-left:6px; }
+pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body><main>
+<header>
+<h1>ADM 大气数据监控器（合成演示）</h1>
+<p class="sub">Air Data Monitor — Synthetic Demo</p>
+<p>面向 SSY TraceWeave 需求追溯演示的合成航电工程：以 C11 实现 ADM 大气数据监控器的采样新鲜度与 ADC 范围校验、ISA 压力高度解算、垂直速度限幅、告警迟滞、故障健康管理与失效安全输出，并配套 DOORS 风格 LLR 导出快照。仅用于工具演示，非真实适航软件，不构成符合性、审定或认证证据。</p>
+<p class="sub">基线 <strong>ADM-SYNTHETIC-1.0</strong> · 快照日期 2026-11-18 · 生成时间 2026-12-17T04:53:14Z UTC</p>
+<p><span class="badge orphan">SYNTHETIC DEMO · 合成演示</span></p>
+</header>
+<div class="notice"><strong>覆盖 ≠ 验证。</strong> 本报告的覆盖率只表示需求是否被至少一个能解析到代码声明的 <code>@satisfies</code> 标注覆盖；它不表示需求正确、完整、已验证或已获适航审定。人工评审、测试、结构覆盖与工具鉴定均不在此报告结论之内。</div>
+<div class="cards">
+<div class="card"><b>12</b><span>需求总数</span></div>
+<div class="card"><b>10</b><span>已标注覆盖 covered</span></div>
+<div class="card"><b>2</b><span>缺口 gaps</span></div>
+<div class="card"><b>83.3%</b><span>标注覆盖率</span></div>
+<div class="card"><b>14</b><span>有效标注位置</span></div>
+<div class="card"><b>1</b><span>孤立引用 orphan</span></div>
+<div class="card"><b>15</b><span>标注总数</span></div>
+<div class="card"><b>1</b><span>Issues</span></div>
+</div>
+<h2>需求 → 代码<span class="count">12 条</span></h2>
+<div class="panel"><table><thead><tr><th>需求 ID / 标题</th><th>来源</th><th>标注状态</th><th>有效代码位置</th></tr></thead><tbody>
+<tr>
+<td><strong class="mono">SSY-LLR-001</strong><br>采样时间戳新鲜度判定</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:2</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_input.c:26</code> <strong>adm_timestamp_is_fresh</strong> <span class="muted mono">loc-0013</span><br><span class="tiny muted">@satisfies SSY-LLR-001 · 标签行 24 · 声明 26–31 · <code>bool adm_timestamp_is_fresh(uint32_t now_ms, uint32_t sample_ms)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-002</strong><br>压力 ADC 原始码值范围校验</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:3</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_input.c:44</code> <strong>adm_pressure_raw_in_range</strong> <span class="muted mono">loc-0014</span><br><span class="tiny muted">@satisfies SSY-LLR-002 · 标签行 42 · 声明 44–48 · <code>bool adm_pressure_raw_in_range(int32_t raw_counts)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-003</strong><br>压力高度 ISA 解算与四舍五入</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:4</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_altitude.c:65</code> <strong>adm_pressure_to_altitude_ft</strong> <span class="muted mono">loc-0005</span><br><span class="tiny muted">@satisfies SSY-LLR-003 · 标签行 63 · 声明 65–95 · <code>int32_t adm_pressure_to_altitude_ft(uint32_t pressure_pa)</code></span></li>
+<li><code>src/adm_altitude.c:162</code> <strong>adm_altitude_step</strong> <span class="muted mono">loc-0007</span><br><span class="tiny muted">@satisfies SSY-LLR-003 · 标签行 159 · 声明 162–234 · <code>bool adm_altitude_step(adm_altitude_state_t *state, uint32_t timestamp_ms, int32_t pressure_counts, adm_altitude_output_t *output)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-004</strong><br>垂直速度 ±6000 ft/min 限幅</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:5</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_altitude.c:108</code> <strong>adm_altitude_rate_limit</strong> <span class="muted mono">loc-0006</span><br><span class="tiny muted">@satisfies SSY-LLR-004 · 标签行 106 · 声明 108–119 · <code>int32_t adm_altitude_rate_limit(int32_t requested_fpm)</code></span></li>
+<li><code>src/adm_altitude.c:162</code> <strong>adm_altitude_step</strong> <span class="muted mono">loc-0008</span><br><span class="tiny muted">@satisfies SSY-LLR-004 · 标签行 160 · 声明 162–234 · <code>bool adm_altitude_step(adm_altitude_state_t *state, uint32_t timestamp_ms, int32_t pressure_counts, adm_altitude_output_t *output)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-005</strong><br>高度超限告警迟滞锁存</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:6</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_alert.c:46</code> <strong>adm_alert_hysteresis_trigger</strong> <span class="muted mono">loc-0002</span><br><span class="tiny muted">@satisfies SSY-LLR-005 · 标签行 44 · 声明 46–49 · <code>bool adm_alert_hysteresis_trigger(int32_t altitude_ft)</code></span></li>
+<li><code>src/adm_alert.c:93</code> <strong>adm_alert_update</strong> <span class="muted mono">loc-0003</span><br><span class="tiny muted">@satisfies SSY-LLR-005 · 标签行 91 · 声明 93–122 · <code>adm_alert_level_t adm_alert_update(adm_alert_state_t *state, int32_t altitude_ft)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-006</strong><br>故障计数器饱和递增</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:7</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_health.c:24</code> <strong>adm_fault_count_step</strong> <span class="muted mono">loc-0009</span><br><span class="tiny muted">@satisfies SSY-LLR-006 · 标签行 22 · 声明 24–31 · <code>uint8_t adm_fault_count_step(uint8_t fault_count)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-007</strong><br>故障计数达到阈值置故障锁存</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:8</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_health.c:97</code> <strong>adm_health_update</strong> <span class="muted mono">loc-0011</span><br><span class="tiny muted">@satisfies SSY-LLR-007 · 标签行 95 · 声明 97–122 · <code>bool adm_health_update(adm_health_state_t *state, bool sample_valid)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-008</strong><br>看门狗服务窗口与喂狗要求</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:9</span></td>
+<td><span class="badge gap">gap</span></td><td><span class="empty">未发现有效代码锚点（no-code-anchor）</span></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-009</strong><br>配置表 CRC-16/CCITT 校验</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:10</span></td>
+<td><span class="badge gap">gap</span></td><td><span class="empty">未发现有效代码锚点（no-code-anchor）</span></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-010</strong><br>上电与故障失效安全默认输出</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:11</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_output.c:30</code> <strong>adm_output_set_safe</strong> <span class="muted mono">loc-0015</span><br><span class="tiny muted">@satisfies SSY-LLR-010 · 标签行 28 · 声明 30–40 · <code>void adm_output_set_safe(adm_output_t *output)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-011</strong><br>压力高度告警等级映射</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:12</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_alert.c:23</code> <strong>adm_alert_level</strong> <span class="muted mono">loc-0001</span><br><span class="tiny muted">@satisfies SSY-LLR-011 · 标签行 21 · 声明 23–34 · <code>adm_alert_level_t adm_alert_level(int32_t altitude_ft)</code></span></li>
+<li><code>src/adm_alert.c:93</code> <strong>adm_alert_update</strong> <span class="muted mono">loc-0004</span><br><span class="tiny muted">@satisfies SSY-LLR-011 · 标签行 91 · 声明 93–122 · <code>adm_alert_level_t adm_alert_update(adm_alert_state_t *state, int32_t altitude_ft)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-012</strong><br>故障锁存连续 5 个有效周期恢复</td>
+<td class="tiny">SSY_LowLevelRequirements · C.3<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:13</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/adm_health.c:141</code> <strong>adm_health_recover</strong> <span class="muted mono">loc-0012</span><br><span class="tiny muted">@satisfies SSY-LLR-012 · 标签行 139 · 声明 141–161 · <code>bool adm_health_recover(adm_health_state_t *state)</code></span></li>
+</ul></td>
+</tr>
+</tbody></table></div>
+<h2>缺口 Gaps<span class="count">2 条</span></h2>
+<div class="panel"><table><thead><tr><th>需求 ID</th><th>标题</th><th>原因</th></tr></thead><tbody>
+<tr><td class="mono">SSY-LLR-008</td><td>看门狗服务窗口与喂狗要求</td><td><span class="badge gap">no-code-anchor</span></td></tr>
+<tr><td class="mono">SSY-LLR-009</td><td>配置表 CRC-16/CCITT 校验</td><td><span class="badge gap">no-code-anchor</span></td></tr>
+</tbody></table></div>
+<h2>孤立引用 Orphans<span class="count">1 条</span></h2>
+<p class="muted tiny">源码注释引用了需求快照中不存在的 ID；这些位置不计入有效覆盖，并已生成 ORPHAN_REFERENCE 警告。</p>
+<div class="panel"><table><thead><tr><th>引用 ID</th><th>位置</th><th>符号</th><th>证据</th><th>UID</th></tr></thead><tbody>
+<tr><td class="mono">SSY-LLR-099</td><td class="mono">src/adm_health.c:42</td><td>adm_fault_count_clear</td><td><code>@satisfies SSY-LLR-099</code></td><td class="mono">loc-0010</td></tr>
+</tbody></table></div>
+<h2>诊断 Issues<span class="count">1 条</span></h2>
+<div class="panel"><table><thead><tr><th>ID / 级别</th><th>代码</th><th>位置</th><th>消息</th></tr></thead><tbody>
+<tr><td class="mono">ISSUE-0001<br><span class="tiny">warning</span></td><td class="mono">ORPHAN_REFERENCE</td><td class="mono">src/adm_health.c:42</td><td>Requirement SSY-LLR-099 referenced at src/adm_health.c:42 on symbol adm_fault_count_clear is not defined by any imported requirement snapshot or Markdown document</td></tr>
+</tbody></table></div>
+<h2>输入来源 Sources</h2>
+<h3>DOORS CSV 快照（只读）</h3>
+<div class="panel"><table><thead><tr><th>文件</th><th>模块 / 版本</th><th>SHA-256</th></tr></thead><tbody>
+<tr><td class="mono">requirements/LLR_Snapshot.doors.csv</td><td>SSY_LowLevelRequirements / C.3</td><td class="mono tiny">d35269af685fce1cca621961abe9a93038356a34fd22467949d940bea75fe990</td></tr>
+</tbody></table></div>
+<h3>Markdown 本地需求文档</h3>
+<div class="panel"><table><thead><tr><th>文件</th><th>SHA-256</th></tr></thead><tbody>
+<tr><td class="mono">requirements/README.md</td><td class="mono tiny">76e114cb1b7c13cbc550e3e1ecc5c6f42e5d7d6cfb02240151d9e7f11be7b018</td></tr>
+</tbody></table></div>
+<h3>已扫描源码文件（10）</h3>
+<div class="panel"><table><thead><tr><th>文件</th><th>语言</th><th>SHA-256</th></tr></thead><tbody>
+<tr><td class="mono">include/adm.h</td><td>c</td><td class="mono tiny">e5a24c7d88209ba63d95926ea5356f8ab64f2f05c440911bd349e130f7ceba49</td></tr>
+<tr><td class="mono">src/adm_alert.c</td><td>c</td><td class="mono tiny">cd0d16a3b283207390b0911edacbef914ea84f1f3156bb23014199dade7fc471</td></tr>
+<tr><td class="mono">src/adm_altitude.c</td><td>c</td><td class="mono tiny">8a929401deaf7f2594dc446bf434167894a63e6992bfadaccf38c91e12b240cd</td></tr>
+<tr><td class="mono">src/adm_config.c</td><td>c</td><td class="mono tiny">c2de2d815fad1cb93fdbf92be313fc96a93e4005fd1977917a13e80217f5fa2d</td></tr>
+<tr><td class="mono">src/adm_health.c</td><td>c</td><td class="mono tiny">ebf1d8cb252114e60a28530de5c15d9fa8fb3f04195503aec201697aa804e93d</td></tr>
+<tr><td class="mono">src/adm_input.c</td><td>c</td><td class="mono tiny">4b3b51989449a2203426262c0513cb6df905bd359ab12297d80ccaf8df7ac945</td></tr>
+<tr><td class="mono">src/adm_monitor.c</td><td>c</td><td class="mono tiny">f4a955d8a076591ac1a94f959739861d78ddf580d2efddc41e864c286186ae4f</td></tr>
+<tr><td class="mono">src/adm_output.c</td><td>c</td><td class="mono tiny">d04311811b9ca98e3000f51fca89650fd2fedef84577b06813a28f4d8313e12e</td></tr>
+<tr><td class="mono">src/adm_watchdog.c</td><td>c</td><td class="mono tiny">c8aa5b10dd42c1abdfbcba1c8bd78a0bfa556d9000216c2961df13a13b61a6f8</td></tr>
+<tr><td class="mono">tests/test_adm.c</td><td>c</td><td class="mono tiny">2b4d0412dd000f9268f0a8ab904ed1da960f8e4d25c1f981697e8f5579d390d5</td></tr>
+</tbody></table></div>
+<div class="footer">TraceWeave Engine v0.1.0 · schema traceweave/v1 · 生成时间 2026-12-17T04:53:14Z · 本文件为离线自包含审计摘要，不加载任何外部资源。</div>
+</main></body></html>

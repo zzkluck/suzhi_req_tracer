@@ -1,0 +1,69 @@
+{
+  "source_schema": "traceweave.doors.sync.demo_source.v1",
+  "simulated": true,
+  "note": "SYNTHETIC demo source. Not exported from Rational DOORS; contains no customer data. The agent simulator reads this index; it is independent from the platform exchange config on purpose.",
+  "source_system_id": "doors-demo-01",
+  "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+  "export_host": "DEMO-WIN-EXPORT-STATION",
+  "agent_name": "tw-doors-sync-simulator",
+  "agent_version": "0.1.0-simulator",
+  "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+  "max_rows_per_artifact": 200000,
+  "approved_policy": "The export agent resolves latest-approved only among baselines it has been configured to treat as approved by the site; the coordinator independently checks its own approved registry.",
+  "baselines": {
+    "1.2": {
+      "approved": true,
+      "generation": 1,
+      "dir": "baseline-1.2"
+    },
+    "1.3": {
+      "approved": true,
+      "generation": 2,
+      "dir": "baseline-1.3"
+    },
+    "CURRENT": {
+      "approved": false,
+      "generation": null,
+      "dir": "working-preview"
+    }
+  },
+  "roles": {
+    "TOP": {
+      "artifact": "TOP.doors.csv",
+      "schema": "doors-csv-v1",
+      "module_path": "/Demo/SSY/TOP",
+      "script_name": "export_llr_csv.dxl",
+      "script_sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "skipped_without_id": 1,
+      "script_version": "1.0.0"
+    },
+    "HLR": {
+      "artifact": "HLR.doors.csv",
+      "schema": "doors-csv-v1",
+      "module_path": "/Demo/SSY/HLR",
+      "script_name": "export_llr_csv.dxl",
+      "script_sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "skipped_without_id": 1,
+      "script_version": "1.0.0"
+    },
+    "LLR": {
+      "artifact": "LLR.doors.csv",
+      "schema": "doors-csv-v1",
+      "module_path": "/Demo/SSY/LLR",
+      "script_name": "export_llr_csv.dxl",
+      "script_sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "skipped_without_id": 2,
+      "script_version": "1.0.0"
+    },
+    "LINKS": {
+      "artifact": "TRACE_LINKS.doors.csv",
+      "schema": "doors-trace-links-v1",
+      "module_path": "/Demo/SSY/TRACE_LINKS",
+      "script_name": "export_trace_links_csv.dxl",
+      "script_sha256": "313dc477853bf9c7bc61480e0770923513083c334a1fb45d12356c918fb55ef0",
+      "script_version": "1.0.0",
+      "skipped_missing_endpoint_id": 0,
+      "skipped_unresolved_target": 0
+    }
+  }
+}

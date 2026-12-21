@@ -1,0 +1,46 @@
+:root {
+  color-scheme: dark;
+  --bg: #050914;
+  --bg-deep: #030711;
+  --surface: #0a1428;
+  --surface-2: #0e1c37;
+  --surface-3: #132545;
+  --text: #eef4ff;
+  --text-2: #b9c7e4;
+  --muted: #8a9dc0;
+  --faint: #647a9f;
+  --line: rgba(134, 164, 232, 0.135);
+  --line-soft: rgba(134, 164, 232, 0.08);
+  --line-strong: rgba(134, 164, 232, 0.24);
+  --cyan: #66e6ff;
+  --cyan-deep: #45c8ef;
+  --blue: #6c9dff;
+  --violet: #a18cff;
+  --violet-deep: #8a73f5;
+  --amber: #ffc56b;
+  --amber-deep: #ffad4b;
+  --rose: #ff90a9;
+  --rose-deep: #ff708f;
+  --mint: #72e8c9;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  --sidebar-w: 236px;
+  --radius-xl: 20px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-panel: 0 24px 56px -32px rgba(0, 3, 16, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.038);
+  --ease-out: cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+/* Semantic accent slots used across cards, chips and pills. */
+.tone-cyan, .tone-linked, .tone-all { --tone: #70e8fb; --tone-soft: rgba(88, 205, 244, 0.11); --tone-line: rgba(102, 218, 250, 0.2); --tone-glow: rgba(88, 210, 250, 0.2); }
+.tone-amber { --tone: #ffc778; --tone-soft: rgba(255, 178, 78, 0.105); --tone-line: rgba(255, 186, 92, 0.24); --tone-glow: rgba(255, 180, 82, 0.18); }
+.tone-rose { --tone: #ff9bb1; --tone-soft: rgba(255, 130, 157, 0.1); --tone-line: rgba(255, 139, 163, 0.24); --tone-glow: rgba(255, 130, 157, 0.18); }
+.tone-violet { --tone: #b6a6ff; --tone-soft: rgba(151, 132, 255, 0.11); --tone-line: rgba(160, 143, 255, 0.22); --tone-glow: rgba(151, 132, 255, 0.18); }
+.tone-mint { --tone: #79ead0; --tone-soft: rgba(98, 222, 190, 0.1); --tone-line: rgba(108, 228, 198, 0.22); --tone-glow: rgba(98, 222, 190, 0.16); }
+.tone-neutral { --tone: #9db2d4; --tone-soft: rgba(127, 151, 206, 0.1); --tone-line: rgba(135, 158, 211, 0.18); --tone-glow: rgba(127, 151, 206, 0.12); }
+.tone-gap { --tone: #ffc778; --tone-soft: rgba(255, 178, 78, 0.105); --tone-line: rgba(255, 186, 92, 0.24); --tone-glow: rgba(255, 180, 82, 0.18); }
+.tone-orphan { --tone: #ff9bb1; --tone-soft: rgba(255, 130, 157, 0.1); --tone-line: rgba(255, 139, 163, 0.24); --tone-glow: rgba(255, 130, 157, 0.18); }
+.tone-issue { --tone: #b6a6ff; --tone-soft: rgba(151, 132, 255, 0.11); --tone-line: rgba(160, 143, 255, 0.22); --tone-glow: rgba(151, 132, 255, 0.18); }

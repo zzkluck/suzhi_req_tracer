@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-003" kind="requirement">
+    <compoundname>SSY-LLR-003</compoundname>
+    <title>(压力高度 ISA 解算与四舍五入)</title>
+    <detaileddescription>
+<para>压力高度解算采用整数 ISA 查找表与线性插值。adm_pressure_to_altitude_ft 接受 uint32_t 压力 pressure_pa（Pa，整数），返回 int32_t 压力高度（ft）。查找表由 ISA 1976 标准大气参数（海平面压力 P0 = 101325 Pa、海平面温度 T0 = 288.15 K、温度递减率 L0 = 0.0065 K/m、重力加速度 g0 = 9.80665 m/s²、气体常数 R = 287.05287 J/(kg·K)、对流层顶 11 km、其上等温 216.65 K；位势高度 h = altitude_ft × 0.3048 m）计算的 −1000 ft 至 50000 ft 锚点组成，每 1000 ft 一个锚点共 52 个，锚点压力四舍五入到 1 Pa（−1000 ft 为 105041 Pa，0 ft 为 101325 Pa，50000 ft 为 11597 Pa）。当 pressure_pa ≥ 105041 Pa 时饱和输出 −1000 ft；当 pressure_pa ≤ 11597 Pa 时饱和输出 50000 ft；其余输入在相邻的两个表锚点间线性插值：设较低高度锚点高度为 alt_lo、压力为 P_lo，较高高度锚点压力为 P_hi，则结果为 alt_lo + (P_lo − pressure_pa) × 1000 ÷ (P_lo − P_hi) ft，并四舍五入到最近整数英尺（恰好 0.5 ft 向上入）。输入等于任一内部锚点压力时输出该锚点高度。adm_altitude_step 必须对每个被接受的样本通过上述换算得到目标压力高度，并据此输出压力高度（受 SSY-LLR-004 的垂直速度限幅约束）；首个有效样本直接输出目标高度。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="13"/>
+  </compounddef>
+</doxygen>

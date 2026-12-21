@@ -1,0 +1,4 @@
+﻿ID,Title,Text,Module,Module Version,Absolute Number,Object ID,Status,Modified
+"TOP-001","飞行模式与显示","顶层需求：系统应连续判定当前飞行阶段并显示飞行模式；合成演示数据，非真实项目需求。","/Demo/SSY/TOP","CURRENT","1","DEMO-TOP-0001","Approved","1765000037"
+"TOP-002","进近与着陆引导","顶层需求：系统应提供进近与着陆引导能力，并保持告警一致性。","/Demo/SSY/TOP","CURRENT","2","DEMO-TOP-0002","Approved","1765000074"
+"TOP-003","告警与完整性","顶层需求：当引导能力降级或数据完整性不足时，系统应产生可辨识告警。","/Demo/SSY/TOP","CURRENT","3","DEMO-TOP-0003","Approved","1765000111"

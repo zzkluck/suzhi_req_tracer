@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-002" kind="requirement">
+    <compoundname>SSY-LLR-002</compoundname>
+    <title>(压力 ADC 原始码值范围校验)</title>
+    <detaileddescription>
+<para>ADM 在将压力 ADC 原始码值用于任何换算之前执行合理性检查。输入 raw_counts 为有符号 int32_t，单位为 counts。仅当 400 counts ≤ raw_counts ≤ 3800 counts（闭合区间 [400, 3800]）时，adm_pressure_raw_in_range 返回 true，判为有效；raw_counts &lt; 400 counts 或 raw_counts &gt; 3800 counts 时返回 false，判为越界。比较必须使用未截断、未缩放的原始码值；边界值 400 counts 与 3800 counts 均判为有效。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="9"/>
+  </compounddef>
+</doxygen>

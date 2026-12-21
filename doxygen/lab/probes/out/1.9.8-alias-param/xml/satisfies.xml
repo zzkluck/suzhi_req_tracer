@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="satisfies" kind="page">
+    <compoundname>satisfies</compoundname>
+    <title>Requirement References</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para><variablelist>
+<varlistentry><term>Member <ref refid="aliased__param_8c_1a9ede7921d7d078d2bb3d45e6893f9a92" kindref="member">param_braced_comma</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000002"/> SSY-LLR-002,SSY-LLR-003  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased__param_8c_1a5f438802c10c503c3d67b528a7e05df8" kindref="member">param_braced_one</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000001"/> SSY-LLR-001  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased__param_8c_1aa4d6791c9718dc9ece72391b2fc3fda6" kindref="member">param_braced_space</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000003"/> SSY-LLR-004 SSY-LLR-005  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased__param_8c_1af347a74187c6dd1f1d965fbdce7251df" kindref="member">param_trailing</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000004"/> SSY-LLR-008 explanatory text </para>
+</listitem>
+</variablelist>
+</para>
+    </detaileddescription>
+    <location file="satisfies"/>
+  </compounddef>
+</doxygen>

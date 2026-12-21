@@ -1,0 +1,35 @@
+{
+  "runId": "research-fixture-filtered_run-20261217",
+  "repoKey": "ADM-RESEARCH-FIXTURE",
+  "commit": "0000000000000000000000000000000000000000",
+  "commitNote": "Placeholder for synthetic research fixture; NOT a real repository commit.",
+  "startedAt": "2026-12-17T02:19:11.780Z",
+  "finishedAt": "2026-12-17T02:19:12.780Z",
+  "timeSource": "startedAt derived from GTest XML local timestamp interpreted in host local time; fixture wrapper only",
+  "binarySha256": "4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+  "binaryBuiltFromFixture": "fixtures/gtest_real/sample_tests.cpp",
+  "framework": {
+    "name": "GoogleTest",
+    "version": "1.18.0"
+  },
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "command": [
+    ".build/sample_tests",
+    "--gtest_filter=AltitudeTest.*",
+    "--gtest_output=xml:research/gtest/real_output/filtered_run.xml"
+  ],
+  "filter": "AltitudeTest.*",
+  "exitCode": 0,
+  "xmlPath": "real_output/filtered_run.xml",
+  "xmlSha256": "5589749d8fbff1abd3f84201a1844da6f17d09a756f3b0633789023ee59519c8",
+  "logRef": {
+    "path": "real_output/filtered_run.stdout.txt",
+    "sha256": "sha256:ebb4530e99ecfa12099037e96c82c6bb1c6aacad12f4d4269027e3a53279cc8a"
+  },
+  "environment": {
+    "os": "macOS arm64 host",
+    "description": "Real GTest 1.18.0 execution from local synthetic fixture; administrative fields are prototype scaffolding, not CI attestation"
+  },
+  "provenance": "research-fixture-manifest-not-ci-attestation",
+  "notes": "filter selects only AltitudeTest.*; other registered tests absent from XML"
+}

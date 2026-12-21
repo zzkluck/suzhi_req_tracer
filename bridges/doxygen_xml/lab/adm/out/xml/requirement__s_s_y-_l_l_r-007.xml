@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-007" kind="requirement">
+    <compoundname>SSY-LLR-007</compoundname>
+    <title>(故障计数达到阈值置故障锁存)</title>
+    <detaileddescription>
+<para>故障计数阈值判定。健康状态中的 fault_count 为连续无效周期计数（0..255 饱和），故障阈值为 3 counts（ADM_HEALTH_FAULT_THRESHOLD）。adm_health_update 在每个无效周期递增故障计数后执行判定：当 fault_count ≥ 3 时必须立即将 fault_latched 置为 true 并保持锁存，直至满足 SSY-LLR-012 的恢复条件；当 fault_count &lt; 3 且尚未锁存时 fault_latched 保持 false。fault_latched 一旦置位，不得因单个有效周期或额外无效周期而清除，仅由恢复序列完成或重新初始化清除。函数返回 true 当且仅当更新后的 fault_latched 为 false；参数 state 为 NULL 时返回 false。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="31"/>
+  </compounddef>
+</doxygen>

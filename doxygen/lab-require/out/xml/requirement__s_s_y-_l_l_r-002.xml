@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-002" kind="requirement">
+    <compoundname>SSY-LLR-002</compoundname>
+    <title>(Fuel sensor validity)</title>
+    <detaileddescription>
+<para>Invalid fuel sensor data shall be detected and annunciated. </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="9"/>
+  </compounddef>
+</doxygen>

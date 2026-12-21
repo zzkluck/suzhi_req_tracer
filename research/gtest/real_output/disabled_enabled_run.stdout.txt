@@ -1,0 +1,54 @@
+Running main() from /Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/.sources/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 9 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from AltitudeTest
+[ RUN      ] AltitudeTest.StepWithinRange
+[       OK ] AltitudeTest.StepWithinRange (0 ms)
+[ RUN      ] AltitudeTest.BoundaryAndRobustness
+[       OK ] AltitudeTest.BoundaryAndRobustness (0 ms)
+[----------] 2 tests from AltitudeTest (0 ms total)
+
+[----------] 3 tests from AlertTest
+[ RUN      ] AlertTest.RaisesAtThreshold
+research/gtest/fixtures/gtest_real/sample_tests.cpp:32: Failure
+Expected equality of these values:
+  ClampAltitude(52000)
+    Which is: 50000
+  52000
+
+[  FAILED  ] AlertTest.RaisesAtThreshold (0 ms)
+[ RUN      ] AlertTest.SkippedCase
+research/gtest/fixtures/gtest_real/sample_tests.cpp:37: Skipped
+synthetic runtime skip: prerequisite data unavailable
+
+[  SKIPPED ] AlertTest.SkippedCase (0 ms)
+[ RUN      ] AlertTest.DISABLED_DisabledCase
+[       OK ] AlertTest.DISABLED_DisabledCase (0 ms)
+[----------] 3 tests from AlertTest (0 ms total)
+
+[----------] 1 test from AlertFixture
+[ RUN      ] AlertFixture.DoesNotRaiseBelowThreshold
+[       OK ] AlertFixture.DoesNotRaiseBelowThreshold (0 ms)
+[----------] 1 test from AlertFixture (0 ms total)
+
+[----------] 1 test from UnannotatedTest
+[ RUN      ] UnannotatedTest.PassesButHasNoVerificationAnnotation
+[       OK ] UnannotatedTest.PassesButHasNoVerificationAnnotation (0 ms)
+[----------] 1 test from UnannotatedTest (0 ms total)
+
+[----------] 2 tests from BoundaryValues/ParamAltitude
+[ RUN      ] BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0
+[       OK ] BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0 (0 ms)
+[ RUN      ] BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000
+[       OK ] BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000 (0 ms)
+[----------] 2 tests from BoundaryValues/ParamAltitude (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 9 tests from 5 test suites ran. (0 ms total)
+[  PASSED  ] 7 tests.
+[  SKIPPED ] 1 test, listed below:
+[  SKIPPED ] AlertTest.SkippedCase
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] AlertTest.RaisesAtThreshold
+
+ 1 FAILED TEST

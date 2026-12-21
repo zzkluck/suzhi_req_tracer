@@ -1,0 +1,17 @@
+{
+  "baseline": {
+    "mode": "working-preview"
+  },
+  "created_at_utc": "2026-12-17T02:11:00Z",
+  "levels": [
+    "TOP",
+    "HLR",
+    "LLR",
+    "LINKS"
+  ],
+  "note": "查看 CURRENT 工作版，仅预览",
+  "request_id": "req-demo-0003",
+  "request_schema": "traceweave.doors.sync.request.v1",
+  "requested_by": "analyst",
+  "source_system_id": "doors-demo-01"
+}

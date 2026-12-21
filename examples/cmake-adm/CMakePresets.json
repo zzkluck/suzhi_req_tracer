@@ -1,0 +1,92 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "adm-core",
+      "displayName": "ADM Core — 生产核心 (C11, Release)",
+      "description": "SYNTHETIC DEMO. Release product library: 8 core C sources + include/adm.h, C11. External diagnostics and tests are OFF. This is the baseline production evidence configuration.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": {
+          "type": "STRING",
+          "value": "Release"
+        },
+        "ADM_ENABLE_EXT_DIAG": {
+          "type": "BOOL",
+          "value": "OFF"
+        },
+        "ADM_BUILD_TESTS": {
+          "type": "BOOL",
+          "value": "OFF"
+        }
+      }
+    },
+    {
+      "name": "adm-ext-diag",
+      "displayName": "ADM Core + 外部诊断 (C11, Release)",
+      "description": "SYNTHETIC DEMO. Same Release product core with ADM_ENABLE_EXT_DIAG=ON: adds src/adm_ext_diag.c and include/adm_ext_diag.h. The new source carries @satisfies SSY-LLR-013, which is absent from the DOORS snapshot (onboarding candidate, not certified evidence).",
+      "inherits": "adm-core",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "ADM_ENABLE_EXT_DIAG": {
+          "type": "BOOL",
+          "value": "ON"
+        },
+        "ADM_BUILD_TESTS": {
+          "type": "BOOL",
+          "value": "OFF"
+        }
+      }
+    },
+    {
+      "name": "adm-with-tests",
+      "displayName": "ADM Core + 测试目标 (C11, Debug)",
+      "description": "SYNTHETIC DEMO. Debug build of the 8-source product core with ADM_BUILD_TESTS=ON. CMake configures a separate adm_tests executable from tests/adm_cmake_smoke_test.c. TraceWeave's default production scope excludes that test target and file from evidence while still listing both for review.",
+      "inherits": "adm-core",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": {
+          "type": "STRING",
+          "value": "Debug"
+        },
+        "ADM_ENABLE_EXT_DIAG": {
+          "type": "BOOL",
+          "value": "OFF"
+        },
+        "ADM_BUILD_TESTS": {
+          "type": "BOOL",
+          "value": "ON"
+        }
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "adm-core",
+      "configurePreset": "adm-core"
+    },
+    {
+      "name": "adm-ext-diag",
+      "configurePreset": "adm-ext-diag"
+    },
+    {
+      "name": "adm-with-tests",
+      "configurePreset": "adm-with-tests"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "adm-with-tests",
+      "configurePreset": "adm-with-tests",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

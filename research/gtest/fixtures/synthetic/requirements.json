@@ -1,0 +1,11 @@
+{
+  "note": "SYNTHETIC research fixture only. Not a DOORS export and not aviation evidence. IDs are illustrative and reuse the naming style of the team's ADM demo.",
+  "requirements": [
+    {"id": "SSY-LLR-003", "title": "[synthetic] altitude step normal range"},
+    {"id": "SSY-LLR-004", "title": "[synthetic] altitude step boundary"},
+    {"id": "SSY-LLR-005", "title": "[synthetic] altitude alert threshold"},
+    {"id": "SSY-LLR-006", "title": "[synthetic] prerequisite missing / skipped coverage"},
+    {"id": "SSY-LLR-007", "title": "[synthetic] alert below threshold"},
+    {"id": "SSY-LLR-008", "title": "[synthetic] requirement with no test in this fixture"}
+  ]
+}

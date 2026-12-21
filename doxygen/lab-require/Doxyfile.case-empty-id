@@ -1,0 +1,16 @@
+# Native Doxygen handling of an empty requirement ID (not accepted by our generator).
+PROJECT_NAME           = "empty ID probe"
+OUTPUT_DIRECTORY       = cases/out-empty-id
+INPUT                  = cases/empty_id_catalog.dox
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.dox
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+QUIET                  = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+GENERATE_REQUIREMENTS  = YES
+WARN_LOGFILE           = cases/warnings-empty-id.log
+WARN_AS_ERROR          = NO

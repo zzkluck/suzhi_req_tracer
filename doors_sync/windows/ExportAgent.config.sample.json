@@ -1,0 +1,72 @@
+{
+  "config_schema": "traceweave.doors.export_agent.config.v1",
+  "template_status": "TEMPLATE_UNVERIFIED - replace every placeholder with site-approved values and validate on a test DOORS library first",
+  "exchange_root": "C:\\TraceWeave\\exchange",
+  "source_system_id": "doors-prod-01",
+  "agent_id": "WIN-DOORS-EXPORT-01",
+  "doors_exe": "C:\\Program Files\\IBM\\Rational\\DOORS\\9.2\\bin\\doors.exe",
+  "doors_project": "YOUR_PROJECT",
+  "doors_user": "svc_traceweave_doors",
+  "doors_extra_args": [],
+  "authentication": {
+    "mode": "site-credential-provider",
+    "note": "TEMPLATE ONLY. No password/token belongs in this file, task arguments or logs. Batch login must be supplied by the site-approved mechanism (integrated login or approved credential broker). Adapt Invoke-DoorsBatch to that mechanism and have IT/security approve it."
+  },
+  "agent_version": "tw-doors-export-agent/0.1.0-template",
+  "client_version": "9.2.0.0 (REPLACE: exact DOORS build observed on target)",
+  "approved_baselines": {
+    "1.2": { "generation": 1 },
+    "1.3": { "generation": 2 }
+  },
+  "roles": {
+    "TOP": {
+      "module_path": "/YourProject/YourFolder/TOP",
+      "artifact": "TOP.doors.csv",
+      "schema": "doors-csv-v1",
+      "dxl_template": "C:\\TraceWeave\\doors-sync\\templates\\export_llr_csv.dxl",
+      "dxl_sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "script_name": "export_llr_csv.dxl",
+      "script_version": "1.0.0",
+      "render_mode": "requirements",
+      "baseline_aware": true
+    },
+    "HLR": {
+      "module_path": "/YourProject/YourFolder/HLR",
+      "artifact": "HLR.doors.csv",
+      "schema": "doors-csv-v1",
+      "dxl_template": "C:\\TraceWeave\\doors-sync\\templates\\export_llr_csv.dxl",
+      "dxl_sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "script_name": "export_llr_csv.dxl",
+      "script_version": "1.0.0",
+      "render_mode": "requirements",
+      "baseline_aware": true
+    },
+    "LLR": {
+      "module_path": "/YourProject/YourFolder/LLR",
+      "artifact": "LLR.doors.csv",
+      "schema": "doors-csv-v1",
+      "dxl_template": "C:\\TraceWeave\\doors-sync\\templates\\export_llr_csv.dxl",
+      "dxl_sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "script_name": "export_llr_csv.dxl",
+      "script_version": "1.0.0",
+      "render_mode": "requirements",
+      "baseline_aware": true
+    },
+    "LINKS": {
+      "module_path": "/YourProject/YourFolder/LLR",
+      "artifact": "TRACE_LINKS.doors.csv",
+      "schema": "doors-trace-links-v1",
+      "dxl_template": "C:\\TraceWeave\\doors-sync\\templates\\export_trace_links_csv.dxl",
+      "dxl_sha256": "313dc477853bf9c7bc61480e0770923513083c334a1fb45d12356c918fb55ef0",
+      "script_name": "export_trace_links_csv.dxl",
+      "script_version": "1.0.0",
+      "render_mode": "links",
+      "baseline_aware": false
+    }
+  },
+  "timeout_seconds": 900,
+  "poll_interval_seconds": 5,
+  "work_dir": "C:\\ProgramData\\TraceWeaveDoorsSyncAgent\\work",
+  "state_dir": "C:\\ProgramData\\TraceWeaveDoorsSyncAgent\\state",
+  "log_dir": "C:\\ProgramData\\TraceWeaveDoorsSyncAgent\\logs"
+}

@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.18.0" xml:lang="en-US">
+  <compound refid="requirements_8dox" kind="file"><name>requirements.dox</name>
+  </compound>
+  <compound refid="fuel__monitor_8c" kind="file"><name>fuel_monitor.c</name>
+    <member refid="fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a" kind="function"><name>fuel_monitor_update</name></member>
+  </compound>
+  <compound refid="requirements" kind="requirements"><name>requirements</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-001" kind="requirement"><name>SSY-LLR-001</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-002" kind="requirement"><name>SSY-LLR-002</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-003" kind="requirement"><name>SSY-LLR-003</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-004" kind="requirement"><name>SSY-LLR-004</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-005" kind="requirement"><name>SSY-LLR-005</name>
+  </compound>
+  <compound refid="dir_4e8d938e9ddb5a617c200d5739d1f41a" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen</name>
+  </compound>
+  <compound refid="dir_a3a4b9f0853cecab23ace11062901657" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated</name>
+  </compound>
+  <compound refid="dir_8989cf514125ebe09c4264c461d263f4" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require</name>
+  </compound>
+  <compound refid="dir_134a3c9f7d371c7d08f4a030dc363b2f" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/src</name>
+  </compound>
+</doxygenindex>

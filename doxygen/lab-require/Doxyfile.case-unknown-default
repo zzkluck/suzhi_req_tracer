@@ -1,0 +1,17 @@
+# Unresolved @satisfies with Doxygen's default WARN_AS_ERROR=NO.
+PROJECT_NAME           = "unknown-only default warnings"
+OUTPUT_DIRECTORY       = cases/out-unknown-default
+INPUT                  = cases/unknown_only.c
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.c *.h *.dox
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+QUIET                  = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+GENERATE_REQUIREMENTS  = YES
+WARN_LOGFILE           = cases/warnings-unknown-default.log
+WARN_AS_ERROR          = NO

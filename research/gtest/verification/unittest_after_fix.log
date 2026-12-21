@@ -1,0 +1,33 @@
+test_scan_exit_code_is_nonzero_on_error_issues_only (test_tw_gtest.CliGateTests.test_scan_exit_code_is_nonzero_on_error_issues_only) ... ok
+test_doctype_entity_and_broken_xml_rejected (test_tw_gtest.ImporterEdgeTests.test_doctype_entity_and_broken_xml_rejected) ... ok
+test_duplicate_fullnames_are_poisoned (test_tw_gtest.ImporterEdgeTests.test_duplicate_fullnames_are_poisoned) ... ok
+test_exit_zero_with_failed_xml_is_contradiction (test_tw_gtest.ImporterEdgeTests.test_exit_zero_with_failed_xml_is_contradiction) ... ok
+test_filter_summary_must_agree_with_recorded_command (test_tw_gtest.ImporterEdgeTests.test_filter_summary_must_agree_with_recorded_command) ... ok
+test_hash_mismatch_rejected (test_tw_gtest.ImporterEdgeTests.test_hash_mismatch_rejected) ... ok
+test_legacy_xml_without_result_is_accepted_only_with_marking (test_tw_gtest.ImporterEdgeTests.test_legacy_xml_without_result_is_accepted_only_with_marking) ... ok
+test_manifest_requires_identity_and_timezone (test_tw_gtest.ImporterEdgeTests.test_manifest_requires_identity_and_timezone) ... ok
+test_missing_root_counts_warns_not_silently_fills (test_tw_gtest.ImporterEdgeTests.test_missing_root_counts_warns_not_silently_fills) ... ok
+test_missing_status_is_error_not_pass (test_tw_gtest.ImporterEdgeTests.test_missing_status_is_error_not_pass) ... ok
+test_registry_parser_and_duplicate (test_tw_gtest.ImporterEdgeTests.test_registry_parser_and_duplicate) ... ok
+test_unknown_result_and_inconsistent_shape_are_error (test_tw_gtest.ImporterEdgeTests.test_unknown_result_and_inconsistent_shape_are_error) ... ok
+test_actual_basic_run_outcome_matrix (test_tw_gtest.ImporterRealOutputTests.test_actual_basic_run_outcome_matrix) ... ok
+test_real_variant_runs_show_actual_gtest_semantics (test_tw_gtest.ImporterRealOutputTests.test_real_variant_runs_show_actual_gtest_semantics) ... ok
+test_basic_report_states_not_binary (test_tw_gtest.ReportTests.test_basic_report_states_not_binary) ... ok
+test_filtered_real_run_does_not_make_absent_tests_passed (test_tw_gtest.ReportTests.test_filtered_real_run_does_not_make_absent_tests_passed) ... ok
+test_only_skipped_or_disabled_is_incomplete_never_all_passed (test_tw_gtest.ReportTests.test_only_skipped_or_disabled_is_incomplete_never_all_passed) ... ok
+test_registered_instance_with_no_source_template_is_flagged (test_tw_gtest.ReportTests.test_registered_instance_with_no_source_template_is_flagged) ... ok
+test_rejected_run_generates_no_requirement_state (test_tw_gtest.ReportTests.test_rejected_run_generates_no_requirement_state) ... ok
+test_repeat_real_xml_has_one_entry_but_expected_set_is_still_registry (test_tw_gtest.ReportTests.test_repeat_real_xml_has_one_entry_but_expected_set_is_still_registry) ... ok
+test_unknown_llr_is_orphan_not_counted (test_tw_gtest.ReportTests.test_unknown_llr_is_orphan_not_counted) ... ok
+test_unregistered_result_in_xml_is_flagged (test_tw_gtest.ReportTests.test_unregistered_result_in_xml_is_flagged) ... ok
+test_duplicate_template_in_same_scan_is_flagged_not_merged (test_tw_gtest.ScanTests.test_duplicate_template_in_same_scan_is_flagged_not_merged) ... ok
+test_malformed_and_duplicate_tags_fail_closed (test_tw_gtest.ScanTests.test_malformed_and_duplicate_tags_fail_closed) ... ok
+test_many_to_many_is_not_binary (test_tw_gtest.ScanTests.test_many_to_many_is_not_binary) ... ok
+test_only_doc_comments_immediately_before_macro_attach (test_tw_gtest.ScanTests.test_only_doc_comments_immediately_before_macro_attach) ... ok
+test_real_fixture_inventory_and_stable_case_ids (test_tw_gtest.ScanTests.test_real_fixture_inventory_and_stable_case_ids) ... ok
+test_test_p_template_is_parameterized_and_carries_same_links_to_all_instances (test_tw_gtest.ScanTests.test_test_p_template_is_parameterized_and_carries_same_links_to_all_instances) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.008s
+
+OK

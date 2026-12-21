@@ -1,0 +1,463 @@
+{
+  "schemaVersion": "1.0",
+  "synthetic": true,
+  "disclaimer": "SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件",
+  "project": {
+    "id": "adm-air-data-monitor",
+    "name": "ADM 大气数据监控器（合成演示）",
+    "englishName": "Air Data Monitor — Synthetic Demo",
+    "description": "面向 SSY TraceWeave 需求追溯演示的合成航电工程：以 C11 实现 ADM 大气数据监控器的采样新鲜度与 ADC 范围校验、ISA 压力高度解算、垂直速度限幅、告警迟滞、故障健康管理与失效安全输出，并配套 DOORS 风格 LLR 导出快照。仅用于工具演示，非真实适航软件，不构成符合性、审定或认证证据。",
+    "baseline": "ADM-SYNTHETIC-1.0",
+    "snapshotDate": "2026-11-18",
+    "targetStandardProfile": "DO-178C Level C 风格（合成演示，不主张符合性或认证）"
+  },
+  "module": {
+    "name": "SSY_LowLevelRequirements",
+    "version": "C.3"
+  },
+  "requirementSnapshot": {
+    "path": "requirements/LLR_Snapshot.doors.csv",
+    "encoding": "UTF-8 with BOM",
+    "columns": [
+      "ID",
+      "Title",
+      "Text",
+      "Module",
+      "Module Version",
+      "Absolute Number",
+      "Object ID",
+      "Status",
+      "Modified"
+    ],
+    "rowCount": 12
+  },
+  "summary": {
+    "requirements": 12,
+    "covered": 10,
+    "gaps": 2,
+    "validLocations": 14,
+    "orphanReferences": 1,
+    "totalAnnotations": 15,
+    "coveragePct": 83.3
+  },
+  "definitions": {
+    "covered": "Requirement has at least one @satisfies tag value that resolves to an ID in the LLR snapshot.",
+    "gap": "Requirement exists in the LLR snapshot but no source tag value resolves to it.",
+    "validLocations": "Number of valid resolved tag values; each ID in a comma-separated tag counts once.",
+    "orphanReferences": "Tag value positions whose ID does not exist in the LLR snapshot.",
+    "totalAnnotations": "All tag value positions in source = validLocations + orphanReferences = 14 + 1 = 15.",
+    "coveragePct": "covered / requirements * 100 = 10 / 12 * 100 = 83.333..., rounded to one decimal place = 83.3."
+  },
+  "requirements": [
+    {
+      "id": "SSY-LLR-001",
+      "title": "采样时间戳新鲜度判定",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 1,
+      "locations": [
+        {
+          "function": "adm_timestamp_is_fresh",
+          "file": "src/adm_input.c",
+          "annotationStyle": "single-id-line"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-002",
+      "title": "压力 ADC 原始码值范围校验",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 1,
+      "locations": [
+        {
+          "function": "adm_pressure_raw_in_range",
+          "file": "src/adm_input.c",
+          "annotationStyle": "single-id-line"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-003",
+      "title": "压力高度 ISA 解算与四舍五入",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 2,
+      "locations": [
+        {
+          "function": "adm_pressure_to_altitude_ft",
+          "file": "src/adm_altitude.c",
+          "annotationStyle": "single-id-line"
+        },
+        {
+          "function": "adm_altitude_step",
+          "file": "src/adm_altitude.c",
+          "annotationStyle": "multi-id-block-independent-lines"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-004",
+      "title": "垂直速度 ±6000 ft/min 限幅",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 2,
+      "locations": [
+        {
+          "function": "adm_altitude_rate_limit",
+          "file": "src/adm_altitude.c",
+          "annotationStyle": "single-id-line"
+        },
+        {
+          "function": "adm_altitude_step",
+          "file": "src/adm_altitude.c",
+          "annotationStyle": "multi-id-block-independent-lines"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-005",
+      "title": "高度超限告警迟滞锁存",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 2,
+      "locations": [
+        {
+          "function": "adm_alert_hysteresis_trigger",
+          "file": "src/adm_alert.c",
+          "annotationStyle": "single-id-line"
+        },
+        {
+          "function": "adm_alert_update",
+          "file": "src/adm_alert.c",
+          "annotationStyle": "comma-separated-multi-id-line"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-006",
+      "title": "故障计数器饱和递增",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 1,
+      "locations": [
+        {
+          "function": "adm_fault_count_step",
+          "file": "src/adm_health.c",
+          "annotationStyle": "single-id-line"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-007",
+      "title": "故障计数达到阈值置故障锁存",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 1,
+      "locations": [
+        {
+          "function": "adm_health_update",
+          "file": "src/adm_health.c",
+          "annotationStyle": "single-id-line"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-008",
+      "title": "看门狗服务窗口与喂狗要求",
+      "covered": false,
+      "status": "gap",
+      "validLocations": 0,
+      "locations": [],
+      "note": "Intentionally untraced LLR. Related implementation exists in src/adm_watchdog.c but carries no @satisfies tag; the tool should report a declaration gap for this requirement."
+    },
+    {
+      "id": "SSY-LLR-009",
+      "title": "配置表 CRC-16/CCITT 校验",
+      "covered": false,
+      "status": "gap",
+      "validLocations": 0,
+      "locations": [],
+      "note": "Intentionally untraced LLR. Related implementation exists in src/adm_config.c but carries no @satisfies tag; the tool should report a declaration gap for this requirement."
+    },
+    {
+      "id": "SSY-LLR-010",
+      "title": "上电与故障失效安全默认输出",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 1,
+      "locations": [
+        {
+          "function": "adm_output_set_safe",
+          "file": "src/adm_output.c",
+          "annotationStyle": "single-id-line"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-011",
+      "title": "压力高度告警等级映射",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 2,
+      "locations": [
+        {
+          "function": "adm_alert_level",
+          "file": "src/adm_alert.c",
+          "annotationStyle": "single-id-line"
+        },
+        {
+          "function": "adm_alert_update",
+          "file": "src/adm_alert.c",
+          "annotationStyle": "comma-separated-multi-id-line"
+        }
+      ]
+    },
+    {
+      "id": "SSY-LLR-012",
+      "title": "故障锁存连续 5 个有效周期恢复",
+      "covered": true,
+      "status": "covered",
+      "validLocations": 1,
+      "locations": [
+        {
+          "function": "adm_health_recover",
+          "file": "src/adm_health.c",
+          "annotationStyle": "single-id-line"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    "SSY-LLR-008",
+    "SSY-LLR-009"
+  ],
+  "orphanReferences": [
+    {
+      "id": "SSY-LLR-099",
+      "function": "adm_fault_count_clear",
+      "file": "src/adm_health.c",
+      "locationCount": 1,
+      "reason": "Deliberate typo simulation: the function is real and its Doxygen block is well formed, but ID SSY-LLR-099 does not exist in the LLR snapshot."
+    }
+  ],
+  "annotationExamples": {
+    "multiTagBlock": {
+      "function": "adm_altitude_step",
+      "ids": [
+        "SSY-LLR-003",
+        "SSY-LLR-004"
+      ],
+      "form": "Two independent @satisfies tag lines in one Doxygen block; each tag value counts as one valid location."
+    },
+    "commaSeparatedTag": {
+      "function": "adm_alert_update",
+      "ids": [
+        "SSY-LLR-005",
+        "SSY-LLR-011"
+      ],
+      "form": "One @satisfies tag line with two comma-separated IDs; each ID counts as one valid location, so this single line contributes two of the 14 valid locations."
+    }
+  },
+  "annotatedFunctions": [
+    {
+      "symbol": "adm_timestamp_is_fresh",
+      "file": "src/adm_input.c",
+      "validIds": [
+        "SSY-LLR-001"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_pressure_raw_in_range",
+      "file": "src/adm_input.c",
+      "validIds": [
+        "SSY-LLR-002"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_pressure_to_altitude_ft",
+      "file": "src/adm_altitude.c",
+      "validIds": [
+        "SSY-LLR-003"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_altitude_rate_limit",
+      "file": "src/adm_altitude.c",
+      "validIds": [
+        "SSY-LLR-004"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_altitude_step",
+      "file": "src/adm_altitude.c",
+      "validIds": [
+        "SSY-LLR-003",
+        "SSY-LLR-004"
+      ],
+      "validCount": 2,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_alert_level",
+      "file": "src/adm_alert.c",
+      "validIds": [
+        "SSY-LLR-011"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_alert_hysteresis_trigger",
+      "file": "src/adm_alert.c",
+      "validIds": [
+        "SSY-LLR-005"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_alert_update",
+      "file": "src/adm_alert.c",
+      "validIds": [
+        "SSY-LLR-005",
+        "SSY-LLR-011"
+      ],
+      "validCount": 2,
+      "orphanIds": [],
+      "orphanCount": 0,
+      "commaSeparatedSingleTagLine": true
+    },
+    {
+      "symbol": "adm_fault_count_step",
+      "file": "src/adm_health.c",
+      "validIds": [
+        "SSY-LLR-006"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_health_update",
+      "file": "src/adm_health.c",
+      "validIds": [
+        "SSY-LLR-007"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_health_recover",
+      "file": "src/adm_health.c",
+      "validIds": [
+        "SSY-LLR-012"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_output_set_safe",
+      "file": "src/adm_output.c",
+      "validIds": [
+        "SSY-LLR-010"
+      ],
+      "validCount": 1,
+      "orphanIds": [],
+      "orphanCount": 0
+    },
+    {
+      "symbol": "adm_fault_count_clear",
+      "file": "src/adm_health.c",
+      "validIds": [],
+      "validCount": 0,
+      "orphanIds": [
+        "SSY-LLR-099"
+      ],
+      "orphanCount": 1
+    }
+  ],
+  "relatedUnanchoredFunctions": [
+    {
+      "symbol": "adm_raw_counts_to_pressure_pa",
+      "file": "src/adm_input.c",
+      "note": "ADC transfer helper; implementation detail without its own LLR tag."
+    },
+    {
+      "symbol": "adm_alert_hysteresis_release",
+      "file": "src/adm_alert.c",
+      "note": "Release-side predicate called by adm_alert_update; no tag of its own. The SSY-LLR-005 anchors are on adm_alert_hysteresis_trigger and adm_alert_update."
+    },
+    {
+      "symbol": "adm_health_init",
+      "file": "src/adm_health.c",
+      "note": "Initializes health state and reuses adm_fault_count_clear; no tag of its own."
+    },
+    {
+      "symbol": "adm_watchdog_init",
+      "file": "src/adm_watchdog.c",
+      "note": "Related to gap requirement SSY-LLR-008 but intentionally untagged."
+    },
+    {
+      "symbol": "adm_watchdog_service",
+      "file": "src/adm_watchdog.c",
+      "note": "Related to gap requirement SSY-LLR-008 but intentionally untagged."
+    },
+    {
+      "symbol": "adm_crc16_ccitt_false",
+      "file": "src/adm_config.c",
+      "note": "Related to gap requirement SSY-LLR-009 but intentionally untagged."
+    },
+    {
+      "symbol": "adm_config_crc_valid",
+      "file": "src/adm_config.c",
+      "note": "Related to gap requirement SSY-LLR-009 but intentionally untagged."
+    },
+    {
+      "symbol": "adm_monitor_init",
+      "file": "src/adm_monitor.c",
+      "note": "Top-level integration/orchestration helper; no direct LLR tag."
+    },
+    {
+      "symbol": "adm_monitor_step",
+      "file": "src/adm_monitor.c",
+      "note": "Top-level integration/orchestration helper; no direct LLR tag."
+    },
+    {
+      "symbol": "adm_monitor_output",
+      "file": "src/adm_monitor.c",
+      "note": "Read-only accessor for the last published output; no direct LLR tag."
+    }
+  ],
+  "sourceRoots": [
+    "src",
+    "include"
+  ],
+  "build": {
+    "language": "C11",
+    "compilerFlags": "-std=c11 -Wall -Wextra -Werror -pedantic",
+    "makeTargets": [
+      "all",
+      "test",
+      "check",
+      "clean"
+    ]
+  }
+}

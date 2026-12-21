@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="structadm__pressure__sample__t" kind="struct" language="C++" prot="public">
+    <compoundname>adm_pressure_sample_t</compoundname>
+    <includes refid="adm_8h" local="no">adm.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structadm__pressure__sample__t_1a2a43bb6e13070e4e1738c4b69bda52ec" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t adm_pressure_sample_t::timestamp_ms</definition>
+        <argsstring></argsstring>
+        <name>timestamp_ms</name>
+        <qualifiedname>adm_pressure_sample_t::timestamp_ms</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Sample capture time on the wrapping millisecond counter. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="108" column="14" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="108" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__pressure__sample__t_1a77b24078bfb4eda1a40f0efe0a006723" prot="public" static="no" mutable="no">
+        <type>int32_t</type>
+        <definition>int32_t adm_pressure_sample_t::raw_counts</definition>
+        <argsstring></argsstring>
+        <name>raw_counts</name>
+        <qualifiedname>adm_pressure_sample_t::raw_counts</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Raw, unvalidated pressure ADC code in counts. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="109" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="109" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>One raw pressure sample together with its capture timestamp. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="107" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="107" bodyend="110"/>
+    <listofallmembers>
+      <member refid="structadm__pressure__sample__t_1a77b24078bfb4eda1a40f0efe0a006723" prot="public" virt="non-virtual"><scope>adm_pressure_sample_t</scope><name>raw_counts</name></member>
+      <member refid="structadm__pressure__sample__t_1a2a43bb6e13070e4e1738c4b69bda52ec" prot="public" virt="non-virtual"><scope>adm_pressure_sample_t</scope><name>timestamp_ms</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

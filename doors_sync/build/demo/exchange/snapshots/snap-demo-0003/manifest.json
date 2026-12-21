@@ -1,0 +1,116 @@
+{
+  "agent_version": "0.1.0-simulator",
+  "baseline": {
+    "approved": false,
+    "generation": null,
+    "kind": "working-preview",
+    "requested": "CURRENT",
+    "resolved": "CURRENT"
+  },
+  "captured_at_utc": "2026-12-17T02:11:04Z",
+  "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+  "export_mode": "working-preview",
+  "manifest_schema": "traceweave.doors.snapshot.v2",
+  "modules": [
+    {
+      "artifacts": [
+        {
+          "bytes": 712,
+          "data_rows": 3,
+          "filename": "TOP.doors.csv",
+          "path": "artifacts/TOP.doors.csv",
+          "schema": "doors-csv-v1",
+          "sha256": "3541a9b6afe40b1a5476d4bcae4ad0178c52824ab3c4684d05be8e0f32406e3d",
+          "skipped_without_id": 1
+        }
+      ],
+      "module_path": "/Demo/SSY/TOP",
+      "module_version": "CURRENT",
+      "role": "TOP"
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 1292,
+          "data_rows": 6,
+          "filename": "HLR.doors.csv",
+          "path": "artifacts/HLR.doors.csv",
+          "schema": "doors-csv-v1",
+          "sha256": "89b91eaf34177e24d251211671c6cc365c1c04ad0c8a2d88a282863c63a432f9",
+          "skipped_without_id": 1
+        }
+      ],
+      "module_path": "/Demo/SSY/HLR",
+      "module_version": "CURRENT",
+      "role": "HLR"
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 2123,
+          "data_rows": 9,
+          "filename": "LLR.doors.csv",
+          "path": "artifacts/LLR.doors.csv",
+          "schema": "doors-csv-v1",
+          "sha256": "395b28d22f10dbe25e3fec5e40273cf605069220fdd588f2f05778b22c241f06",
+          "skipped_without_id": 2
+        }
+      ],
+      "module_path": "/Demo/SSY/LLR",
+      "module_version": "CURRENT",
+      "role": "LLR"
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 1934,
+          "data_rows": 15,
+          "filename": "TRACE_LINKS.doors.csv",
+          "path": "artifacts/TRACE_LINKS.doors.csv",
+          "schema": "doors-trace-links-v1",
+          "sha256": "2d81a0a4c725fe0084febffe84296c1ef40c6dab114939ed5d65893c7e606fe9",
+          "skipped_missing_endpoint_id": 0,
+          "skipped_unresolved_target": 0
+        }
+      ],
+      "module_path": "/Demo/SSY/TRACE_LINKS",
+      "module_version": "CURRENT",
+      "role": "LINKS"
+    }
+  ],
+  "request_id": "req-demo-0003",
+  "scripts": [
+    {
+      "name": "export_llr_csv.dxl",
+      "role": "TOP",
+      "sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "version": "1.0.0"
+    },
+    {
+      "name": "export_llr_csv.dxl",
+      "role": "HLR",
+      "sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "version": "1.0.0"
+    },
+    {
+      "name": "export_llr_csv.dxl",
+      "role": "LLR",
+      "sha256": "4b5832156568b797768775bda45c66df2db10225fedf6d3c2f710e65486c5544",
+      "version": "1.0.0"
+    },
+    {
+      "name": "export_trace_links_csv.dxl",
+      "role": "LINKS",
+      "sha256": "313dc477853bf9c7bc61480e0770923513083c334a1fb45d12356c918fb55ef0",
+      "version": "1.0.0"
+    }
+  ],
+  "snapshot_id": "snap-demo-0003",
+  "source": {
+    "agent_id": "demo-win-export-01",
+    "agent_name": "tw-doors-sync-simulator",
+    "export_host": "DEMO-WIN-EXPORT-STATION",
+    "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)"
+  },
+  "source_system_id": "doors-demo-01"
+}

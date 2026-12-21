@@ -1,0 +1,35 @@
+{
+  "runId": "research-fixture-disabled_enabled_run-20261217",
+  "repoKey": "ADM-RESEARCH-FIXTURE",
+  "commit": "0000000000000000000000000000000000000000",
+  "commitNote": "Placeholder for synthetic research fixture; NOT a real repository commit.",
+  "startedAt": "2026-12-17T02:19:11.775Z",
+  "finishedAt": "2026-12-17T02:19:12.775Z",
+  "timeSource": "startedAt derived from GTest XML local timestamp interpreted in host local time; fixture wrapper only",
+  "binarySha256": "4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+  "binaryBuiltFromFixture": "fixtures/gtest_real/sample_tests.cpp",
+  "framework": {
+    "name": "GoogleTest",
+    "version": "1.18.0"
+  },
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "command": [
+    ".build/sample_tests",
+    "--gtest_also_run_disabled_tests",
+    "--gtest_output=xml:research/gtest/real_output/disabled_enabled_run.xml"
+  ],
+  "filter": null,
+  "exitCode": 1,
+  "xmlPath": "real_output/disabled_enabled_run.xml",
+  "xmlSha256": "2ffaefc80a53baccde0f6762580a161ba5d1da6d741de4cd43f000c64fec3728",
+  "logRef": {
+    "path": "real_output/disabled_enabled_run.stdout.txt",
+    "sha256": "sha256:874776d4450654930da16d0dbad0bbcd712076b1c3c9254683b28e9f6393c514"
+  },
+  "environment": {
+    "os": "macOS arm64 host",
+    "description": "Real GTest 1.18.0 execution from local synthetic fixture; administrative fields are prototype scaffolding, not CI attestation"
+  },
+  "provenance": "research-fixture-manifest-not-ci-attestation",
+  "notes": "same binary with --gtest_also_run_disabled_tests; DISABLED_ case actually executes and passes"
+}

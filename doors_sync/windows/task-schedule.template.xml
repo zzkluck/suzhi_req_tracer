@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEMPLATE_UNVERIFIED - Windows Task Scheduler task template for ExportAgent.ps1.
+  Replace every placeholder path/account. Import with an administrator account:
+    schtasks.exe /Create /TN "\TraceWeave\DOORS Export Agent" /XML task-schedule.template.xml /RU "DOMAIN\svc_traceweave_doors" /RP *
+  The /RP * prompt keeps the password out of shell history and files; the
+  dedicated service account password is supplied by site IT, never by this repo.
+  Validate field names against the target Windows build with Task Scheduler.
+-->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Author>TraceWeave TEMPLATE_UNVERIFIED</Author>
+    <Description>Poll the TraceWeave DOORS export queue as a dedicated low-privilege account and publish read-only snapshots. NOT production validated.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <CalendarTrigger>
+      <StartBoundary>2026-01-01T00:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <Repetition>
+        <Interval>PT5M</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <ScheduleByDay>
+        <DaysInterval>1</DaysInterval>
+      </ScheduleByDay>
+    </CalendarTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>DOMAIN\svc_traceweave_doors</UserId>
+      <LogonType>Password</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT20M</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Command>
+      <Arguments>-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "C:\TraceWeave\doors-sync\ExportAgent.ps1" -Config "C:\ProgramData\TraceWeaveDoorsSyncAgent\agent.config.json" -Once</Arguments>
+      <WorkingDirectory>C:\TraceWeave\doors-sync</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>

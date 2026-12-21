@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="satisfies" kind="page">
+    <compoundname>satisfies</compoundname>
+    <title>Requirement References</title>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para><variablelist>
+<varlistentry><term>Member <ref refid="aliased_8c_1ad5bfed6bbdb98a16c4340d5434e43642" kindref="member">alias_backslash</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000008"/> SSY-LLR-014  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1a3b938a3b70af6a78ceed356ddfea70ab" kindref="member">alias_bad</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000009"/> @satisfys SSY-LLR-090  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1a3ba1f2b45d4b4442770ee995648b410b" kindref="member">alias_comma_space</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000003"/> SSY-LLR-004, SSY-LLR-005  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1a7bbb84fb30515b27af9a134f931d9d68" kindref="member">alias_continuation</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000007"/> SSY-LLR-012 SSY-LLR-013  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1adae9bddedbd9201772f239ccb32de2e8" kindref="member">alias_one</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000001"/> SSY-LLR-001  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1a41e784dd704bda7c04456d43c75f6fdd" kindref="member">alias_same_line</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000006"/> SSY-LLR-010 </para>
+<para></para>
+<para>SSY-LLR-011  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1a762066a0898d60966bb058852351481f" kindref="member">alias_space</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000002"/> SSY-LLR-002 SSY-LLR-003  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1af74f028a613208df9d7c8b7f38efe8da" kindref="member">alias_tight_comma</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000004"/> SSY-LLR-006,SSY-LLR-007  </para>
+</listitem>
+<varlistentry><term>Member <ref refid="aliased_8c_1a53b7f9f11dc77fc2f8004da20bf0a0ea" kindref="member">alias_two_directives</ref>  (void)</term></varlistentry>
+<listitem><para><anchor id="satisfies_1_satisfies000005"/> SSY-LLR-008 </para>
+<para></para>
+<para>SSY-LLR-009 </para>
+</listitem>
+</variablelist>
+</para>
+    </detaileddescription>
+    <location file="satisfies"/>
+  </compounddef>
+</doxygen>

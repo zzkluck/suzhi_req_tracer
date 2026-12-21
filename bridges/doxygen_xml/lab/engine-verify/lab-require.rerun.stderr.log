@@ -1,0 +1,5 @@
+ERROR: codeLocations[0].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[0].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[0].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[0].tagLine: expected a positive 1-based integer line number
+FAILED: bridges/doxygen_xml/models/lab-require.rerun.traceweave.json is not a consistent traceweave/v1 model (4 problem(s))

@@ -1,0 +1,1116 @@
+{
+  "schemaVersion": "traceweave.project-scan/v1",
+  "generatedAt": "2026-11-18T00:00:00Z",
+  "project": {
+    "name": "adm_air_data_monitor",
+    "description": "ADM Air Data Monitor - CMake synthetic demo for TraceWeave project import",
+    "sourceDir": "."
+  },
+  "cmake": {
+    "version": "4.3.3",
+    "generator": "Ninja",
+    "preset": "adm-with-tests",
+    "buildType": "Debug",
+    "binaryDir": "../../project_import/build/cmake-work/adm-with-tests",
+    "system": "Darwin-arm64"
+  },
+  "config": {
+    "preset": "adm-with-tests",
+    "defines": [
+      "ADM_ENABLE_EXT_DIAG=OFF",
+      "ADM_BUILD_TESTS=ON"
+    ],
+    "compiler": "AppleClang 17.0.0.17000603",
+    "configName": "Debug",
+    "cacheVariables": {
+      "CMAKE_BUILD_TYPE": "Debug",
+      "ADM_ENABLE_EXT_DIAG": "OFF",
+      "ADM_BUILD_TESTS": "ON"
+    }
+  },
+  "presets": [
+    {
+      "name": "adm-core",
+      "displayName": "ADM Core — 生产核心 (C11, Release)",
+      "description": "SYNTHETIC DEMO. Release product library: 8 core C sources + include/adm.h, C11. External diagnostics and tests are OFF. This is the baseline production evidence configuration.",
+      "generator": "Ninja",
+      "buildType": "Release",
+      "defines": [
+        "ADM_ENABLE_EXT_DIAG=OFF",
+        "ADM_BUILD_TESTS=OFF"
+      ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ADM_ENABLE_EXT_DIAG": "OFF",
+        "ADM_BUILD_TESTS": "OFF"
+      },
+      "inherits": [],
+      "hidden": false,
+      "selected": false
+    },
+    {
+      "name": "adm-ext-diag",
+      "displayName": "ADM Core + 外部诊断 (C11, Release)",
+      "description": "SYNTHETIC DEMO. Same Release product core with ADM_ENABLE_EXT_DIAG=ON: adds src/adm_ext_diag.c and include/adm_ext_diag.h. The new source carries @satisfies SSY-LLR-013, which is absent from the DOORS snapshot (onboarding candidate, not certified evidence).",
+      "generator": "Ninja",
+      "buildType": "Release",
+      "defines": [
+        "ADM_ENABLE_EXT_DIAG=ON",
+        "ADM_BUILD_TESTS=OFF"
+      ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ADM_ENABLE_EXT_DIAG": "ON",
+        "ADM_BUILD_TESTS": "OFF"
+      },
+      "inherits": "adm-core",
+      "hidden": false,
+      "selected": false
+    },
+    {
+      "name": "adm-with-tests",
+      "displayName": "ADM Core + 测试目标 (C11, Debug)",
+      "description": "SYNTHETIC DEMO. Debug build of the 8-source product core with ADM_BUILD_TESTS=ON. CMake configures a separate adm_tests executable from tests/adm_cmake_smoke_test.c. TraceWeave's default production scope excludes that test target and file from evidence while still listing both for review.",
+      "generator": "Ninja",
+      "buildType": "Debug",
+      "defines": [
+        "ADM_ENABLE_EXT_DIAG=OFF",
+        "ADM_BUILD_TESTS=ON"
+      ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ADM_ENABLE_EXT_DIAG": "OFF",
+        "ADM_BUILD_TESTS": "ON"
+      },
+      "inherits": "adm-core",
+      "hidden": false,
+      "selected": true
+    }
+  ],
+  "summary": {
+    "targetsTotal": 2,
+    "targetsIncluded": 1,
+    "translationUnits": 8,
+    "headers": 1,
+    "generated": 0,
+    "excluded": 1,
+    "uniqueSourceFiles": 10,
+    "includedSourceFiles": 9,
+    "excludedSourceFiles": 1,
+    "llrIdsObserved": 11,
+    "annotationsObserved": 15,
+    "annotationLinesObserved": 14
+  },
+  "sources": [
+    {
+      "file": "include/adm.h",
+      "roles": [
+        "header"
+      ],
+      "languages": [],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": []
+    },
+    {
+      "file": "src/adm_alert.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-011"
+          ],
+          "line": 21
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-005"
+          ],
+          "line": 44
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-005",
+            "SSY-LLR-011"
+          ],
+          "line": 91
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_altitude.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-003"
+          ],
+          "line": 63
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-004"
+          ],
+          "line": 106
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-003"
+          ],
+          "line": 159
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-004"
+          ],
+          "line": 160
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_config.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_health.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-006"
+          ],
+          "line": 22
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-099"
+          ],
+          "line": 42
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-007"
+          ],
+          "line": 95
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-012"
+          ],
+          "line": 139
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_input.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-001"
+          ],
+          "line": 24
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-002"
+          ],
+          "line": 42
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_monitor.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_output.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-010"
+          ],
+          "line": 28
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_watchdog.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "tests/adm_cmake_smoke_test.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_tests"
+      ],
+      "scope": "test",
+      "included": false,
+      "reason": "excluded:test-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-001"
+          ],
+          "line": 22
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    }
+  ],
+  "includedSources": [
+    {
+      "file": "include/adm.h",
+      "roles": [
+        "header"
+      ],
+      "languages": [],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": []
+    },
+    {
+      "file": "src/adm_alert.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-011"
+          ],
+          "line": 21
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-005"
+          ],
+          "line": 44
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-005",
+            "SSY-LLR-011"
+          ],
+          "line": 91
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_altitude.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-003"
+          ],
+          "line": 63
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-004"
+          ],
+          "line": 106
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-003"
+          ],
+          "line": 159
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-004"
+          ],
+          "line": 160
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_config.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_health.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-006"
+          ],
+          "line": 22
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-099"
+          ],
+          "line": 42
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-007"
+          ],
+          "line": 95
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-012"
+          ],
+          "line": 139
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_input.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-001"
+          ],
+          "line": 24
+        },
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-002"
+          ],
+          "line": 42
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_monitor.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_output.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-010"
+          ],
+          "line": 28
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    },
+    {
+      "file": "src/adm_watchdog.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_core"
+      ],
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "generated": false,
+      "annotations": [],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-fPIC",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    }
+  ],
+  "excludedSources": [
+    {
+      "file": "tests/adm_cmake_smoke_test.c",
+      "roles": [
+        "translation_unit"
+      ],
+      "languages": [
+        "C"
+      ],
+      "targets": [
+        "adm_tests"
+      ],
+      "scope": "test",
+      "included": false,
+      "reason": "excluded:test-target",
+      "generated": false,
+      "annotations": [
+        {
+          "tag": "@satisfies",
+          "llrIds": [
+            "SSY-LLR-001"
+          ],
+          "line": 22
+        }
+      ],
+      "compile": {
+        "language": "C",
+        "compiler": "AppleClang 17.0.0.17000603",
+        "includes": [
+          "include"
+        ],
+        "defines": [],
+        "flags": [
+          "-g",
+          "-std=c11",
+          "-arch",
+          "arm64",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic"
+        ],
+        "languageStandard": "11"
+      }
+    }
+  ],
+  "targets": [
+    {
+      "name": "adm_core",
+      "type": "STATIC_LIBRARY",
+      "scope": "production",
+      "included": true,
+      "reason": "included:production-target",
+      "artifacts": [
+        "libadm_core.a"
+      ],
+      "sources": [
+        "src/adm_alert.c",
+        "src/adm_altitude.c",
+        "src/adm_config.c",
+        "src/adm_health.c",
+        "src/adm_input.c",
+        "src/adm_monitor.c",
+        "src/adm_output.c",
+        "src/adm_watchdog.c",
+        "include/adm.h"
+      ],
+      "compileGroups": [
+        {
+          "language": "C",
+          "compiler": "AppleClang 17.0.0.17000603",
+          "includes": [
+            "include"
+          ],
+          "defines": [],
+          "flags": [
+            "-g",
+            "-std=c11",
+            "-arch",
+            "arm64",
+            "-fPIC",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic"
+          ],
+          "languageStandard": "11"
+        }
+      ]
+    },
+    {
+      "name": "adm_tests",
+      "type": "EXECUTABLE",
+      "scope": "test",
+      "included": false,
+      "reason": "excluded:test-target",
+      "artifacts": [
+        "adm_tests"
+      ],
+      "sources": [
+        "tests/adm_cmake_smoke_test.c"
+      ],
+      "compileGroups": [
+        {
+          "language": "C",
+          "compiler": "AppleClang 17.0.0.17000603",
+          "includes": [
+            "include"
+          ],
+          "defines": [],
+          "flags": [
+            "-g",
+            "-std=c11",
+            "-arch",
+            "arm64",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic"
+          ],
+          "languageStandard": "11"
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "toolVersions": {
+    "cmake": "4.3.3",
+    "generator": "Ninja",
+    "python": "3.14.6",
+    "compilers": {
+      "C": "AppleClang 17.0.0.17000603"
+    }
+  }
+}

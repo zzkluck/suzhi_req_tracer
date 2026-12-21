@@ -1,0 +1,216 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea expanded=false
+      - [2] AXWebArea expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXLandmarkBanner expanded=false
+          - [4] AXButton expanded=false "SSY TraceWeave 溯织 — 返回总览"
+          - [5] AXGroup subrole=AXLandmarkNavigation expanded=false "主导航"
+            - [6] AXButton expanded=false "总览"
+            - [7] AXButton expanded=false "追溯工作台"
+            - [8] AXButton expanded=false "覆盖与缺口"
+            - [9] AXButton expanded=false "证据报告"
+          - [10] AXButton expanded=false "导入项目 · CMake 项目与 DOORS 交接"
+          - [11] AXButton expanded=false "打开命令面板，搜索需求、文件或操作"
+          - [12] AXStaticText expanded=false = "本地离线"
+          - [13] AXStaticText expanded=false = "合成演示"
+        - [14] AXGroup subrole=AXLandmarkMain expanded=false
+          - [15] AXGroup subrole=AXSectionHeader expanded=false
+            - [16] AXHeading expanded=false "覆盖与缺口" = "1"
+              - [17] AXStaticText expanded=false = "覆盖与缺口"
+            - [18] AXGroup expanded=false
+              - [19] AXStaticText expanded=false = "查看未建立代码锚点的需求（缺口），以及引用了不存在编号的源码标注（孤立引用）。"
+            - [20] AXGroup expanded=false
+              - [21] AXStaticText expanded=false = "3"
+            - [22] AXStaticText expanded=false = "项待处理"
+            - [23] AXStaticText expanded=false = "基线 "
+            - [24] AXStaticText expanded=false = "ADM-SYNTHETIC-1.0"
+            - [25] AXButton expanded=false "查看证据报告"
+          - [26] AXGroup subrole=AXLandmarkRegion expanded=false "异常清单"
+            - [27] AXGroup subrole=AXApplicationGroup expanded=false "按异常类型筛选"
+              - [28] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "全部 3" = "1"
+              - [29] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "缺口 2" = "0"
+              - [30] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "孤立引用 1" = "0"
+            - [31] AXStaticText expanded=false = "按优先级排列 · 缺口与孤立引用分别处置"
+            - [32] AXTable expanded=false
+              - [33] AXRow expanded=false
+                - [34] AXCell expanded=false
+                  - [35] AXStaticText expanded=false = "类型"
+                - [36] AXCell expanded=false
+                  - [37] AXStaticText expanded=false = "对象"
+                - [38] AXCell expanded=false
+                  - [39] AXStaticText expanded=false = "原因"
+                - [40] AXCell expanded=false
+                  - [41] AXStaticText expanded=false = "来源 / 位置"
+                - [42] AXCell expanded=false
+                  - [43] AXStaticText expanded=false = "操作"
+              - [44] AXRow expanded=false
+                - [45] AXCell expanded=false
+                  - [46] AXStaticText expanded=false = "缺口"
+                - [47] AXCell expanded=false
+                  - [48] AXButton expanded=false "SSY-LLR-008"
+                  - [49] AXGroup expanded=false
+                    - [50] AXStaticText expanded=false = "看门狗服务窗口与喂狗要求"
+                - [51] AXCell expanded=false
+                  - [52] AXGroup expanded=false
+                    - [53] AXStaticText expanded=false = "未找到有效的代码锚点"
+                  - [54] AXGroup expanded=false
+                    - [55] AXStaticText expanded=false = "需求已进入 DOORS 快照，但没有可解析并链接到它的 @satisfies 标注。"
+                - [56] AXCell expanded=false
+                  - [57] AXGroup expanded=false
+                    - [58] AXStaticText expanded=false = "未定位到源码位置"
+                  - [59] AXGroup expanded=false
+                    - [60] AXStaticText expanded=false = "10 个源码文件已检索 · 0 个匹配"
+                - [61] AXCell expanded=false
+                  - [62] AXButton expanded=false "查看需求"
+              - [63] AXRow expanded=false
+                - [64] AXCell expanded=false
+                  - [65] AXStaticText expanded=false = "缺口"
+                - [66] AXCell expanded=false
+                  - [67] AXButton expanded=false "SSY-LLR-009"
+                  - [68] AXGroup expanded=false
+                    - [69] AXStaticText expanded=false = "配置表 CRC-16/CCITT 校验"
+                - [70] AXCell expanded=false
+                  - [71] AXGroup expanded=false
+                    - [72] AXStaticText expanded=false = "未找到有效的代码锚点"
+                  - [73] AXGroup expanded=false
+                    - [74] AXStaticText expanded=false = "需求已进入 DOORS 快照，但没有可解析并链接到它的 @satisfies 标注。"
+                - [75] AXCell expanded=false
+                  - [76] AXGroup expanded=false
+                    - [77] AXStaticText expanded=false = "未定位到源码位置"
+                  - [78] AXGroup expanded=false
+                    - [79] AXStaticText expanded=false = "10 个源码文件已检索 · 0 个匹配"
+                - [80] AXCell expanded=false
+                  - [81] AXButton expanded=false "查看需求"
+              - [82] AXRow expanded=false
+                - [83] AXCell expanded=false
+                  - [84] AXStaticText expanded=false = "孤立引用"
+                - [85] AXCell expanded=false
+                  - [86] AXButton expanded=false "SSY-LLR-099"
+                  - [87] AXGroup expanded=false
+                    - [88] AXStaticText expanded=false = "引用了不存在的需求编号"
+                - [89] AXCell expanded=false
+                  - [90] AXGroup expanded=false
+                    - [91] AXStaticText expanded=false = "源码标注无法闭合到任何已定义的需求"
+                  - [92] AXGroup expanded=false
+                    - [93] AXStaticText expanded=false = "源码里声明了 @satisfies 关系，但该编号不在 DOORS 快照或已导入文档中。"
+                - [94] AXCell expanded=false
+                  - [95] AXGroup expanded=false
+                    - [96] AXStaticText expanded=false = "src/adm_health.c:42"
+                  - [97] AXGroup expanded=false
+                    - [98] AXStaticText expanded=false = "adm_fault_count_clear"
+                - [99] AXCell expanded=false
+                  - [100] AXButton expanded=false "查看代码位置"
+              - [101] AXColumn expanded=false
+              - [102] AXColumn expanded=false
+              - [103] AXColumn expanded=false
+              - [104] AXColumn expanded=false
+              - [105] AXColumn expanded=false
+              - [106] AXGroup expanded=false
+            - [107] AXGroup subrole=AXSectionFooter expanded=false
+              - [108] AXStaticText expanded=false = "共 "
+              - [109] AXStaticText expanded=false = "3"
+              - [110] AXStaticText expanded=false = " 条 · 全量 "
+              - [111] AXStaticText expanded=false = "3"
+              - [112] AXStaticText expanded=false = " 条"
+              - [113] AXStaticText expanded=false = "缺口 ≠ 已确认的软件缺陷；仅表示当前快照中的追溯关系未闭合。"
+          - [114] AXGroup subrole=AXLandmarkComplementary expanded=false "口径与分布"
+            - [115] AXHeading expanded=false "两类异常的区别" = "2"
+              - [116] AXStaticText expanded=false = "两类异常的区别"
+            - [117] AXStaticText expanded=false = "缺口"
+            - [118] AXStaticText expanded=false = "2"
+            - [119] AXStaticText expanded=false = " 条"
+            - [120] AXGroup expanded=false
+              - [121] AXStaticText expanded=false = "需求已定义且状态为 Approved，但源码中没有指向它的有效 "
+              - [122] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [123] AXStaticText expanded=false = "@satisfies"
+              - [124] AXStaticText expanded=false = " 标注。"
+            - [125] AXGroup expanded=false
+              - [126] AXStaticText expanded=false = "SSY-LLR-008 · SSY-LLR-009"
+            - [127] AXGroup subrole=AXEmptyGroup expanded=false
+            - [128] AXStaticText expanded=false = "孤立引用"
+            - [129] AXStaticText expanded=false = "1"
+            - [130] AXStaticText expanded=false = " 条"
+            - [131] AXGroup expanded=false
+              - [132] AXStaticText expanded=false = "源码标注引用的编号在快照中不存在，无法归属到任何一条 LLR，也不计入有效覆盖。"
+            - [133] AXGroup expanded=false
+              - [134] AXStaticText expanded=false = "SSY-LLR-099 → 未定义"
+            - [135] AXHeading expanded=false "LLR 锚点分布" = "2"
+              - [136] AXStaticText expanded=false = "LLR 锚点分布"
+            - [137] AXStaticText expanded=false = "10"
+            - [138] AXStaticText expanded=false = " / "
+            - [139] AXStaticText expanded=false = "12"
+            - [140] AXStaticText expanded=false = " 已建立"
+            - [141] AXGroup subrole=AXApplicationGroup expanded=false "12 条低层需求的代码锚点状态"
+              - [142] AXButton expanded=false "SSY-LLR-001 采样时间戳新鲜度判定，已建立 1 个代码锚点。打开追溯工作台。" help="SSY-LLR-001 采样时间戳新鲜度判定 · 已建立 1 个代码锚点"
+              - [143] AXButton expanded=false "SSY-LLR-002 压力 ADC 原始码值范围校验，已建立 1 个代码锚点。打开追溯工作台。" help="SSY-LLR-002 压力 ADC 原始码值范围校验 · 已建立 1 个代码锚点"
+              - [144] AXButton expanded=false "SSY-LLR-003 压力高度 ISA 解算与四舍五入，已建立 2 个代码锚点。打开追溯工作台。" help="SSY-LLR-003 压力高度 ISA 解算与四舍五入 · 已建立 2 个代码锚点"
+              - [145] AXButton expanded=false "SSY-LLR-004 垂直速度 ±6000 ft/min 限幅，已建立 2 个代码锚点。打开追溯工作台。" help="SSY-LLR-004 垂直速度 ±6000 ft/min 限幅 · 已建立 2 个代码锚点"
+              - [146] AXButton expanded=false "SSY-LLR-005 高度超限告警迟滞锁存，已建立 2 个代码锚点。打开追溯工作台。" help="SSY-LLR-005 高度超限告警迟滞锁存 · 已建立 2 个代码锚点"
+              - [147] AXButton expanded=false "SSY-LLR-006 故障计数器饱和递增，已建立 1 个代码锚点。打开追溯工作台。" help="SSY-LLR-006 故障计数器饱和递增 · 已建立 1 个代码锚点"
+              - [148] AXButton expanded=false "SSY-LLR-007 故障计数达到阈值置故障锁存，已建立 1 个代码锚点。打开追溯工作台。" help="SSY-LLR-007 故障计数达到阈值置故障锁存 · 已建立 1 个代码锚点"
+              - [149] AXButton expanded=false "SSY-LLR-008 看门狗服务窗口与喂狗要求，缺口，未找到有效代码标注。打开追溯工作台。" help="SSY-LLR-008 看门狗服务窗口与喂狗要求 · 缺口：未找到有效代码标注"
+              - [150] AXButton expanded=false "SSY-LLR-009 配置表 CRC-16/CCITT 校验，缺口，未找到有效代码标注。打开追溯工作台。" help="SSY-LLR-009 配置表 CRC-16/CCITT 校验 · 缺口：未找到有效代码标注"
+              - [151] AXButton expanded=false "SSY-LLR-010 上电与故障失效安全默认输出，已建立 1 个代码锚点。打开追溯工作台。" help="SSY-LLR-010 上电与故障失效安全默认输出 · 已建立 1 个代码锚点"
+              - [152] AXButton expanded=false "SSY-LLR-011 压力高度告警等级映射，已建立 2 个代码锚点。打开追溯工作台。" help="SSY-LLR-011 压力高度告警等级映射 · 已建立 2 个代码锚点"
+              - [153] AXButton expanded=false "SSY-LLR-012 故障锁存连续 5 个有效周期恢复，已建立 1 个代码锚点。打开追溯工作台。" help="SSY-LLR-012 故障锁存连续 5 个有效周期恢复 · 已建立 1 个代码锚点"
+            - [154] AXStaticText expanded=false = "已建立代码锚点"
+            - [155] AXStaticText expanded=false = "缺口"
+            - [156] AXGroup expanded=false
+              - [157] AXStaticText expanded=false = "点击任一编号进入追溯工作台。编号顺序与 DOORS 快照一致，不代表执行顺序。"
+            - [158] AXGroup expanded=false
+              - [159] AXStaticText expanded=false = "覆盖率与异常清单均基于当前离线快照。"
+              - [160] AXStaticText expanded=false = "结果为合成演示，不构成软件缺陷结论、验证通过或适航批准。"
+          - [161] AXGroup subrole=AXSectionFooter expanded=false
+            - [162] AXStaticText expanded=false = "本页为合成演示；DO-178C Level C 为风格参考，不主张符合性或认证。"
+        - [163] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [164] AXToolbar
+    - [165] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [166] AXButton "显示边栏"
+      - [167] AXMenuButton "标签页组选择器"
+    - [168] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [169] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [170] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [171] AXButton "页面菜单"
+      - [172] AXButton "将页面添加到阅读列表"
+      - [173] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [174] AXButton "翻译可用"
+      - [175] AXButton "重新载入此页面"
+    - [176] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [177] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [178] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [179] AXButton "添加" help="新建标签页"
+    - [180] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [181] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [182] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [183] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [184] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [185] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+- [186] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [187] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [188] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [189] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [190] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [191] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [192] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [193] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [194] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [195] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

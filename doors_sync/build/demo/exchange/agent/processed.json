@@ -1,0 +1,24 @@
+{
+  "agent_id": "demo-win-export-01",
+  "agent_state_schema": "traceweave.doors.sync.agent_state.v1",
+  "processed": {
+    "req-demo-0001": {
+      "at_utc": "2026-12-17T02:00:05Z",
+      "code": null,
+      "snapshot_id": "snap-demo-0001",
+      "status": "exported"
+    },
+    "req-demo-0002": {
+      "at_utc": "2026-12-17T02:06:05Z",
+      "code": null,
+      "snapshot_id": "snap-demo-0002",
+      "status": "exported"
+    },
+    "req-demo-0003": {
+      "at_utc": "2026-12-17T02:11:04Z",
+      "code": null,
+      "snapshot_id": "snap-demo-0003",
+      "status": "exported"
+    }
+  }
+}

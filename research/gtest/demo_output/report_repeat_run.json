@@ -1,0 +1,172 @@
+{
+  "schema": "tw.gtest-report/0.1",
+  "prototype": "0.1.0",
+  "accepted": true,
+  "basis": {
+    "runId": "research-fixture-repeat_run-20261217",
+    "xmlSha256": "sha256:90bc193f976e3a6222a66ef96a6971e706a9fa399d01418451b38037ce4321ea",
+    "mappingStatus": "candidate-unapproved-research-prototype",
+    "meaning": "只描述本快照中已注册测试的执行结果；all_passed 不是验证充分、需求满足或适航批准"
+  },
+  "requirements": [
+    {
+      "requirementId": "SSY-LLR-003",
+      "executionState": "incomplete",
+      "expectedCount": 4,
+      "cases": [
+        {
+          "caseId": "twtc_6f360746638c0f22c4b4c6bf",
+          "templateUid": "twtc_6f360746638c0f22c4b4c6bf",
+          "fullName": "AltitudeTest.StepWithinRange",
+          "outcome": "passed",
+          "observedInXml": true,
+          "durationSeconds": 0.0
+        },
+        {
+          "caseId": "twtc_a7ab8a3343a74e83160b8239",
+          "templateUid": "twtc_a7ab8a3343a74e83160b8239",
+          "fullName": "AltitudeTest.BoundaryAndRobustness",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        },
+        {
+          "caseId": "twtc_fa1438c6873e98e007e8ca89",
+          "templateUid": "twtc_fa1438c6873e98e007e8ca89",
+          "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        },
+        {
+          "caseId": "twtc_fa1438c6873e98e007e8ca89",
+          "templateUid": "twtc_fa1438c6873e98e007e8ca89",
+          "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "requirementId": "SSY-LLR-004",
+      "executionState": "notrun",
+      "expectedCount": 1,
+      "cases": [
+        {
+          "caseId": "twtc_a7ab8a3343a74e83160b8239",
+          "templateUid": "twtc_a7ab8a3343a74e83160b8239",
+          "fullName": "AltitudeTest.BoundaryAndRobustness",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "requirementId": "SSY-LLR-005",
+      "executionState": "notrun",
+      "expectedCount": 2,
+      "cases": [
+        {
+          "caseId": "twtc_6366d86694c744c817a7efc0",
+          "templateUid": "twtc_6366d86694c744c817a7efc0",
+          "fullName": "AlertTest.RaisesAtThreshold",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        },
+        {
+          "caseId": "twtc_3da1b23a7acec3dfdbcf6e7d",
+          "templateUid": "twtc_3da1b23a7acec3dfdbcf6e7d",
+          "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "requirementId": "SSY-LLR-006",
+      "executionState": "notrun",
+      "expectedCount": 2,
+      "cases": [
+        {
+          "caseId": "twtc_2fd464c126056b69ddb3e833",
+          "templateUid": "twtc_2fd464c126056b69ddb3e833",
+          "fullName": "AlertTest.SkippedCase",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        },
+        {
+          "caseId": "twtc_36b646e9361d5ff775660b5a",
+          "templateUid": "twtc_36b646e9361d5ff775660b5a",
+          "fullName": "AlertTest.DISABLED_DisabledCase",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "requirementId": "SSY-LLR-007",
+      "executionState": "notrun",
+      "expectedCount": 1,
+      "cases": [
+        {
+          "caseId": "twtc_3da1b23a7acec3dfdbcf6e7d",
+          "templateUid": "twtc_3da1b23a7acec3dfdbcf6e7d",
+          "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+          "outcome": "notrun",
+          "observedInXml": false,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "requirementId": "SSY-LLR-008",
+      "executionState": "no_tests",
+      "expectedCount": 0,
+      "cases": []
+    }
+  ],
+  "unmappedTestCases": [
+    {
+      "fullName": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+      "caseId": "twtc_7d967cf24d5adec5be5f60e5",
+      "file": "sample_tests.cpp",
+      "line": 76,
+      "outcome": "notrun"
+    }
+  ],
+  "orphanVerificationLinks": [],
+  "metrics": {
+    "requirements": 6,
+    "requirementExecutionStates": {
+      "no_tests": 1,
+      "failed": 0,
+      "error": 0,
+      "incomplete": 1,
+      "notrun": 4,
+      "all_passed": 0
+    },
+    "templates": 8,
+    "templatesWithAnyValidAnnotation": 7,
+    "registeredInstances": 9,
+    "unmappedRegisteredInstances": 1,
+    "orphanVerificationLinks": 0
+  },
+  "issues": [
+    {
+      "code": "TW-TEST-UNMAPPED",
+      "severity": "warning",
+      "message": "已注册/已执行测试没有有效 @verifies 关系；保留为未映射测试，不推定为验证证据",
+      "subject": {
+        "test": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+        "file": "sample_tests.cpp",
+        "line": 76
+      }
+    }
+  ]
+}

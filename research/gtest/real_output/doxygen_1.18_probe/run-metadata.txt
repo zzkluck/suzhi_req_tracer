@@ -1,0 +1,5 @@
+Doxygen 1.18.0 (8e760943e5d9581a444cf327f43a0b4d20d29482)
+Command: ../../doxygen/.tools/bin/doxygen-1.18.0/doxygen fixtures/doxygen_probe/Doxyfile (run from research/gtest)
+Doxyfile: fixtures/doxygen_probe/Doxyfile
+Input: fixtures/gtest_real/sample_tests.cpp (synthetically authored; not airborne evidence)
+Observed: rc=0, stderr empty, warnings=9 unknown requirement refs, native XML verifies on TEST/TEST_F/TEST_P pseudo-functions.

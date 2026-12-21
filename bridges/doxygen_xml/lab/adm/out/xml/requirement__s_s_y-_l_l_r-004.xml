@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-004" kind="requirement">
+    <compoundname>SSY-LLR-004</compoundname>
+    <title></title>
+    <detaileddescription>
+<para>Title: 垂直速度 ±6000 ft/min 限幅</para>
+<para>垂直速度限幅。adm_altitude_rate_limit 将请求垂直速度 requested_fpm（int32_t，ft/min）饱和到闭区间 [−6000, +6000] ft/min：requested_fpm &gt; 6000 返回 6000，requested_fpm &lt; −6000 返回 −6000，其余原值返回。adm_altitude_step 对已初始化状态的每个被接受样本限制压力高度的每周期变化：设本次与上次被接受样本时间戳的无符号 32 位差为 Δt_ms（毫秒，回绕按模 2^32），上周期输出高度为 h_prev，本周期目标高度为 h_target，则本周期允许的最大高度变化为 floor(6000 × Δt_ms ÷ 60000) ft（Δt_ms = 0 时为 0 ft）。若 |h_target − h_prev| 超过允许值，只按允许的边界量移动输出高度并令 rate_limited = true；否则输出高度等于 h_target 并令 rate_limited = false。Δt_ms &gt; 0 时，输出的 vertical_speed_fpm 取本周期实际高度增量折算的垂直速度，四舍五入到最近整数 ft/min（恰好 0.5 ft/min 远离零入），再经 adm_altitude_rate_limit 限幅，其绝对值不得超过 6000 ft/min；Δt_ms = 0 时输出高度不变且 vertical_speed_fpm = 0。首个有效样本直接装载目标高度，vertical_speed_fpm = 0，rate_limited = false。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="17"/>
+  </compounddef>
+</doxygen>

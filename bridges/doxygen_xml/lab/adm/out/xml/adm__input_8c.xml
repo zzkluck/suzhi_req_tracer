@@ -1,0 +1,188 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__input_8c" kind="file" language="C++">
+    <compoundname>adm_input.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c</label>
+        <link refid="adm__input_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__input_8c_1a399414e7ca4a74ed77a6387613985454" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_timestamp_is_fresh</definition>
+        <argsstring>(uint32_t now_ms, uint32_t sample_ms)</argsstring>
+        <name>adm_timestamp_is_fresh</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>now_ms</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>sample_ms</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-001"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Decide whether a sample timestamp is fresh enough to process. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Forms the sample age as the unsigned 32-bit difference age_ms = now_ms - sample_ms. Subtraction modulo 2^32 handles a monotonic millisecond counter wrap, so a sample captured just before wrap remains fresh just after wrap. The sample is fresh when 0 &lt;= age_ms &lt;= ADM_SAMPLE_MAX_AGE_MS (100 ms), inclusive; any other modular age is stale. A timestamp slightly ahead of now_ms produces a very large unsigned age and is therefore treated as stale. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>now_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current value of the wrapping processing counter, milliseconds. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>sample_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Capture timestamp of the sample, same counter, milliseconds. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the modular sample age is at most 100 ms; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" line="26" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" bodystart="26" bodyend="31"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__input_8c_1af0530055a4428da908f45b31987921da" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_pressure_raw_in_range</definition>
+        <argsstring>(int32_t raw_counts)</argsstring>
+        <name>adm_pressure_raw_in_range</name>
+        <param>
+          <type>int32_t</type>
+          <declname>raw_counts</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-002"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Check that a raw pressure ADC code lies in the plausible closed range. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The raw code is tested as a signed 32-bit integer before any scaling, truncation or transfer-curve conversion. Exactly the codes from 400 through 3800 counts inclusive are accepted. Codes below 400 counts or above 3800 counts are rejected. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>raw_counts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Raw pressure ADC code to validate, in counts. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when ADM_PRESSURE_RAW_MIN_COUNTS &lt;= raw_counts &lt;= ADM_PRESSURE_RAW_MAX_COUNTS (400..3800 counts inclusive); false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" line="44" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" bodystart="44" bodyend="48"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__input_8c_1a39d00cce02aeef2a9a94176f3959e4dd" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>uint32_t adm_raw_counts_to_pressure_pa</definition>
+        <argsstring>(int32_t raw_counts)</argsstring>
+        <name>adm_raw_counts_to_pressure_pa</name>
+        <param>
+          <type>int32_t</type>
+          <declname>raw_counts</declname>
+        </param>
+        <briefdescription>
+<para>Convert a raw ratiometric pressure ADC code to pascals. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Synthetic transfer curve used only to feed the ISA conversion in this demo: 0 counts maps to 0 Pa and 4095 counts maps to 120000 Pa. The integer result is rounded to the nearest pascal, with half values rounded upward. Inputs outside 0..4095 counts are clamped to that range so the helper is total; the caller is responsible for the electrical plausibility check on the raw code. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>raw_counts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Raw ADC code, nominally 0..4095 counts. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Pressure in pascals, in the range 0..120000 Pa. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" line="61" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" bodystart="61" bodyend="78"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Sample timestamp freshness, raw pressure range validation and ADC transfer. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>This module contains small, integer-only input-conditioning functions for the synthetic ADM demonstration project. Every arithmetic path is deterministic and free of dynamic memory or floating-point operations. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight></codeline>
+<codeline lineno="26"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a399414e7ca4a74ed77a6387613985454" kindref="member">adm_timestamp_is_fresh</ref>(uint32_t<sp/>now_ms,<sp/>uint32_t<sp/>sample_ms)</highlight></codeline>
+<codeline lineno="27"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>age_ms<sp/>=<sp/>now_ms<sp/>-<sp/>sample_ms;</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"></highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>age_ms<sp/>&lt;=<sp/><ref refid="adm_8h_1afe332fee80d63c823dc5f73f03098a39" kindref="member">ADM_SAMPLE_MAX_AGE_MS</ref>;</highlight></codeline>
+<codeline lineno="31"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight></codeline>
+<codeline lineno="44"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1af0530055a4428da908f45b31987921da" kindref="member">adm_pressure_raw_in_range</ref>(int32_t<sp/>raw_counts)</highlight></codeline>
+<codeline lineno="45"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="46"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(raw_counts<sp/>&gt;=<sp/><ref refid="adm_8h_1ad9cce7d0fc192220e945b02aafdcfee7" kindref="member">ADM_PRESSURE_RAW_MIN_COUNTS</ref>)<sp/>&amp;&amp;</highlight></codeline>
+<codeline lineno="47"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(raw_counts<sp/>&lt;=<sp/><ref refid="adm_8h_1aebaaf5c5735002e2142dd1c5538a4325" kindref="member">ADM_PRESSURE_RAW_MAX_COUNTS</ref>);</highlight></codeline>
+<codeline lineno="48"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="49"><highlight class="normal"></highlight></codeline>
+<codeline lineno="61"><highlight class="normal">uint32_t<sp/><ref refid="adm_8h_1a39d00cce02aeef2a9a94176f3959e4dd" kindref="member">adm_raw_counts_to_pressure_pa</ref>(int32_t<sp/>raw_counts)</highlight></codeline>
+<codeline lineno="62"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/>bounded_counts<sp/>=<sp/>raw_counts;</highlight></codeline>
+<codeline lineno="64"><highlight class="normal"></highlight></codeline>
+<codeline lineno="65"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(bounded_counts<sp/>&lt;<sp/>INT32_C(0))<sp/>{</highlight></codeline>
+<codeline lineno="66"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>bounded_counts<sp/>=<sp/>INT32_C(0);</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(bounded_counts<sp/>&gt;<sp/><ref refid="adm_8h_1aba3d50fc811618e75ab9b0c9326cc070" kindref="member">ADM_ADC_FULL_SCALE_COUNTS</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="68"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>bounded_counts<sp/>=<sp/><ref refid="adm_8h_1aba3d50fc811618e75ab9b0c9326cc070" kindref="member">ADM_ADC_FULL_SCALE_COUNTS</ref>;</highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>Value<sp/>already<sp/>within<sp/>the<sp/>ADC<sp/>full-scale<sp/>range.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="71"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"></highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint64_t<sp/>numerator<sp/>=</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>((uint64_t)(uint32_t)bounded_counts<sp/>*<sp/>(uint64_t)<ref refid="adm_8h_1a45247912972b5498173bb0cd35ccd862" kindref="member">ADM_ADC_FULL_SCALE_PRESSURE_PA</ref>)<sp/>+</highlight></codeline>
+<codeline lineno="75"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>((uint64_t)<ref refid="adm_8h_1aba3d50fc811618e75ab9b0c9326cc070" kindref="member">ADM_ADC_FULL_SCALE_COUNTS</ref><sp/>/<sp/>UINT64_C(2));</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"></highlight></codeline>
+<codeline lineno="77"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(uint32_t)(numerator<sp/>/<sp/>(uint64_t)<ref refid="adm_8h_1aba3d50fc811618e75ab9b0c9326cc070" kindref="member">ADM_ADC_FULL_SCALE_COUNTS</ref>);</highlight></codeline>
+<codeline lineno="78"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c"/>
+  </compounddef>
+</doxygen>

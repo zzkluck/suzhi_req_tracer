@@ -1,0 +1,14 @@
+Running main() from /Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/.sources/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = AltitudeTest.*
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from AltitudeTest
+[ RUN      ] AltitudeTest.StepWithinRange
+[       OK ] AltitudeTest.StepWithinRange (0 ms)
+[ RUN      ] AltitudeTest.BoundaryAndRobustness
+[       OK ] AltitudeTest.BoundaryAndRobustness (0 ms)
+[----------] 2 tests from AltitudeTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 2 tests.

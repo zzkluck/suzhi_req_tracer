@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.9.8" xml:lang="en-US">
+  <compound refid="aliased__param_8c" kind="file"><name>aliased_param.c</name>
+    <member refid="aliased__param_8c_1a5f438802c10c503c3d67b528a7e05df8" kind="function"><name>param_braced_one</name></member>
+    <member refid="aliased__param_8c_1a9ede7921d7d078d2bb3d45e6893f9a92" kind="function"><name>param_braced_comma</name></member>
+    <member refid="aliased__param_8c_1aa4d6791c9718dc9ece72391b2fc3fda6" kind="function"><name>param_braced_space</name></member>
+    <member refid="aliased__param_8c_1a2a35cc9e1f2e1df964a0eefb4141f4f4" kind="function"><name>param_unbraced</name></member>
+    <member refid="aliased__param_8c_1af347a74187c6dd1f1d965fbdce7251df" kind="function"><name>param_trailing</name></member>
+  </compound>
+  <compound refid="satisfies" kind="page"><name>satisfies</name>
+  </compound>
+</doxygenindex>

@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__config_8c" kind="file" language="C++">
+    <compoundname>adm_config.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c</label>
+        <link refid="adm__config_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__config_8c_1a61e8a253f17ddbca1be5abec2dc44fba" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint16_t</type>
+        <definition>uint16_t adm_crc16_ccitt_false</definition>
+        <argsstring>(const uint8_t *data, size_t length)</argsstring>
+        <name>adm_crc16_ccitt_false</name>
+        <param>
+          <type>const uint8_t *</type>
+          <declname>data</declname>
+        </param>
+        <param>
+          <type>size_t</type>
+          <declname>length</declname>
+        </param>
+        <briefdescription>
+<para>Compute CRC-16/CCITT-FALSE over a byte buffer, bit by bit. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Parameters: generating polynomial 0x1021, initial register value 0xFFFF, input bytes processed most-significant bit first with no reflection, and no final XOR (0x0000). The routine uses a small bitwise loop rather than a lookup table so that its code size is constant. A NULL data pointer is treated as an empty buffer, returning the initial register value 0xFFFF. The standard check vector is CRC(&quot;123456789&quot;) = 0x29B1. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>data</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pointer to the first byte to check; may be NULL only when treated as empty. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>length</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Number of bytes to process, starting at data. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>The 16-bit CRC register value after processing all length bytes. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c" line="25" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c" bodystart="25" bodyend="46"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__config_8c_1a77e8146802eea86cc0f4173d335e2f26" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_config_crc_valid</definition>
+        <argsstring>(const uint8_t *config_image, size_t length)</argsstring>
+        <name>adm_config_crc_valid</name>
+        <param>
+          <type>const uint8_t *</type>
+          <declname>config_image</declname>
+        </param>
+        <param>
+          <type>size_t</type>
+          <declname>length</declname>
+        </param>
+        <briefdescription>
+<para>Validate a configuration image whose final two bytes hold its little-endian CRC. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The image layout is [payload bytes][checksum low byte][checksum high byte]. The stored checksum is reconstructed as config_image[length-2] | (config_image[length-1] &lt;&lt; 8). The computed value is CRC-16/CCITT-FALSE over exactly the first length-2 payload bytes using the parameters documented on <ref refid="adm__config_8c_1a61e8a253f17ddbca1be5abec2dc44fba" kindref="member">adm_crc16_ccitt_false()</ref>. The function returns true only when the two 16-bit values are equal. A NULL image or an image shorter than 2 bytes fails validation (returns false) because it cannot contain both payload and checksum. On failure the caller is expected to reject the table and keep using the safe default configuration; this helper itself only reports the verdict. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>config_image</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Complete configuration image, payload followed by its CRC. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>length</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Total image length in bytes, including the trailing 2 CRC bytes. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when length &gt;= 2 and the stored little-endian CRC equals the computed CRC. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c" line="64" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c" bodystart="64" bodyend="77"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Synthetic configuration-image CRC-16/CCITT-FALSE check for the ADM demo. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>Provides a table-free bitwise CRC implementation and a small helper that compares the computed CRC with a little-endian checksum appended to a byte image. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight></codeline>
+<codeline lineno="25"><highlight class="normal">uint16_t<sp/><ref refid="adm_8h_1a61e8a253f17ddbca1be5abec2dc44fba" kindref="member">adm_crc16_ccitt_false</ref>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint8_t<sp/>*data,<sp/></highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>length)</highlight></codeline>
+<codeline lineno="26"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"><sp/><sp/><sp/><sp/>uint16_t<sp/>crc<sp/>=<sp/>UINT16_C(0xFFFF);</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"></highlight></codeline>
+<codeline lineno="29"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(data<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>crc;</highlight></codeline>
+<codeline lineno="31"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight></codeline>
+<codeline lineno="33"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>index<sp/>=<sp/>0u;<sp/>index<sp/>&lt;<sp/>length;<sp/>++index)<sp/>{</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>crc<sp/>=<sp/>(uint16_t)(crc<sp/>^<sp/>(uint16_t)((uint16_t)data[index]<sp/>&lt;&lt;<sp/>8));</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"></highlight></codeline>
+<codeline lineno="36"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">unsigned</highlight><highlight class="normal"><sp/>bit<sp/>=<sp/>0u;<sp/>bit<sp/>&lt;<sp/>8u;<sp/>++bit)<sp/>{</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>((crc<sp/>&amp;<sp/>UINT16_C(0x8000))<sp/>!=<sp/>UINT16_C(0))<sp/>{</highlight></codeline>
+<codeline lineno="38"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>crc<sp/>=<sp/>(uint16_t)((uint16_t)(crc<sp/>&lt;&lt;<sp/>1)<sp/>^<sp/>UINT16_C(0x1021));</highlight></codeline>
+<codeline lineno="39"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="40"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>crc<sp/>=<sp/>(uint16_t)(crc<sp/>&lt;&lt;<sp/>1);</highlight></codeline>
+<codeline lineno="41"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="42"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="43"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="44"><highlight class="normal"></highlight></codeline>
+<codeline lineno="45"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>crc;</highlight></codeline>
+<codeline lineno="46"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="47"><highlight class="normal"></highlight></codeline>
+<codeline lineno="64"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a77e8146802eea86cc0f4173d335e2f26" kindref="member">adm_config_crc_valid</ref>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint8_t<sp/>*config_image,<sp/></highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>length)</highlight></codeline>
+<codeline lineno="65"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="66"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>((config_image<sp/>==<sp/>NULL)<sp/>||<sp/>(length<sp/>&lt;<sp/>2u))<sp/>{</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="68"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="69"><highlight class="normal"></highlight></codeline>
+<codeline lineno="70"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>payload_length<sp/>=<sp/>length<sp/>-<sp/>2u;</highlight></codeline>
+<codeline lineno="71"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint16_t<sp/>computed_crc<sp/>=<sp/><ref refid="adm_8h_1a61e8a253f17ddbca1be5abec2dc44fba" kindref="member">adm_crc16_ccitt_false</ref>(config_image,<sp/>payload_length);</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint16_t<sp/>stored_crc<sp/>=</highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(uint16_t)((uint16_t)config_image[payload_length]<sp/>|</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(uint16_t)((uint16_t)config_image[payload_length<sp/>+<sp/>1u]<sp/>&lt;&lt;<sp/>8));</highlight></codeline>
+<codeline lineno="75"><highlight class="normal"></highlight></codeline>
+<codeline lineno="76"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>computed_crc<sp/>==<sp/>stored_crc;</highlight></codeline>
+<codeline lineno="77"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c"/>
+  </compounddef>
+</doxygen>

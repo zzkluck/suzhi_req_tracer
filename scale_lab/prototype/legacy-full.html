@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旧式全量需求泳道（仅三列需求、不含代码列）· DOM 压力对照页（仅基准用，不是产品界面）</title>
+<style>
+  /* This page is intentionally NOT part of the proposed UI. It exists only to
+     measure what an "everything at once" four-lane panorama costs on the 6k fixture. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #eef1f5; color: #14202b; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .banner { position: sticky; top: 0; z-index: 5; padding: 10px 18px; background: #fff7e6; border-bottom: 2px solid #e8a23a; color: #7a3e00; font-size: 14px; line-height: 1.6; }
+  .banner strong { font-weight: 700; }
+  .canvas { position: relative; width: 1520px; height: 176000px; }
+  .lane-title { position: absolute; top: 10px; margin: 0; font-size: 13px; font-weight: 650; color: #435163; letter-spacing: .02em; white-space: nowrap; }
+  .edge-layer { position: absolute; left: 0; top: 0; width: 1520px; height: 100%; pointer-events: none; overflow: visible; }
+  .edge { fill: none; stroke: #9fb0c4; stroke-width: 1; opacity: .55; }
+  .card { position: absolute; width: 332px; height: 46px; padding: 5px 9px; background: #fff; border: 1px solid #d6dfe9; border-radius: 6px; overflow: hidden; font-size: 12px; line-height: 1.45; }
+  .card .badge { display: inline-block; font: 600 10px/16px ui-monospace, Menlo, monospace; color: #334155; background: #eef2f6; border: 1px solid #d8e0e9; border-radius: 4px; padding: 0 4px; height: 16px; margin-right: 4px; }
+  .card .id { font: 500 11px/16px ui-monospace, Menlo, monospace; color: #435163; }
+  .card .title { font-weight: 560; color: #14202b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="banner">⚠ <strong>仅用于对照测量的旧式“全量需求泳道”简化压力页，不是产品界面。</strong>本页把 6,000 个需求卡片与 14,559 条需求层连线一次性挂到 DOM（精简卡片、只画三列需求，<strong>尚未包含代码列与更复杂的真实卡片</strong>），因此结果是全量图代价的下界。真正的聚焦工作台见 <a href="./index.html">index.html</a>。</div>
+  <div id="root"></div>
+  <script>
+  (() => {
+    const bench = { startedAt: Date.now(), done: false };
+    window.__legacyBench = bench;
+    (async () => {
+      try {
+        const t0 = performance.now();
+        const response = await fetch('./full-fixture.json');
+        if (!response.ok) throw new Error('fixture fetch HTTP ' + response.status);
+        const raw = await response.text();
+        bench.fetchMs = performance.now() - t0;
+        const tParse = performance.now();
+        const data = JSON.parse(raw);
+        bench.parseMs = performance.now() - tParse;
+        const h = data.hierarchy;
+        const levels = ['TOP', 'HLR', 'LLR'];
+        const laneX = { TOP: 0, HLR: 380, LLR: 760 };
+        const topY = 44, step = 50;
+        const positions = new Map();
+        const counts = {};
+        const tBuild = performance.now();
+        let cards = '';
+        for (const level of levels) {
+          const list = h.requirements.filter((r) => r.level === level);
+          counts[level] = list.length;
+          cards += `<h3 class="lane-title" style="left:${laneX[level] + 8}px">${level} · ${list.length.toLocaleString('en-US')} 个节点（全量已挂载）</h3>`;
+          for (let i = 0; i < list.length; i += 1) {
+            const r = list[i];
+            const x = laneX[level], y = topY + i * step;
+            positions.set(r.id, { x, y });
+            cards += `<div class="card" data-level="${level}" style="left:${x}px;top:${y}px"><span class="badge">${level}</span><span class="id">${r.id}</span><div class="title">${r.title}</div></div>`;
+          }
+        }
+        const buildCardsMs = performance.now() - tBuild;
+        const tEdges = performance.now();
+        let edgePaths = '';
+        for (const e of h.links) {
+          const from = positions.get(e.upstreamId), to = positions.get(e.downstreamId);
+          if (!from || !to) continue;
+          const x1 = from.x + 332, y1 = from.y + 23, x2 = to.x, y2 = to.y + 23;
+          const bend = Math.max(60, (x2 - x1) * 0.55);
+          edgePaths += `<path class="edge" d="M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}"/>`;
+        }
+        bench.buildCardsMs = buildCardsMs;
+        bench.buildEdgesMs = performance.now() - tEdges;
+        bench.buildStringsMs = performance.now() - tBuild;
+        const tMount = performance.now();
+        document.getElementById('root').innerHTML = `<div class="canvas">${cards}<svg class="edge-layer" xmlns="http://www.w3.org/2000/svg">${edgePaths}</svg></div>`;
+        bench.mountSyncMs = performance.now() - tMount;
+        const tLayout = performance.now();
+        const canvas = document.querySelector('.canvas');
+        bench.canvasHeight = canvas.getBoundingClientRect().height;
+        bench.forcedLayoutMs = performance.now() - tLayout;
+        bench.nodes = counts;
+        bench.links = h.links.length;
+        bench.domElements = document.querySelectorAll('*').length;
+        bench.cardElements = document.querySelectorAll('.card').length;
+        bench.pathElements = document.querySelectorAll('.edge').length;
+        bench.documentScrollHeight = document.documentElement.scrollHeight;
+        bench.documentScrollWidth = document.documentElement.scrollWidth;
+        bench.readyAt = performance.now() - t0;
+        // Wait for two animation frames so first paint has had a chance to occur.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          bench.timeToSecondFrameMs = performance.now() - t0;
+          bench.jsHeapUsedMB = performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(2) : null;
+          bench.jsHeapTotalMB = performance.memory ? +(performance.memory.totalJSHeapSize / 1048576).toFixed(2) : null;
+          bench.done = true;
+        }));
+      } catch (err) {
+        bench.error = String((err && err.stack) || err);
+        bench.done = true;
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>

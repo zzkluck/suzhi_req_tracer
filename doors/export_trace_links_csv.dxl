@@ -1,0 +1,235 @@
+pragma encoding, "UTF-8"
+pragma runLim, 0
+
+/*******************************************************************************
+ * SSY TraceWeave - DOORS Classic read-only trace-links exporter (template)
+ * Schema: doors-trace-links-v1 / template 1.0.0
+ *
+ * STATUS: UNVERIFIED REFERENCE TEMPLATE. It has NOT been compiled or run in
+ * a real Rational DOORS 8.3 or 9.2 client. API names come from the IBM DXL
+ * Reference Manual 9.7.2; availability in older builds is an acceptance item.
+ *
+ * What it does:
+ *   - Opens configured formal modules read-only (current working versions).
+ *   - Traverses outgoing DOORS links stored on source objects.
+ *   - Keeps only links matching a configured source/target/link-module rule.
+ *   - Resolves both endpoint objects to their business requirement IDs.
+ *   - Writes UTF-8-with-BOM, CRLF, strictly quoted CSV with a sibling
+ *     .partial staging file; the final path appears only after close+rename.
+ *
+ * What it never does: edit/save modules, create/delete links, create or change
+ * baselines, read a database directly, or open a network connection.
+ *
+ * IMPORTANT SEMANTICS
+ *   Relation and LinkType are CONFIGURED labels, not native DOORS enums read
+ *   from the link. Status optionally comes from one configured link attribute
+ *   (default: emit an empty field, never invent "approved"/"active").
+ *   LinkID is a run-local ordinal surrogate ("link-1", ...), not a DOORS key.
+ ******************************************************************************/
+
+
+/* =========================== SITE CONFIGURATION =========================== */
+
+// Final file must not exist. Use a fresh per-run directory. Backslashes are doubled.
+string outputPath = "C:\\TraceWeave\\outbox\\run-placeholder\\TRACE_LINKS.doors.csv"
+
+// Parallel arrays: entry i is one explicit mapping rule. All arrays must have
+// the same length. Paths are absolute DOORS paths, not filesystem paths.
+// Example below maps TOP -> HLR and HLR -> LLR as stored in DOORS.
+string ruleSourceModule[] = {
+    "/YourProject/TOP",
+    "/YourProject/HLR"
+}
+string ruleTargetModule[] = {
+    "/YourProject/HLR",
+    "/YourProject/LLR"
+}
+string ruleLinkModule[] = {
+    "/YourProject/LinkModules/TOP_derives_HLR",
+    "/YourProject/LinkModules/HLR_refines_LLR"
+}
+
+// Business requirement ID attributes for each rule's source and target module.
+// These are custom attributes holding values such as SSY-TOP-001, not Object ID.
+string ruleSourceIdAttr[] = {
+    "ID",
+    "ID"
+}
+string ruleTargetIdAttr[] = {
+    "ID",
+    "ID"
+}
+
+// Controlled semantic labels written to Relation / LinkType. Relation must be
+// non-empty; LinkType is a human-readable classification kept by the importer.
+string ruleRelation[] = {
+    "derives",
+    "refines"
+}
+string ruleLinkType[] = {
+    "TOP derives HLR",
+    "HLR refines LLR"
+}
+
+// Optional. Leave "" to write an empty Status field. If the approved link
+// modules really define a link attribute (for example "Status"), set its exact
+// name here. The script reads l.(linkStatusAttr) only when this is non-empty;
+// a missing attribute then raises a DXL runtime error (no fabricated status).
+string linkStatusAttr = ""
+
+/* ========================================================================== */
+
+
+string csvField(string value) {
+    string out = "\""
+    int i
+    char ch
+    for (i = 0; i < length(value); i++) {
+        ch = value[i]
+        if (ch == '"') {
+            out = out "\"\""
+        } else {
+            out = out ch
+        }
+    }
+    return out "\""
+}
+
+
+void fail(string message) {
+    // No ack/errorBox/confirm: a failed batch must not wait for a UI click.
+    print "TraceWeave DOORS trace-links export FAILED: " message "\n"
+    halt
+}
+
+
+/* ------------------------ validate rule configuration -------------------- */
+
+if (length(outputPath) == 0)
+    fail("outputPath is empty")
+
+int ruleCount = sizeof ruleSourceModule
+if (ruleCount == 0)
+    fail("at least one trace-link rule is required")
+
+if (sizeof ruleTargetModule != ruleCount || sizeof ruleLinkModule != ruleCount || sizeof ruleSourceIdAttr != ruleCount || sizeof ruleTargetIdAttr != ruleCount || sizeof ruleRelation != ruleCount || sizeof ruleLinkType != ruleCount)
+    fail("all rule* arrays must have the same number of entries as ruleSourceModule")
+
+int i
+int j
+for (i = 0; i < ruleCount; i++) {
+    if (length(ruleSourceModule[i]) == 0 || length(ruleTargetModule[i]) == 0 || length(ruleLinkModule[i]) == 0)
+        fail("rule " i " has an empty module path")
+    if (length(ruleSourceIdAttr[i]) == 0 || length(ruleTargetIdAttr[i]) == 0)
+        fail("rule " i " has an empty ID attribute name")
+    if (length(ruleRelation[i]) == 0)
+        fail("rule " i " has an empty Relation; configure an explicit semantic label")
+    if (length(ruleLinkType[i]) == 0)
+        fail("rule " i " has an empty LinkType label")
+    for (j = i + 1; j < ruleCount; j++) {
+        if (ruleSourceModule[i] == ruleSourceModule[j] && ruleTargetModule[i] == ruleTargetModule[j] && ruleLinkModule[i] == ruleLinkModule[j])
+            fail("duplicate mapping rule for the same source/target/link module pair at indices " i " and " j)
+    }
+}
+
+
+/* ---------------------- create private staging file ----------------------- */
+
+string partialPath = outputPath ".partial"
+Stream bomOut = write binary partialPath
+if (null bomOut)
+    fail("cannot create staging file (check path and export-account permissions): " partialPath)
+bomOut << (charOf 0xEF) (charOf 0xBB) (charOf 0xBF) ""
+close(bomOut)
+
+Stream out = append(partialPath, CP_UTF8)
+if (null out)
+    fail("cannot reopen staging file for UTF-8 append: " partialPath)
+
+out << "LinkID,SourceID,TargetID,Relation,SourceModule,TargetModule,LinkModule,LinkType,Status\r\n"
+
+
+/* -------------------------- traverse rule by rule ------------------------- */
+
+int linksWritten = 0
+int skippedMissingEndpointId = 0
+int skippedUnresolvedTarget = 0
+
+for (i = 0; i < ruleCount; i++) {
+    // read(name, false): request read-only access and do not display a window.
+    Module sourceModule = read(ruleSourceModule[i], false)
+    if (null sourceModule)
+        fail("could not open source module read-only for rule " i ": " ruleSourceModule[i])
+    Module targetModule = read(ruleTargetModule[i], false)
+    if (null targetModule)
+        fail("could not open target module read-only for rule " i ": " ruleTargetModule[i])
+
+    if (null find(sourceModule, ruleSourceIdAttr[i]))
+        fail("source ID attribute does not exist for rule " i ": " ruleSourceIdAttr[i])
+    if (null find(targetModule, ruleTargetIdAttr[i]))
+        fail("target ID attribute does not exist for rule " i ": " ruleTargetIdAttr[i])
+
+    Object sourceObject
+    Link l
+    for sourceObject in sourceModule do {
+        string sourceId = "" (sourceObject.(ruleSourceIdAttr[i]))
+
+        // DOORS stores links in the source module; outgoing links are available
+        // directly. "*" iterates all link modules, then the rule filters.
+        for l in sourceObject->"*" do {
+            Module linkModuleHandle = module(l)
+            if (!null linkModuleHandle) {
+                string actualLinkModule = fullName(linkModuleHandle)
+                if (!null actualLinkModule && actualLinkModule == ruleLinkModule[i]) {
+                    ModName_ actualTargetRef = target(l)
+                    if (null actualTargetRef) {
+                        // The link module matched our rule, so an unresolved
+                        // target is counted rather than silently discarded.
+                        skippedUnresolvedTarget++
+                    } else {
+                        string actualTargetModule = fullName(actualTargetRef)
+                        if (!null actualTargetModule && actualTargetModule == ruleTargetModule[i]) {
+                            if (length(sourceId) == 0) {
+                                skippedMissingEndpointId++
+                            } else {
+                                int targetNo = targetAbsNo(l)
+                                Object targetObject = object(targetNo, targetModule)
+                                if (null targetObject) {
+                                    skippedUnresolvedTarget++
+                                } else {
+                                    string targetId = "" (targetObject.(ruleTargetIdAttr[i]))
+                                    if (length(targetId) == 0) {
+                                        skippedMissingEndpointId++
+                                    } else {
+                                        string statusValue = ""
+                                        if (length(linkStatusAttr) > 0)
+                                            statusValue = "" (l.(linkStatusAttr))
+
+                                        linksWritten = linksWritten + 1
+                                        string linkId = "link-" linksWritten
+                                        string row = csvField(linkId) "," csvField(sourceId) "," csvField(targetId) "," csvField(ruleRelation[i]) "," csvField(ruleSourceModule[i]) "," csvField(ruleTargetModule[i]) "," csvField(actualLinkModule) "," csvField(ruleLinkType[i]) "," csvField(statusValue)
+                                        out << row "\r\n"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    close(targetModule)
+    close(sourceModule)
+}
+
+close(out)
+
+
+/* -------------------------- publish atomically --------------------------- */
+
+string renameMessage = renameFile(partialPath, outputPath)
+if (!null renameMessage)
+    fail("could not publish finished links snapshot (does outputPath already exist?): " renameMessage)
+
+print "TraceWeave DOORS trace-links export OK schema=doors-trace-links-v1 rules=" ruleCount " rows=" linksWritten " skippedMissingEndpointId=" skippedMissingEndpointId " skippedUnresolvedTarget=" skippedUnresolvedTarget " output=" outputPath "\n"

@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__output_8c" kind="file" language="C++">
+    <compoundname>adm_output.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c</label>
+        <link refid="adm__output_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__output_8c_1a34376da25d9eb6f4a7448e778b326a75" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_output_set_safe</definition>
+        <argsstring>(adm_output_t *output)</argsstring>
+        <name>adm_output_set_safe</name>
+        <param>
+          <type><ref refid="structadm__output__t" kindref="compound">adm_output_t</ref> *</type>
+          <declname>output</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-010"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Force the published ADM output to its fixed fail-safe default. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Assigns the following values to *output:<itemizedlist>
+<listitem><para>valid = false (the published data are not to be consumed as valid);</para>
+</listitem><listitem><para>altitude_ft = 0 ft;</para>
+</listitem><listitem><para>vertical_speed_fpm = 0 ft/min;</para>
+</listitem><listitem><para>alert_level = ADM_ALERT_WARNING. This is the same default established at power-up/monitor initialisation by <ref refid="adm_8h_1a0bf79b686fb76d8f6bdf6114a8538222" kindref="member">adm_monitor_init()</ref>. While the monitor remains fail-safe, callers must not replace these values with stale, extrapolated or unvalidated data. Calling the function repeatedly is harmless and always produces the identical output. A NULL output pointer is ignored without any memory access. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">output</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Output record to put in the fail-safe state; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c" line="30" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c" bodystart="30" bodyend="40"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Fail-safe output conditioning for the synthetic ADM. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>On power-up, an invalid or stale input, or a latched health fault, the monitor publishes the fixed fail-safe output defined here rather than extrapolating a comforting value. The function performs only fixed assignments to the caller&apos;s output record. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight></codeline>
+<codeline lineno="30"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe</ref>(<ref refid="structadm__output__t" kindref="compound">adm_output_t</ref><sp/>*output)</highlight></codeline>
+<codeline lineno="31"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(output<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="33"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"></highlight></codeline>
+<codeline lineno="36"><highlight class="normal"><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__output__t_1a366d8c2a53aab14240ca49eda0e2cea4" kindref="member">valid</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__output__t_1aa75ff4a99e24bfc159ab8fcd32b9ef3d" kindref="member">altitude_ft</ref><sp/>=<sp/>INT32_C(0);</highlight></codeline>
+<codeline lineno="38"><highlight class="normal"><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__output__t_1a99aefc2ef246ddf1eca60de513b9a640" kindref="member">vertical_speed_fpm</ref><sp/>=<sp/>INT32_C(0);</highlight></codeline>
+<codeline lineno="39"><highlight class="normal"><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__output__t_1a6ab9a051d7b4e2a628fbe12a8bd00106" kindref="member">alert_level</ref><sp/>=<sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadc00f1ed8224b3659e25f12bd69e3af9" kindref="member">ADM_ALERT_WARNING</ref>;</highlight></codeline>
+<codeline lineno="40"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c"/>
+  </compounddef>
+</doxygen>

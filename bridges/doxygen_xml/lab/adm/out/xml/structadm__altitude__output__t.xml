@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="structadm__altitude__output__t" kind="struct" language="C++" prot="public">
+    <compoundname>adm_altitude_output_t</compoundname>
+    <includes refid="adm_8h" local="no">adm.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" prot="public" static="no" mutable="no">
+        <type>int32_t</type>
+        <definition>int32_t adm_altitude_output_t::altitude_ft</definition>
+        <argsstring></argsstring>
+        <name>altitude_ft</name>
+        <qualifiedname>adm_altitude_output_t::altitude_ft</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Limited pressure altitude, in feet. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="116" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="116" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" prot="public" static="no" mutable="no">
+        <type>int32_t</type>
+        <definition>int32_t adm_altitude_output_t::vertical_speed_fpm</definition>
+        <argsstring></argsstring>
+        <name>vertical_speed_fpm</name>
+        <qualifiedname>adm_altitude_output_t::vertical_speed_fpm</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Rounded vertical speed represented by this step, in ft/min. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="117" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="117" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__altitude__output__t_1a231b251f2944f20c97ef64095211acfe" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool adm_altitude_output_t::rate_limited</definition>
+        <argsstring></argsstring>
+        <name>rate_limited</name>
+        <qualifiedname>adm_altitude_output_t::rate_limited</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>True when the target altitude was not reached because of rate limiting. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="118" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="118" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Output produced by one pressure-altitude processing step. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="115" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="115" bodyend="119"/>
+    <listofallmembers>
+      <member refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" prot="public" virt="non-virtual"><scope>adm_altitude_output_t</scope><name>altitude_ft</name></member>
+      <member refid="structadm__altitude__output__t_1a231b251f2944f20c97ef64095211acfe" prot="public" virt="non-virtual"><scope>adm_altitude_output_t</scope><name>rate_limited</name></member>
+      <member refid="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" prot="public" virt="non-virtual"><scope>adm_altitude_output_t</scope><name>vertical_speed_fpm</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

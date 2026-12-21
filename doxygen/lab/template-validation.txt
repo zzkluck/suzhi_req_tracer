@@ -1,0 +1,3 @@
+Template validation rerun (generated Doxyfiles are build scratch, not deliverables)
+Doxygen 1.18.0 native profile: rc=0, warnings log 0 bytes, requirements.xml + requirement__...xml created, fed real generated requirements.dox + unchanged fuel_monitor.c.
+Doxygen 1.9.8 legacy profile: rc=0, warnings log 0 bytes, satisfies.xml created, xrefsect count in fuel__monitor_8c.xml = 1.

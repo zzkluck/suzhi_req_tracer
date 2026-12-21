@@ -1,0 +1,11 @@
+{
+  "project": {
+    "id": "adm-air-data-monitor",
+    "name": "ADM 大气数据监控器（合成演示）",
+    "englishName": "Air Data Monitor — Synthetic Demo",
+    "description": "面向 SSY TraceWeave 需求追溯演示的合成航电工程：以 C11 实现 ADM 大气数据监控器的采样新鲜度与 ADC 范围校验、ISA 压力高度解算、垂直速度限幅、告警迟滞、故障健康管理与失效安全输出，并配套 DOORS 风格 LLR 导出快照。仅用于工具演示，非真实适航软件，不构成符合性、审定或认证证据。",
+    "baseline": "ADM-SYNTHETIC-1.0",
+    "snapshotDate": "2026-11-18",
+    "targetStandardProfile": "DO-178C Level C 风格（合成演示，不主张符合性或认证）"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "active": null,
+  "audit_seq": 2,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": null,
+    "age_seconds": null,
+    "based_on_snapshot_id": null,
+    "code": "NO_ACTIVE_EVIDENCE",
+    "evaluated_at_utc": "2026-12-17T02:00:02Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "no_active"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:00:02Z",
+  "last_failure": null,
+  "last_successful_sync": null,
+  "last_sync": null,
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 1,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 0
+    },
+    "recent": [
+      {
+        "age_seconds": 1,
+        "agent_id": null,
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": null,
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "WAIT_FOR_WINDOWS_EXPORT_AGENT",
+        "next_step": "等待 Windows 导出代理（处于隔离网络）领取请求；平台不直连 DOORS，也不是实时同步。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": null,
+        "status": "queued",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:01Z",
+        "verified_at_utc": null
+      }
+    ],
+    "total": 1
+  },
+  "snapshots_total": 0,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}

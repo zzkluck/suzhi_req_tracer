@@ -1,0 +1,75 @@
+            <!-- ROUTE C · rc2 search-first focused trace -->
+            <section class="route" id="route-c" data-spy data-label="路线 C · 聚焦追溯：检索优先，局部展开" data-search-title="路线 C · 聚焦追溯（rc2）：先检索一条，再看它自己的局部证据链" data-search-sub="rc2 新第五导航：检索框与三条示例；HLR-005 双父三子、LLR-001 单路径、adm_alert_update 两标签 4 条完整链、HLR-008 层间缺口、099 孤立；工作台联动；6k 规模基准" data-search-keywords="聚焦追溯 C rc2 新 检索 优先 局部 展开 SSY-HLR-005 SSY-LLR-001 adm_alert_update adm_timestamp_is_fresh 005 011 四条 路径 HLR-008 层间缺口 099 孤立 不绘制全量图谱 分页 6k 6000 6000需求 14559 启动 480 31ms 30ms 603">
+              <header class="route-head">
+                <span class="route-letter" aria-hidden="true">C</span>
+                <div class="route-title-wrap">
+                  <p class="route-kicker">ROUTE C · SEARCH-FIRST FOCUSED TRACE · rc2</p>
+                  <h3>聚焦追溯：先找一条，再看它自己的局部证据链</h3>
+                  <span class="route-tag">建议 8 分钟 · 必做 · rc2 改版主视图</span>
+                </div>
+                <label class="route-check"><input class="trial-check" id="check-c" type="checkbox" data-check="c"><span><span class="todo-word">核对后勾选</span><span class="done-word">已核对</span></span></label>
+              </header>
+              <div class="route-block route-objective">
+                <div class="brief-label">目标<span class="en">Objective</span></div>
+                <div class="brief-copy"><strong>用“检索 → 选择 → 局部展开”回答两类问题：</strong>一条需求为什么存在、来自哪些父需求、最终落到哪个函数；一个函数同时服务哪些需求。你应看到的是当前结果页与选中焦点自己的上下游，<strong>而不是一张把全部需求铺开的总图</strong>。</div>
+              </div>
+              <div class="callout boundary" role="note">
+                <div class="callout-label"><span class="sym" aria-hidden="true">◆</span>rc2 更新 · 第五导航从演示图改为聚焦追溯</div>
+                <div class="callout-body"><p>rc2 把原来的四列 24 节点演示“需求全景”替换为<strong>「聚焦追溯」</strong>（检索优先 · 局部展开）：先按编号、中文关键词、代码符号或文件名检索，结果<strong>分页显示</strong>；点选后，右栏只为这个焦点按需展示上游路径、分页下游与关联代码，可继续点上下游项切换焦点。<strong>不再先渲染全量节点图</strong>，也不为所有路径预建一张大图。合成 24 条演示和 6,000 条规模夹具走同一套交互；大规模的真实项目接入仍须按第 06 章另行适配，不能把合成压测当真实项目验收。</p></div>
+              </div>
+              <div class="route-block route-ops">
+                <div class="brief-label">操作<span class="en">Do this</span></div>
+                <ol class="op-list">
+                  <li><strong>点顶部第五项导航「聚焦追溯」。</strong>首屏首先应是<strong>检索区</strong>，不是图：标题「聚焦追溯」与小徽标「检索优先 · 局部展开」；右侧四个索引规模指标读作 <strong>需求 24（顶层 4 · 高级 8 · 低级 12）、追溯链接 25、代码位置 13（已标注 12 · 孤立 1）、层间缺口 1</strong>。搜索框占一整行，提示可输入需求 ID、中文标题/正文关键词、代码符号或文件名；下方范围按钮是全部 37 / 顶层需求 4 / 高级需求 8 / 低级需求 12 / 代码位置 13，另有「状态」筛选（全部状态 / 有代码锚点 / 缺口、无代码 / 孤立引用）。初始左右两栏都显示引导空态，<strong>没有预先铺开 24 个节点、SVG 连线或结果行</strong>；可点示例是 <code>SSY-HLR-005</code>、<code>SSY-LLR-001</code>、<code>adm_alert_update</code>。</li>
+                  <li><strong>点示例 <code>SSY-HLR-005</code>（或输入编号后 Enter）。</strong>左栏结果只列 1 条高级需求「看门狗服务与配置完整性校验」，带「有代码锚点」；右栏详情同时出现。读四个局部计数：<strong>上游 2（直接父需求 2）、下游 3（直接子需求 3）、关联代码 1（可达函数块）、路径 2（从顶层到当前焦点）</strong>。上游是两个真实直接父 <code>SSY-TOP-003</code>（链接 LNK-0006）与 <code>SSY-TOP-004</code>（LNK-0009），祖先路径面包屑为两条 <code>SSY-TOP-003 → SSY-HLR-005</code>、<code>SSY-TOP-004 → SSY-HLR-005</code>。下游分页表列出三个直接子：<code>SSY-LLR-008</code> 无代码锚点 0、<code>SSY-LLR-009</code> 无代码锚点 0、<code>SSY-LLR-012</code> 有代码锚点 1。关联代码「经下游 LLR 可达」只列 <code>adm_health_recover</code>（<code>src/adm_health.c:141 · @satisfies SSY-LLR-012</code>）。</li>
+                </ol>
+                <figure class="doc-figure" id="fig-focus-landing">
+                  <img class="shot" src="{{IMG:FOCUS_LANDING}}" width="1600" height="1000" alt="rc2 最终旗舰「聚焦追溯」初始首屏截图：顶部五项主导航第五项为聚焦追溯，检索框和三条示例可见，指标需求24、追溯链接25、代码位置13、层间缺口1，左右两栏为空态，没有全量节点图。">
+                  <figcaption><span class="fig-num">图 05–1</span><span><strong>路线 C 的起点 · rc2「聚焦追溯」首屏（最终构建，真实 Chromium 1600×1000）。</strong>检索优先、局部展开；初始不渲染任何结果行或全量图谱。示例按钮保留给第一次试用的人。</span></figcaption>
+                </figure>
+                <figure class="doc-figure" id="fig-focus-hlr">
+                  <img class="shot" src="{{IMG:LINEAGE}}" width="1600" height="1000" alt="rc2 聚焦追溯选中示例 SSY-HLR-005 的截图：左栏一条检索结果，右栏局部详情显示上游两个 TOP 直接父、下游三个直接子 LLR-008 009 012 的分页表格、关联代码 adm_health_recover 与两条祖先路径。">
+                  <figcaption><span class="fig-num">图 05–2</span><span><strong>路线 C 第 2 步 · SSY-HLR-005 的局部证据链。</strong>只围绕当前焦点展开：双父 TOP-003/004、三子 LLR-008/009/012（前两个明确无代码锚点），关联代码和路径都来自当前快照；画面不是全图。</span></figcaption>
+                </figure>
+                <ol class="op-list" start="3" style="counter-reset:op 2">
+                  <li><strong>检索 <code>SSY-LLR-001</code>，按 Enter 或点第一条 LLR 结果。</strong>也可先按 <code>/</code> 聚焦搜索框。左栏应有 <strong>2 条</strong>结果：第一条是低级需求 <code>SSY-LLR-001</code>「采样时间戳新鲜度判定」，第二条是命中正文/符号的代码块 <code>adm_timestamp_is_fresh</code>（<code>src/adm_input.c:26 · @satisfies SSY-LLR-001</code>）。聚焦 LLR-001 后右栏应显示：上游 <strong>2</strong>（直接父需求 1）——<code>SSY-HLR-001</code>「采样有效性与压力输入合理性校验」，经 <code>SSY-TOP-001</code> 的一条祖先路径 <code>SSY-TOP-001 → SSY-HLR-001 → SSY-LLR-001</code>；下游 <strong>0</strong>（已到最低需求层，提示代码锚点见下方）；关联代码 <strong>1</strong>，直接代码锚点 <code>adm_timestamp_is_fresh</code>（<code>src/adm_input.c:26</code>）；路径 <strong>1</strong>（从顶层到当前焦点）。原文较长时默认折叠，可用「展开完整原文」阅读并看到 DOORS 来源；右栏是独立可滚动区域，操作按钮在文档流内不遮挡内容。</li>
+                  <li><strong>在同一搜索框输入 <code>adm_alert_update</code>，按 Enter 聚焦第一条代码结果。</strong>结果应有 <strong>3 条</strong>：第一条是代码函数块 <code>adm_alert_update</code>（<code>src/adm_alert.c:93</code>，同时标 <code>@satisfies SSY-LLR-005</code> 与 <code>@satisfies SSY-LLR-011</code>），另两条是正文提及它的 LLR-005、LLR-011。选中代码结果后，右栏标题是 <code>adm_alert_update</code>，函数签名与 <code>src/adm_alert.c · 函数锚点 L93 · @satisfies 行 L91</code> 可见，两个蓝色标签分别是 <code>@satisfies SSY-LLR-005</code> 与 <code>@satisfies SSY-LLR-011</code>；四格汇总为 <strong>上游需求 6 · 下游 0 · 关联代码 1（当前函数块自身）· 路径 4（从顶层到当前代码）</strong>。“完整追溯路径”给出以下 <strong>4 条完整链</strong>：</li>
+                </ol>
+                <div class="table-wrap" role="region" aria-label="adm_alert_update 的四条完整反向链" tabindex="0" style="margin-top:4px">
+                  <table class="table-narrow">
+                    <thead><tr><th scope="col">链</th><th scope="col">完整路径（顶层 → 高级 → 低层 → 代码实现）</th><th scope="col">经由的 @satisfies</th></tr></thead>
+                    <tbody>
+                      <tr><td class="fit">01</td><td><code>SSY-TOP-002 → SSY-HLR-003 → SSY-LLR-005 → src/adm_alert.c:93 adm_alert_update</code></td><td><code>SSY-LLR-005</code></td></tr>
+                      <tr><td class="fit">02</td><td><code>SSY-TOP-002 → SSY-HLR-003 → SSY-LLR-011 → src/adm_alert.c:93 adm_alert_update</code></td><td><code>SSY-LLR-011</code></td></tr>
+                      <tr><td class="fit">03</td><td><code>SSY-TOP-002 → SSY-HLR-007 → SSY-LLR-011 → src/adm_alert.c:93 adm_alert_update</code></td><td><code>SSY-LLR-011</code></td></tr>
+                      <tr><td class="fit">04</td><td><code>SSY-TOP-003 → SSY-HLR-007 → SSY-LLR-011 → src/adm_alert.c:93 adm_alert_update</code></td><td><code>SSY-LLR-011</code></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="small muted" style="margin-top:-15px">右栏还会列出“共享 LLR 的其他代码位置”：<code>adm_alert_hysteresis_trigger</code>（<code>src/adm_alert.c:46</code>，@satisfies SSY-LLR-005）与 <code>adm_alert_level</code>（<code>src/adm_alert.c:23</code>，@satisfies SSY-LLR-011）。底部两个主按钮可分别「在追溯工作台查看 SSY-LLR-005 / SSY-LLR-011」。同一代码块的多条标注被保留，不强行归给其中一条需求。</p>
+                <figure class="doc-figure" id="fig-focus-code">
+                  <img class="shot" src="{{IMG:LINEAGE_CODE}}" width="1600" height="1000" alt="rc2 聚焦追溯选中代码函数 adm_alert_update 的截图：左栏三条相关结果，右栏显示函数锚点 L93、@satisfies 行 L91、两个 @satisfies 标签 SSY-LLR-005 与 SSY-LLR-011、上游需求 6、路径 4 及四条完整反向链、共享 LLR 的其他代码位置和两个进入工作台按钮。">
+                  <figcaption><span class="fig-num">图 05–3</span><span><strong>路线 C 第 4 步 · rc2 的代码→需求反向局部链。</strong>一个函数块带 005、011 两个标签，展开四条完整路径；右侧同时给出共享 LLR 的另外两个函数位置。全部来自合成演示快照。</span></figcaption>
+                </figure>
+                <ol class="op-list" start="5" style="counter-reset:op 4">
+                  <li><strong>试范围、状态与分页，看“缺口”和“孤立”如何被隔离。</strong>把搜索框清空（右侧 × 或 Esc），在范围按钮点「低级需求」再选状态「缺口 / 无代码」，结果应只有 <code>SSY-LLR-008</code> 与 <code>SSY-LLR-009</code> 两条缺口，并显示各自无代码的状态。范围改为「代码位置」、状态选「孤立引用」，应只剩一条孤立代码函数 <code>adm_fault_count_clear</code>（<code>src/adm_health.c:44</code>，标注 <code>@satisfies SSY-LLR-099</code>），文字标注“编号未定义，不猜测归属 / 孤立引用”。清空条件后也可直接搜 <code>adm_fault_count_clear</code> 并 Enter：右栏应显示 <strong>上游需求 0（未定义 · 无上游）、下游 0、路径 0（孤立引用无路径）</strong>，并解释链路在未定义的 LLR-099 处中断，不伪造父需求。输入一个显然不存在的编号（如 <code>NO-SUCH-REQ</code>）应出现明确“没有找到匹配的需求或代码位置”空态，不猜测结果。</li>
+                  <li><strong>点顶部琥珀提示看层间缺口 <code>SSY-HLR-008</code>。</strong>在「聚焦追溯」页上方缺口横幅可见“追溯缺口 1 处 · 1 处尚未分解到 LLR”，可点的 <code>SSY-HLR-008</code> 标签会聚焦到该高级需求。预期右栏显示层间追溯缺口「尚未分解到 LLR」的说明（已从 <code>SSY-TOP-004</code> 派生、没有下游 LLR），下游/关联代码为空、路径只到自身；页头横幅持续写「未分解到 LLR ≠ 代码缺陷，需需求负责人核实」。这与 LLR-008/009 的“LLR→代码缺口”不是同一类，更不是已确认软件缺陷。</li>
+                  <li><strong>从聚焦详情进追溯工作台，再返回同一焦点。</strong>重新搜 <code>SSY-LLR-001</code> 并 Enter 聚焦，点右栏底部「在追溯工作台查看正文与源码」（链接指向带锚点的 <code>#/studio/SSY-LLR-001/loc-0013</code>）。应到工作台同一需求与对应锚点；正文上方层级上下文条显示 <code>顶层 SSY-TOP-001 → 高级 SSY-HLR-001 → 当前 LLR SSY-LLR-001</code>，入口按钮改名为「查看聚焦追溯」。点它应返回并聚焦当前 LLR-001，URL hash 回到 <code>#/lineage/SSY-LLR-001</code>。在聚焦页内直接点父项、子项或代码项切换焦点时，右栏与地址栏 hash 应一起更新，可直接刷新或收藏深链（如 file:// 打开 <code>studio/dist/index.html#/lineage/SSY-LLR-001</code>）。要回退用浏览器后退/前进，仍在应用内。</li>
+                </ol>
+                <div class="expected">
+                  <div class="expected-title"><span class="tick" aria-hidden="true">✓</span>你应该看到</div>
+                  <ul>
+                    <li>「聚焦追溯」首屏是<strong>搜索框 + 范围/状态筛选 + 三个示例 + 引导空态</strong>，没有任何全量节点或 SVG 连线；指标 24 / 25 / 13 / 1（需求 / 追溯链接 / 代码位置 / 层间缺口），页脚写「仅局部展开，不绘制全量图谱」。</li>
+                    <li>示例 <code>SSY-HLR-005</code>：左栏 1 条结果，右栏上游 2 直接父 TOP-003 / TOP-004、下游 3 直接子 LLR-008 / 009 / 012、祖先路径 2 条、经下游可达代码 <code>adm_health_recover</code> 1 个；分页表真实呈现 0 个代码锚点的缺口子项。</li>
+                    <li><code>SSY-LLR-001</code>：2 条结果（需求 + 代码），焦点详情的直接父为 HLR-001、祖先 TOP-001，直接代码 <code>adm_timestamp_is_fresh</code>，路径 1 条。<code>adm_alert_update</code>：3 条结果，第一条是代码，2 个 @satisfies 标签、4 条完整链、上游需求 6、路径 4；可分别从两个标签按钮进 005 / 011 工作台。</li>
+                    <li>筛到“缺口 / 无代码 + 低级需求”只余 LLR-008/009；孤立引用只在代码范围出现，详情上游/路径为 0 且不猜测。HLR-008 点题有层间缺口说明；从 LLR-001 进工作台面包屑/返回入口正确，再回时仍聚焦 LLR-001，hash 跟着更新。</li>
+                  </ul>
+                </div>
+                <div class="callout info" role="note">
+                  <div class="callout-label"><span class="sym" aria-hidden="true">i</span>规模证据 · rc2 为什么这样改</div>
+                  <div class="callout-body"><p><strong>rc2 新增了针对 5,000–6,000 需求规模的合成压测夹具与真实 Chromium 浏览器验收。</strong>{{RC2_SCALE_SUMMARY}} 对照组：rc1 的四列泳道在 24 条合成需求上可读，但把 6,000 条真实需求全量铺开既不可观测、也会让 DOM 与首屏不可控。rc2 的取舍是<strong>只为当前结果页与选中焦点构建视图</strong>，用分页与局部聚焦替代全图；完整基准方法、环境与原始结果见包内 <code>scale_lab/build/benchmark-report.json</code> 与 <code>studio/qa-artifacts/</code>。这是合成夹具、本机/单浏览器原型实测，不是 SLA 或真实客户数据验证，更不能替代第 06 章的真实项目适配与第 07 章的边界。</p></div>
+                </div>
+                <div class="meaning"><span class="meaning-label">边界</span><p><strong>rc2 的检索与局部路径来自同一份冻结 R4 + hierarchy overlay；它让大规模可用，但没有把“标注覆盖”变成验证结论。</strong>25 条需求层链接是合成 demo 的规范化 DOORS 派生/细化关系（其中 2 条原始方向被规范化），代码标签 <code>@satisfies</code> 只直接指向 LLR，不混入层级线。HMetrics 的“上游 6”等是当前焦点可达的相关需求集合计数，不是 6 条直接父；直接父/直接标注 LLR 另列。路径计数是当前模型中的真实组合计数，只列出分页样例时不要误当全部路径；多父、多实现、共享 LLR 的其他代码位置都被保留，不强行树化或唯一归属。HLR-008 是层间未分解，LLR-008/009 是代码锚点缺口，LLR/函数 099 是未定义孤立引用——三者分开记录，不推断实现或父需求。rc1 的 24 节点四列图不再是本 rc2 的主界面；若你参考旧截图/旧习惯，请改按本路线实测。</p></div>
+              </div>
+            </section>
+

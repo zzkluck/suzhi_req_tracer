@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="structadm__output__t" kind="struct" language="C++" prot="public">
+    <compoundname>adm_output_t</compoundname>
+    <includes refid="adm_8h" local="no">adm.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structadm__output__t_1a366d8c2a53aab14240ca49eda0e2cea4" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool adm_output_t::valid</definition>
+        <argsstring></argsstring>
+        <name>valid</name>
+        <qualifiedname>adm_output_t::valid</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>True only when this cycle published a fresh, in-range output. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="150" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="150" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__output__t_1aa75ff4a99e24bfc159ab8fcd32b9ef3d" prot="public" static="no" mutable="no">
+        <type>int32_t</type>
+        <definition>int32_t adm_output_t::altitude_ft</definition>
+        <argsstring></argsstring>
+        <name>altitude_ft</name>
+        <qualifiedname>adm_output_t::altitude_ft</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Published pressure altitude in feet. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="151" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="151" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__output__t_1a99aefc2ef246ddf1eca60de513b9a640" prot="public" static="no" mutable="no">
+        <type>int32_t</type>
+        <definition>int32_t adm_output_t::vertical_speed_fpm</definition>
+        <argsstring></argsstring>
+        <name>vertical_speed_fpm</name>
+        <qualifiedname>adm_output_t::vertical_speed_fpm</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Published vertical speed in ft/min. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="152" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="152" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__output__t_1a6ab9a051d7b4e2a628fbe12a8bd00106" prot="public" static="no" mutable="no">
+        <type><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref></type>
+        <definition>adm_alert_level_t adm_output_t::alert_level</definition>
+        <argsstring></argsstring>
+        <name>alert_level</name>
+        <qualifiedname>adm_output_t::alert_level</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Published advisory level. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="153" column="23" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="153" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Published monitor output. The safe state is produced by <ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe()</ref>. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="149" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="149" bodyend="154"/>
+    <listofallmembers>
+      <member refid="structadm__output__t_1a6ab9a051d7b4e2a628fbe12a8bd00106" prot="public" virt="non-virtual"><scope>adm_output_t</scope><name>alert_level</name></member>
+      <member refid="structadm__output__t_1aa75ff4a99e24bfc159ab8fcd32b9ef3d" prot="public" virt="non-virtual"><scope>adm_output_t</scope><name>altitude_ft</name></member>
+      <member refid="structadm__output__t_1a366d8c2a53aab14240ca49eda0e2cea4" prot="public" virt="non-virtual"><scope>adm_output_t</scope><name>valid</name></member>
+      <member refid="structadm__output__t_1a99aefc2ef246ddf1eca60de513b9a640" prot="public" virt="non-virtual"><scope>adm_output_t</scope><name>vertical_speed_fpm</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

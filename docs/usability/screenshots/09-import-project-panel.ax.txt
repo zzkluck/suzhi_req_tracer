@@ -1,0 +1,247 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea expanded=false
+      - [2] AXWebArea expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXLandmarkBanner expanded=false
+          - [4] AXButton expanded=false "SSY TraceWeave 溯织 — 返回总览"
+          - [5] AXGroup subrole=AXLandmarkNavigation expanded=false "主导航"
+            - [6] AXButton expanded=false "总览"
+            - [7] AXButton expanded=false "追溯工作台"
+            - [8] AXButton expanded=false "覆盖与缺口"
+            - [9] AXButton expanded=false "证据报告"
+          - [10] AXButton expanded=false "导入项目 · CMake 项目与 DOORS 交接"
+          - [11] AXButton expanded=false "打开命令面板，搜索需求、文件或操作"
+          - [12] AXStaticText expanded=false = "本地离线"
+          - [13] AXStaticText expanded=false = "合成演示"
+        - [14] AXGroup subrole=AXLandmarkMain expanded=false
+          - [15] AXGroup subrole=AXSectionHeader expanded=false
+            - [16] AXHeading expanded=false "导入 CMake 项目" = "1"
+              - [17] AXStaticText expanded=false = "导入 CMake 项目"
+            - [18] AXGroup expanded=false
+              - [19] AXStaticText expanded=false = "按真实构建配置确定源码证据范围，再把需要人工处理的需求变更交给 DOORS。"
+            - [20] AXGroup expanded=false "本地 Import Helper 扫描"
+              - [21] AXStaticText expanded=false = "本地 Import Helper 已完成真实扫描"
+              - [22] AXStaticText expanded=false = "合成示例 examples/cmake-adm"
+          - [23] AXGroup subrole=AXLandmarkRegion expanded=false "项目来源与诚实说明"
+            - [24] AXGroup expanded=false
+              - [25] AXStaticText expanded=false = "ADM 大气数据监控器 · CMake 合成演示"
+            - [26] AXGroup subrole=AXCodeStyleGroup expanded=false
+              - [27] AXStaticText expanded=false = "examples/cmake-adm"
+            - [28] AXStaticText expanded=false = "adm-core"
+            - [29] AXStaticText expanded=false = "Release"
+            - [30] AXGroup expanded=false
+              - [31] AXStaticText expanded=false = "浏览器页面不直接执行 CMake。"
+              - [32] AXStaticText expanded=false = "本页读取的是本地 Import Helper 对合成示例运行 CMake File API 的真实扫描产物；真实项目须在受控本机或 CI 中运行 helper 后再查看快照，不会因上传文件而在后台扫描。"
+            - [33] AXButton expanded=false "加载合成演示项目"
+          - [34] AXGroup subrole=AXLandmarkNavigation expanded=false "导入步骤"
+            - [35] AXButton expanded=false "1选择配置并确认证据范围 读取 CMakePresets 与源文件范围"
+            - [36] AXButton expanded=false "2DOORS 交接 确认哪些要补录、哪些不要导入"
+            - [37] AXStaticText expanded=false = "扫描快照"
+            - [38] AXGroup subrole=AXCodeStyleGroup expanded=false
+              - [39] AXStaticText expanded=false = "adm-core"
+            - [40] AXStaticText expanded=false = "CMake"
+            - [41] AXGroup expanded=false
+              - [42] AXStaticText expanded=false = "4.3.3"
+            - [43] AXStaticText expanded=false = "Ninja"
+          - [44] AXGroup subrole=AXLandmarkRegion expanded=false "选择编译配置"
+            - [45] AXHeading expanded=false "选择编译配置" = "2"
+              - [46] AXStaticText expanded=false = "选择编译配置"
+            - [47] AXGroup expanded=false
+              - [48] AXStaticText expanded=false = "同一份 CMakeLists.txt，不同 CMakePreset 会编译不同目标，因而改变可观察的源码证据范围。"
+            - [49] AXStaticText expanded=false = "检测到 "
+            - [50] AXStaticText expanded=false = "3"
+            - [51] AXStaticText expanded=false = " 个可用预设"
+            - [52] AXGroup subrole=AXApplicationGroup expanded=false "可用 CMakePresets"
+              - [53] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "ADM Core — 生产核心 (C11, Release) adm-core当前配置SYNTHETIC DEMO. Release product library: 8 core C sources + include/adm.h, C11. External diagnostics and tests are OFF. This is the baseline production evidence configuration.构建类型 Release ADM_ENABLE_EXT_DIAG=OFF ADM_BUILD_TESTS=OFF" = "1"
+              - [54] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "ADM Core + 外部诊断 (C11, Release) adm-ext-diagSYNTHETIC DEMO. Same Release product core with ADM_ENABLE_EXT_DIAG=ON: adds src/adm_ext_diag.c and include/adm_ext_diag.h. The new source carries @satisfies SSY-LLR-013, which is absent from the DOORS snapshot (onboarding candidate, not certified evidence).构建类型 Release ADM_ENABLE_EXT_DIAG=ON ADM_BUILD_TESTS=OFF" = "0"
+              - [55] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "ADM Core + 测试目标 (C11, Debug) adm-with-testsSYNTHETIC DEMO. Debug build of the 8-source product core with ADM_BUILD_TESTS=ON. CMake configures a separate adm_tests executable from tests/adm_cmake_smoke_test.c. TraceWeave\'s default production scope excludes that test target and file from evidence while still listing both for review.构建类型 Debug ADM_ENABLE_EXT_DIAG=OFF ADM_BUILD_TESTS=ON" = "0"
+          - [56] AXGroup subrole=AXLandmarkRegion expanded=false "当前配置扫描摘要"
+            - [57] AXGroup subrole=AXSectionHeader expanded=false
+              - [58] AXHeading expanded=false "扫描确认：ADM Core — 生产核心 (C11, Release)" = "2"
+                - [59] AXStaticText expanded=false = "扫描确认："
+                - [60] AXStaticText expanded=false = "ADM Core — 生产核心 (C11, Release)"
+              - [61] AXStaticText expanded=false = "预设配置 "
+              - [62] AXStaticText expanded=false = "adm-core"
+              - [63] AXStaticText expanded=false = " · 配置文件范围由 CMake File API 回答"
+              - [64] AXStaticText expanded=false = "CMake"
+              - [65] AXGroup expanded=false
+                - [66] AXStaticText expanded=false = "4.3.3"
+              - [67] AXStaticText expanded=false = "Ninja"
+              - [68] AXButton expanded=false "下一步：DOORS 交接"
+            - [69] AXStaticText expanded=false = "纳入证据源"
+            - [70] AXGroup expanded=false
+              - [71] AXStaticText expanded=false = "9"
+            - [72] AXStaticText expanded=false = "产品编译输入"
+            - [73] AXStaticText expanded=false = "构建目标 Targets"
+            - [74] AXGroup expanded=false
+              - [75] AXStaticText expanded=false = "1"
+            - [76] AXStaticText expanded=false = "当前配置包含 1 个"
+            - [77] AXStaticText expanded=false = "翻译单元"
+            - [78] AXGroup expanded=false
+              - [79] AXStaticText expanded=false = "8"
+            - [80] AXStaticText expanded=false = "C 源文件编译单元"
+            - [81] AXStaticText expanded=false = "头文件"
+            - [82] AXGroup expanded=false
+              - [83] AXStaticText expanded=false = "1"
+            - [84] AXStaticText expanded=false = "纳入范围的声明输入"
+            - [85] AXStaticText expanded=false = "生成文件"
+            - [86] AXGroup expanded=false
+              - [87] AXStaticText expanded=false = "0"
+            - [88] AXStaticText expanded=false = "构建生成，不计证据"
+            - [89] AXStaticText expanded=false = "已排除"
+            - [90] AXGroup expanded=false
+              - [91] AXStaticText expanded=false = "0"
+            - [92] AXStaticText expanded=false = "不进入证据范围"
+          - [93] AXGroup subrole=AXLandmarkRegion expanded=false "源文件与证据范围"
+            - [94] AXGroup subrole=AXSectionHeader expanded=false
+              - [95] AXHeading expanded=false "源文件与证据范围" = "2"
+                - [96] AXStaticText expanded=false = "源文件与证据范围"
+              - [97] AXGroup expanded=false
+                - [98] AXStaticText expanded=false = "点击任意文件行，查看它所在的目标、语言与来自扫描结果的关键编译定义。"
+              - [99] AXStaticText expanded=false = "共 "
+              - [100] AXStaticText expanded=false = "9"
+              - [101] AXStaticText expanded=false = " 个文件"
+            - [102] AXGroup subrole=AXApplicationGroup expanded=false "按证据范围筛选文件"
+              - [103] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "全部 9" = "1"
+              - [104] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "纳入证据源 9" = "0"
+              - [105] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "仅测试排除 0" = "0"
+              - [106] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "未含当前配置 0" = "0"
+              - [107] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "生成文件 0" = "0"
+            - [108] AXGroup subrole=AXApplicationGroup expanded=false "源文件范围"
+              - [109] AXButton expanded=false "include/adm.h 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [110] AXButton expanded=false "src/adm_alert.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [111] AXButton expanded=false "src/adm_altitude.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [112] AXButton expanded=false "src/adm_config.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [113] AXButton expanded=false "src/adm_health.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [114] AXButton expanded=false "src/adm_input.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [115] AXButton expanded=false "src/adm_monitor.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [116] AXButton expanded=false "src/adm_output.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+              - [117] AXButton expanded=false "src/adm_watchdog.c 纳入证据源 位于当前配置的产品编译范围内，因此纳入证据源 adm_core"
+            - [118] AXGroup subrole=AXSectionFooter expanded=false
+              - [119] AXStaticText expanded=false = "证据范围 = 当前配置实际编译并归属产品目标的手写源码；仅测试、未配置和生成文件不进入观察。"
+          - [120] AXGroup subrole=AXLandmarkComplementary expanded=false "当前配置的证据观察"
+            - [121] AXGroup subrole=AXSectionHeader expanded=false
+              - [122] AXHeading expanded=false "当前配置观察到什么" = "2"
+                - [123] AXStaticText expanded=false = "当前配置观察到什么"
+              - [124] AXStaticText expanded=false = "adm-core"
+            - [125] AXGroup expanded=false
+              - [126] AXStaticText expanded=false = "活动证据范围内的 @satisfies"
+            - [127] AXStaticText expanded=false = "14"
+            - [128] AXStaticText expanded=false = " 条标注 · "
+            - [129] AXStaticText expanded=false = "11"
+            - [130] AXStaticText expanded=false = " 个编号"
+            - [131] AXGroup expanded=false "活动范围内观察到的需求编号"
+              - [132] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [133] AXStaticText expanded=false = "SSY-LLR-001"
+                - [134] AXStaticText expanded=false = "×"
+                - [135] AXStaticText expanded=false = "1"
+              - [136] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [137] AXStaticText expanded=false = "SSY-LLR-002"
+                - [138] AXStaticText expanded=false = "×"
+                - [139] AXStaticText expanded=false = "1"
+              - [140] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [141] AXStaticText expanded=false = "SSY-LLR-003"
+                - [142] AXStaticText expanded=false = "×"
+                - [143] AXStaticText expanded=false = "2"
+              - [144] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [145] AXStaticText expanded=false = "SSY-LLR-004"
+                - [146] AXStaticText expanded=false = "×"
+                - [147] AXStaticText expanded=false = "2"
+              - [148] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [149] AXStaticText expanded=false = "SSY-LLR-005"
+                - [150] AXStaticText expanded=false = "×"
+                - [151] AXStaticText expanded=false = "2"
+              - [152] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [153] AXStaticText expanded=false = "SSY-LLR-006"
+                - [154] AXStaticText expanded=false = "×"
+                - [155] AXStaticText expanded=false = "1"
+              - [156] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [157] AXStaticText expanded=false = "SSY-LLR-007"
+                - [158] AXStaticText expanded=false = "×"
+                - [159] AXStaticText expanded=false = "1"
+              - [160] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [161] AXStaticText expanded=false = "SSY-LLR-010"
+                - [162] AXStaticText expanded=false = "×"
+                - [163] AXStaticText expanded=false = "1"
+              - [164] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [165] AXStaticText expanded=false = "SSY-LLR-011"
+                - [166] AXStaticText expanded=false = "×"
+                - [167] AXStaticText expanded=false = "2"
+              - [168] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [169] AXStaticText expanded=false = "SSY-LLR-012"
+                - [170] AXStaticText expanded=false = "×"
+                - [171] AXStaticText expanded=false = "1"
+              - [172] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [173] AXStaticText expanded=false = "SSY-LLR-099"
+                - [174] AXStaticText expanded=false = "×"
+                - [175] AXStaticText expanded=false = "1"
+            - [176] AXGroup expanded=false
+              - [177] AXStaticText expanded=false = "被排除源文件中的 @satisfies"
+            - [178] AXStaticText expanded=false = "0"
+            - [179] AXStaticText expanded=false = " 条标注 · "
+            - [180] AXStaticText expanded=false = "0"
+            - [181] AXStaticText expanded=false = " 个编号"
+            - [182] AXGroup expanded=false
+              - [183] AXStaticText expanded=false = "被排除的测试、未配置或生成文件里没有可观察的 @satisfies；即使存在，也不会进入下一步交接。"
+            - [184] AXStaticText expanded=false = "编译配置只决定本次证据观察范围；它不会改写 DOORS 快照或已冻结的项目追溯模型。"
+            - [185] AXStaticText expanded=false = "扫描完成后下一步"
+            - [186] AXGroup expanded=false
+              - [187] AXStaticText expanded=false = "先对照 DOORS 快照，再决定什么值得导入。"
+            - [188] AXGroup expanded=false
+              - [189] AXStaticText expanded=false = "不要把源码注释直接当成需求导出。交接中心已按当前配置整理：已匹配、缺代码证据、待核实编号。"
+            - [190] AXButton expanded=false "查看 DOORS 交接"
+          - [191] AXGroup subrole=AXSectionFooter expanded=false
+            - [192] AXStaticText expanded=false = "Quiet Precision · 合成演示数据，非真实航电软件，不构成适航或认证证据。"
+            - [193] AXButton expanded=false "返回总览"
+        - [194] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [195] AXToolbar
+    - [196] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [197] AXButton "显示边栏"
+      - [198] AXMenuButton "标签页组选择器"
+    - [199] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [200] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [201] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [202] AXButton "页面菜单"
+      - [203] AXButton "将页面添加到阅读列表"
+      - [204] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [205] AXButton "翻译可用"
+      - [206] AXButton "重新载入此页面"
+    - [207] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [208] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [209] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [210] AXButton "添加" help="新建标签页"
+    - [211] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [212] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [213] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [214] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [215] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [216] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+- [217] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [218] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [219] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [220] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [221] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [222] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [223] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [224] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [225] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [226] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

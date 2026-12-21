@@ -1,0 +1,179 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__watchdog_8c" kind="file" language="C++">
+    <compoundname>adm_watchdog.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c</label>
+        <link refid="adm__watchdog_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__watchdog_8c_1a6bf31afdc52882fcb8ab6f751dd5d6f1" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_watchdog_init</definition>
+        <argsstring>(adm_watchdog_state_t *watchdog, uint32_t start_ms)</argsstring>
+        <name>adm_watchdog_init</name>
+        <param>
+          <type><ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref> *</type>
+          <declname>watchdog</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>start_ms</declname>
+        </param>
+        <briefdescription>
+<para>Initialise a synthetic watchdog service state. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Records the monitor start time, clears the serviced flag and clears any previous sticky fault so that the next service is treated as the first service after power-up. A NULL pointer is ignored. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">watchdog</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Watchdog state to initialise; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>start_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Monitor start time on the wrapping millisecond counter. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c" line="21" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c" bodystart="21" bodyend="31"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__watchdog_8c_1a2ece4a91c0e231aa3e1012a4272d0d3a" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_watchdog_service</definition>
+        <argsstring>(adm_watchdog_state_t *watchdog, uint32_t now_ms)</argsstring>
+        <name>adm_watchdog_service</name>
+        <param>
+          <type><ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref> *</type>
+          <declname>watchdog</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>now_ms</declname>
+        </param>
+        <briefdescription>
+<para>Present one watchdog service (pet) at a given time and judge its timing. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>First service after <ref refid="adm__watchdog_8c_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kindref="member">adm_watchdog_init()</ref>: accepted when the unsigned 32-bit elapsed time since window_start_ms is at most ADM_WATCHDOG_WINDOW_MS (100 ms), i.e. the startup service window is the closed interval [0, 100] ms after start. Any first service later than 100 ms is a timeout and fails. Subsequent services: let interval = now_ms - last_service_ms as an unsigned 32-bit millisecond difference. The service is accepted only when 40 ms &lt;= interval &lt;= 100 ms (ADM_WATCHDOG_MIN_INTERVAL_MS through ADM_WATCHDOG_MAX_INTERVAL_MS inclusive). An interval below 40 ms is an early service; an interval above 100 ms is a timeout. Both reject the service, leave last_service_ms unchanged and set the sticky fault flag. Once fault is set, every later service returns false until the state is re-initialised with <ref refid="adm__watchdog_8c_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kindref="member">adm_watchdog_init()</ref>. An accepted service updates last_service_ms to now_ms and returns true. A NULL state returns false. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">watchdog</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Watchdog state to update in place. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>now_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current time on the same wrapping millisecond counter as init. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the service is accepted; false when it is early, late, already faulted, or the state pointer is NULL. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c" line="54" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c" bodystart="54" bodyend="87"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Synthetic watchdog service-window model for the ADM demonstration. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>Models a windowed watchdog service check with a startup grace window and a bounded interval between subsequent services. The model is a plain integer state machine; it does not touch hardware registers or reset the processor. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight></codeline>
+<codeline lineno="21"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kindref="member">adm_watchdog_init</ref>(<ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref><sp/>*watchdog,<sp/>uint32_t<sp/>start_ms)</highlight></codeline>
+<codeline lineno="22"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="23"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(watchdog<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="24"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="26"><highlight class="normal"></highlight></codeline>
+<codeline lineno="27"><highlight class="normal"><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a67a896f6c06276a8fa7e99a8ed85870b" kindref="member">window_start_ms</ref><sp/>=<sp/>start_ms;</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a82fe2d25c82e62f27b6ab9145e314140" kindref="member">last_service_ms</ref><sp/>=<sp/>start_ms;</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a81c32abd9fd9812c316985af055a0464" kindref="member">serviced</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1aaaabdbc92f565dc7d79004d02fa59315" kindref="member">fault</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="31"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight></codeline>
+<codeline lineno="54"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a2ece4a91c0e231aa3e1012a4272d0d3a" kindref="member">adm_watchdog_service</ref>(<ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref><sp/>*watchdog,<sp/>uint32_t<sp/>now_ms)</highlight></codeline>
+<codeline lineno="55"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="56"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(watchdog<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="57"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="58"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="59"><highlight class="normal"></highlight></codeline>
+<codeline lineno="60"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(watchdog-&gt;<ref refid="structadm__watchdog__state__t_1aaaabdbc92f565dc7d79004d02fa59315" kindref="member">fault</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="61"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="62"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"></highlight></codeline>
+<codeline lineno="64"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a81c32abd9fd9812c316985af055a0464" kindref="member">serviced</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="65"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>startup_delay_ms<sp/>=<sp/>now_ms<sp/>-<sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a67a896f6c06276a8fa7e99a8ed85870b" kindref="member">window_start_ms</ref>;</highlight></codeline>
+<codeline lineno="66"><highlight class="normal"></highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(startup_delay_ms<sp/>&lt;=<sp/><ref refid="adm_8h_1acfadb655b6e696c3b179db981c87c505" kindref="member">ADM_WATCHDOG_WINDOW_MS</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="68"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a82fe2d25c82e62f27b6ab9145e314140" kindref="member">last_service_ms</ref><sp/>=<sp/>now_ms;</highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a81c32abd9fd9812c316985af055a0464" kindref="member">serviced</ref><sp/>=<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="71"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"></highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1aaaabdbc92f565dc7d79004d02fa59315" kindref="member">fault</ref><sp/>=<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="75"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"></highlight></codeline>
+<codeline lineno="77"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>interval_ms<sp/>=<sp/>now_ms<sp/>-<sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a82fe2d25c82e62f27b6ab9145e314140" kindref="member">last_service_ms</ref>;</highlight></codeline>
+<codeline lineno="78"><highlight class="normal"></highlight></codeline>
+<codeline lineno="79"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>((interval_ms<sp/>&gt;=<sp/><ref refid="adm_8h_1a38612358f1ebcd1c642b941b52ff3d20" kindref="member">ADM_WATCHDOG_MIN_INTERVAL_MS</ref>)<sp/>&amp;&amp;</highlight></codeline>
+<codeline lineno="80"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(interval_ms<sp/>&lt;=<sp/><ref refid="adm_8h_1a48ceb6c22f4dc11be17972e3a0029ae9" kindref="member">ADM_WATCHDOG_MAX_INTERVAL_MS</ref>))<sp/>{</highlight></codeline>
+<codeline lineno="81"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1a82fe2d25c82e62f27b6ab9145e314140" kindref="member">last_service_ms</ref><sp/>=<sp/>now_ms;</highlight></codeline>
+<codeline lineno="82"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="83"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="84"><highlight class="normal"></highlight></codeline>
+<codeline lineno="85"><highlight class="normal"><sp/><sp/><sp/><sp/>watchdog-&gt;<ref refid="structadm__watchdog__state__t_1aaaabdbc92f565dc7d79004d02fa59315" kindref="member">fault</ref><sp/>=<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="86"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="87"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c"/>
+  </compounddef>
+</doxygen>

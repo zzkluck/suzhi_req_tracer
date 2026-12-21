@@ -1,0 +1,1455 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm_8h" kind="file" language="C++">
+    <compoundname>adm.h</compoundname>
+    <includes local="no">stdbool.h</includes>
+    <includes local="no">stddef.h</includes>
+    <includes local="no">stdint.h</includes>
+    <includedby refid="adm__alert_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c</includedby>
+    <includedby refid="adm__altitude_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c</includedby>
+    <includedby refid="adm__config_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c</includedby>
+    <includedby refid="adm__health_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c</includedby>
+    <includedby refid="adm__input_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c</includedby>
+    <includedby refid="adm__monitor_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c</includedby>
+    <includedby refid="adm__output_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c</includedby>
+    <includedby refid="adm__watchdog_8c" local="yes">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c</includedby>
+    <incdepgraph>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>stdbool.h</label>
+      </node>
+      <node id="3">
+        <label>stddef.h</label>
+      </node>
+      <node id="4">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <invincdepgraph>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c</label>
+        <link refid="adm__alert_8c"/>
+      </node>
+      <node id="3">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c</label>
+        <link refid="adm__altitude_8c"/>
+      </node>
+      <node id="4">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c</label>
+        <link refid="adm__config_8c"/>
+      </node>
+      <node id="5">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c</label>
+        <link refid="adm__health_8c"/>
+      </node>
+      <node id="6">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c</label>
+        <link refid="adm__input_8c"/>
+      </node>
+      <node id="7">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c</label>
+        <link refid="adm__monitor_8c"/>
+      </node>
+      <node id="8">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c</label>
+        <link refid="adm__output_8c"/>
+      </node>
+      <node id="9">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c</label>
+        <link refid="adm__watchdog_8c"/>
+      </node>
+    </invincdepgraph>
+    <innerclass refid="structadm__pressure__sample__t" prot="public">adm_pressure_sample_t</innerclass>
+    <innerclass refid="structadm__altitude__output__t" prot="public">adm_altitude_output_t</innerclass>
+    <innerclass refid="structadm__altitude__state__t" prot="public">adm_altitude_state_t</innerclass>
+    <innerclass refid="structadm__alert__state__t" prot="public">adm_alert_state_t</innerclass>
+    <innerclass refid="structadm__health__state__t" prot="public">adm_health_state_t</innerclass>
+    <innerclass refid="structadm__output__t" prot="public">adm_output_t</innerclass>
+    <innerclass refid="structadm__watchdog__state__t" prot="public">adm_watchdog_state_t</innerclass>
+    <innerclass refid="structadm__monitor__t" prot="public">adm_monitor_t</innerclass>
+    <sectiondef kind="define">
+      <memberdef kind="define" id="adm_8h_1afe332fee80d63c823dc5f73f03098a39" prot="public" static="no">
+        <name>ADM_SAMPLE_MAX_AGE_MS</name>
+        <initializer>UINT32_C(100)</initializer>
+        <briefdescription>
+<para>Maximum accepted sample age for SSY-LLR-001, in milliseconds. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="32" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="32" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1ad9cce7d0fc192220e945b02aafdcfee7" prot="public" static="no">
+        <name>ADM_PRESSURE_RAW_MIN_COUNTS</name>
+        <initializer>INT32_C(400)</initializer>
+        <briefdescription>
+<para>Inclusive lower bound for a plausible raw pressure ADC code. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="35" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="35" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1aebaaf5c5735002e2142dd1c5538a4325" prot="public" static="no">
+        <name>ADM_PRESSURE_RAW_MAX_COUNTS</name>
+        <initializer>INT32_C(3800)</initializer>
+        <briefdescription>
+<para>Inclusive upper bound for a plausible raw pressure ADC code. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="38" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="38" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1aba3d50fc811618e75ab9b0c9326cc070" prot="public" static="no">
+        <name>ADM_ADC_FULL_SCALE_COUNTS</name>
+        <initializer>INT32_C(4095)</initializer>
+        <briefdescription>
+<para>Nominal 12-bit ADC full-scale code used by the demo transfer curve. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="41" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="41" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a45247912972b5498173bb0cd35ccd862" prot="public" static="no">
+        <name>ADM_ADC_FULL_SCALE_PRESSURE_PA</name>
+        <initializer>UINT32_C(120000)</initializer>
+        <briefdescription>
+<para>Nominal ADC full-scale pressure in pascals used by the demo. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="44" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="44" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a1e6ee541b6754b1ad6ec8a8c12f5bf02" prot="public" static="no">
+        <name>ADM_ISA_TABLE_MIN_ALT_FT</name>
+        <initializer>INT32_C(-1000)</initializer>
+        <briefdescription>
+<para>Lowest pressure-altitude anchor of the ISA lookup table, in feet. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="47" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="47" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a918649ebdd2b6b7adf5ec81dcea71229" prot="public" static="no">
+        <name>ADM_ISA_TABLE_MAX_ALT_FT</name>
+        <initializer>INT32_C(50000)</initializer>
+        <briefdescription>
+<para>Highest pressure-altitude anchor of the ISA lookup table, in feet. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="50" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="50" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a42d158b55861a23bb78563d3fe52fd79" prot="public" static="no">
+        <name>ADM_ISA_TABLE_STEP_FT</name>
+        <initializer>INT32_C(1000)</initializer>
+        <briefdescription>
+<para>Spacing between adjacent ISA lookup anchors, in feet. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="53" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="53" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a14798925502d5317113e6feec84254a6" prot="public" static="no">
+        <name>ADM_ISA_TABLE_POINTS</name>
+        <initializer>52u</initializer>
+        <briefdescription>
+<para>Number of pressure anchors in the ISA lookup table. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="56" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="56" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a5aa8579575640517bdef7db997c83b8b" prot="public" static="no">
+        <name>ADM_MAX_VERTICAL_SPEED_FPM</name>
+        <initializer>INT32_C(6000)</initializer>
+        <briefdescription>
+<para>Maximum magnitude of the limited vertical speed, in ft/min. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="59" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="59" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1ac292b3b81bc0dbb1b409125668ba63dd" prot="public" static="no">
+        <name>ADM_ALTITUDE_CAUTION_FT</name>
+        <initializer>INT32_C(12000)</initializer>
+        <briefdescription>
+<para>Pressure altitude at and above which CAUTION is mapped. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="62" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="62" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a62cd8333603140cb985409a3861d1848" prot="public" static="no">
+        <name>ADM_ALTITUDE_WARNING_FT</name>
+        <initializer>INT32_C(15000)</initializer>
+        <briefdescription>
+<para>Pressure altitude at and above which WARNING is mapped. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="65" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="65" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a570468435334f420fb6a2d8d2603817e" prot="public" static="no">
+        <name>ADM_ALTITUDE_TRIGGER_FT</name>
+        <initializer>INT32_C(12000)</initializer>
+        <briefdescription>
+<para>Upper trigger threshold of the synthetic altitude-exceedance latch. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="68" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="68" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a9887b8da5d89802e5a8b13bba33c6d51" prot="public" static="no">
+        <name>ADM_ALTITUDE_RELEASE_FT</name>
+        <initializer>INT32_C(11800)</initializer>
+        <briefdescription>
+<para>Lower release threshold of the synthetic altitude-exceedance latch. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="71" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="71" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a26beac755d6e5aad6e383a3b06587cd8" prot="public" static="no">
+        <name>ADM_HEALTH_FAULT_THRESHOLD</name>
+        <initializer>UINT8_C(3)</initializer>
+        <briefdescription>
+<para>Number of consecutive invalid samples that latches a health fault. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="74" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="74" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a73658207de910c30be0443dd8402bf0b" prot="public" static="no">
+        <name>ADM_HEALTH_RECOVERY_CYCLES</name>
+        <initializer>UINT8_C(5)</initializer>
+        <briefdescription>
+<para>Number of consecutive valid samples required to clear a latched fault. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="77" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="77" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a357439303cc36a1776c9a3b47ecdf0fb" prot="public" static="no">
+        <name>ADM_FAULT_COUNT_MAX</name>
+        <initializer>UINT8_C(255)</initializer>
+        <briefdescription>
+<para>Maximum representable value of the 8-bit saturating fault counter. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="80" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="80" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1acfadb655b6e696c3b179db981c87c505" prot="public" static="no">
+        <name>ADM_WATCHDOG_WINDOW_MS</name>
+        <initializer>UINT32_C(100)</initializer>
+        <briefdescription>
+<para>Length of one synthetic watchdog service window, in milliseconds. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="83" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="83" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a38612358f1ebcd1c642b941b52ff3d20" prot="public" static="no">
+        <name>ADM_WATCHDOG_MIN_INTERVAL_MS</name>
+        <initializer>UINT32_C(40)</initializer>
+        <briefdescription>
+<para>Minimum accepted interval between two watchdog services, in milliseconds. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="86" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="86" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="adm_8h_1a48ceb6c22f4dc11be17972e3a0029ae9" prot="public" static="no">
+        <name>ADM_WATCHDOG_MAX_INTERVAL_MS</name>
+        <initializer>UINT32_C(100)</initializer>
+        <briefdescription>
+<para>Maximum accepted watchdog service interval, in milliseconds. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="89" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="89" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="enum">
+      <memberdef kind="enum" id="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" prot="public" static="no" strong="no">
+        <type></type>
+        <name>adm_alert_level_t</name>
+        <enumvalue id="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdab0f2cbf15cf93e686ffa58714cc953bc" prot="public">
+          <name>ADM_ALERT_NONE</name>
+          <initializer>= 0</initializer>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+<para>Within the normal advisory band. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadf31f597d558cd62ce63bdbb75b59784" prot="public">
+          <name>ADM_ALERT_CAUTION</name>
+          <initializer>= 1</initializer>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+<para>Above the caution threshold, below warning. </para>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadc00f1ed8224b3659e25f12bd69e3af9" prot="public">
+          <name>ADM_ALERT_WARNING</name>
+          <initializer>= 2</initializer>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+<para>At or above the warning threshold. </para>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>Advisory level published by the alerting function. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="98" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="98" bodyend="102"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm_8h_1a399414e7ca4a74ed77a6387613985454" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_timestamp_is_fresh</definition>
+        <argsstring>(uint32_t now_ms, uint32_t sample_ms)</argsstring>
+        <name>adm_timestamp_is_fresh</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>now_ms</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>sample_ms</declname>
+        </param>
+        <briefdescription>
+<para>Decide whether a sample timestamp is fresh enough to process. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Forms the sample age as the unsigned 32-bit difference age_ms = now_ms - sample_ms. Subtraction modulo 2^32 handles a monotonic millisecond counter wrap, so a sample captured just before wrap remains fresh just after wrap. The sample is fresh when 0 &lt;= age_ms &lt;= ADM_SAMPLE_MAX_AGE_MS (100 ms), inclusive; any other modular age is stale. A timestamp slightly ahead of now_ms produces a very large unsigned age and is therefore treated as stale. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>now_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current value of the wrapping processing counter, milliseconds. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>sample_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Capture timestamp of the sample, same counter, milliseconds. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the modular sample age is at most 100 ms; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="183" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" bodystart="26" bodyend="31" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="183" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1af0530055a4428da908f45b31987921da" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_pressure_raw_in_range</definition>
+        <argsstring>(int32_t raw_counts)</argsstring>
+        <name>adm_pressure_raw_in_range</name>
+        <param>
+          <type>int32_t</type>
+          <declname>raw_counts</declname>
+        </param>
+        <briefdescription>
+<para>Check that a raw pressure ADC code lies in the plausible closed range. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The raw code is tested as a signed 32-bit integer before any scaling, truncation or transfer-curve conversion. Exactly the codes from 400 through 3800 counts inclusive are accepted. Codes below 400 counts or above 3800 counts are rejected. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>raw_counts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Raw pressure ADC code to validate, in counts. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when ADM_PRESSURE_RAW_MIN_COUNTS &lt;= raw_counts &lt;= ADM_PRESSURE_RAW_MAX_COUNTS (400..3800 counts inclusive); false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="184" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" bodystart="44" bodyend="48" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="184" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a39d00cce02aeef2a9a94176f3959e4dd" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>uint32_t adm_raw_counts_to_pressure_pa</definition>
+        <argsstring>(int32_t raw_counts)</argsstring>
+        <name>adm_raw_counts_to_pressure_pa</name>
+        <param>
+          <type>int32_t</type>
+          <declname>raw_counts</declname>
+        </param>
+        <briefdescription>
+<para>Convert a raw ratiometric pressure ADC code to pascals. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Synthetic transfer curve used only to feed the ISA conversion in this demo: 0 counts maps to 0 Pa and 4095 counts maps to 120000 Pa. The integer result is rounded to the nearest pascal, with half values rounded upward. Inputs outside 0..4095 counts are clamped to that range so the helper is total; the caller is responsible for the electrical plausibility check on the raw code. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>raw_counts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Raw ADC code, nominally 0..4095 counts. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Pressure in pascals, in the range 0..120000 Pa. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="185" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_input.c" bodystart="61" bodyend="78" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="185" declcolumn="10"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a9faefd00d0faeb1ee642ce1c35ceba92" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int32_t</type>
+        <definition>int32_t adm_pressure_to_altitude_ft</definition>
+        <argsstring>(uint32_t pressure_pa)</argsstring>
+        <name>adm_pressure_to_altitude_ft</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>pressure_pa</declname>
+        </param>
+        <briefdescription>
+<para>Convert static pressure in pascals to pressure altitude in feet. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The ISA-1976 lookup table in this file has one anchor every 1000 ft from -1000 ft through 50000 ft (52 anchors, pressures rounded to 1 Pa). The result is defined in three regions:<itemizedlist>
+<listitem><para>pressure_pa &gt;= table[0] (the -1000 ft anchor, 105041 Pa): the result saturates to -1000 ft;</para>
+</listitem><listitem><para>pressure_pa &lt;= table[51] (the 50000 ft anchor, 11597 Pa): the result saturates to 50000 ft;</para>
+</listitem><listitem><para>otherwise: locate the adjacent anchors whose pressures bracket pressure_pa and linearly interpolate in pressure, altitude = lower_anchor_altitude + (P_lower_anchor - pressure_pa) * 1000 / (P_lower_anchor - P_upper_anchor), rounding the fractional feet to the nearest whole foot with exact halves rounded upward. The function is total over all uint32_t inputs and never wraps or overflows: intermediates use 64 bits. Integer inputs equal to an interior anchor pressure return that anchor&apos;s altitude exactly. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>pressure_pa</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Static pressure input, whole pascals, any uint32_t value. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Pressure altitude in whole feet, in the closed range -1000..50000 ft. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="191" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" bodystart="65" bodyend="95" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="191" declcolumn="9"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a5155990e30cbe7c70060e9c7ab7a6d03" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int32_t</type>
+        <definition>int32_t adm_altitude_rate_limit</definition>
+        <argsstring>(int32_t requested_fpm)</argsstring>
+        <name>adm_altitude_rate_limit</name>
+        <param>
+          <type>int32_t</type>
+          <declname>requested_fpm</declname>
+        </param>
+        <briefdescription>
+<para>Saturate a requested vertical speed to the symmetric operating limit. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The synthetic limit is +/- ADM_MAX_VERTICAL_SPEED_FPM, i.e. +/- 6000 ft/min. Values inside the closed interval [-6000, +6000] ft/min are returned unchanged; larger magnitudes are clipped to the matching boundary. INT32_MIN and INT32_MAX are handled without negation, so the function is total over int32_t. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>requested_fpm</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Requested vertical speed in whole feet per minute. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>The requested value limited to the closed interval [-6000, +6000] ft/min. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="192" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" bodystart="108" bodyend="119" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="192" declcolumn="9"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1abbb79938d108f2a904dd1e8c3afe77e6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_altitude_step</definition>
+        <argsstring>(adm_altitude_state_t *state, uint32_t timestamp_ms, int32_t pressure_counts, adm_altitude_output_t *output)</argsstring>
+        <name>adm_altitude_step</name>
+        <param>
+          <type><ref refid="structadm__altitude__state__t" kindref="compound">adm_altitude_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>timestamp_ms</declname>
+        </param>
+        <param>
+          <type>int32_t</type>
+          <declname>pressure_counts</declname>
+        </param>
+        <param>
+          <type><ref refid="structadm__altitude__output__t" kindref="compound">adm_altitude_output_t</ref> *</type>
+          <declname>output</declname>
+        </param>
+        <briefdescription>
+<para>Process one raw pressure sample into a rate-limited altitude and vertical speed. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>This is the integrating altitude step of the synthetic ADM monitor. It validates the raw code with <ref refid="adm_8h_1af0530055a4428da908f45b31987921da" kindref="member">adm_pressure_raw_in_range()</ref>, converts it to pascals with <ref refid="adm_8h_1a39d00cce02aeef2a9a94176f3959e4dd" kindref="member">adm_raw_counts_to_pressure_pa()</ref>, resolves the target pressure altitude with <ref refid="adm__altitude_8c_1a9faefd00d0faeb1ee642ce1c35ceba92" kindref="member">adm_pressure_to_altitude_ft()</ref>, and then limits how quickly the published altitude may approach that target:<itemizedlist>
+<listitem><para>First accepted sample: load the target altitude directly, publish vertical_speed_fpm = 0 and rate_limited = false, store the timestamp and return true.</para>
+</listitem><listitem><para>Later accepted samples: let dt_ms be the unsigned 32-bit difference timestamp_ms - state-&gt;last_timestamp_ms (wrap-aware). Let delta = target_altitude - state-&gt;altitude_ft. The largest change allowed this cycle is floor(6000 * dt_ms / 60000) ft, i.e. the equivalent of 6000 ft/min for dt_ms; for dt_ms == 0 it is 0 ft. If delta exceeds that magnitude, only the allowed boundary amount is applied and rate_limited is true; otherwise the target is reached exactly and rate_limited is false. The new output altitude is the previous output altitude plus the applied change. For dt_ms &gt; 0 the published vertical_speed_fpm is the actual applied change converted to ft/min, rounded to the nearest whole ft/min with exact halves away from zero, and passed through <ref refid="adm__altitude_8c_1a5155990e30cbe7c70060e9c7ab7a6d03" kindref="member">adm_altitude_rate_limit()</ref>; for dt_ms == 0 it is 0 ft/min. State timestamp and altitude are then updated and true is returned.</para>
+</listitem><listitem><para>Invalid inputs: if state or output is NULL, or the raw code is outside 400..3800 counts, return false without modifying state or output. All intermediates are 64-bit where needed, so wrap of dt_ms, large timestamp gaps and extreme requested rates cannot overflow the arithmetic or produce a published altitude change beyond the limit. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Persistent altitude state; initialized fields must be zero/false before the first sample. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>timestamp_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Capture timestamp of this sample on the wrapping counter, ms. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>pressure_counts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Raw pressure ADC code for this sample, in counts. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername direction="out">output</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Receives the accepted step&apos;s altitude, vertical speed and rate-limited indication. Ignored when the function returns false. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the sample was accepted and output was produced; false on a NULL pointer or out-of-range raw code. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="193" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" bodystart="162" bodyend="234" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="193" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1ae7e35c42899f06d8dd51fe6544bac09c" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref></type>
+        <definition>adm_alert_level_t adm_alert_level</definition>
+        <argsstring>(int32_t altitude_ft)</argsstring>
+        <name>adm_alert_level</name>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <briefdescription>
+<para>Map a pressure altitude to a synthetic advisory level. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Pure total mapping over int32_t altitude values:<itemizedlist>
+<listitem><para>altitude_ft &lt; 12000 ft -&gt; ADM_ALERT_NONE;</para>
+</listitem><listitem><para>12000 ft &lt;= altitude_ft &lt; 15000 ft -&gt; ADM_ALERT_CAUTION;</para>
+</listitem><listitem><para>altitude_ft &gt;= 15000 ft -&gt; ADM_ALERT_WARNING. The function keeps no state and does not modify its argument. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>ADM_ALERT_NONE, ADM_ALERT_CAUTION or ADM_ALERT_WARNING according to the bands above. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="200" column="19" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="23" bodyend="34" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="200" declcolumn="19"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a3be42e754a263a0bbdb0dda9fb860adc" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_alert_hysteresis_trigger</definition>
+        <argsstring>(int32_t altitude_ft)</argsstring>
+        <name>adm_alert_hysteresis_trigger</name>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <briefdescription>
+<para>Upper trigger predicate of the altitude-exceedance hysteresis. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Returns true when altitude_ft is greater than or equal to the upper trigger threshold ADM_ALTITUDE_TRIGGER_FT (12000 ft), inclusive. It is a pure predicate used by <ref refid="adm__alert_8c_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update()</ref>; it neither changes state nor outputs an advisory level. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when altitude_ft &gt;= 12000 ft; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="201" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="46" bodyend="49" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="201" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1abf52305c74ab63a1a4b747b0c85f8861" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_alert_hysteresis_release</definition>
+        <argsstring>(int32_t altitude_ft)</argsstring>
+        <name>adm_alert_hysteresis_release</name>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <briefdescription>
+<para>Lower release predicate of the altitude-exceedance hysteresis. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Returns true when altitude_ft is less than or equal to the lower release threshold ADM_ALTITUDE_RELEASE_FT (11800 ft), inclusive. This 200 ft band width (12000 - 11800 ft) is the synthetic hysteresis. This is a pure predicate; <ref refid="adm__alert_8c_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update()</ref> owns the latch state. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when altitude_ft &lt;= 11800 ft; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="202" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="60" bodyend="63" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="202" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a355fd60aa90d568870b13fee52411444" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref></type>
+        <definition>adm_alert_level_t adm_alert_update</definition>
+        <argsstring>(adm_alert_state_t *state, int32_t altitude_ft)</argsstring>
+        <name>adm_alert_update</name>
+        <param>
+          <type><ref refid="structadm__alert__state__t" kindref="compound">adm_alert_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <briefdescription>
+<para>Update the latched exceedance state and publish the resulting advisory level. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Applies the latched hysteresis state machine and maps severity:<itemizedlist>
+<listitem><para>If the latch is clear, it becomes true when altitude_ft &gt;= 12000 ft (<ref refid="adm__alert_8c_1a3be42e754a263a0bbdb0dda9fb860adc" kindref="member">adm_alert_hysteresis_trigger()</ref>). Otherwise the latch stays clear.</para>
+</listitem><listitem><para>If the latch is true, it is cleared only when altitude_ft &lt;= 11800 ft (<ref refid="adm__alert_8c_1abf52305c74ab63a1a4b747b0c85f8861" kindref="member">adm_alert_hysteresis_release()</ref>). Strictly between 11800 ft and 12000 ft an already latched alert therefore remains latched; at 11800 ft or below the release condition clears it.</para>
+</listitem><listitem><para>When the latch is clear after this update, the function returns ADM_ALERT_NONE.</para>
+</listitem><listitem><para>When the latch is true after this update, the function returns adm_alert_level(altitude_ft), except that a current mapping of ADM_ALERT_NONE is lifted to ADM_ALERT_CAUTION. This holds the advisory at CAUTION for a still-latched input strictly between 11800 ft and 12000 ft; at input &lt;= 11800 ft the release condition has already cleared the latch and the function returns NONE. For a still-latched input at 12000..14999 ft it returns CAUTION and at 15000 ft or above it returns WARNING. A NULL state is rejected by returning ADM_ALERT_WARNING without any memory access (fail-safe advisory only). The function is deterministic and total for every int32_t altitude_ft and every bool latch value. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Hysteresis latch state; updated in place when non-NULL. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet for this update. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>The post-update advisory level: ADM_ALERT_NONE when clear, otherwise at least ADM_ALERT_CAUTION as mapped above. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="203" column="19" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="93" bodyend="122" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="203" declcolumn="19"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a2bb8e3d07256d8b6a811bbbf7e606f59" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint8_t</type>
+        <definition>uint8_t adm_fault_count_step</definition>
+        <argsstring>(uint8_t fault_count)</argsstring>
+        <name>adm_fault_count_step</name>
+        <param>
+          <type>uint8_t</type>
+          <declname>fault_count</declname>
+        </param>
+        <briefdescription>
+<para>Advance the 8-bit fault counter by one with saturation at 255. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>For any input c in 0..254 counts the function returns c + 1. For c == ADM_FAULT_COUNT_MAX (255 counts) it returns 255 unchanged, so repeated fault cycles can never wrap the uint8_t counter back to 0. The function is pure and total over uint8_t, with no state. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>fault_count</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current unsigned 8-bit fault counter value, in counts. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Saturated next counter value: min(fault_count + 1, 255). </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="209" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="24" bodyend="31" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="209" declcolumn="9"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1aa32462539729d624a930f9bbe88c2b0e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_fault_count_clear</definition>
+        <argsstring>(adm_health_state_t *state)</argsstring>
+        <name>adm_fault_count_clear</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <briefdescription>
+<para>Clear the health counters without changing the latched fault state. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Resets both fault_count and recovery_count to 0 counts. It is used by <ref refid="adm__health_8c_1a7834b0b575a3ac133ac518c688b62d9a" kindref="member">adm_health_init()</ref> and is also available to a ground-maintenance or diagnostic reset. It intentionally does not clear fault_latched: only the recovery sequence or re-initialisation may clear a latched fault. A NULL state is ignored. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Health-monitor state whose counters are cleared; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="210" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="44" bodyend="52" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="210" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_health_update</definition>
+        <argsstring>(adm_health_state_t *state, bool sample_valid)</argsstring>
+        <name>adm_health_update</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>sample_valid</declname>
+        </param>
+        <briefdescription>
+<para>Update health state for one processing cycle and report whether it is healthy. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Behaviour by input and current state:<itemizedlist>
+<listitem><para>Invalid cycle (sample_valid == false): reset recovery_count to 0, advance fault_count through <ref refid="adm__health_8c_1a2bb8e3d07256d8b6a811bbbf7e606f59" kindref="member">adm_fault_count_step()</ref> (saturating at 255), and if the resulting fault_count is greater than or equal to ADM_HEALTH_FAULT_THRESHOLD (3 counts) set fault_latched to true. The latch, once set, is never cleared on an invalid cycle. Returns true only if no fault is latched after the update.</para>
+</listitem><listitem><para>Valid cycle while a fault is latched: call <ref refid="adm__health_8c_1ad15247e1071989db146d3d52e2f0f268" kindref="member">adm_health_recover()</ref> to advance the consecutive-valid recovery sequence; the latch clears only when that function reports completion. Returns true only when the latch is clear after the update.</para>
+</listitem><listitem><para>Valid cycle while no fault is latched: clear fault_count and recovery_count and return true. Thus fault_count counts consecutive invalid cycles before a latch, and a latched fault requires the recovery sequence in <ref refid="adm__health_8c_1ad15247e1071989db146d3d52e2f0f268" kindref="member">adm_health_recover()</ref>. A NULL state returns false (treated as unhealthy) without any access. The return value is true exactly when the health state is unfaulted after this update. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Health state to update in place. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>sample_valid</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>true when this cycle&apos;s sample passed validation; false otherwise. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the resulting health state has no latched fault; false when the state is NULL or a fault is latched after the update. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="211" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="97" bodyend="122" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="211" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1ad15247e1071989db146d3d52e2f0f268" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_health_recover</definition>
+        <argsstring>(adm_health_state_t *state)</argsstring>
+        <name>adm_health_recover</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <briefdescription>
+<para>Advance the consecutive-valid recovery sequence of a latched fault. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Recovery is deliberately slower than fault detection. Each call on a latched state represents one valid processing cycle: recovery_count is incremented by 1 count, up to ADM_HEALTH_RECOVERY_CYCLES (5 counts). On the call that reaches 5 consecutive valid counts, the function returns true and atomically clears fault_latched, fault_count and recovery_count. Before that count is reached it returns false and keeps the latch set. An invalid cycle is handled by <ref refid="adm__health_8c_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update()</ref>, which resets recovery_count to 0 so that the five valid cycles must be consecutive. If state is NULL or no fault is latched, the function returns false and changes nothing. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Health state whose recovery counter/latch may be updated. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true only when this call completed the 5th consecutive valid cycle and cleared the fault latch; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="212" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="141" bodyend="161" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="212" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a7834b0b575a3ac133ac518c688b62d9a" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_health_init</definition>
+        <argsstring>(adm_health_state_t *state)</argsstring>
+        <name>adm_health_init</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <briefdescription>
+<para>Initialise a health-manager state to the healthy, unfaulted condition. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Clears the latched-fault flag and then clears both counters through <ref refid="adm__health_8c_1aa32462539729d624a930f9bbe88c2b0e" kindref="member">adm_fault_count_clear()</ref>. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Caller-owned health state to initialise; NULL is ignored. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="213" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="61" bodyend="69" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="213" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_output_set_safe</definition>
+        <argsstring>(adm_output_t *output)</argsstring>
+        <name>adm_output_set_safe</name>
+        <param>
+          <type><ref refid="structadm__output__t" kindref="compound">adm_output_t</ref> *</type>
+          <declname>output</declname>
+        </param>
+        <briefdescription>
+<para>Force the published ADM output to its fixed fail-safe default. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Assigns the following values to *output:<itemizedlist>
+<listitem><para>valid = false (the published data are not to be consumed as valid);</para>
+</listitem><listitem><para>altitude_ft = 0 ft;</para>
+</listitem><listitem><para>vertical_speed_fpm = 0 ft/min;</para>
+</listitem><listitem><para>alert_level = ADM_ALERT_WARNING. This is the same default established at power-up/monitor initialisation by <ref refid="adm_8h_1a0bf79b686fb76d8f6bdf6114a8538222" kindref="member">adm_monitor_init()</ref>. While the monitor remains fail-safe, callers must not replace these values with stale, extrapolated or unvalidated data. Calling the function repeatedly is harmless and always produces the identical output. A NULL output pointer is ignored without any memory access. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">output</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Output record to put in the fail-safe state; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="219" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c" bodystart="30" bodyend="40" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="219" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a6bf31afdc52882fcb8ab6f751dd5d6f1" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_watchdog_init</definition>
+        <argsstring>(adm_watchdog_state_t *watchdog, uint32_t start_ms)</argsstring>
+        <name>adm_watchdog_init</name>
+        <param>
+          <type><ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref> *</type>
+          <declname>watchdog</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>start_ms</declname>
+        </param>
+        <briefdescription>
+<para>Initialise a synthetic watchdog service state. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Records the monitor start time, clears the serviced flag and clears any previous sticky fault so that the next service is treated as the first service after power-up. A NULL pointer is ignored. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">watchdog</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Watchdog state to initialise; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>start_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Monitor start time on the wrapping millisecond counter. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="225" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c" bodystart="21" bodyend="31" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="225" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a2ece4a91c0e231aa3e1012a4272d0d3a" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_watchdog_service</definition>
+        <argsstring>(adm_watchdog_state_t *watchdog, uint32_t now_ms)</argsstring>
+        <name>adm_watchdog_service</name>
+        <param>
+          <type><ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref> *</type>
+          <declname>watchdog</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>now_ms</declname>
+        </param>
+        <briefdescription>
+<para>Present one watchdog service (pet) at a given time and judge its timing. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>First service after <ref refid="adm__watchdog_8c_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kindref="member">adm_watchdog_init()</ref>: accepted when the unsigned 32-bit elapsed time since window_start_ms is at most ADM_WATCHDOG_WINDOW_MS (100 ms), i.e. the startup service window is the closed interval [0, 100] ms after start. Any first service later than 100 ms is a timeout and fails. Subsequent services: let interval = now_ms - last_service_ms as an unsigned 32-bit millisecond difference. The service is accepted only when 40 ms &lt;= interval &lt;= 100 ms (ADM_WATCHDOG_MIN_INTERVAL_MS through ADM_WATCHDOG_MAX_INTERVAL_MS inclusive). An interval below 40 ms is an early service; an interval above 100 ms is a timeout. Both reject the service, leave last_service_ms unchanged and set the sticky fault flag. Once fault is set, every later service returns false until the state is re-initialised with <ref refid="adm__watchdog_8c_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kindref="member">adm_watchdog_init()</ref>. An accepted service updates last_service_ms to now_ms and returns true. A NULL state returns false. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">watchdog</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Watchdog state to update in place. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>now_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current time on the same wrapping millisecond counter as init. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the service is accepted; false when it is early, late, already faulted, or the state pointer is NULL. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="226" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c" bodystart="54" bodyend="87" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="226" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a61e8a253f17ddbca1be5abec2dc44fba" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint16_t</type>
+        <definition>uint16_t adm_crc16_ccitt_false</definition>
+        <argsstring>(const uint8_t *data, size_t length)</argsstring>
+        <name>adm_crc16_ccitt_false</name>
+        <param>
+          <type>const uint8_t *</type>
+          <declname>data</declname>
+        </param>
+        <param>
+          <type>size_t</type>
+          <declname>length</declname>
+        </param>
+        <briefdescription>
+<para>Compute CRC-16/CCITT-FALSE over a byte buffer, bit by bit. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Parameters: generating polynomial 0x1021, initial register value 0xFFFF, input bytes processed most-significant bit first with no reflection, and no final XOR (0x0000). The routine uses a small bitwise loop rather than a lookup table so that its code size is constant. A NULL data pointer is treated as an empty buffer, returning the initial register value 0xFFFF. The standard check vector is CRC(&quot;123456789&quot;) = 0x29B1. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>data</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pointer to the first byte to check; may be NULL only when treated as empty. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>length</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Number of bytes to process, starting at data. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>The 16-bit CRC register value after processing all length bytes. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="232" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c" bodystart="25" bodyend="46" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="232" declcolumn="10"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a77e8146802eea86cc0f4173d335e2f26" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_config_crc_valid</definition>
+        <argsstring>(const uint8_t *config_image, size_t length)</argsstring>
+        <name>adm_config_crc_valid</name>
+        <param>
+          <type>const uint8_t *</type>
+          <declname>config_image</declname>
+        </param>
+        <param>
+          <type>size_t</type>
+          <declname>length</declname>
+        </param>
+        <briefdescription>
+<para>Validate a configuration image whose final two bytes hold its little-endian CRC. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The image layout is [payload bytes][checksum low byte][checksum high byte]. The stored checksum is reconstructed as config_image[length-2] | (config_image[length-1] &lt;&lt; 8). The computed value is CRC-16/CCITT-FALSE over exactly the first length-2 payload bytes using the parameters documented on <ref refid="adm__config_8c_1a61e8a253f17ddbca1be5abec2dc44fba" kindref="member">adm_crc16_ccitt_false()</ref>. The function returns true only when the two 16-bit values are equal. A NULL image or an image shorter than 2 bytes fails validation (returns false) because it cannot contain both payload and checksum. On failure the caller is expected to reject the table and keep using the safe default configuration; this helper itself only reports the verdict. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>config_image</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Complete configuration image, payload followed by its CRC. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>length</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Total image length in bytes, including the trailing 2 CRC bytes. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when length &gt;= 2 and the stored little-endian CRC equals the computed CRC. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="233" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_config.c" bodystart="64" bodyend="77" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="233" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a0bf79b686fb76d8f6bdf6114a8538222" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_monitor_init</definition>
+        <argsstring>(adm_monitor_t *monitor)</argsstring>
+        <name>adm_monitor_init</name>
+        <param>
+          <type><ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref> *</type>
+          <declname>monitor</declname>
+        </param>
+        <briefdescription>
+<para>Initialise a complete ADM monitor context to the power-up safe state. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Zero-initialises the whole context, then initialises the health manager (counters clear, no latched fault) and publishes the fixed fail-safe output through <ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe()</ref>. Because the output is fail-safe and valid is false, the monitor may be observed safely before its first processing call. A NULL monitor pointer is ignored. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">monitor</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Caller-owned monitor context to initialise; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="239" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" bodystart="24" bodyend="33" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="239" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1ab3aadbd653d586f54c266f55eff32d54" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_monitor_step</definition>
+        <argsstring>(adm_monitor_t *monitor, uint32_t now_ms, const adm_pressure_sample_t *sample)</argsstring>
+        <name>adm_monitor_step</name>
+        <param>
+          <type><ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref> *</type>
+          <declname>monitor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>now_ms</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structadm__pressure__sample__t" kindref="compound">adm_pressure_sample_t</ref> *</type>
+          <declname>sample</declname>
+        </param>
+        <briefdescription>
+<para>Run one processing cycle of the synthetic ADM monitor. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Cycle semantics:<orderedlist>
+<listitem><para>Increment cycle_count (wrapping). A cycle is accepted only if sample is non-NULL, its capture timestamp is fresh for now_ms according to <ref refid="adm_8h_1a399414e7ca4a74ed77a6387613985454" kindref="member">adm_timestamp_is_fresh()</ref>, and <ref refid="adm_8h_1abbb79938d108f2a904dd1e8c3afe77e6" kindref="member">adm_altitude_step()</ref> accepts its raw pressure code. Timestamp freshness uses a wrapping 32-bit millisecond counter. The altitude tracker is updated only for accepted samples.</para>
+</listitem><listitem><para>An unaccepted cycle increments rejected_cycles, feeds false to <ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update()</ref>, and immediately publishes the fail-safe output via <ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe()</ref>. If a health fault is latched after that update, fault_cycles is incremented and the alert latch is cleared. The function returns false.</para>
+</listitem><listitem><para>For an accepted sample, <ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update()</ref> is called with true. While a fault remains latched (including the five-cycle recovery run) the published output stays fail-safe, fault_cycles increments and false is returned; the internal altitude tracker still tracks accepted samples so it can resume smoothly after recovery.</para>
+</listitem><listitem><para>Once health is unfaulted, <ref refid="adm_8h_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update()</ref> evaluates the latched altitude alert for the accepted altitude and the monitor publishes valid = true with the limited altitude, its rounded vertical speed and the mapped alert level. The function returns true. All state lives in *monitor; no global or dynamically allocated state is used. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">monitor</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Previously initialised monitor context; NULL returns false. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>now_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current processing time on the wrapping millisecond counter. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>sample</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure sample to evaluate; NULL marks a missing/invalid cycle. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when this cycle published a valid, unfaulted output; false when the sample was rejected, health was latched, or monitor was NULL. </para>
+</simplesect>
+</para>
+</listitem></orderedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="240" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" bodystart="66" bodyend="116" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="240" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="adm_8h_1a9b5297a2a54cbb14c66bf7046cc634a7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>const <ref refid="structadm__output__t" kindref="compound">adm_output_t</ref> *</type>
+        <definition>const adm_output_t * adm_monitor_output</definition>
+        <argsstring>(const adm_monitor_t *monitor)</argsstring>
+        <name>adm_monitor_output</name>
+        <param>
+          <type>const <ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref> *</type>
+          <declname>monitor</declname>
+        </param>
+        <briefdescription>
+<para>Return a read-only pointer to the most recently published monitor output. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The returned pointer aliases monitor-&gt;output inside the caller-owned context and remains valid only while that context is valid and not modified. A NULL monitor yields a NULL pointer. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>monitor</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Monitor context to read; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Address of the published output record, or NULL when monitor is NULL. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="242" column="20" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" bodystart="126" bodyend="133" declfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" declline="242" declcolumn="20"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Public types, constants and API for the synthetic ADM air data monitor. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>This is a self-contained demonstration engineering artifact written for the SSY TraceWeave prototype. It is not derived from a real aircraft programme, has not been reviewed or approved by any certification authority, and must not be used as airworthiness evidence or as a basis for operational flight software.</para>
+<para>Requirement trace annotations, when present, live on function definitions in the C sources rather than on these prototypes, so each linked code location is declared exactly once. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="16"><highlight class="normal"></highlight><highlight class="preprocessor">#ifndef<sp/>ADM_H</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="17"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_H</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="18"><highlight class="normal"></highlight></codeline>
+<codeline lineno="19"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;stdbool.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="20"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;stddef.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="21"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;stdint.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="22"><highlight class="normal"></highlight></codeline>
+<codeline lineno="23"><highlight class="normal"></highlight><highlight class="preprocessor">#ifdef<sp/>__cplusplus</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="24"><highlight class="normal"></highlight><highlight class="keyword">extern</highlight><highlight class="normal"><sp/></highlight><highlight class="stringliteral">&quot;C&quot;</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"></highlight><highlight class="preprocessor">#endif</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="26"><highlight class="normal"></highlight></codeline>
+<codeline lineno="27"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="28"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>Synthetic<sp/>LLR<sp/>parameters<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="29"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="30"><highlight class="normal"></highlight></codeline>
+<codeline lineno="32" refid="adm_8h_1afe332fee80d63c823dc5f73f03098a39" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_SAMPLE_MAX_AGE_MS<sp/>UINT32_C(100)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="33"><highlight class="normal"></highlight></codeline>
+<codeline lineno="35" refid="adm_8h_1ad9cce7d0fc192220e945b02aafdcfee7" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_PRESSURE_RAW_MIN_COUNTS<sp/>INT32_C(400)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="36"><highlight class="normal"></highlight></codeline>
+<codeline lineno="38" refid="adm_8h_1aebaaf5c5735002e2142dd1c5538a4325" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_PRESSURE_RAW_MAX_COUNTS<sp/>INT32_C(3800)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="39"><highlight class="normal"></highlight></codeline>
+<codeline lineno="41" refid="adm_8h_1aba3d50fc811618e75ab9b0c9326cc070" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ADC_FULL_SCALE_COUNTS<sp/>INT32_C(4095)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="42"><highlight class="normal"></highlight></codeline>
+<codeline lineno="44" refid="adm_8h_1a45247912972b5498173bb0cd35ccd862" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ADC_FULL_SCALE_PRESSURE_PA<sp/>UINT32_C(120000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="45"><highlight class="normal"></highlight></codeline>
+<codeline lineno="47" refid="adm_8h_1a1e6ee541b6754b1ad6ec8a8c12f5bf02" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ISA_TABLE_MIN_ALT_FT<sp/>INT32_C(-1000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="48"><highlight class="normal"></highlight></codeline>
+<codeline lineno="50" refid="adm_8h_1a918649ebdd2b6b7adf5ec81dcea71229" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ISA_TABLE_MAX_ALT_FT<sp/>INT32_C(50000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="51"><highlight class="normal"></highlight></codeline>
+<codeline lineno="53" refid="adm_8h_1a42d158b55861a23bb78563d3fe52fd79" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ISA_TABLE_STEP_FT<sp/>INT32_C(1000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="54"><highlight class="normal"></highlight></codeline>
+<codeline lineno="56" refid="adm_8h_1a14798925502d5317113e6feec84254a6" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ISA_TABLE_POINTS<sp/>52u</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="57"><highlight class="normal"></highlight></codeline>
+<codeline lineno="59" refid="adm_8h_1a5aa8579575640517bdef7db997c83b8b" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_MAX_VERTICAL_SPEED_FPM<sp/>INT32_C(6000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="60"><highlight class="normal"></highlight></codeline>
+<codeline lineno="62" refid="adm_8h_1ac292b3b81bc0dbb1b409125668ba63dd" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ALTITUDE_CAUTION_FT<sp/>INT32_C(12000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="63"><highlight class="normal"></highlight></codeline>
+<codeline lineno="65" refid="adm_8h_1a62cd8333603140cb985409a3861d1848" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ALTITUDE_WARNING_FT<sp/>INT32_C(15000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="66"><highlight class="normal"></highlight></codeline>
+<codeline lineno="68" refid="adm_8h_1a570468435334f420fb6a2d8d2603817e" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ALTITUDE_TRIGGER_FT<sp/>INT32_C(12000)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="69"><highlight class="normal"></highlight></codeline>
+<codeline lineno="71" refid="adm_8h_1a9887b8da5d89802e5a8b13bba33c6d51" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_ALTITUDE_RELEASE_FT<sp/>INT32_C(11800)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="72"><highlight class="normal"></highlight></codeline>
+<codeline lineno="74" refid="adm_8h_1a26beac755d6e5aad6e383a3b06587cd8" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_HEALTH_FAULT_THRESHOLD<sp/>UINT8_C(3)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="75"><highlight class="normal"></highlight></codeline>
+<codeline lineno="77" refid="adm_8h_1a73658207de910c30be0443dd8402bf0b" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_HEALTH_RECOVERY_CYCLES<sp/>UINT8_C(5)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="78"><highlight class="normal"></highlight></codeline>
+<codeline lineno="80" refid="adm_8h_1a357439303cc36a1776c9a3b47ecdf0fb" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_FAULT_COUNT_MAX<sp/>UINT8_C(255)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="81"><highlight class="normal"></highlight></codeline>
+<codeline lineno="83" refid="adm_8h_1acfadb655b6e696c3b179db981c87c505" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_WATCHDOG_WINDOW_MS<sp/>UINT32_C(100)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="84"><highlight class="normal"></highlight></codeline>
+<codeline lineno="86" refid="adm_8h_1a38612358f1ebcd1c642b941b52ff3d20" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_WATCHDOG_MIN_INTERVAL_MS<sp/>UINT32_C(40)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="87"><highlight class="normal"></highlight></codeline>
+<codeline lineno="89" refid="adm_8h_1a48ceb6c22f4dc11be17972e3a0029ae9" refkind="member"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>ADM_WATCHDOG_MAX_INTERVAL_MS<sp/>UINT32_C(100)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="90"><highlight class="normal"></highlight></codeline>
+<codeline lineno="91"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="92"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>Types<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="93"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="94"><highlight class="normal"></highlight></codeline>
+<codeline lineno="98" refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" refkind="member"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">enum</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="99" refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdab0f2cbf15cf93e686ffa58714cc953bc" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdab0f2cbf15cf93e686ffa58714cc953bc" kindref="member">ADM_ALERT_NONE</ref><sp/>=<sp/>0,<sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="100" refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadf31f597d558cd62ce63bdbb75b59784" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadf31f597d558cd62ce63bdbb75b59784" kindref="member">ADM_ALERT_CAUTION</ref><sp/>=<sp/>1,<sp/></highlight></codeline>
+<codeline lineno="101" refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadc00f1ed8224b3659e25f12bd69e3af9" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadc00f1ed8224b3659e25f12bd69e3af9" kindref="member">ADM_ALERT_WARNING</ref><sp/>=<sp/>2<sp/><sp/></highlight></codeline>
+<codeline lineno="102"><highlight class="normal">}<sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref>;</highlight></codeline>
+<codeline lineno="103"><highlight class="normal"></highlight></codeline>
+<codeline lineno="107" refid="structadm__pressure__sample__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="108" refid="structadm__pressure__sample__t_1a2a43bb6e13070e4e1738c4b69bda52ec" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint32_t<sp/><ref refid="structadm__pressure__sample__t_1a2a43bb6e13070e4e1738c4b69bda52ec" kindref="member">timestamp_ms</ref>;<sp/></highlight></codeline>
+<codeline lineno="109" refid="structadm__pressure__sample__t_1a77b24078bfb4eda1a40f0efe0a006723" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/><ref refid="structadm__pressure__sample__t_1a77b24078bfb4eda1a40f0efe0a006723" kindref="member">raw_counts</ref>;<sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="110"><highlight class="normal">}<sp/><ref refid="structadm__pressure__sample__t" kindref="compound">adm_pressure_sample_t</ref>;</highlight></codeline>
+<codeline lineno="111"><highlight class="normal"></highlight></codeline>
+<codeline lineno="115" refid="structadm__altitude__output__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="116" refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/><ref refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" kindref="member">altitude_ft</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="117" refid="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/><ref refid="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" kindref="member">vertical_speed_fpm</ref>;<sp/></highlight></codeline>
+<codeline lineno="118" refid="structadm__altitude__output__t_1a231b251f2944f20c97ef64095211acfe" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="structadm__altitude__output__t_1a231b251f2944f20c97ef64095211acfe" kindref="member">rate_limited</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="119"><highlight class="normal">}<sp/><ref refid="structadm__altitude__output__t" kindref="compound">adm_altitude_output_t</ref>;</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"></highlight></codeline>
+<codeline lineno="124" refid="structadm__altitude__state__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="125" refid="structadm__altitude__state__t_1a68ff3d48db2d65e14f9f23beb344c849" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="structadm__altitude__state__t_1a68ff3d48db2d65e14f9f23beb344c849" kindref="member">initialized</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="126" refid="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint32_t<sp/><ref refid="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" kindref="member">last_timestamp_ms</ref>;<sp/></highlight></codeline>
+<codeline lineno="127" refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/><ref refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" kindref="member">altitude_ft</ref>;<sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="128"><highlight class="normal">}<sp/><ref refid="structadm__altitude__state__t" kindref="compound">adm_altitude_state_t</ref>;</highlight></codeline>
+<codeline lineno="129"><highlight class="normal"></highlight></codeline>
+<codeline lineno="133" refid="structadm__alert__state__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="134" refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kindref="member">exceedance_latched</ref>;<sp/></highlight></codeline>
+<codeline lineno="135"><highlight class="normal">}<sp/><ref refid="structadm__alert__state__t" kindref="compound">adm_alert_state_t</ref>;</highlight></codeline>
+<codeline lineno="136"><highlight class="normal"></highlight></codeline>
+<codeline lineno="140" refid="structadm__health__state__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="141" refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint8_t<sp/><ref refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kindref="member">fault_count</ref>;<sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="142" refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint8_t<sp/><ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref>;<sp/><sp/></highlight></codeline>
+<codeline lineno="143" refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref>;<sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="144"><highlight class="normal">}<sp/><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref>;</highlight></codeline>
+<codeline lineno="145"><highlight class="normal"></highlight></codeline>
+<codeline lineno="149" refid="structadm__output__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="150" refid="structadm__output__t_1a366d8c2a53aab14240ca49eda0e2cea4" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="structadm__output__t_1a366d8c2a53aab14240ca49eda0e2cea4" kindref="member">valid</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="151" refid="structadm__output__t_1aa75ff4a99e24bfc159ab8fcd32b9ef3d" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/><ref refid="structadm__output__t_1aa75ff4a99e24bfc159ab8fcd32b9ef3d" kindref="member">altitude_ft</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="152" refid="structadm__output__t_1a99aefc2ef246ddf1eca60de513b9a640" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/><ref refid="structadm__output__t_1a99aefc2ef246ddf1eca60de513b9a640" kindref="member">vertical_speed_fpm</ref>;<sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="153" refid="structadm__output__t_1a6ab9a051d7b4e2a628fbe12a8bd00106" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref><sp/><ref refid="structadm__output__t_1a6ab9a051d7b4e2a628fbe12a8bd00106" kindref="member">alert_level</ref>;<sp/></highlight></codeline>
+<codeline lineno="154"><highlight class="normal">}<sp/><ref refid="structadm__output__t" kindref="compound">adm_output_t</ref>;</highlight></codeline>
+<codeline lineno="155"><highlight class="normal"></highlight></codeline>
+<codeline lineno="159" refid="structadm__watchdog__state__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="160" refid="structadm__watchdog__state__t_1a67a896f6c06276a8fa7e99a8ed85870b" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint32_t<sp/><ref refid="structadm__watchdog__state__t_1a67a896f6c06276a8fa7e99a8ed85870b" kindref="member">window_start_ms</ref>;<sp/></highlight></codeline>
+<codeline lineno="161" refid="structadm__watchdog__state__t_1a82fe2d25c82e62f27b6ab9145e314140" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint32_t<sp/><ref refid="structadm__watchdog__state__t_1a82fe2d25c82e62f27b6ab9145e314140" kindref="member">last_service_ms</ref>;<sp/></highlight></codeline>
+<codeline lineno="162" refid="structadm__watchdog__state__t_1a81c32abd9fd9812c316985af055a0464" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="structadm__watchdog__state__t_1a81c32abd9fd9812c316985af055a0464" kindref="member">serviced</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="163" refid="structadm__watchdog__state__t_1aaaabdbc92f565dc7d79004d02fa59315" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="structadm__watchdog__state__t_1aaaabdbc92f565dc7d79004d02fa59315" kindref="member">fault</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="164"><highlight class="normal">}<sp/><ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref>;</highlight></codeline>
+<codeline lineno="165"><highlight class="normal"></highlight></codeline>
+<codeline lineno="169" refid="structadm__monitor__t" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">typedef</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="170" refid="structadm__monitor__t_1a5462036b6ebb2a388dd0b490c92c53cc" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structadm__altitude__state__t" kindref="compound">adm_altitude_state_t</ref><sp/><ref refid="structadm__monitor__t_1a5462036b6ebb2a388dd0b490c92c53cc" kindref="member">altitude</ref>;<sp/></highlight></codeline>
+<codeline lineno="171" refid="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structadm__alert__state__t" kindref="compound">adm_alert_state_t</ref><sp/><ref refid="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" kindref="member">alert</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="172" refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/><ref refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" kindref="member">health</ref>;<sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="173" refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structadm__output__t" kindref="compound">adm_output_t</ref><sp/><ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="174" refid="structadm__monitor__t_1ab971c26023f61bb505b08a6eafe01853" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint32_t<sp/><ref refid="structadm__monitor__t_1ab971c26023f61bb505b08a6eafe01853" kindref="member">cycle_count</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="175" refid="structadm__monitor__t_1a732aad7f65dc81c947c2f44afdd5ee2b" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint32_t<sp/><ref refid="structadm__monitor__t_1a732aad7f65dc81c947c2f44afdd5ee2b" kindref="member">rejected_cycles</ref>;<sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="176" refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>uint32_t<sp/><ref refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" kindref="member">fault_cycles</ref>;<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight></codeline>
+<codeline lineno="177"><highlight class="normal">}<sp/><ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref>;</highlight></codeline>
+<codeline lineno="178"><highlight class="normal"></highlight></codeline>
+<codeline lineno="179"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="180"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_input.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="181"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="182"><highlight class="normal"></highlight></codeline>
+<codeline lineno="183"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a399414e7ca4a74ed77a6387613985454" kindref="member">adm_timestamp_is_fresh</ref>(uint32_t<sp/>now_ms,<sp/>uint32_t<sp/>sample_ms);</highlight></codeline>
+<codeline lineno="184"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1af0530055a4428da908f45b31987921da" kindref="member">adm_pressure_raw_in_range</ref>(int32_t<sp/>raw_counts);</highlight></codeline>
+<codeline lineno="185"><highlight class="normal">uint32_t<sp/><ref refid="adm_8h_1a39d00cce02aeef2a9a94176f3959e4dd" kindref="member">adm_raw_counts_to_pressure_pa</ref>(int32_t<sp/>raw_counts);</highlight></codeline>
+<codeline lineno="186"><highlight class="normal"></highlight></codeline>
+<codeline lineno="187"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="188"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_altitude.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="189"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="190"><highlight class="normal"></highlight></codeline>
+<codeline lineno="191"><highlight class="normal">int32_t<sp/><ref refid="adm_8h_1a9faefd00d0faeb1ee642ce1c35ceba92" kindref="member">adm_pressure_to_altitude_ft</ref>(uint32_t<sp/>pressure_pa);</highlight></codeline>
+<codeline lineno="192"><highlight class="normal">int32_t<sp/><ref refid="adm_8h_1a5155990e30cbe7c70060e9c7ab7a6d03" kindref="member">adm_altitude_rate_limit</ref>(int32_t<sp/>requested_fpm);</highlight></codeline>
+<codeline lineno="193"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1abbb79938d108f2a904dd1e8c3afe77e6" kindref="member">adm_altitude_step</ref>(<ref refid="structadm__altitude__state__t" kindref="compound">adm_altitude_state_t</ref><sp/>*state,<sp/>uint32_t<sp/>timestamp_ms,</highlight></codeline>
+<codeline lineno="194"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int32_t<sp/>pressure_counts,<sp/><ref refid="structadm__altitude__output__t" kindref="compound">adm_altitude_output_t</ref><sp/>*output);</highlight></codeline>
+<codeline lineno="195"><highlight class="normal"></highlight></codeline>
+<codeline lineno="196"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="197"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_alert.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="198"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="199"><highlight class="normal"></highlight></codeline>
+<codeline lineno="200"><highlight class="normal"><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref><sp/><ref refid="adm_8h_1ae7e35c42899f06d8dd51fe6544bac09c" kindref="member">adm_alert_level</ref>(int32_t<sp/>altitude_ft);</highlight></codeline>
+<codeline lineno="201"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a3be42e754a263a0bbdb0dda9fb860adc" kindref="member">adm_alert_hysteresis_trigger</ref>(int32_t<sp/>altitude_ft);</highlight></codeline>
+<codeline lineno="202"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1abf52305c74ab63a1a4b747b0c85f8861" kindref="member">adm_alert_hysteresis_release</ref>(int32_t<sp/>altitude_ft);</highlight></codeline>
+<codeline lineno="203"><highlight class="normal"><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref><sp/><ref refid="adm_8h_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update</ref>(<ref refid="structadm__alert__state__t" kindref="compound">adm_alert_state_t</ref><sp/>*state,<sp/>int32_t<sp/>altitude_ft);</highlight></codeline>
+<codeline lineno="204"><highlight class="normal"></highlight></codeline>
+<codeline lineno="205"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="206"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_health.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="207"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="208"><highlight class="normal"></highlight></codeline>
+<codeline lineno="209"><highlight class="normal">uint8_t<sp/><ref refid="adm_8h_1a2bb8e3d07256d8b6a811bbbf7e606f59" kindref="member">adm_fault_count_step</ref>(uint8_t<sp/>fault_count);</highlight></codeline>
+<codeline lineno="210"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1aa32462539729d624a930f9bbe88c2b0e" kindref="member">adm_fault_count_clear</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state);</highlight></codeline>
+<codeline lineno="211"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state,<sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>sample_valid);</highlight></codeline>
+<codeline lineno="212"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1ad15247e1071989db146d3d52e2f0f268" kindref="member">adm_health_recover</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state);</highlight></codeline>
+<codeline lineno="213"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a7834b0b575a3ac133ac518c688b62d9a" kindref="member">adm_health_init</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state);</highlight></codeline>
+<codeline lineno="214"><highlight class="normal"></highlight></codeline>
+<codeline lineno="215"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="216"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_output.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="217"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="218"><highlight class="normal"></highlight></codeline>
+<codeline lineno="219"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe</ref>(<ref refid="structadm__output__t" kindref="compound">adm_output_t</ref><sp/>*output);</highlight></codeline>
+<codeline lineno="220"><highlight class="normal"></highlight></codeline>
+<codeline lineno="221"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="222"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_watchdog.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="223"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="224"><highlight class="normal"></highlight></codeline>
+<codeline lineno="225"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kindref="member">adm_watchdog_init</ref>(<ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref><sp/>*watchdog,<sp/>uint32_t<sp/>start_ms);</highlight></codeline>
+<codeline lineno="226"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a2ece4a91c0e231aa3e1012a4272d0d3a" kindref="member">adm_watchdog_service</ref>(<ref refid="structadm__watchdog__state__t" kindref="compound">adm_watchdog_state_t</ref><sp/>*watchdog,<sp/>uint32_t<sp/>now_ms);</highlight></codeline>
+<codeline lineno="227"><highlight class="normal"></highlight></codeline>
+<codeline lineno="228"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="229"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_config.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="230"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="231"><highlight class="normal"></highlight></codeline>
+<codeline lineno="232"><highlight class="normal">uint16_t<sp/><ref refid="adm_8h_1a61e8a253f17ddbca1be5abec2dc44fba" kindref="member">adm_crc16_ccitt_false</ref>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint8_t<sp/>*data,<sp/></highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>length);</highlight></codeline>
+<codeline lineno="233"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a77e8146802eea86cc0f4173d335e2f26" kindref="member">adm_config_crc_valid</ref>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint8_t<sp/>*config_image,<sp/></highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>length);</highlight></codeline>
+<codeline lineno="234"><highlight class="normal"></highlight></codeline>
+<codeline lineno="235"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="236"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>adm_monitor.c<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="237"><highlight class="normal"></highlight><highlight class="comment">/*<sp/>-------------------------------------------------------------------------<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="238"><highlight class="normal"></highlight></codeline>
+<codeline lineno="239"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a0bf79b686fb76d8f6bdf6114a8538222" kindref="member">adm_monitor_init</ref>(<ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref><sp/>*monitor);</highlight></codeline>
+<codeline lineno="240"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1ab3aadbd653d586f54c266f55eff32d54" kindref="member">adm_monitor_step</ref>(<ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref><sp/>*monitor,<sp/>uint32_t<sp/>now_ms,</highlight></codeline>
+<codeline lineno="241"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structadm__pressure__sample__t" kindref="compound">adm_pressure_sample_t</ref><sp/>*sample);</highlight></codeline>
+<codeline lineno="242"><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structadm__output__t" kindref="compound">adm_output_t</ref><sp/>*<ref refid="adm_8h_1a9b5297a2a54cbb14c66bf7046cc634a7" kindref="member">adm_monitor_output</ref>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref><sp/>*monitor);</highlight></codeline>
+<codeline lineno="243"><highlight class="normal"></highlight></codeline>
+<codeline lineno="244"><highlight class="normal"></highlight><highlight class="preprocessor">#ifdef<sp/>__cplusplus</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="245"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="246"><highlight class="normal"></highlight><highlight class="preprocessor">#endif</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="247"><highlight class="normal"></highlight></codeline>
+<codeline lineno="248"><highlight class="normal"></highlight><highlight class="preprocessor">#endif<sp/></highlight><highlight class="comment">/*<sp/>ADM_H<sp/>*/</highlight><highlight class="preprocessor"></highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h"/>
+  </compounddef>
+</doxygen>

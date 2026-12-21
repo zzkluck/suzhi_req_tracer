@@ -1,0 +1,2 @@
+Apple clang version 17.0.0 (clang-1700.6.3.2)
+GoogleTest source release tag: v1.18.0

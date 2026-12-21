@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-008" kind="requirement">
+    <compoundname>SSY-LLR-008</compoundname>
+    <title>(看门狗服务窗口与喂狗要求)</title>
+    <detaileddescription>
+<para>看门狗服务窗口与喂狗要求：adm_watchdog_service 在每个监控周期被调用以模拟一次喂狗。上电后第一次喂狗相对监控启动时间 window_start_ms 的无符号 32 位毫秒差须在 [0, 100] ms 闭区间内，否则判为超时失败。第一次被接受的喂狗之后，任意相邻两次被接受喂狗的时间戳间隔须满足 40 ms ≤ interval ≤ 100 ms（含两端，ADM_WATCHDOG_MIN_INTERVAL_MS = 40 ms，ADM_WATCHDOG_MAX_INTERVAL_MS = 100 ms）。间隔 &lt; 40 ms 判为过早喂狗，间隔 &gt; 100 ms 判为超时喂狗；过早、超时及已故障状态下的喂狗均返回 false，保持上次有效喂狗时间不变并置位粘滞 fault 标志，只有重新初始化才能清除。被接受的喂狗返回 true 并更新最近服务时间。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="35"/>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,55 @@
+{
+  "activated_snapshot_manifest_sha256": {
+    "snap-demo-0001": "ff07096193d506186034f0e51bac2992034b6ecc56ee5231c3d5144f3ed77736",
+    "snap-demo-0002": "b624a0f3e44e8dbf31a0c3f33476c455d7c80bc95538e2c4aa58a8183733bc17"
+  },
+  "all_snapshot_manifest_sha256": {
+    "snap-demo-0001": "ff07096193d506186034f0e51bac2992034b6ecc56ee5231c3d5144f3ed77736",
+    "snap-demo-0002": "b624a0f3e44e8dbf31a0c3f33476c455d7c80bc95538e2c4aa58a8183733bc17",
+    "snap-demo-0003": "cdc30e35115281b6c678a93028068f16e7b4f88b8d0872a4b57382f343bb903e"
+  },
+  "audit": {
+    "events": 16,
+    "head_seq": 16,
+    "path": "audit.jsonl",
+    "sha256": "b406c6c46b973cef52497386fabfc8f06b299710992ca1870ec1d2a197165eea"
+  },
+  "command_log": "command-log.txt",
+  "commands_run": 22,
+  "demo_schema": "traceweave.doors.sync.demo_result.v1",
+  "final_status": {
+    "active_baseline": "1.3",
+    "active_snapshot_id": "snap-demo-0002",
+    "freshness": {
+      "age_hours": 0.149,
+      "age_seconds": 535,
+      "based_on_snapshot_id": "snap-demo-0002",
+      "code": "FRESH",
+      "evaluated_at_utc": "2026-12-17T02:15:00Z",
+      "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+      "stale": false,
+      "state": "fresh"
+    },
+    "path": "status.json",
+    "sha256": "38f9aaeea691b9a41bdbd9eff463314b0fc752f54f5700b94786a21367c42a47",
+    "working_preview_snapshot_id": "snap-demo-0003"
+  },
+  "fixed_clock_utc": [
+    "2026-12-17T02:00:00Z",
+    "2026-12-17T02:15:00Z"
+  ],
+  "note": "Deterministic: fixed injected clock and explicit request IDs produce identical status/audit on every run. Real clock mode is used only when --now is omitted.",
+  "safety_refusal_recorded": "evidence/activate-old-1.2-refused.json",
+  "simulated": true,
+  "status_files": [
+    "status-00-initial.json",
+    "status-01-queued.json",
+    "status-02-staged-1.2.json",
+    "status-03-active-1.2.json",
+    "status-04-staged-1.3.json",
+    "status-05-active-1.3.json",
+    "status-06-preview-staged.json",
+    "status-07-final.json"
+  ],
+  "warning": "All data and the export agent in this demo are SYNTHETIC. No Windows DOORS client was run. doors_sync/windows/ExportAgent.ps1 is TEMPLATE_UNVERIFIED."
+}

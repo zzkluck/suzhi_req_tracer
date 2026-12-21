@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="native__impl_8c" kind="file" language="C++">
+    <compoundname>native_impl.c</compoundname>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="native__impl_8c_1a221ca8f3e267a3e129662a09dea7a825" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int native_two_lines</definition>
+        <argsstring>(void)</argsstring>
+        <name>native_two_lines</name>
+        <param>
+          <type>void</type>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-001">(monitoring implementation)</requirement>
+          <requirement refid="requirement__s_s_y-_l_l_r-002"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Native requirement probes: reference forms. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="native_impl.c" line="6" column="5" bodyfile="native_impl.c" bodystart="6" bodyend="9"/>
+      </memberdef>
+      <memberdef kind="function" id="native__impl_8c_1a99172c30ce57e723db4b8ea3eb20e4c7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int native_comma</definition>
+        <argsstring>(void)</argsstring>
+        <name>native_comma</name>
+        <param>
+          <type>void</type>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-003">, SSY-LLR-004</requirement>
+        </satisfies>
+        <briefdescription>
+<para>Native comma-separated reference probe. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="native_impl.c" line="15" column="5" bodyfile="native_impl.c" bodystart="15" bodyend="18"/>
+      </memberdef>
+      <memberdef kind="function" id="native__impl_8c_1a26aaa6d195520efdd0eb692c02d88903" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int native_space</definition>
+        <argsstring>(void)</argsstring>
+        <name>native_space</name>
+        <param>
+          <type>void</type>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-005">SSY-LLR-006</requirement>
+        </satisfies>
+        <briefdescription>
+<para>Native space-separated reference probe. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="native_impl.c" line="24" column="5" bodyfile="native_impl.c" bodystart="24" bodyend="27"/>
+      </memberdef>
+      <memberdef kind="function" id="native__impl_8c_1a8276731f34eabf76b09a18ceec9834bc" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int native_backslash</definition>
+        <argsstring>(void)</argsstring>
+        <name>native_backslash</name>
+        <param>
+          <type>void</type>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-007"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Native backslash reference probe. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="native_impl.c" line="33" column="5" bodyfile="native_impl.c" bodystart="33" bodyend="36"/>
+      </memberdef>
+      <memberdef kind="function" id="native__impl_8c_1aade940416471f1adae680f1b0547c035" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int native_unknown_ref</definition>
+        <argsstring>(void)</argsstring>
+        <name>native_unknown_ref</name>
+        <param>
+          <type>void</type>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-008"></requirement>
+          <requirement refid="requirement__s_s_y-_l_l_r-999"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Native comment-only satisfies probe (not attached to a symbol). </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Native reference probe using an undeclared requirement. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="native_impl.c" line="47" column="5" bodyfile="native_impl.c" bodystart="47" bodyend="50"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="native__impl_8c_1a221ca8f3e267a3e129662a09dea7a825" kindref="member">native_two_lines</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="7"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="8"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="9"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight></codeline>
+<codeline lineno="15"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="native__impl_8c_1a99172c30ce57e723db4b8ea3eb20e4c7" kindref="member">native_comma</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="16"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="17"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="18"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="19"><highlight class="normal"></highlight></codeline>
+<codeline lineno="24"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="native__impl_8c_1a26aaa6d195520efdd0eb692c02d88903" kindref="member">native_space</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="25"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="26"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="27"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"></highlight></codeline>
+<codeline lineno="33"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="native__impl_8c_1a8276731f34eabf76b09a18ceec9834bc" kindref="member">native_backslash</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="34"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="36"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"></highlight></codeline>
+<codeline lineno="42"><highlight class="normal"></highlight></codeline>
+<codeline lineno="47"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="native__impl_8c_1aade940416471f1adae680f1b0547c035" kindref="member">native_unknown_ref</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="48"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="49"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="50"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="native_impl.c"/>
+  </compounddef>
+</doxygen>

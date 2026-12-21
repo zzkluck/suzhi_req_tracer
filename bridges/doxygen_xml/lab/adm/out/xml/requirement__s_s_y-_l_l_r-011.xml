@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-011" kind="requirement">
+    <compoundname>SSY-LLR-011</compoundname>
+    <title>(压力高度告警等级映射)</title>
+    <detaileddescription>
+<para>告警等级映射。adm_alert_level 按输入压力高度 altitude_ft（int32_t，ft）映射到枚举 adm_alert_level_t：当 altitude_ft &lt; 12000 ft 时返回 ADM_ALERT_NONE；当 12000 ft ≤ altitude_ft &lt; 15000 ft 时返回 ADM_ALERT_CAUTION；当 altitude_ft ≥ 15000 ft 时返回 ADM_ALERT_WARNING。边界 12000 ft 归入 CAUTION，15000 ft 归入 WARNING。该映射无状态、对全部 int32_t 输入均有定义。adm_alert_update 在锁存已置位时使用该映射，并按 SSY-LLR-005 对仍保持锁存但被该映射判为 NONE 的输入抬升为 CAUTION 保持。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="47"/>
+  </compounddef>
+</doxygen>

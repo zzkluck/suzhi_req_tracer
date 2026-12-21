@@ -1,0 +1,520 @@
+{
+  "schemaVersion": "traceweave/v1",
+  "profile": "traceweave/v1+doxygen-native-xml",
+  "project": {
+    "name": "Doxygen XML bridge project",
+    "description": "Requirements traceability model built by tw-doxygen-bridge from Doxygen 1.18 native XML.",
+    "baseline": "doxygen-xml-bridge"
+  },
+  "generatedAt": "2026-12-17T04:00:00Z",
+  "tool": {
+    "name": "TraceWeave Engine",
+    "version": "0.1.0+doxygen-xml-bridge",
+    "adapter": {
+      "name": "tw-doxygen-bridge",
+      "version": "1.0.0"
+    }
+  },
+  "sources": {
+    "doorsSnapshots": [
+      {
+        "file": "doors_snapshot.doors.csv",
+        "sha256": "86d8f82d72f4118326129e6789687471ec836d10dcf5ab136c227e2218734282",
+        "module": "Fuel Management",
+        "moduleVersion": "1.0"
+      }
+    ],
+    "codeFiles": [
+      {
+        "file": "src/fuel_monitor.c",
+        "sha256": "09532188585ab900169ec44947f4743a723fd86eb88c7bb5454020c1babb81b9",
+        "language": "c",
+        "bytes": 264,
+        "digestState": "sha256-code-root-snapshot"
+      }
+    ],
+    "doxygenXml": [
+      {
+        "file": "Doxyfile.xml",
+        "sha256": "36d1905bb94a97df56acd13030ae71a597011e97f00ecf3a7193cc6daff4a981",
+        "bytes": 29146,
+        "version": "1.18.0"
+      },
+      {
+        "file": "dir_134a3c9f7d371c7d08f4a030dc363b2f.xml",
+        "sha256": "c8e93781c45b4e4c370fd1bfa12fb8cf2ba7bc29ccf67af8d73178f0d039e47e",
+        "bytes": 669,
+        "version": "1.18.0"
+      },
+      {
+        "file": "dir_4e8d938e9ddb5a617c200d5739d1f41a.xml",
+        "sha256": "da22816e3cdedafa57e58057f4ca81df42c2ca05ae6a7acff9cf28c70b87127d",
+        "bytes": 711,
+        "version": "1.18.0"
+      },
+      {
+        "file": "dir_8989cf514125ebe09c4264c461d263f4.xml",
+        "sha256": "83b517844388498fb460941a8036c1e40a120a37ea72a085791cfb2e281e412e",
+        "bytes": 890,
+        "version": "1.18.0"
+      },
+      {
+        "file": "dir_a3a4b9f0853cecab23ace11062901657.xml",
+        "sha256": "db1ea6fe7f3cf73a8293eb33ff5bcbd31259fba0d3c30e5a47197318fdcd087a",
+        "bytes": 614,
+        "version": "1.18.0"
+      },
+      {
+        "file": "fuel__monitor_8c.xml",
+        "sha256": "0fe67db1ebc2b3935eccb5d44d75eec51d306079aa917f55c6f0b76d913c1970",
+        "bytes": 2983,
+        "version": "1.18.0"
+      },
+      {
+        "file": "index.xml",
+        "sha256": "070dd96f32f904fdd30b1c9a092fdd25e8812017361e379f2346a48a2f898b26",
+        "bytes": 1830,
+        "version": "1.18.0"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-001.xml",
+        "sha256": "092a71391c99564a3a68a3c8970314e41e57be19a7f18e5711626f20f3e3f7ae",
+        "bytes": 664,
+        "version": "1.18.0"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-002.xml",
+        "sha256": "2272c607565abad95c30663c8cee93c7d62de7c814e56446a9af26e5e9eaec0a",
+        "bytes": 640,
+        "version": "1.18.0"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-003.xml",
+        "sha256": "7ac37571f58c21962e509f30f651c33e6929502546353feef65731ac53c15106",
+        "bytes": 680,
+        "version": "1.18.0"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-004.xml",
+        "sha256": "10b2c22630db4875a4e9d0548467bf3ce349be9d161516c2e6764808301ac5f6",
+        "bytes": 645,
+        "version": "1.18.0"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-005.xml",
+        "sha256": "3810460488a5353308c47c46e7c1d7ab4784afcefed076884203ab93332d5325",
+        "bytes": 905,
+        "version": "1.18.0"
+      },
+      {
+        "file": "requirements.xml",
+        "sha256": "3823911067e540dd8bb5469d538a3fcd44945d5998ac2f9aef12096c2475fd01",
+        "bytes": 1686,
+        "version": "1.18.0"
+      },
+      {
+        "file": "requirements_8dox.xml",
+        "sha256": "e4b48ea7fe374a0d95996119738ff7db59e7ca39f922ca4dc654849f71bd3356",
+        "bytes": 1711,
+        "version": "1.18.0"
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "SSY-LLR-001",
+      "title": "Low fuel caution",
+      "text": "When fuel quantity falls below the caution threshold, the crew shall receive a caution.",
+      "source": {
+        "kind": "doors",
+        "module": "Fuel Management",
+        "moduleVersion": "1.0",
+        "absoluteNumber": "1",
+        "objectId": "101",
+        "status": "Approved",
+        "modified": "2026-12-01 09:00:00",
+        "file": "doors_snapshot.doors.csv",
+        "row": 3
+      }
+    },
+    {
+      "id": "SSY-LLR-002",
+      "title": "Fuel sensor validity",
+      "text": "Invalid fuel sensor data shall be detected and annunciated.",
+      "source": {
+        "kind": "doors",
+        "module": "Fuel Indication",
+        "moduleVersion": "1.0",
+        "absoluteNumber": "2",
+        "objectId": "102",
+        "status": "Approved",
+        "modified": "2026-12-01 09:00:00",
+        "file": "doors_snapshot.doors.csv",
+        "row": 5
+      }
+    },
+    {
+      "id": "SSY-LLR-003",
+      "title": "Low fuel caution implementation",
+      "text": "When fuel quantity falls below the caution threshold, the crew shall receive a caution.",
+      "source": {
+        "kind": "doors",
+        "module": "Fuel Management",
+        "moduleVersion": "1.0",
+        "absoluteNumber": "3",
+        "objectId": "103",
+        "status": "Approved",
+        "modified": "2026-12-01 09:00:00",
+        "file": "doors_snapshot.doors.csv",
+        "row": 2
+      }
+    },
+    {
+      "id": "SSY-LLR-004",
+      "title": "Fuel quantity display gap",
+      "text": "The flight deck shall display the validated fuel quantity.",
+      "source": {
+        "kind": "doors",
+        "module": "Fuel Indication",
+        "moduleVersion": "1.0",
+        "absoluteNumber": "4",
+        "objectId": "104",
+        "status": "Approved",
+        "modified": "2026-12-01 09:00:00",
+        "file": "doors_snapshot.doors.csv",
+        "row": 6
+      }
+    },
+    {
+      "id": "SSY-LLR-005",
+      "title": "Fuel & valve \"check\" (@satisfies SSY-LLR-999) */ <script>alert(1)</script>",
+      "text": "If @requirement SSY-LLR-666 or \\satisfies SSY-LLR-999 appears in exported prose, it remains prose. */ <script>alert('x')</script> AT&T path C:\\work\\fuel\\file.c email ops@example.invalid.",
+      "source": {
+        "kind": "doors",
+        "module": "Fuel Management",
+        "moduleVersion": "1.0",
+        "absoluteNumber": "5",
+        "objectId": "105",
+        "status": "Approved",
+        "modified": "2026-12-01 09:00:00",
+        "file": "doors_snapshot.doors.csv",
+        "row": 4
+      }
+    }
+  ],
+  "codeLocations": [
+    {
+      "uid": "loc-0001",
+      "requirementId": "SSY-LLR-003",
+      "file": "src/fuel_monitor.c",
+      "symbol": "fuel_monitor_update",
+      "signature": "int fuel_monitor_update(int fuel_quantity)",
+      "anchorLine": 5,
+      "commentStartLine": null,
+      "commentEndLine": null,
+      "endLine": 10,
+      "tag": "doxygen:satisfies",
+      "tagLine": null,
+      "rawValue": "SSY-LLR-003",
+      "evidence": "<satisfies><requirement refid=\"requirement__s_s_y-_l_l_r-003\"></requirement></satisfies> on member fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a (fuel_monitor_update) + <satisfiedby refid=\"fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a\">fuel_monitor_update</satisfiedby> for SSY-LLR-003",
+      "status": "linked",
+      "doxygen": {
+        "memberRefid": "fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a",
+        "compoundRefid": "fuel__monitor_8c",
+        "requirementRefid": "requirement__s_s_y-_l_l_r-003",
+        "requirementsXmlRefid": "SSY-LLR-003",
+        "requirementCompoundRefid": "requirement__s_s_y-_l_l_r-003",
+        "functionKind": "function",
+        "definition": "int fuel_monitor_update",
+        "argsstring": "(int fuel_quantity)",
+        "locationLine": 5,
+        "locationColumn": 5,
+        "bodyStartLine": 5,
+        "bodyEndLine": 10,
+        "bodyFile": "src/fuel_monitor.c",
+        "inRequirementsXml": true,
+        "inMemberXml": true,
+        "linkDescription": "fuel_monitor_update"
+      }
+    }
+  ],
+  "issues": [],
+  "gaps": [
+    {
+      "requirementId": "SSY-LLR-001",
+      "title": "Low fuel caution",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-002",
+      "title": "Fuel sensor validity",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-004",
+      "title": "Fuel quantity display gap",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-005",
+      "title": "Fuel & valve \"check\" (@satisfies SSY-LLR-999) */ <script>alert(1)</script>",
+      "reason": "no-code-anchor"
+    }
+  ],
+  "orphans": [],
+  "stats": {
+    "requirements": 5,
+    "covered": 1,
+    "gaps": 4,
+    "coveragePct": 20.0,
+    "validLocations": 1,
+    "orphanReferences": 0,
+    "totalAnnotations": 1,
+    "issues": 0
+  },
+  "doxygen": {
+    "schema": "traceweave.doxygen-bridge/v1",
+    "adapter": {
+      "name": "tw-doxygen-bridge",
+      "version": "1.0.0"
+    },
+    "extractorMode": "doxygen-native-xml",
+    "authority": "Doxygen 1.18.0 native requirements XML (<satisfiedby>/<satisfies>); not direct annotation scanning",
+    "doxygenVersion": "1.18.0",
+    "xmlDirectoryLabel": "xml",
+    "xmlFiles": [
+      {
+        "file": "Doxyfile.xml",
+        "sha256": "36d1905bb94a97df56acd13030ae71a597011e97f00ecf3a7193cc6daff4a981",
+        "bytes": 29146,
+        "version": "1.18.0",
+        "role": "doxyfile"
+      },
+      {
+        "file": "dir_134a3c9f7d371c7d08f4a030dc363b2f.xml",
+        "sha256": "c8e93781c45b4e4c370fd1bfa12fb8cf2ba7bc29ccf67af8d73178f0d039e47e",
+        "bytes": 669,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "dir_4e8d938e9ddb5a617c200d5739d1f41a.xml",
+        "sha256": "da22816e3cdedafa57e58057f4ca81df42c2ca05ae6a7acff9cf28c70b87127d",
+        "bytes": 711,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "dir_8989cf514125ebe09c4264c461d263f4.xml",
+        "sha256": "83b517844388498fb460941a8036c1e40a120a37ea72a085791cfb2e281e412e",
+        "bytes": 890,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "dir_a3a4b9f0853cecab23ace11062901657.xml",
+        "sha256": "db1ea6fe7f3cf73a8293eb33ff5bcbd31259fba0d3c30e5a47197318fdcd087a",
+        "bytes": 614,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "fuel__monitor_8c.xml",
+        "sha256": "0fe67db1ebc2b3935eccb5d44d75eec51d306079aa917f55c6f0b76d913c1970",
+        "bytes": 2983,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "index.xml",
+        "sha256": "070dd96f32f904fdd30b1c9a092fdd25e8812017361e379f2346a48a2f898b26",
+        "bytes": 1830,
+        "version": "1.18.0",
+        "role": "index"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-001.xml",
+        "sha256": "092a71391c99564a3a68a3c8970314e41e57be19a7f18e5711626f20f3e3f7ae",
+        "bytes": 664,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-002.xml",
+        "sha256": "2272c607565abad95c30663c8cee93c7d62de7c814e56446a9af26e5e9eaec0a",
+        "bytes": 640,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-003.xml",
+        "sha256": "7ac37571f58c21962e509f30f651c33e6929502546353feef65731ac53c15106",
+        "bytes": 680,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-004.xml",
+        "sha256": "10b2c22630db4875a4e9d0548467bf3ce349be9d161516c2e6764808301ac5f6",
+        "bytes": 645,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "requirement__s_s_y-_l_l_r-005.xml",
+        "sha256": "3810460488a5353308c47c46e7c1d7ab4784afcefed076884203ab93332d5325",
+        "bytes": 905,
+        "version": "1.18.0",
+        "role": "compound"
+      },
+      {
+        "file": "requirements.xml",
+        "sha256": "3823911067e540dd8bb5469d538a3fcd44945d5998ac2f9aef12096c2475fd01",
+        "bytes": 1686,
+        "version": "1.18.0",
+        "role": "requirements"
+      },
+      {
+        "file": "requirements_8dox.xml",
+        "sha256": "e4b48ea7fe374a0d95996119738ff7db59e7ca39f922ca4dc654849f71bd3356",
+        "bytes": 1711,
+        "version": "1.18.0",
+        "role": "compound"
+      }
+    ],
+    "requirementsXmlSha256": "3823911067e540dd8bb5469d538a3fcd44945d5998ac2f9aef12096c2475fd01",
+    "snapshotSha256": "86d8f82d72f4118326129e6789687471ec836d10dcf5ab136c227e2218734282",
+    "requirementCatalog": [
+      {
+        "id": "SSY-LLR-001",
+        "requirementsXmlRefid": "SSY-LLR-001",
+        "compoundRefid": "requirement__s_s_y-_l_l_r-001",
+        "compoundFound": true,
+        "doxygenTitle": "(Low fuel caution)",
+        "requirementsXmlTitle": "(Low fuel caution)",
+        "location": {
+          "file": "/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox",
+          "line": 5
+        },
+        "satisfiedby": [],
+        "verifiedby": [],
+        "listedInDoorsSnapshot": true,
+        "normalizedTextSha256": "6409cf0729a7c310065e54672585ae256ae109cc9099f270bbd87c54f9446af1"
+      },
+      {
+        "id": "SSY-LLR-002",
+        "requirementsXmlRefid": "SSY-LLR-002",
+        "compoundRefid": "requirement__s_s_y-_l_l_r-002",
+        "compoundFound": true,
+        "doxygenTitle": "(Fuel sensor validity)",
+        "requirementsXmlTitle": "(Fuel sensor validity)",
+        "location": {
+          "file": "/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox",
+          "line": 9
+        },
+        "satisfiedby": [],
+        "verifiedby": [],
+        "listedInDoorsSnapshot": true,
+        "normalizedTextSha256": "c53357e822984bb59ebaca8a258b529853a857df5baac256c426b668be2d3341"
+      },
+      {
+        "id": "SSY-LLR-003",
+        "requirementsXmlRefid": "SSY-LLR-003",
+        "compoundRefid": "requirement__s_s_y-_l_l_r-003",
+        "compoundFound": true,
+        "doxygenTitle": "(Low fuel caution implementation)",
+        "requirementsXmlTitle": "(Low fuel caution implementation)",
+        "location": {
+          "file": "/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox",
+          "line": 13
+        },
+        "satisfiedby": [
+          {
+            "memberRefid": "fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a",
+            "symbolText": "fuel_monitor_update",
+            "description": "fuel_monitor_update"
+          }
+        ],
+        "verifiedby": [],
+        "listedInDoorsSnapshot": true,
+        "normalizedTextSha256": "6409cf0729a7c310065e54672585ae256ae109cc9099f270bbd87c54f9446af1"
+      },
+      {
+        "id": "SSY-LLR-004",
+        "requirementsXmlRefid": "SSY-LLR-004",
+        "compoundRefid": "requirement__s_s_y-_l_l_r-004",
+        "compoundFound": true,
+        "doxygenTitle": "(Fuel quantity display gap)",
+        "requirementsXmlTitle": "(Fuel quantity display gap)",
+        "location": {
+          "file": "/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox",
+          "line": 17
+        },
+        "satisfiedby": [],
+        "verifiedby": [],
+        "listedInDoorsSnapshot": true,
+        "normalizedTextSha256": "822c0ee97b12cc0080f3d5ca48ba548211a21bfb75cd163f8af66c85b81b71b4"
+      },
+      {
+        "id": "SSY-LLR-005",
+        "requirementsXmlRefid": "SSY-LLR-005",
+        "compoundRefid": "requirement__s_s_y-_l_l_r-005",
+        "compoundFound": true,
+        "doxygenTitle": "",
+        "requirementsXmlTitle": "",
+        "location": {
+          "file": "/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox",
+          "line": 21
+        },
+        "satisfiedby": [],
+        "verifiedby": [],
+        "listedInDoorsSnapshot": true,
+        "normalizedTextSha256": "8808eccceb977dfc8e37df0a2121e2bd981f317f389efbf299fa4bd3966f8bf0"
+      }
+    ],
+    "edges": [
+      {
+        "requirementId": "SSY-LLR-003",
+        "memberRefid": "fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a",
+        "symbol": "fuel_monitor_update",
+        "relation": "satisfies",
+        "inRequirementsXml": true,
+        "inMemberXml": true,
+        "rawRequirementRefid": "SSY-LLR-003"
+      }
+    ],
+    "verificationEdges": [],
+    "unresolvedMemberReferences": [],
+    "unresolvedRequirementWarnings": [],
+    "lineSemantics": {
+      "anchorLine": "memberdef/location/@line from Doxygen XML (definition/declaration anchor, not the @satisfies tag line)",
+      "endLine": "memberdef/location/@bodyend when >= anchorLine, otherwise anchorLine",
+      "commentStartLine": null,
+      "commentEndLine": null,
+      "tagLine": null,
+      "tag": "doxygen:satisfies (Doxygen structured relation; original @satisfies vs \\satisfies spelling is not exposed by XML)",
+      "note": "Doxygen XML does not expose exact comment span or annotation tag lines (programlisting omits comment-only lines). Those fields are null by design; a source scanner cross-check is required to fill them. Do not infer them from anchorLine."
+    },
+    "tag": "doxygen:satisfies",
+    "relations": {
+      "implementationEdges": 1,
+      "verificationEdges": 0
+    },
+    "warningLog": {
+      "file": "warnings.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "warningLines": 0,
+      "errorLines": 0,
+      "unknownRequirementWarnings": []
+    },
+    "modelGeneration": {
+      "generatedAtPolicy": "explicit --generated-at / SOURCE_DATE_EPOCH, else deterministic epoch default",
+      "generatedAtIsWallClock": false
+    },
+    "engineAdapterNotes": [
+      "traceweave_engine.verify requires positive integer commentStartLine/commentEndLine/tagLine and tag in {@satisfies, \\satisfies, at satisfies}; this model intentionally emits null lines and tag doxygen:satisfies rather than fabricating them.",
+      "Doxygen XML carries no source bytes: sources.codeFiles[].sha256 is null unless --code-root is provided."
+    ]
+  }
+}

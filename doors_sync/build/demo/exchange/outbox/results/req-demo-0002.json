@@ -1,0 +1,11 @@
+{
+  "agent_id": "demo-win-export-01",
+  "captured_at_utc": "2026-12-17T02:06:05Z",
+  "finished_at_utc": "2026-12-17T02:06:05Z",
+  "manifest_sha256": "b624a0f3e44e8dbf31a0c3f33476c455d7c80bc95538e2c4aa58a8183733bc17",
+  "message": null,
+  "request_id": "req-demo-0002",
+  "result_schema": "traceweave.doors.sync.result.v1",
+  "snapshot_id": "snap-demo-0002",
+  "status": "exported"
+}

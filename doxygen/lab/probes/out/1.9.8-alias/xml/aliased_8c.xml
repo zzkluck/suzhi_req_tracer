@@ -1,0 +1,233 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="aliased_8c" kind="file" language="C++">
+    <compoundname>aliased.c</compoundname>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="aliased_8c_1adae9bddedbd9201772f239ccb32de2e8" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_one</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_one</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Alias syntax probes. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000001"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-001 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="5" column="5" bodyfile="aliased.c" bodystart="5" bodyend="8"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1a762066a0898d60966bb058852351481f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_space</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_space</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Multiple IDs separated by spaces. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000002"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-002 SSY-LLR-003 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="14" column="5" bodyfile="aliased.c" bodystart="14" bodyend="17"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1a3ba1f2b45d4b4442770ee995648b410b" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_comma_space</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_comma_space</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Multiple IDs separated by comma and space. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000003"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-004, SSY-LLR-005 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="23" column="5" bodyfile="aliased.c" bodystart="23" bodyend="26"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1af74f028a613208df9d7c8b7f38efe8da" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_tight_comma</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_tight_comma</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Multiple IDs separated by a tight comma. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000004"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-006,SSY-LLR-007 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="32" column="5" bodyfile="aliased.c" bodystart="32" bodyend="35"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1a53b7f9f11dc77fc2f8004da20bf0a0ea" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_two_directives</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_two_directives</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Multiple directives on separate lines. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000005"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-008 </para>
+<para>SSY-LLR-009 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="42" column="5" bodyfile="aliased.c" bodystart="42" bodyend="45"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1a41e784dd704bda7c04456d43c75f6fdd" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_same_line</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_same_line</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Two directives on one physical line. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000006"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-010 </para>
+<para>SSY-LLR-011 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="51" column="5" bodyfile="aliased.c" bodystart="51" bodyend="54"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1a7bbb84fb30515b27af9a134f931d9d68" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_continuation</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_continuation</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>A directive with a continuation line. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000007"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-012 SSY-LLR-013 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="61" column="5" bodyfile="aliased.c" bodystart="61" bodyend="64"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1ad5bfed6bbdb98a16c4340d5434e43642" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_backslash</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_backslash</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>A backslash-form directive. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000008"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-014 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="70" column="5" bodyfile="aliased.c" bodystart="70" bodyend="73"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased_8c_1a3b938a3b70af6a78ceed356ddfea70ab" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int alias_bad</definition>
+        <argsstring>(void)</argsstring>
+        <name>alias_bad</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Empty and misspelled directives for warning probes. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000009"><xreftitle>Satisfies</xreftitle><xrefdescription><para>@satisfys SSY-LLR-090 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased.c" line="80" column="5" bodyfile="aliased.c" bodystart="80" bodyend="83"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1adae9bddedbd9201772f239ccb32de2e8" kindref="member">alias_one</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="6"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="7"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="8"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="9"><highlight class="normal"></highlight></codeline>
+<codeline lineno="14"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1a762066a0898d60966bb058852351481f" kindref="member">alias_space</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="15"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="16"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="17"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="18"><highlight class="normal"></highlight></codeline>
+<codeline lineno="23"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1a3ba1f2b45d4b4442770ee995648b410b" kindref="member">alias_comma_space</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="24"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="26"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"></highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1af74f028a613208df9d7c8b7f38efe8da" kindref="member">alias_tight_comma</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="33"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="35"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="36"><highlight class="normal"></highlight></codeline>
+<codeline lineno="42"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1a53b7f9f11dc77fc2f8004da20bf0a0ea" kindref="member">alias_two_directives</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="43"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="44"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="45"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="46"><highlight class="normal"></highlight></codeline>
+<codeline lineno="51"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1a41e784dd704bda7c04456d43c75f6fdd" kindref="member">alias_same_line</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="52"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="53"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="54"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="55"><highlight class="normal"></highlight></codeline>
+<codeline lineno="61"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1a7bbb84fb30515b27af9a134f931d9d68" kindref="member">alias_continuation</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="62"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="64"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="65"><highlight class="normal"></highlight></codeline>
+<codeline lineno="70"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1ad5bfed6bbdb98a16c4340d5434e43642" kindref="member">alias_backslash</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="71"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="73"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"></highlight></codeline>
+<codeline lineno="80"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased_8c_1a3b938a3b70af6a78ceed356ddfea70ab" kindref="member">alias_bad</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="81"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="82"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="83"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="aliased.c"/>
+  </compounddef>
+</doxygen>

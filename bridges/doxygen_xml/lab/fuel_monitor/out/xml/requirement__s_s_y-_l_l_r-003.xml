@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-003" kind="requirement">
+    <compoundname>SSY-LLR-003</compoundname>
+    <title>(Low fuel caution implementation)</title>
+    <detaileddescription>
+<para>When fuel quantity falls below the caution threshold, the crew shall receive a caution. </para>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox" line="13"/>
+  </compounddef>
+</doxygen>

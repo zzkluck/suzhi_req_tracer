@@ -1,0 +1,5 @@
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/cases/empty_id_catalog.dox:1: warning: missing requirement ID after \requirement command
+requirements:1: warning: Unexpected character '<' while looking for section label or title
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/cases/empty_id_catalog.dox:1: warning: unexpected end of comment block while parsing the argument of command anchor
+requirements:4: warning: unexpected token TK_NONE as the argument of '@ref'
+requirements:8: warning: unexpected token TK_NONE as the argument of '@ref'

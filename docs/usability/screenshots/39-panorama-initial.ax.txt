@@ -1,0 +1,274 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea expanded=false
+      - [2] AXWebArea expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXLandmarkBanner expanded=false
+          - [4] AXButton expanded=false "SSY TraceWeave 溯织 — 返回总览"
+          - [5] AXGroup subrole=AXLandmarkNavigation expanded=false "主导航"
+            - [6] AXButton expanded=false "总览"
+            - [7] AXButton expanded=false "追溯工作台"
+            - [8] AXButton expanded=false "覆盖与缺口"
+            - [9] AXButton expanded=false "需求全景"
+            - [10] AXButton expanded=false "证据报告"
+          - [11] AXButton expanded=false "需求全景 · 全链路追溯：从顶层需求到代码实现"
+          - [12] AXButton expanded=false "导入项目 · CMake 项目与 DOORS 交接"
+          - [13] AXButton expanded=false "打开命令面板，搜索需求、文件或操作"
+          - [14] AXStaticText expanded=false = "本地离线"
+          - [15] AXStaticText expanded=false = "合成演示"
+        - [16] AXGroup subrole=AXLandmarkMain expanded=false
+          - [17] AXGroup subrole=AXSectionHeader expanded=false
+            - [18] AXHeading expanded=false "全链路追溯 需求全景" = "1"
+              - [19] AXStaticText expanded=false = "全链路追溯"
+              - [20] AXStaticText expanded=false = "需求全景"
+            - [21] AXGroup expanded=false
+              - [22] AXStaticText expanded=false = "从顶层需求到代码实现，任选一个节点，沿真实关系查看它完整的上下游与路径。"
+            - [23] AXGroup expanded=false "全量层级统计"
+              - [24] AXStaticText expanded=false = "顶"
+              - [25] AXGroup expanded=false
+                - [26] AXStaticText expanded=false = "4"
+              - [27] AXStaticText expanded=false = "顶层"
+              - [28] AXStaticText expanded=false = "高"
+              - [29] AXGroup expanded=false
+                - [30] AXStaticText expanded=false = "8"
+              - [31] AXStaticText expanded=false = "高级"
+              - [32] AXStaticText expanded=false = "低"
+              - [33] AXGroup expanded=false
+                - [34] AXStaticText expanded=false = "12"
+              - [35] AXStaticText expanded=false = "低级"
+              - [36] AXGroup expanded=false
+                - [37] AXStaticText expanded=false = "25"
+              - [38] AXStaticText expanded=false = "条层级链接"
+              - [39] AXStaticText expanded=false = "1"
+              - [40] AXStaticText expanded=false = " 处链路断点"
+          - [41] AXGroup subrole=AXLandmarkComplementary expanded=false "需求与代码节点索引"
+            - [42] AXGroup subrole=AXSectionHeader expanded=false
+              - [43] AXHeading expanded=false "节点索引" = "2"
+                - [44] AXStaticText expanded=false = "节点索引"
+              - [45] AXStaticText expanded=false = "24"
+              - [46] AXStaticText expanded=false = " 条需求 · "
+              - [47] AXStaticText expanded=false = "16"
+              - [48] AXStaticText expanded=false = " 个代码位置"
+            - [49] AXTabGroup expanded=false "索引类型"
+              - [50] AXRadioButton expanded=false selected valueWritable=false "三层需求 24" = "1"
+              - [51] AXRadioButton expanded=false valueWritable=false "代码位置 16" = "0"
+            - [52] AXGroup expanded=false
+              - [53] AXStaticText expanded=false = "搜索三层需求编号或标题"
+              - [54] AXTextField subrole=AXSearchField expanded=false valueWritable=true selectionWritable=true "搜索三层需求编号或标题" value="" placeholder="搜索编号、标题或正文" selection=[0,0]
+                - [55] AXGroup expanded=false
+                  - [56] AXStaticText expanded=false = "搜索编号、标题或正文"
+                - [57] AXGroup subrole=AXEmptyGroup expanded=false
+            - [58] AXGroup subrole=AXApplicationGroup expanded=false "按需求层级筛选"
+              - [59] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "全部 24" = "1"
+              - [60] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "顶层 4" = "0"
+              - [61] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "高级 8" = "0"
+              - [62] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "低级 12" = "0"
+            - [63] AXList expanded=false "三层需求节点"
+              - [64] AXStaticText expanded=false "顶SSY-TOP-001 提供可信的大气数据采样与飞行参数计算6 下游"
+              - [65] AXStaticText expanded=false "顶SSY-TOP-002 提供及时、确定的高度超限告警5 下游"
+              - [66] AXStaticText expanded=false "顶SSY-TOP-003 检测并隔离故障，保证失效安全输出11 下游"
+              - [67] AXStaticText expanded=false "顶SSY-TOP-004 保障配置完整性与运行可维护性5 下游"
+              - [68] AXStaticText expanded=false "高SSY-HLR-001 采样有效性与压力输入合理性校验2 下游"
+              - [69] AXStaticText expanded=false "高SSY-HLR-002 气压高度与垂直速度解算2 下游"
+              - [70] AXStaticText expanded=false "高SSY-HLR-003 高度超限告警迟滞与等级映射2 下游"
+              - [71] AXStaticText expanded=false "高SSY-HLR-004 故障计数累积、阈值锁存与恢复3 下游"
+              - [72] AXStaticText expanded=false selected "高SSY-HLR-005 看门狗服务与配置完整性校验3 下游"
+              - [73] AXStaticText expanded=false "高SSY-HLR-006 上电与失效安全输出管理1 下游"
+              - [74] AXStaticText expanded=false "高SSY-HLR-007 告警、故障状态与失效安全输出协调2 下游"
+              - [75] AXStaticText expanded=false "高SSY-HLR-008 断点 维护诊断记录与趋势上报0 下游"
+              - [76] AXStaticText expanded=false "低SSY-LLR-001 采样时间戳新鲜度判定0 下游"
+              - [77] AXStaticText expanded=false "低SSY-LLR-002 压力 ADC 原始码值范围校验0 下游"
+              - [78] AXStaticText expanded=false "低SSY-LLR-003 压力高度 ISA 解算与四舍五入0 下游"
+              - [79] AXStaticText expanded=false "低SSY-LLR-004 垂直速度 ±6000 ft/min 限幅0 下游"
+              - [80] AXStaticText expanded=false "低SSY-LLR-005 高度超限告警迟滞锁存0 下游"
+              - [81] AXStaticText expanded=false "低SSY-LLR-006 故障计数器饱和递增0 下游"
+              - [82] AXStaticText expanded=false "低SSY-LLR-007 故障计数达到阈值置故障锁存0 下游"
+              - [83] AXStaticText expanded=false "低SSY-LLR-008 看门狗服务窗口与喂狗要求0 下游"
+              - [84] AXStaticText expanded=false "低SSY-LLR-009 配置表 CRC-16/CCITT 校验0 下游"
+              - [85] AXStaticText expanded=false "低SSY-LLR-010 上电与故障失效安全默认输出0 下游"
+              - [86] AXStaticText expanded=false "低SSY-LLR-011 压力高度告警等级映射0 下游"
+              - [87] AXStaticText expanded=false "低SSY-LLR-012 故障锁存连续 5 个有效周期恢复0 下游"
+            - [88] AXGroup subrole=AXSectionFooter expanded=false
+              - [89] AXStaticText expanded=false = "点击任意需求或代码位置，右侧同步完整链路。"
+          - [90] AXGroup subrole=AXLandmarkRegion expanded=false "链路视图"
+            - [91] AXGroup subrole=AXSectionHeader expanded=false
+              - [92] AXHeading expanded=false "链路视图" = "2"
+                - [93] AXStaticText expanded=false = "链路视图"
+              - [94] AXGroup expanded=false
+                - [95] AXStaticText expanded=false = "以当前选中节点为中心 · 顶层 → 高级 → 低级 → 代码，多父与多子全部保留。"
+              - [96] AXGroup subrole=AXApplicationGroup expanded=false
+                - [97] AXStaticText expanded=false = "6"
+                - [98] AXStaticText expanded=false = " 个需求 · "
+                - [99] AXStaticText expanded=false = "1"
+                - [100] AXStaticText expanded=false = " 个代码位置 · "
+                - [101] AXStaticText expanded=false = "6"
+                - [102] AXStaticText expanded=false = " 条连线"
+            - [103] AXStaticText expanded=false = "顶"
+            - [104] AXGroup expanded=false
+              - [105] AXStaticText expanded=false = "顶层需求"
+            - [106] AXStaticText expanded=false = "2"
+            - [107] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "顶 SSY-TOP-003 检测并隔离故障，保证失效安全输出" = "0" help="SSY-TOP-003 · 检测并隔离故障，保证失效安全输出"
+            - [108] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "顶 SSY-TOP-004 保障配置完整性与运行可维护性" = "0" help="SSY-TOP-004 · 保障配置完整性与运行可维护性"
+            - [109] AXStaticText expanded=false = "高"
+            - [110] AXGroup expanded=false
+              - [111] AXStaticText expanded=false = "高级需求"
+            - [112] AXStaticText expanded=false = "1"
+            - [113] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "高 SSY-HLR-005 看门狗服务与配置完整性校验" = "1" help="SSY-HLR-005 · 看门狗服务与配置完整性校验"
+            - [114] AXStaticText expanded=false = "低"
+            - [115] AXGroup expanded=false
+              - [116] AXStaticText expanded=false = "低级需求"
+            - [117] AXStaticText expanded=false = "3"
+            - [118] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "低 SSY-LLR-008 看门狗服务窗口与喂狗要求" = "0" help="SSY-LLR-008 · 看门狗服务窗口与喂狗要求"
+            - [119] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "低 SSY-LLR-009 配置表 CRC-16/CCITT 校验" = "0" help="SSY-LLR-009 · 配置表 CRC-16/CCITT 校验"
+            - [120] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "低 SSY-LLR-012 故障锁存连续 5 个有效周期恢复" = "0" help="SSY-LLR-012 · 故障锁存连续 5 个有效周期恢复"
+            - [121] AXStaticText expanded=false = "码"
+            - [122] AXGroup expanded=false
+              - [123] AXStaticText expanded=false = "代码实现"
+            - [124] AXStaticText expanded=false = "1"
+            - [125] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "码 adm_health_recover adm_health.c:139 · 1 条标注" = "0" help="adm_health_recover · src/adm_health.c"
+            - [126] AXGroup subrole=AXSectionFooter expanded=false
+              - [127] AXStaticText expanded=false = "连线来自 DOORS 上下游快照，方向为高层 → 低层；"
+              - [128] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [129] AXStaticText expanded=false = "@satisfies"
+              - [130] AXStaticText expanded=false = "仅连接 LLR → 代码，不混入层级链接。"
+              - [131] AXStaticText expanded=false = "点击任意节点切换选中"
+          - [132] AXGroup subrole=AXLandmarkComplementary expanded=false "选中节点详情"
+            - [133] AXGroup subrole=AXSectionHeader expanded=false
+              - [134] AXStaticText expanded=false = "高"
+              - [135] AXStaticText expanded=false = "高级需求"
+              - [136] AXStaticText expanded=false = "当前选中"
+              - [137] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [138] AXStaticText expanded=false = "SSY-HLR-005"
+              - [139] AXHeading expanded=false "看门狗服务与配置完整性校验" = "2"
+                - [140] AXStaticText expanded=false = "看门狗服务与配置完整性校验"
+              - [141] AXGroup expanded=false
+                - [142] AXStaticText expanded=false = "DOORS ·"
+                - [143] AXStaticText expanded=false = "/SSY_TraceWeave/ADM/HighLevelRequirements"
+                - [144] AXStaticText expanded=false = " v"
+                - [145] AXStaticText expanded=false = "C.1"
+                - [146] AXStaticText expanded=false = " · Absolute No. "
+                - [147] AXStaticText expanded=false = "3015"
+                - [148] AXStaticText expanded=false = " · "
+                - [149] AXStaticText expanded=false = "Synthetic-Demo"
+            - [150] AXHeading expanded=false "需求原文" = "3"
+              - [151] AXStaticText expanded=false = "需求原文"
+            - [152] AXGroup expanded=false
+              - [153] AXStaticText expanded=false = "通过看门狗服务窗口约束主循环时序，并在加载配置表时校验其 CRC-16/CCITT 完整性，防止失控执行或损坏配置影响大气数据输出；该高级需求同时受系统可用性与配置完整性两个顶层目标约束。"
+            - [154] AXHeading expanded=false "上游 2 个直接 · 2 个祖先" = "3"
+              - [155] AXStaticText expanded=false = "上游"
+              - [156] AXStaticText expanded=false = "2"
+              - [157] AXStaticText expanded=false = " 个直接 · "
+              - [158] AXStaticText expanded=false = "2"
+              - [159] AXStaticText expanded=false = " 个祖先"
+            - [160] AXButton expanded=false "顶 SSY-TOP-003 检测并隔离故障，保证失效安全输出" help="SSY-TOP-003 检测并隔离故障，保证失效安全输出"
+            - [161] AXButton expanded=false "顶 SSY-TOP-004 保障配置完整性与运行可维护性" help="SSY-TOP-004 保障配置完整性与运行可维护性"
+            - [162] AXHeading expanded=false "下游 3 个直接 · 3 个后代" = "3"
+              - [163] AXStaticText expanded=false = "下游"
+              - [164] AXStaticText expanded=false = "3"
+              - [165] AXStaticText expanded=false = " 个直接 · "
+              - [166] AXStaticText expanded=false = "3"
+              - [167] AXStaticText expanded=false = " 个后代"
+            - [168] AXButton expanded=false "低 SSY-LLR-008 看门狗服务窗口与喂狗要求" help="SSY-LLR-008 看门狗服务窗口与喂狗要求"
+            - [169] AXButton expanded=false "低 SSY-LLR-009 配置表 CRC-16/CCITT 校验" help="SSY-LLR-009 配置表 CRC-16/CCITT 校验"
+            - [170] AXButton expanded=false "低 SSY-LLR-012 故障锁存连续 5 个有效周期恢复" help="SSY-LLR-012 故障锁存连续 5 个有效周期恢复"
+            - [171] AXHeading expanded=false "关联代码位置 1 个有效锚点" = "3"
+              - [172] AXStaticText expanded=false = "关联代码位置"
+              - [173] AXStaticText expanded=false = "1"
+              - [174] AXStaticText expanded=false = " 个有效锚点"
+            - [175] AXButton expanded=false "码 adm_health_recover src/adm_health.c:139 · SSY-LLR-012" help="src/adm_health.c:139 @@satisfies adm_health_recover"
+            - [176] AXHeading expanded=false "关联路径 6 条" = "3"
+              - [177] AXStaticText expanded=false = "关联路径"
+              - [178] AXStaticText expanded=false = "6"
+              - [179] AXStaticText expanded=false = " 条"
+            - [180] AXGroup expanded=false "路径 1"
+              - [181] AXStaticText expanded=false = "01"
+              - [182] AXButton expanded=false "SSY-TOP-003" help="SSY-TOP-003 检测并隔离故障，保证失效安全输出"
+              - [183] AXButton expanded=false "SSY-HLR-005" help="SSY-HLR-005 看门狗服务与配置完整性校验"
+              - [184] AXButton expanded=false "SSY-LLR-008" help="SSY-LLR-008 看门狗服务窗口与喂狗要求"
+            - [185] AXGroup expanded=false "路径 2"
+              - [186] AXStaticText expanded=false = "02"
+              - [187] AXButton expanded=false "SSY-TOP-003" help="SSY-TOP-003 检测并隔离故障，保证失效安全输出"
+              - [188] AXButton expanded=false "SSY-HLR-005" help="SSY-HLR-005 看门狗服务与配置完整性校验"
+              - [189] AXButton expanded=false "SSY-LLR-009" help="SSY-LLR-009 配置表 CRC-16/CCITT 校验"
+            - [190] AXGroup expanded=false "路径 3"
+              - [191] AXStaticText expanded=false = "03"
+              - [192] AXButton expanded=false "SSY-TOP-003" help="SSY-TOP-003 检测并隔离故障，保证失效安全输出"
+              - [193] AXButton expanded=false "SSY-HLR-005" help="SSY-HLR-005 看门狗服务与配置完整性校验"
+              - [194] AXButton expanded=false "SSY-LLR-012" help="SSY-LLR-012 故障锁存连续 5 个有效周期恢复"
+              - [195] AXButton expanded=false "src/adm_health.c:139 adm_health_recover"
+            - [196] AXGroup expanded=false "路径 4"
+              - [197] AXStaticText expanded=false = "04"
+              - [198] AXButton expanded=false "SSY-TOP-004" help="SSY-TOP-004 保障配置完整性与运行可维护性"
+              - [199] AXButton expanded=false "SSY-HLR-005" help="SSY-HLR-005 看门狗服务与配置完整性校验"
+              - [200] AXButton expanded=false "SSY-LLR-008" help="SSY-LLR-008 看门狗服务窗口与喂狗要求"
+            - [201] AXGroup expanded=false "路径 5"
+              - [202] AXStaticText expanded=false = "05"
+              - [203] AXButton expanded=false "SSY-TOP-004" help="SSY-TOP-004 保障配置完整性与运行可维护性"
+              - [204] AXButton expanded=false "SSY-HLR-005" help="SSY-HLR-005 看门狗服务与配置完整性校验"
+              - [205] AXButton expanded=false "SSY-LLR-009" help="SSY-LLR-009 配置表 CRC-16/CCITT 校验"
+            - [206] AXGroup expanded=false "路径 6"
+              - [207] AXStaticText expanded=false = "06"
+              - [208] AXButton expanded=false "SSY-TOP-004" help="SSY-TOP-004 保障配置完整性与运行可维护性"
+              - [209] AXButton expanded=false "SSY-HLR-005" help="SSY-HLR-005 看门狗服务与配置完整性校验"
+              - [210] AXButton expanded=false "SSY-LLR-012" help="SSY-LLR-012 故障锁存连续 5 个有效周期恢复"
+              - [211] AXButton expanded=false "src/adm_health.c:139 adm_health_recover"
+            - [212] AXGroup subrole=AXSectionFooter expanded=false
+              - [213] AXStaticText expanded=false = "选择一条 LLR 或代码位置后可进入工作台。"
+              - [214] AXButton expanded=false "查看下级 LLR"
+          - [215] AXGroup subrole=AXSectionFooter expanded=false
+            - [216] AXStaticText expanded=false = "三层需求与 "
+            - [217] AXStaticText expanded=false = "25"
+            - [218] AXStaticText expanded=false = " 条链接来自多级快照的真实集成；@satisfies 属 LLR→代码关系。合成演示，非认证证据。"
+            - [219] AXButton expanded=false "返回总览"
+        - [220] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [221] AXToolbar
+    - [222] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [223] AXButton "显示边栏"
+      - [224] AXMenuButton "标签页组选择器"
+    - [225] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [226] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [227] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [228] AXButton "页面菜单"
+      - [229] AXButton "将页面添加到阅读列表"
+      - [230] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [231] AXButton "重新载入此页面"
+    - [232] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [233] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [234] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [235] AXButton "添加" help="新建标签页"
+    - [236] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [237] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [238] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [239] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [240] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [241] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+  - [242] AXButton subrole=AXCloseButton
+  - [243] AXButton subrole=AXZoomButton
+- [244] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [245] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [246] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [247] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [248] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [249] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [250] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [251] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [252] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [253] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

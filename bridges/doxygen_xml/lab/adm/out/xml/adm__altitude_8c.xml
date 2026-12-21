@@ -1,0 +1,368 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__altitude_8c" kind="file" language="C++">
+    <compoundname>adm_altitude.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c</label>
+        <link refid="adm__altitude_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" prot="public" static="yes" mutable="no">
+        <type>const uint32_t</type>
+        <definition>const uint32_t k_isa_pressure_pa[ADM_ISA_TABLE_POINTS]</definition>
+        <argsstring>[ADM_ISA_TABLE_POINTS]</argsstring>
+        <name>k_isa_pressure_pa</name>
+        <initializer>                                        = {
+    UINT32_C(105041), UINT32_C(101325), UINT32_C(97717), UINT32_C(94213),
+    UINT32_C(90812),  UINT32_C(87511),  UINT32_C(84307), UINT32_C(81200),
+    UINT32_C(78185),  UINT32_C(75262),  UINT32_C(72428), UINT32_C(69682),
+    UINT32_C(67020),  UINT32_C(64441),  UINT32_C(61943), UINT32_C(59524),
+    UINT32_C(57182),  UINT32_C(54915),  UINT32_C(52722), UINT32_C(50600),
+    UINT32_C(48548),  UINT32_C(46563),  UINT32_C(44645), UINT32_C(42791),
+    UINT32_C(41001),  UINT32_C(39271),  UINT32_C(37601), UINT32_C(35989),
+    UINT32_C(34433),  UINT32_C(32932),  UINT32_C(31485), UINT32_C(30090),
+    UINT32_C(28745),  UINT32_C(27449),  UINT32_C(26201), UINT32_C(24999),
+    UINT32_C(23842),  UINT32_C(22729),  UINT32_C(21663), UINT32_C(20646),
+    UINT32_C(19677),  UINT32_C(18754),  UINT32_C(17874), UINT32_C(17035),
+    UINT32_C(16236),  UINT32_C(15474),  UINT32_C(14748), UINT32_C(14056),
+    UINT32_C(13396),  UINT32_C(12767),  UINT32_C(12168), UINT32_C(11597)
+}</initializer>
+        <briefdescription>
+<para>ISA pressure anchors in pascals, indexed by ascending altitude. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Index i corresponds to altitude ADM_ISA_TABLE_MIN_ALT_FT + i * 1000 ft. The sequence is strictly decreasing; values are generated from the ISA-1976 formulas recorded in the file header and rounded to 1 Pa. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" line="27" column="23" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" bodystart="27" bodyend="41"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__altitude_8c_1a9faefd00d0faeb1ee642ce1c35ceba92" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int32_t</type>
+        <definition>int32_t adm_pressure_to_altitude_ft</definition>
+        <argsstring>(uint32_t pressure_pa)</argsstring>
+        <name>adm_pressure_to_altitude_ft</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>pressure_pa</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-003"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Convert static pressure in pascals to pressure altitude in feet. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The ISA-1976 lookup table in this file has one anchor every 1000 ft from -1000 ft through 50000 ft (52 anchors, pressures rounded to 1 Pa). The result is defined in three regions:<itemizedlist>
+<listitem><para>pressure_pa &gt;= table[0] (the -1000 ft anchor, 105041 Pa): the result saturates to -1000 ft;</para>
+</listitem><listitem><para>pressure_pa &lt;= table[51] (the 50000 ft anchor, 11597 Pa): the result saturates to 50000 ft;</para>
+</listitem><listitem><para>otherwise: locate the adjacent anchors whose pressures bracket pressure_pa and linearly interpolate in pressure, altitude = lower_anchor_altitude + (P_lower_anchor - pressure_pa) * 1000 / (P_lower_anchor - P_upper_anchor), rounding the fractional feet to the nearest whole foot with exact halves rounded upward. The function is total over all uint32_t inputs and never wraps or overflows: intermediates use 64 bits. Integer inputs equal to an interior anchor pressure return that anchor&apos;s altitude exactly. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>pressure_pa</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Static pressure input, whole pascals, any uint32_t value. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Pressure altitude in whole feet, in the closed range -1000..50000 ft. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" line="65" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" bodystart="65" bodyend="95"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__altitude_8c_1a5155990e30cbe7c70060e9c7ab7a6d03" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int32_t</type>
+        <definition>int32_t adm_altitude_rate_limit</definition>
+        <argsstring>(int32_t requested_fpm)</argsstring>
+        <name>adm_altitude_rate_limit</name>
+        <param>
+          <type>int32_t</type>
+          <declname>requested_fpm</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-004"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Saturate a requested vertical speed to the symmetric operating limit. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The synthetic limit is +/- ADM_MAX_VERTICAL_SPEED_FPM, i.e. +/- 6000 ft/min. Values inside the closed interval [-6000, +6000] ft/min are returned unchanged; larger magnitudes are clipped to the matching boundary. INT32_MIN and INT32_MAX are handled without negation, so the function is total over int32_t. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>requested_fpm</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Requested vertical speed in whole feet per minute. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>The requested value limited to the closed interval [-6000, +6000] ft/min. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" line="108" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" bodystart="108" bodyend="119"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__altitude_8c_1abbb79938d108f2a904dd1e8c3afe77e6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_altitude_step</definition>
+        <argsstring>(adm_altitude_state_t *state, uint32_t timestamp_ms, int32_t pressure_counts, adm_altitude_output_t *output)</argsstring>
+        <name>adm_altitude_step</name>
+        <param>
+          <type><ref refid="structadm__altitude__state__t" kindref="compound">adm_altitude_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>timestamp_ms</declname>
+        </param>
+        <param>
+          <type>int32_t</type>
+          <declname>pressure_counts</declname>
+        </param>
+        <param>
+          <type><ref refid="structadm__altitude__output__t" kindref="compound">adm_altitude_output_t</ref> *</type>
+          <declname>output</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-003"></requirement>
+          <requirement refid="requirement__s_s_y-_l_l_r-004"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Process one raw pressure sample into a rate-limited altitude and vertical speed. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>This is the integrating altitude step of the synthetic ADM monitor. It validates the raw code with <ref refid="adm_8h_1af0530055a4428da908f45b31987921da" kindref="member">adm_pressure_raw_in_range()</ref>, converts it to pascals with <ref refid="adm_8h_1a39d00cce02aeef2a9a94176f3959e4dd" kindref="member">adm_raw_counts_to_pressure_pa()</ref>, resolves the target pressure altitude with <ref refid="adm__altitude_8c_1a9faefd00d0faeb1ee642ce1c35ceba92" kindref="member">adm_pressure_to_altitude_ft()</ref>, and then limits how quickly the published altitude may approach that target:<itemizedlist>
+<listitem><para>First accepted sample: load the target altitude directly, publish vertical_speed_fpm = 0 and rate_limited = false, store the timestamp and return true.</para>
+</listitem><listitem><para>Later accepted samples: let dt_ms be the unsigned 32-bit difference timestamp_ms - state-&gt;last_timestamp_ms (wrap-aware). Let delta = target_altitude - state-&gt;altitude_ft. The largest change allowed this cycle is floor(6000 * dt_ms / 60000) ft, i.e. the equivalent of 6000 ft/min for dt_ms; for dt_ms == 0 it is 0 ft. If delta exceeds that magnitude, only the allowed boundary amount is applied and rate_limited is true; otherwise the target is reached exactly and rate_limited is false. The new output altitude is the previous output altitude plus the applied change. For dt_ms &gt; 0 the published vertical_speed_fpm is the actual applied change converted to ft/min, rounded to the nearest whole ft/min with exact halves away from zero, and passed through <ref refid="adm__altitude_8c_1a5155990e30cbe7c70060e9c7ab7a6d03" kindref="member">adm_altitude_rate_limit()</ref>; for dt_ms == 0 it is 0 ft/min. State timestamp and altitude are then updated and true is returned.</para>
+</listitem><listitem><para>Invalid inputs: if state or output is NULL, or the raw code is outside 400..3800 counts, return false without modifying state or output. All intermediates are 64-bit where needed, so wrap of dt_ms, large timestamp gaps and extreme requested rates cannot overflow the arithmetic or produce a published altitude change beyond the limit. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Persistent altitude state; initialized fields must be zero/false before the first sample. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>timestamp_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Capture timestamp of this sample on the wrapping counter, ms. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>pressure_counts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Raw pressure ADC code for this sample, in counts. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername direction="out">output</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Receives the accepted step&apos;s altitude, vertical speed and rate-limited indication. Ignored when the function returns false. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the sample was accepted and output was produced; false on a NULL pointer or out-of-range raw code. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" line="162" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c" bodystart="162" bodyend="234"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>ISA pressure-altitude lookup, vertical-speed limiting and the altitude step. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>The synthetic ADM demo maps static pressure to pressure altitude with a small integer interpolation table, then prevents the published altitude from moving faster than the vertical-speed limit. The table is an illustrative ISA-1976 lower-atmosphere model, not a certified air-data algorithm.</para>
+<para>Table construction (all values rounded to the nearest whole pascal):<itemizedlist>
+<listitem><para>P0 = 101325 Pa, T0 = 288.15 K, L0 = 0.0065 K/m, g0 = 9.80665 m/s^2, R = 287.05287 J/(kg*K), troposphere top 11000 m, T11 = 216.65 K.</para>
+</listitem><listitem><para>Below 11000 m: P = P0 * (1 - L0*h/T0)^(g0/(R*L0)).</para>
+</listitem><listitem><para>From 11000 m upward: P = P11 * exp(-g0*(h-11000)/(R*T11)).</para>
+</listitem><listitem><para>Geopotential height h = altitude_ft * 0.3048 m. The anchors run from -1000 ft to 50000 ft in 1000 ft steps (52 entries). </para>
+</listitem></itemizedlist>
+</para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="19"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="20"><highlight class="normal"></highlight></codeline>
+<codeline lineno="27"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/><ref refid="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" kindref="member">k_isa_pressure_pa</ref>[<ref refid="adm_8h_1a14798925502d5317113e6feec84254a6" kindref="member">ADM_ISA_TABLE_POINTS</ref>]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(105041),<sp/>UINT32_C(101325),<sp/>UINT32_C(97717),<sp/>UINT32_C(94213),</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(90812),<sp/><sp/>UINT32_C(87511),<sp/><sp/>UINT32_C(84307),<sp/>UINT32_C(81200),</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(78185),<sp/><sp/>UINT32_C(75262),<sp/><sp/>UINT32_C(72428),<sp/>UINT32_C(69682),</highlight></codeline>
+<codeline lineno="31"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(67020),<sp/><sp/>UINT32_C(64441),<sp/><sp/>UINT32_C(61943),<sp/>UINT32_C(59524),</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(57182),<sp/><sp/>UINT32_C(54915),<sp/><sp/>UINT32_C(52722),<sp/>UINT32_C(50600),</highlight></codeline>
+<codeline lineno="33"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(48548),<sp/><sp/>UINT32_C(46563),<sp/><sp/>UINT32_C(44645),<sp/>UINT32_C(42791),</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(41001),<sp/><sp/>UINT32_C(39271),<sp/><sp/>UINT32_C(37601),<sp/>UINT32_C(35989),</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(34433),<sp/><sp/>UINT32_C(32932),<sp/><sp/>UINT32_C(31485),<sp/>UINT32_C(30090),</highlight></codeline>
+<codeline lineno="36"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(28745),<sp/><sp/>UINT32_C(27449),<sp/><sp/>UINT32_C(26201),<sp/>UINT32_C(24999),</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(23842),<sp/><sp/>UINT32_C(22729),<sp/><sp/>UINT32_C(21663),<sp/>UINT32_C(20646),</highlight></codeline>
+<codeline lineno="38"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(19677),<sp/><sp/>UINT32_C(18754),<sp/><sp/>UINT32_C(17874),<sp/>UINT32_C(17035),</highlight></codeline>
+<codeline lineno="39"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(16236),<sp/><sp/>UINT32_C(15474),<sp/><sp/>UINT32_C(14748),<sp/>UINT32_C(14056),</highlight></codeline>
+<codeline lineno="40"><highlight class="normal"><sp/><sp/><sp/><sp/>UINT32_C(13396),<sp/><sp/>UINT32_C(12767),<sp/><sp/>UINT32_C(12168),<sp/>UINT32_C(11597)</highlight></codeline>
+<codeline lineno="41"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="42"><highlight class="normal"></highlight></codeline>
+<codeline lineno="65"><highlight class="normal">int32_t<sp/><ref refid="adm_8h_1a9faefd00d0faeb1ee642ce1c35ceba92" kindref="member">adm_pressure_to_altitude_ft</ref>(uint32_t<sp/>pressure_pa)</highlight></codeline>
+<codeline lineno="66"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>last<sp/>=<sp/>(size_t)<ref refid="adm_8h_1a14798925502d5317113e6feec84254a6" kindref="member">ADM_ISA_TABLE_POINTS</ref><sp/>-<sp/>(</highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal">)1u;</highlight></codeline>
+<codeline lineno="68"><highlight class="normal"></highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(pressure_pa<sp/>&gt;=<sp/><ref refid="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" kindref="member">k_isa_pressure_pa</ref>[0])<sp/>{</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a1e6ee541b6754b1ad6ec8a8c12f5bf02" kindref="member">ADM_ISA_TABLE_MIN_ALT_FT</ref>;</highlight></codeline>
+<codeline lineno="71"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"></highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(pressure_pa<sp/>&lt;=<sp/><ref refid="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" kindref="member">k_isa_pressure_pa</ref>[last])<sp/>{</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a918649ebdd2b6b7adf5ec81dcea71229" kindref="member">ADM_ISA_TABLE_MAX_ALT_FT</ref>;</highlight></codeline>
+<codeline lineno="75"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"></highlight></codeline>
+<codeline lineno="77"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>lower<sp/>=<sp/>0u;</highlight></codeline>
+<codeline lineno="78"><highlight class="normal"></highlight></codeline>
+<codeline lineno="79"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">while</highlight><highlight class="normal"><sp/>((lower<sp/>&lt;<sp/>last)<sp/>&amp;&amp;<sp/>(pressure_pa<sp/>&lt;<sp/><ref refid="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" kindref="member">k_isa_pressure_pa</ref>[lower<sp/>+<sp/>1u]))<sp/>{</highlight></codeline>
+<codeline lineno="80"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>++lower;</highlight></codeline>
+<codeline lineno="81"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="82"><highlight class="normal"></highlight></codeline>
+<codeline lineno="83"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>p_at_or_below<sp/>=<sp/><ref refid="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" kindref="member">k_isa_pressure_pa</ref>[lower];</highlight></codeline>
+<codeline lineno="84"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>p_below<sp/>=<sp/><ref refid="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" kindref="member">k_isa_pressure_pa</ref>[lower<sp/>+<sp/>1u];</highlight></codeline>
+<codeline lineno="85"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>delta_p<sp/>=<sp/>p_at_or_below<sp/>-<sp/>pressure_pa;</highlight></codeline>
+<codeline lineno="86"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>span_p<sp/>=<sp/>p_at_or_below<sp/>-<sp/>p_below;</highlight></codeline>
+<codeline lineno="87"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint64_t<sp/>rounded_numerator<sp/>=</highlight></codeline>
+<codeline lineno="88"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>((uint64_t)delta_p<sp/>*<sp/>(uint64_t)(uint32_t)<ref refid="adm_8h_1a42d158b55861a23bb78563d3fe52fd79" kindref="member">ADM_ISA_TABLE_STEP_FT</ref>)<sp/>+</highlight></codeline>
+<codeline lineno="89"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>((uint64_t)span_p<sp/>/<sp/>UINT64_C(2));</highlight></codeline>
+<codeline lineno="90"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>offset_ft<sp/>=<sp/>(uint32_t)(rounded_numerator<sp/>/<sp/>(uint64_t)span_p);</highlight></codeline>
+<codeline lineno="91"><highlight class="normal"></highlight></codeline>
+<codeline lineno="92"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a1e6ee541b6754b1ad6ec8a8c12f5bf02" kindref="member">ADM_ISA_TABLE_MIN_ALT_FT</ref><sp/>+</highlight></codeline>
+<codeline lineno="93"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(int32_t)(lower<sp/>*<sp/>(</highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal">)<ref refid="adm_8h_1a42d158b55861a23bb78563d3fe52fd79" kindref="member">ADM_ISA_TABLE_STEP_FT</ref>)<sp/>+</highlight></codeline>
+<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(int32_t)offset_ft;</highlight></codeline>
+<codeline lineno="95"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="96"><highlight class="normal"></highlight></codeline>
+<codeline lineno="108"><highlight class="normal">int32_t<sp/><ref refid="adm_8h_1a5155990e30cbe7c70060e9c7ab7a6d03" kindref="member">adm_altitude_rate_limit</ref>(int32_t<sp/>requested_fpm)</highlight></codeline>
+<codeline lineno="109"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(requested_fpm<sp/>&gt;<sp/><ref refid="adm_8h_1a5aa8579575640517bdef7db997c83b8b" kindref="member">ADM_MAX_VERTICAL_SPEED_FPM</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a5aa8579575640517bdef7db997c83b8b" kindref="member">ADM_MAX_VERTICAL_SPEED_FPM</ref>;</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"></highlight></codeline>
+<codeline lineno="114"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(requested_fpm<sp/>&lt;<sp/>-<ref refid="adm_8h_1a5aa8579575640517bdef7db997c83b8b" kindref="member">ADM_MAX_VERTICAL_SPEED_FPM</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>-<ref refid="adm_8h_1a5aa8579575640517bdef7db997c83b8b" kindref="member">ADM_MAX_VERTICAL_SPEED_FPM</ref>;</highlight></codeline>
+<codeline lineno="116"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="117"><highlight class="normal"></highlight></codeline>
+<codeline lineno="118"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>requested_fpm;</highlight></codeline>
+<codeline lineno="119"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"></highlight></codeline>
+<codeline lineno="162"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1abbb79938d108f2a904dd1e8c3afe77e6" kindref="member">adm_altitude_step</ref>(<ref refid="structadm__altitude__state__t" kindref="compound">adm_altitude_state_t</ref><sp/>*state,<sp/>uint32_t<sp/>timestamp_ms,</highlight></codeline>
+<codeline lineno="163"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int32_t<sp/>pressure_counts,<sp/><ref refid="structadm__altitude__output__t" kindref="compound">adm_altitude_output_t</ref><sp/>*output)</highlight></codeline>
+<codeline lineno="164"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="165"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>((state<sp/>==<sp/>NULL)<sp/>||<sp/>(output<sp/>==<sp/>NULL))<sp/>{</highlight></codeline>
+<codeline lineno="166"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="167"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="168"><highlight class="normal"></highlight></codeline>
+<codeline lineno="169"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!<ref refid="adm_8h_1af0530055a4428da908f45b31987921da" kindref="member">adm_pressure_raw_in_range</ref>(pressure_counts))<sp/>{</highlight></codeline>
+<codeline lineno="170"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="171"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="172"><highlight class="normal"></highlight></codeline>
+<codeline lineno="173"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>pressure_pa<sp/>=<sp/><ref refid="adm_8h_1a39d00cce02aeef2a9a94176f3959e4dd" kindref="member">adm_raw_counts_to_pressure_pa</ref>(pressure_counts);</highlight></codeline>
+<codeline lineno="174"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>int32_t<sp/>target_altitude_ft<sp/>=<sp/><ref refid="adm_8h_1a9faefd00d0faeb1ee642ce1c35ceba92" kindref="member">adm_pressure_to_altitude_ft</ref>(pressure_pa);</highlight></codeline>
+<codeline lineno="175"><highlight class="normal"></highlight></codeline>
+<codeline lineno="176"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!state-&gt;<ref refid="structadm__altitude__state__t_1a68ff3d48db2d65e14f9f23beb344c849" kindref="member">initialized</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="177"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__altitude__state__t_1a68ff3d48db2d65e14f9f23beb344c849" kindref="member">initialized</ref><sp/>=<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="178"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" kindref="member">last_timestamp_ms</ref><sp/>=<sp/>timestamp_ms;</highlight></codeline>
+<codeline lineno="179"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" kindref="member">altitude_ft</ref><sp/>=<sp/>target_altitude_ft;</highlight></codeline>
+<codeline lineno="180"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" kindref="member">altitude_ft</ref><sp/>=<sp/>target_altitude_ft;</highlight></codeline>
+<codeline lineno="181"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" kindref="member">vertical_speed_fpm</ref><sp/>=<sp/>INT32_C(0);</highlight></codeline>
+<codeline lineno="182"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__altitude__output__t_1a231b251f2944f20c97ef64095211acfe" kindref="member">rate_limited</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="183"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="184"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="185"><highlight class="normal"></highlight></codeline>
+<codeline lineno="186"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>dt_ms<sp/>=<sp/>timestamp_ms<sp/>-<sp/>state-&gt;<ref refid="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" kindref="member">last_timestamp_ms</ref>;</highlight></codeline>
+<codeline lineno="187"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>int64_t<sp/>delta_ft<sp/>=<sp/>(int64_t)target_altitude_ft<sp/>-<sp/>(int64_t)state-&gt;<ref refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" kindref="member">altitude_ft</ref>;</highlight></codeline>
+<codeline lineno="188"><highlight class="normal"><sp/><sp/><sp/><sp/>int64_t<sp/>allowed_ft<sp/>=<sp/>INT64_C(0);</highlight></codeline>
+<codeline lineno="189"><highlight class="normal"></highlight></codeline>
+<codeline lineno="190"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(dt_ms<sp/>&gt;<sp/>UINT32_C(0))<sp/>{</highlight></codeline>
+<codeline lineno="191"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>allowed_ft<sp/>=<sp/>((int64_t)<ref refid="adm_8h_1a5aa8579575640517bdef7db997c83b8b" kindref="member">ADM_MAX_VERTICAL_SPEED_FPM</ref><sp/>*<sp/>(int64_t)dt_ms)<sp/>/<sp/>INT64_C(60000);</highlight></codeline>
+<codeline lineno="192"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="193"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>No<sp/>elapsed<sp/>time:<sp/>no<sp/>altitude<sp/>movement<sp/>is<sp/>allowed<sp/>this<sp/>cycle.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="194"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="195"><highlight class="normal"></highlight></codeline>
+<codeline lineno="196"><highlight class="normal"><sp/><sp/><sp/><sp/>int64_t<sp/>applied_ft<sp/>=<sp/>delta_ft;</highlight></codeline>
+<codeline lineno="197"><highlight class="normal"></highlight></codeline>
+<codeline lineno="198"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(applied_ft<sp/>&gt;<sp/>allowed_ft)<sp/>{</highlight></codeline>
+<codeline lineno="199"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>applied_ft<sp/>=<sp/>allowed_ft;</highlight></codeline>
+<codeline lineno="200"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(applied_ft<sp/>&lt;<sp/>-allowed_ft)<sp/>{</highlight></codeline>
+<codeline lineno="201"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>applied_ft<sp/>=<sp/>-allowed_ft;</highlight></codeline>
+<codeline lineno="202"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="203"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>Requested<sp/>altitude<sp/>change<sp/>lies<sp/>inside<sp/>the<sp/>permitted<sp/>band.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="204"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="205"><highlight class="normal"></highlight></codeline>
+<codeline lineno="206"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>rate_limited<sp/>=<sp/>(applied_ft<sp/>!=<sp/>delta_ft);</highlight></codeline>
+<codeline lineno="207"><highlight class="normal"><sp/><sp/><sp/><sp/>int32_t<sp/>vertical_speed_fpm<sp/>=<sp/>INT32_C(0);</highlight></codeline>
+<codeline lineno="208"><highlight class="normal"></highlight></codeline>
+<codeline lineno="209"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(dt_ms<sp/>&gt;<sp/>UINT32_C(0))<sp/>{</highlight></codeline>
+<codeline lineno="210"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>int64_t<sp/>dt<sp/>=<sp/>(int64_t)dt_ms;</highlight></codeline>
+<codeline lineno="211"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>int64_t<sp/>rate_numerator<sp/>=<sp/>applied_ft<sp/>*<sp/>INT64_C(60000);</highlight></codeline>
+<codeline lineno="212"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/>rounded_fpm;</highlight></codeline>
+<codeline lineno="213"><highlight class="normal"></highlight></codeline>
+<codeline lineno="214"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(rate_numerator<sp/>&gt;=<sp/>INT64_C(0))<sp/>{</highlight></codeline>
+<codeline lineno="215"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>rounded_fpm<sp/>=<sp/>(rate_numerator<sp/>+<sp/>(dt<sp/>/<sp/>INT64_C(2)))<sp/>/<sp/>dt;</highlight></codeline>
+<codeline lineno="216"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="217"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>rounded_fpm<sp/>=<sp/>-((-rate_numerator<sp/>+<sp/>(dt<sp/>/<sp/>INT64_C(2)))<sp/>/<sp/>dt);</highlight></codeline>
+<codeline lineno="218"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="219"><highlight class="normal"></highlight></codeline>
+<codeline lineno="220"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>|rounded_fpm|<sp/>&lt;=<sp/>6000<sp/>is<sp/>guaranteed<sp/>by<sp/>the<sp/>applied_ft<sp/>bound<sp/>above.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="221"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>vertical_speed_fpm<sp/>=<sp/><ref refid="adm_8h_1a5155990e30cbe7c70060e9c7ab7a6d03" kindref="member">adm_altitude_rate_limit</ref>((int32_t)rounded_fpm);</highlight></codeline>
+<codeline lineno="222"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="223"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>dt_ms<sp/>==<sp/>0<sp/>keeps<sp/>the<sp/>altitude<sp/>unchanged<sp/>and<sp/>reports<sp/>0<sp/>ft/min.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="224"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="225"><highlight class="normal"></highlight></codeline>
+<codeline lineno="226"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>int64_t<sp/>new_altitude_ft<sp/>=<sp/>(int64_t)state-&gt;<ref refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" kindref="member">altitude_ft</ref><sp/>+<sp/>applied_ft;</highlight></codeline>
+<codeline lineno="227"><highlight class="normal"></highlight></codeline>
+<codeline lineno="228"><highlight class="normal"><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" kindref="member">last_timestamp_ms</ref><sp/>=<sp/>timestamp_ms;</highlight></codeline>
+<codeline lineno="229"><highlight class="normal"><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" kindref="member">altitude_ft</ref><sp/>=<sp/>(int32_t)new_altitude_ft;</highlight></codeline>
+<codeline lineno="230"><highlight class="normal"><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" kindref="member">altitude_ft</ref><sp/>=<sp/>state-&gt;<ref refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" kindref="member">altitude_ft</ref>;</highlight></codeline>
+<codeline lineno="231"><highlight class="normal"><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" kindref="member">vertical_speed_fpm</ref><sp/>=<sp/>vertical_speed_fpm;</highlight></codeline>
+<codeline lineno="232"><highlight class="normal"><sp/><sp/><sp/><sp/>output-&gt;<ref refid="structadm__altitude__output__t_1a231b251f2944f20c97ef64095211acfe" kindref="member">rate_limited</ref><sp/>=<sp/>rate_limited;</highlight></codeline>
+<codeline lineno="233"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="234"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_altitude.c"/>
+  </compounddef>
+</doxygen>

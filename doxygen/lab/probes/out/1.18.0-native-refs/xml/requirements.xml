@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirements" kind="requirements">
+    <compoundname>requirements</compoundname>
+    <requirementslist>
+      <requirement refid="SSY-LLR-001">
+        <title>(Low fuel caution)</title>
+        <location file="native_requirements.c" line="2"/>
+        <satisfiedby refid="native__impl_8c_1a221ca8f3e267a3e129662a09dea7a825">native_two_lines</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-002">
+        <title>(Fuel sensor validity)</title>
+        <location file="native_requirements.c" line="9"/>
+        <satisfiedby refid="native__impl_8c_1a221ca8f3e267a3e129662a09dea7a825">native_two_lines</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-003">
+        <title></title>
+        <location file="native_requirements.c" line="15"/>
+        <satisfiedby refid="native__impl_8c_1a99172c30ce57e723db4b8ea3eb20e4c7">native_comma</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-004">
+        <title></title>
+        <location file="native_requirements.c" line="21"/>
+      </requirement>
+      <requirement refid="SSY-LLR-005">
+        <title></title>
+        <location file="native_requirements.c" line="25"/>
+        <satisfiedby refid="native__impl_8c_1a26aaa6d195520efdd0eb692c02d88903">native_space</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-006">
+        <title></title>
+        <location file="native_requirements.c" line="29"/>
+      </requirement>
+      <requirement refid="SSY-LLR-007">
+        <title></title>
+        <location file="native_requirements.c" line="33"/>
+        <satisfiedby refid="native__impl_8c_1a8276731f34eabf76b09a18ceec9834bc">native_backslash</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-008">
+        <title></title>
+        <location file="native_requirements.c" line="37"/>
+        <satisfiedby refid="native__impl_8c_1aade940416471f1adae680f1b0547c035">native_unknown_ref</satisfiedby>
+      </requirement>
+    </requirementslist>
+  </compounddef>
+</doxygen>

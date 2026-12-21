@@ -1,0 +1,2161 @@
+{
+  "schemaVersion": "traceweave/v1",
+  "project": {
+    "name": "ADM 大气数据监控器（合成演示）",
+    "description": "面向 SSY TraceWeave 需求追溯演示的合成航电工程：以 C11 实现 ADM 大气数据监控器的采样新鲜度与 ADC 范围校验、ISA 压力高度解算、垂直速度限幅、告警迟滞、故障健康管理与失效安全输出，并配套 DOORS 风格 LLR 导出快照。仅用于工具演示，非真实适航软件，不构成符合性、审定或认证证据。",
+    "baseline": "ADM-SYNTHETIC-1.0",
+    "id": "adm-air-data-monitor",
+    "englishName": "Air Data Monitor — Synthetic Demo",
+    "snapshotDate": "2026-11-18",
+    "targetStandardProfile": "DO-178C Level C 风格（合成演示，不主张符合性或认证）"
+  },
+  "generatedAt": "2026-12-17T04:53:14Z",
+  "tool": {
+    "name": "TraceWeave Engine",
+    "version": "0.1.0"
+  },
+  "sources": {
+    "doorsSnapshots": [
+      {
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "sha256": "d35269af685fce1cca621961abe9a93038356a34fd22467949d940bea75fe990",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3"
+      }
+    ],
+    "codeFiles": [
+      {
+        "file": "include/adm.h",
+        "sha256": "e5a24c7d88209ba63d95926ea5356f8ab64f2f05c440911bd349e130f7ceba49",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_alert.c",
+        "sha256": "cd0d16a3b283207390b0911edacbef914ea84f1f3156bb23014199dade7fc471",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_altitude.c",
+        "sha256": "8a929401deaf7f2594dc446bf434167894a63e6992bfadaccf38c91e12b240cd",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_config.c",
+        "sha256": "c2de2d815fad1cb93fdbf92be313fc96a93e4005fd1977917a13e80217f5fa2d",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_health.c",
+        "sha256": "ebf1d8cb252114e60a28530de5c15d9fa8fb3f04195503aec201697aa804e93d",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_input.c",
+        "sha256": "4b3b51989449a2203426262c0513cb6df905bd359ab12297d80ccaf8df7ac945",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_monitor.c",
+        "sha256": "f4a955d8a076591ac1a94f959739861d78ddf580d2efddc41e864c286186ae4f",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_output.c",
+        "sha256": "d04311811b9ca98e3000f51fca89650fd2fedef84577b06813a28f4d8313e12e",
+        "language": "c"
+      },
+      {
+        "file": "src/adm_watchdog.c",
+        "sha256": "c8aa5b10dd42c1abdfbcba1c8bd78a0bfa556d9000216c2961df13a13b61a6f8",
+        "language": "c"
+      },
+      {
+        "file": "tests/test_adm.c",
+        "sha256": "2b4d0412dd000f9268f0a8ab904ed1da960f8e4d25c1f981697e8f5579d390d5",
+        "language": "c"
+      }
+    ],
+    "markdownDocuments": [
+      {
+        "file": "requirements/README.md",
+        "sha256": "76e114cb1b7c13cbc550e3e1ecc5c6f42e5d7d6cfb02240151d9e7f11be7b018"
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "SSY-LLR-001",
+      "title": "采样时间戳新鲜度判定",
+      "text": "ADM 对每个采样执行时间戳新鲜度判定。设当前处理计数器为无符号 32 位 now_ms，样本采集时间戳为同一计数器的 sample_ms，样本年龄 age_ms = now_ms − sample_ms，按模 2^32 无符号算术计算，计数器回绕时不得误判为异常。当 age_ms ≤ 100 ms（ADM_SAMPLE_MAX_AGE_MS）时，adm_timestamp_is_fresh 返回 true，样本判为新鲜；当 age_ms > 100 ms 时返回 false，样本判为陈旧。边界 100 ms 判为新鲜；样本时间戳略超前于 now_ms 时按无符号差值得到的巨大年龄判为陈旧。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1021",
+        "objectId": "482101",
+        "status": "Approved",
+        "modified": "2026-11-16 09:12:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 2
+      }
+    },
+    {
+      "id": "SSY-LLR-002",
+      "title": "压力 ADC 原始码值范围校验",
+      "text": "ADM 在将压力 ADC 原始码值用于任何换算之前执行合理性检查。输入 raw_counts 为有符号 int32_t，单位为 counts。仅当 400 counts ≤ raw_counts ≤ 3800 counts（闭合区间 [400, 3800]）时，adm_pressure_raw_in_range 返回 true，判为有效；raw_counts < 400 counts 或 raw_counts > 3800 counts 时返回 false，判为越界。比较必须使用未截断、未缩放的原始码值；边界值 400 counts 与 3800 counts 均判为有效。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1022",
+        "objectId": "482102",
+        "status": "Approved",
+        "modified": "2026-11-16 09:18:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 3
+      }
+    },
+    {
+      "id": "SSY-LLR-003",
+      "title": "压力高度 ISA 解算与四舍五入",
+      "text": "压力高度解算采用整数 ISA 查找表与线性插值。adm_pressure_to_altitude_ft 接受 uint32_t 压力 pressure_pa（Pa，整数），返回 int32_t 压力高度（ft）。查找表由 ISA 1976 标准大气参数（海平面压力 P0 = 101325 Pa、海平面温度 T0 = 288.15 K、温度递减率 L0 = 0.0065 K/m、重力加速度 g0 = 9.80665 m/s²、气体常数 R = 287.05287 J/(kg·K)、对流层顶 11 km、其上等温 216.65 K；位势高度 h = altitude_ft × 0.3048 m）计算的 −1000 ft 至 50000 ft 锚点组成，每 1000 ft 一个锚点共 52 个，锚点压力四舍五入到 1 Pa（−1000 ft 为 105041 Pa，0 ft 为 101325 Pa，50000 ft 为 11597 Pa）。当 pressure_pa ≥ 105041 Pa 时饱和输出 −1000 ft；当 pressure_pa ≤ 11597 Pa 时饱和输出 50000 ft；其余输入在相邻的两个表锚点间线性插值：设较低高度锚点高度为 alt_lo、压力为 P_lo，较高高度锚点压力为 P_hi，则结果为 alt_lo + (P_lo − pressure_pa) × 1000 ÷ (P_lo − P_hi) ft，并四舍五入到最近整数英尺（恰好 0.5 ft 向上入）。输入等于任一内部锚点压力时输出该锚点高度。adm_altitude_step 必须对每个被接受的样本通过上述换算得到目标压力高度，并据此输出压力高度（受 SSY-LLR-004 的垂直速度限幅约束）；首个有效样本直接输出目标高度。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1023",
+        "objectId": "482103",
+        "status": "Approved",
+        "modified": "2026-11-16 10:02:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 4
+      }
+    },
+    {
+      "id": "SSY-LLR-004",
+      "title": "垂直速度 ±6000 ft/min 限幅",
+      "text": "垂直速度限幅。adm_altitude_rate_limit 将请求垂直速度 requested_fpm（int32_t，ft/min）饱和到闭区间 [−6000, +6000] ft/min：requested_fpm > 6000 返回 6000，requested_fpm < −6000 返回 −6000，其余原值返回。adm_altitude_step 对已初始化状态的每个被接受样本限制压力高度的每周期变化：设本次与上次被接受样本时间戳的无符号 32 位差为 Δt_ms（毫秒，回绕按模 2^32），上周期输出高度为 h_prev，本周期目标高度为 h_target，则本周期允许的最大高度变化为 floor(6000 × Δt_ms ÷ 60000) ft（Δt_ms = 0 时为 0 ft）。若 |h_target − h_prev| 超过允许值，只按允许的边界量移动输出高度并令 rate_limited = true；否则输出高度等于 h_target 并令 rate_limited = false。Δt_ms > 0 时，输出的 vertical_speed_fpm 取本周期实际高度增量折算的垂直速度，四舍五入到最近整数 ft/min（恰好 0.5 ft/min 远离零入），再经 adm_altitude_rate_limit 限幅，其绝对值不得超过 6000 ft/min；Δt_ms = 0 时输出高度不变且 vertical_speed_fpm = 0。首个有效样本直接装载目标高度，vertical_speed_fpm = 0，rate_limited = false。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1024",
+        "objectId": "482104",
+        "status": "Approved",
+        "modified": "2026-11-16 10:07:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 5
+      }
+    },
+    {
+      "id": "SSY-LLR-005",
+      "title": "高度超限告警迟滞锁存",
+      "text": "压力高度超限告警采用锁存迟滞。adm_alert_hysteresis_trigger(altitude_ft) 仅当 altitude_ft ≥ 12000 ft（ADM_ALTITUDE_TRIGGER_FT，含边界）时返回 true；adm_alert_hysteresis_release(altitude_ft) 仅当 altitude_ft ≤ 11800 ft（ADM_ALTITUDE_RELEASE_FT，含边界）时返回 true，两阈值之间的 200 ft 为回差带。adm_alert_update 在锁存未置位时仅当输入 ≥ 12000 ft 才将锁存置位，否则保持未置位并输出 ADM_ALERT_NONE；锁存已置位时，若输入 ≤ 11800 ft 则解除锁存并输出 ADM_ALERT_NONE，若输入 > 11800 ft 则保持锁存。只要锁存在本周期更新后仍为置位，输出就不得为 ADM_ALERT_NONE：当基础等级映射的结果为 NONE 时抬升为 ADM_ALERT_CAUTION（即已置位且 11800 ft < altitude_ft < 12000 ft 时输出 CAUTION），其余情况按 SSY-LLR-011 的等级映射输出。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1025",
+        "objectId": "482105",
+        "status": "Approved",
+        "modified": "2026-11-16 11:25:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 6
+      }
+    },
+    {
+      "id": "SSY-LLR-006",
+      "title": "故障计数器饱和递增",
+      "text": "故障计数器为 uint8_t，最大值为 255 counts。adm_fault_count_step 对输入计数 fault_count 执行饱和加一：当 0 ≤ fault_count < 255 时返回 fault_count + 1；当 fault_count = 255 时返回 255 不变，禁止回绕为 0。饱和后即使继续递增，也不得溢出或回绕为 0 或变为小于 255 的其他值。在健康状态机中，每个无效周期由 adm_health_update 以该函数更新 fault_count；未锁存故障的有效周期将 fault_count 清零。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1026",
+        "objectId": "482106",
+        "status": "Approved",
+        "modified": "2026-11-16 13:40:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 7
+      }
+    },
+    {
+      "id": "SSY-LLR-007",
+      "title": "故障计数达到阈值置故障锁存",
+      "text": "故障计数阈值判定。健康状态中的 fault_count 为连续无效周期计数（0..255 饱和），故障阈值为 3 counts（ADM_HEALTH_FAULT_THRESHOLD）。adm_health_update 在每个无效周期递增故障计数后执行判定：当 fault_count ≥ 3 时必须立即将 fault_latched 置为 true 并保持锁存，直至满足 SSY-LLR-012 的恢复条件；当 fault_count < 3 且尚未锁存时 fault_latched 保持 false。fault_latched 一旦置位，不得因单个有效周期或额外无效周期而清除，仅由恢复序列完成或重新初始化清除。函数返回 true 当且仅当更新后的 fault_latched 为 false；参数 state 为 NULL 时返回 false。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1027",
+        "objectId": "482107",
+        "status": "Approved",
+        "modified": "2026-11-16 13:46:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 8
+      }
+    },
+    {
+      "id": "SSY-LLR-008",
+      "title": "看门狗服务窗口与喂狗要求",
+      "text": "看门狗服务窗口与喂狗要求：adm_watchdog_service 在每个监控周期被调用以模拟一次喂狗。上电后第一次喂狗相对监控启动时间 window_start_ms 的无符号 32 位毫秒差须在 [0, 100] ms 闭区间内，否则判为超时失败。第一次被接受的喂狗之后，任意相邻两次被接受喂狗的时间戳间隔须满足 40 ms ≤ interval ≤ 100 ms（含两端，ADM_WATCHDOG_MIN_INTERVAL_MS = 40 ms，ADM_WATCHDOG_MAX_INTERVAL_MS = 100 ms）。间隔 < 40 ms 判为过早喂狗，间隔 > 100 ms 判为超时喂狗；过早、超时及已故障状态下的喂狗均返回 false，保持上次有效喂狗时间不变并置位粘滞 fault 标志，只有重新初始化才能清除。被接受的喂狗返回 true 并更新最近服务时间。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1028",
+        "objectId": "482108",
+        "status": "Approved",
+        "modified": "2026-11-16 14:05:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 9
+      }
+    },
+    {
+      "id": "SSY-LLR-009",
+      "title": "配置表 CRC-16/CCITT 校验",
+      "text": "配置表完整性校验：配置镜像按“载荷字节… + CRC 低字节 + CRC 高字节”存放，末尾 2 字节为小端序 16 位校验字段。adm_crc16_ccitt_false 对给定字节序列计算 CRC-16/CCITT-FALSE：生成多项式 0x1021，初始值 0xFFFF，每个字节高位先处理，输入与输出均不反射，最终结果不异或（XOROUT = 0x0000）；标准校验向量 ASCII “123456789” 的 9 个字节计算结果必须为 0x29B1。adm_config_crc_valid 对完整镜像的前 length − 2 个载荷字节计算上述 CRC，并与末尾两字节按小端序组合出的存储值比较：仅当 length ≥ 2 且两值相等时返回 true；length < 2、镜像指针为空或两值不相等时返回 false（校验失败）。校验失败时配置表不得被采用，系统须继续使用安全默认配置并在 10 ms 内禁止应用该表。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1029",
+        "objectId": "482109",
+        "status": "Approved",
+        "modified": "2026-11-16 14:11:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 10
+      }
+    },
+    {
+      "id": "SSY-LLR-010",
+      "title": "上电与故障失效安全默认输出",
+      "text": "上电与失效安全默认输出。adm_output_set_safe 对输出记录执行固定赋值：valid = false，altitude_ft = 0 ft，vertical_speed_fpm = 0 ft/min，alert_level = ADM_ALERT_WARNING。上电或监控初始化（adm_monitor_init）后、尚未完成首个有效处理周期前，输出必须处于上述失效安全默认状态。运行中每次出现采样陈旧、原始码越界、样本缺失或健康状态锁存故障时，adm_monitor_step 必须在该周期立即调用该函数发布上述固定输出，不得保持、外推或发布上一周期的有效高度、垂直速度或告警等级；在重新取得有效周期且健康恢复前保持失效安全。多次调用结果相同；output 为空时安全忽略。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1030",
+        "objectId": "482110",
+        "status": "Approved",
+        "modified": "2026-11-17 09:30:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 11
+      }
+    },
+    {
+      "id": "SSY-LLR-011",
+      "title": "压力高度告警等级映射",
+      "text": "告警等级映射。adm_alert_level 按输入压力高度 altitude_ft（int32_t，ft）映射到枚举 adm_alert_level_t：当 altitude_ft < 12000 ft 时返回 ADM_ALERT_NONE；当 12000 ft ≤ altitude_ft < 15000 ft 时返回 ADM_ALERT_CAUTION；当 altitude_ft ≥ 15000 ft 时返回 ADM_ALERT_WARNING。边界 12000 ft 归入 CAUTION，15000 ft 归入 WARNING。该映射无状态、对全部 int32_t 输入均有定义。adm_alert_update 在锁存已置位时使用该映射，并按 SSY-LLR-005 对仍保持锁存但被该映射判为 NONE 的输入抬升为 CAUTION 保持。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1031",
+        "objectId": "482111",
+        "status": "Approved",
+        "modified": "2026-11-17 09:35:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 12
+      }
+    },
+    {
+      "id": "SSY-LLR-012",
+      "title": "故障锁存连续 5 个有效周期恢复",
+      "text": "故障恢复要求连续 5 个有效周期。adm_health_recover 仅在 fault_latched 为 true 时推进恢复：每次调用对应 1 个有效采样周期，将 recovery_count 加 1；当 recovery_count 达到 ADM_HEALTH_RECOVERY_CYCLES（5 counts）时，函数返回 true，并在同一次调用内将 fault_latched 清为 false、fault_count 与 recovery_count 均清零；recovery_count 为 1 至 4 counts 时返回 false 且保持锁存。任何无效周期必须使 recovery_count 清零（由 adm_health_update 执行），因此 5 个有效周期必须连续；期间每出现 1 个无效周期，之前累计的有效计数全部作废，下一次有效周期重新从 1 开始计数。fault_latched 为 false 或 state 为空时返回 false 且不改变状态。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1032",
+        "objectId": "482112",
+        "status": "Approved",
+        "modified": "2026-11-17 10:15:00",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 13
+      }
+    }
+  ],
+  "codeLocations": [
+    {
+      "uid": "loc-0001",
+      "requirementId": "SSY-LLR-011",
+      "file": "src/adm_alert.c",
+      "symbol": "adm_alert_level",
+      "signature": "adm_alert_level_t adm_alert_level(int32_t altitude_ft)",
+      "anchorLine": 23,
+      "commentStartLine": 12,
+      "commentEndLine": 22,
+      "endLine": 34,
+      "tag": "@satisfies",
+      "tagLine": 21,
+      "rawValue": "SSY-LLR-011",
+      "evidence": "@satisfies SSY-LLR-011",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0002",
+      "requirementId": "SSY-LLR-005",
+      "file": "src/adm_alert.c",
+      "symbol": "adm_alert_hysteresis_trigger",
+      "signature": "bool adm_alert_hysteresis_trigger(int32_t altitude_ft)",
+      "anchorLine": 46,
+      "commentStartLine": 36,
+      "commentEndLine": 45,
+      "endLine": 49,
+      "tag": "@satisfies",
+      "tagLine": 44,
+      "rawValue": "SSY-LLR-005",
+      "evidence": "@satisfies SSY-LLR-005",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0003",
+      "requirementId": "SSY-LLR-005",
+      "file": "src/adm_alert.c",
+      "symbol": "adm_alert_update",
+      "signature": "adm_alert_level_t adm_alert_update(adm_alert_state_t *state, int32_t altitude_ft)",
+      "anchorLine": 93,
+      "commentStartLine": 65,
+      "commentEndLine": 92,
+      "endLine": 122,
+      "tag": "@satisfies",
+      "tagLine": 91,
+      "rawValue": "SSY-LLR-005",
+      "evidence": "@satisfies SSY-LLR-005",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0004",
+      "requirementId": "SSY-LLR-011",
+      "file": "src/adm_alert.c",
+      "symbol": "adm_alert_update",
+      "signature": "adm_alert_level_t adm_alert_update(adm_alert_state_t *state, int32_t altitude_ft)",
+      "anchorLine": 93,
+      "commentStartLine": 65,
+      "commentEndLine": 92,
+      "endLine": 122,
+      "tag": "@satisfies",
+      "tagLine": 91,
+      "rawValue": "SSY-LLR-011",
+      "evidence": "@satisfies SSY-LLR-011",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0005",
+      "requirementId": "SSY-LLR-003",
+      "file": "src/adm_altitude.c",
+      "symbol": "adm_pressure_to_altitude_ft",
+      "signature": "int32_t adm_pressure_to_altitude_ft(uint32_t pressure_pa)",
+      "anchorLine": 65,
+      "commentStartLine": 43,
+      "commentEndLine": 64,
+      "endLine": 95,
+      "tag": "@satisfies",
+      "tagLine": 63,
+      "rawValue": "SSY-LLR-003",
+      "evidence": "@satisfies SSY-LLR-003",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0006",
+      "requirementId": "SSY-LLR-004",
+      "file": "src/adm_altitude.c",
+      "symbol": "adm_altitude_rate_limit",
+      "signature": "int32_t adm_altitude_rate_limit(int32_t requested_fpm)",
+      "anchorLine": 108,
+      "commentStartLine": 97,
+      "commentEndLine": 107,
+      "endLine": 119,
+      "tag": "@satisfies",
+      "tagLine": 106,
+      "rawValue": "SSY-LLR-004",
+      "evidence": "@satisfies SSY-LLR-004",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0007",
+      "requirementId": "SSY-LLR-003",
+      "file": "src/adm_altitude.c",
+      "symbol": "adm_altitude_step",
+      "signature": "bool adm_altitude_step(adm_altitude_state_t *state, uint32_t timestamp_ms, int32_t pressure_counts, adm_altitude_output_t *output)",
+      "anchorLine": 162,
+      "commentStartLine": 121,
+      "commentEndLine": 161,
+      "endLine": 234,
+      "tag": "@satisfies",
+      "tagLine": 159,
+      "rawValue": "SSY-LLR-003",
+      "evidence": "@satisfies SSY-LLR-003",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0008",
+      "requirementId": "SSY-LLR-004",
+      "file": "src/adm_altitude.c",
+      "symbol": "adm_altitude_step",
+      "signature": "bool adm_altitude_step(adm_altitude_state_t *state, uint32_t timestamp_ms, int32_t pressure_counts, adm_altitude_output_t *output)",
+      "anchorLine": 162,
+      "commentStartLine": 121,
+      "commentEndLine": 161,
+      "endLine": 234,
+      "tag": "@satisfies",
+      "tagLine": 160,
+      "rawValue": "SSY-LLR-004",
+      "evidence": "@satisfies SSY-LLR-004",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0009",
+      "requirementId": "SSY-LLR-006",
+      "file": "src/adm_health.c",
+      "symbol": "adm_fault_count_step",
+      "signature": "uint8_t adm_fault_count_step(uint8_t fault_count)",
+      "anchorLine": 24,
+      "commentStartLine": 14,
+      "commentEndLine": 23,
+      "endLine": 31,
+      "tag": "@satisfies",
+      "tagLine": 22,
+      "rawValue": "SSY-LLR-006",
+      "evidence": "@satisfies SSY-LLR-006",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0010",
+      "requirementId": "SSY-LLR-099",
+      "file": "src/adm_health.c",
+      "symbol": "adm_fault_count_clear",
+      "signature": "void adm_fault_count_clear(adm_health_state_t *state)",
+      "anchorLine": 44,
+      "commentStartLine": 33,
+      "commentEndLine": 43,
+      "endLine": 52,
+      "tag": "@satisfies",
+      "tagLine": 42,
+      "rawValue": "SSY-LLR-099",
+      "evidence": "@satisfies SSY-LLR-099",
+      "status": "orphan"
+    },
+    {
+      "uid": "loc-0011",
+      "requirementId": "SSY-LLR-007",
+      "file": "src/adm_health.c",
+      "symbol": "adm_health_update",
+      "signature": "bool adm_health_update(adm_health_state_t *state, bool sample_valid)",
+      "anchorLine": 97,
+      "commentStartLine": 71,
+      "commentEndLine": 96,
+      "endLine": 122,
+      "tag": "@satisfies",
+      "tagLine": 95,
+      "rawValue": "SSY-LLR-007",
+      "evidence": "@satisfies SSY-LLR-007",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0012",
+      "requirementId": "SSY-LLR-012",
+      "file": "src/adm_health.c",
+      "symbol": "adm_health_recover",
+      "signature": "bool adm_health_recover(adm_health_state_t *state)",
+      "anchorLine": 141,
+      "commentStartLine": 124,
+      "commentEndLine": 140,
+      "endLine": 161,
+      "tag": "@satisfies",
+      "tagLine": 139,
+      "rawValue": "SSY-LLR-012",
+      "evidence": "@satisfies SSY-LLR-012",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0013",
+      "requirementId": "SSY-LLR-001",
+      "file": "src/adm_input.c",
+      "symbol": "adm_timestamp_is_fresh",
+      "signature": "bool adm_timestamp_is_fresh(uint32_t now_ms, uint32_t sample_ms)",
+      "anchorLine": 26,
+      "commentStartLine": 12,
+      "commentEndLine": 25,
+      "endLine": 31,
+      "tag": "@satisfies",
+      "tagLine": 24,
+      "rawValue": "SSY-LLR-001",
+      "evidence": "@satisfies SSY-LLR-001",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0014",
+      "requirementId": "SSY-LLR-002",
+      "file": "src/adm_input.c",
+      "symbol": "adm_pressure_raw_in_range",
+      "signature": "bool adm_pressure_raw_in_range(int32_t raw_counts)",
+      "anchorLine": 44,
+      "commentStartLine": 33,
+      "commentEndLine": 43,
+      "endLine": 48,
+      "tag": "@satisfies",
+      "tagLine": 42,
+      "rawValue": "SSY-LLR-002",
+      "evidence": "@satisfies SSY-LLR-002",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0015",
+      "requirementId": "SSY-LLR-010",
+      "file": "src/adm_output.c",
+      "symbol": "adm_output_set_safe",
+      "signature": "void adm_output_set_safe(adm_output_t *output)",
+      "anchorLine": 30,
+      "commentStartLine": 13,
+      "commentEndLine": 29,
+      "endLine": 40,
+      "tag": "@satisfies",
+      "tagLine": 28,
+      "rawValue": "SSY-LLR-010",
+      "evidence": "@satisfies SSY-LLR-010",
+      "status": "linked"
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-0001",
+      "severity": "warning",
+      "code": "ORPHAN_REFERENCE",
+      "message": "Requirement SSY-LLR-099 referenced at src/adm_health.c:42 on symbol adm_fault_count_clear is not defined by any imported requirement snapshot or Markdown document",
+      "file": "src/adm_health.c",
+      "line": 42,
+      "requirementId": "SSY-LLR-099"
+    }
+  ],
+  "gaps": [
+    {
+      "requirementId": "SSY-LLR-008",
+      "title": "看门狗服务窗口与喂狗要求",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-009",
+      "title": "配置表 CRC-16/CCITT 校验",
+      "reason": "no-code-anchor"
+    }
+  ],
+  "orphans": [
+    {
+      "requirementId": "SSY-LLR-099",
+      "file": "src/adm_health.c",
+      "line": 42,
+      "symbol": "adm_fault_count_clear",
+      "uid": "loc-0010",
+      "evidence": "@satisfies SSY-LLR-099"
+    }
+  ],
+  "stats": {
+    "requirements": 12,
+    "covered": 10,
+    "gaps": 2,
+    "coveragePct": 83.3,
+    "validLocations": 14,
+    "orphanReferences": 1,
+    "totalAnnotations": 15,
+    "issues": 1
+  },
+  "codeContents": {
+    "include/adm.h": "/**\n * @file adm.h\n * @brief Public types, constants and API for the synthetic ADM air data monitor.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * This is a self-contained demonstration engineering artifact written for the\n * SSY TraceWeave prototype. It is not derived from a real aircraft programme,\n * has not been reviewed or approved by any certification authority, and must\n * not be used as airworthiness evidence or as a basis for operational flight\n * software.\n *\n * Requirement trace annotations, when present, live on function definitions in\n * the C sources rather than on these prototypes, so each linked code location\n * is declared exactly once.\n */\n#ifndef ADM_H\n#define ADM_H\n\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n/* ------------------------------------------------------------------------- */\n/* Synthetic LLR parameters                                                   */\n/* ------------------------------------------------------------------------- */\n\n/** @brief Maximum accepted sample age for SSY-LLR-001, in milliseconds. */\n#define ADM_SAMPLE_MAX_AGE_MS UINT32_C(100)\n\n/** @brief Inclusive lower bound for a plausible raw pressure ADC code. */\n#define ADM_PRESSURE_RAW_MIN_COUNTS INT32_C(400)\n\n/** @brief Inclusive upper bound for a plausible raw pressure ADC code. */\n#define ADM_PRESSURE_RAW_MAX_COUNTS INT32_C(3800)\n\n/** @brief Nominal 12-bit ADC full-scale code used by the demo transfer curve. */\n#define ADM_ADC_FULL_SCALE_COUNTS INT32_C(4095)\n\n/** @brief Nominal ADC full-scale pressure in pascals used by the demo. */\n#define ADM_ADC_FULL_SCALE_PRESSURE_PA UINT32_C(120000)\n\n/** @brief Lowest pressure-altitude anchor of the ISA lookup table, in feet. */\n#define ADM_ISA_TABLE_MIN_ALT_FT INT32_C(-1000)\n\n/** @brief Highest pressure-altitude anchor of the ISA lookup table, in feet. */\n#define ADM_ISA_TABLE_MAX_ALT_FT INT32_C(50000)\n\n/** @brief Spacing between adjacent ISA lookup anchors, in feet. */\n#define ADM_ISA_TABLE_STEP_FT INT32_C(1000)\n\n/** @brief Number of pressure anchors in the ISA lookup table. */\n#define ADM_ISA_TABLE_POINTS 52u\n\n/** @brief Maximum magnitude of the limited vertical speed, in ft/min. */\n#define ADM_MAX_VERTICAL_SPEED_FPM INT32_C(6000)\n\n/** @brief Pressure altitude at and above which CAUTION is mapped. */\n#define ADM_ALTITUDE_CAUTION_FT INT32_C(12000)\n\n/** @brief Pressure altitude at and above which WARNING is mapped. */\n#define ADM_ALTITUDE_WARNING_FT INT32_C(15000)\n\n/** @brief Upper trigger threshold of the synthetic altitude-exceedance latch. */\n#define ADM_ALTITUDE_TRIGGER_FT INT32_C(12000)\n\n/** @brief Lower release threshold of the synthetic altitude-exceedance latch. */\n#define ADM_ALTITUDE_RELEASE_FT INT32_C(11800)\n\n/** @brief Number of consecutive invalid samples that latches a health fault. */\n#define ADM_HEALTH_FAULT_THRESHOLD UINT8_C(3)\n\n/** @brief Number of consecutive valid samples required to clear a latched fault. */\n#define ADM_HEALTH_RECOVERY_CYCLES UINT8_C(5)\n\n/** @brief Maximum representable value of the 8-bit saturating fault counter. */\n#define ADM_FAULT_COUNT_MAX UINT8_C(255)\n\n/** @brief Length of one synthetic watchdog service window, in milliseconds. */\n#define ADM_WATCHDOG_WINDOW_MS UINT32_C(100)\n\n/** @brief Minimum accepted interval between two watchdog services, in milliseconds. */\n#define ADM_WATCHDOG_MIN_INTERVAL_MS UINT32_C(40)\n\n/** @brief Maximum accepted watchdog service interval, in milliseconds. */\n#define ADM_WATCHDOG_MAX_INTERVAL_MS UINT32_C(100)\n\n/* ------------------------------------------------------------------------- */\n/* Types                                                                      */\n/* ------------------------------------------------------------------------- */\n\n/**\n * @brief Advisory level published by the alerting function.\n */\ntypedef enum {\n    ADM_ALERT_NONE = 0,    /**< Within the normal advisory band. */\n    ADM_ALERT_CAUTION = 1, /**< Above the caution threshold, below warning. */\n    ADM_ALERT_WARNING = 2  /**< At or above the warning threshold. */\n} adm_alert_level_t;\n\n/**\n * @brief One raw pressure sample together with its capture timestamp.\n */\ntypedef struct {\n    uint32_t timestamp_ms; /**< Sample capture time on the wrapping millisecond counter. */\n    int32_t raw_counts;    /**< Raw, unvalidated pressure ADC code in counts. */\n} adm_pressure_sample_t;\n\n/**\n * @brief Output produced by one pressure-altitude processing step.\n */\ntypedef struct {\n    int32_t altitude_ft;        /**< Limited pressure altitude, in feet. */\n    int32_t vertical_speed_fpm; /**< Rounded vertical speed represented by this step, in ft/min. */\n    bool rate_limited;          /**< True when the target altitude was not reached because of rate limiting. */\n} adm_altitude_output_t;\n\n/**\n * @brief Persistent state of the vertical-speed limiting function.\n */\ntypedef struct {\n    bool initialized;         /**< False until the first accepted pressure sample. */\n    uint32_t last_timestamp_ms; /**< Timestamp of the last accepted sample. */\n    int32_t altitude_ft;      /**< Last published (limited) pressure altitude, in feet. */\n} adm_altitude_state_t;\n\n/**\n * @brief Persistent state of the altitude-exceedance alert hysteresis.\n */\ntypedef struct {\n    bool exceedance_latched; /**< True while the high-altitude alert remains latched. */\n} adm_alert_state_t;\n\n/**\n * @brief Persistent state of the fault health management function.\n */\ntypedef struct {\n    uint8_t fault_count;     /**< Consecutive-invalid counter, saturating at 255. */\n    uint8_t recovery_count;  /**< Consecutive-valid counter accumulated while fault-latched. */\n    bool fault_latched;      /**< True while the health monitor is in the latched fault state. */\n} adm_health_state_t;\n\n/**\n * @brief Published monitor output. The safe state is produced by adm_output_set_safe().\n */\ntypedef struct {\n    bool valid;                    /**< True only when this cycle published a fresh, in-range output. */\n    int32_t altitude_ft;           /**< Published pressure altitude in feet. */\n    int32_t vertical_speed_fpm;    /**< Published vertical speed in ft/min. */\n    adm_alert_level_t alert_level; /**< Published advisory level. */\n} adm_output_t;\n\n/**\n * @brief Persistent state of the synthetic watchdog service-window model.\n */\ntypedef struct {\n    uint32_t window_start_ms; /**< Monitor start time on the wrapping millisecond counter. */\n    uint32_t last_service_ms; /**< Time of the most recent accepted service. */\n    bool serviced;            /**< False until the first accepted service after init. */\n    bool fault;               /**< Sticky failure flag set by an early or late service. */\n} adm_watchdog_state_t;\n\n/**\n * @brief Complete top-level ADM monitor context used by adm_monitor_step().\n */\ntypedef struct {\n    adm_altitude_state_t altitude; /**< Altitude tracker and rate limiter state. */\n    adm_alert_state_t alert;       /**< Alert hysteresis state. */\n    adm_health_state_t health;     /**< Fault/recovery health state. */\n    adm_output_t output;           /**< Last published output, always valid or fail-safe. */\n    uint32_t cycle_count;          /**< Number of step calls since init (wrapping). */\n    uint32_t rejected_cycles;      /**< Step calls that did not yield an accepted sample (wrapping). */\n    uint32_t fault_cycles;         /**< Accepted/rejected cycles spent with a latched fault (wrapping). */\n} adm_monitor_t;\n\n/* ------------------------------------------------------------------------- */\n/* adm_input.c                                                                */\n/* ------------------------------------------------------------------------- */\n\nbool adm_timestamp_is_fresh(uint32_t now_ms, uint32_t sample_ms);\nbool adm_pressure_raw_in_range(int32_t raw_counts);\nuint32_t adm_raw_counts_to_pressure_pa(int32_t raw_counts);\n\n/* ------------------------------------------------------------------------- */\n/* adm_altitude.c                                                             */\n/* ------------------------------------------------------------------------- */\n\nint32_t adm_pressure_to_altitude_ft(uint32_t pressure_pa);\nint32_t adm_altitude_rate_limit(int32_t requested_fpm);\nbool adm_altitude_step(adm_altitude_state_t *state, uint32_t timestamp_ms,\n                       int32_t pressure_counts, adm_altitude_output_t *output);\n\n/* ------------------------------------------------------------------------- */\n/* adm_alert.c                                                                */\n/* ------------------------------------------------------------------------- */\n\nadm_alert_level_t adm_alert_level(int32_t altitude_ft);\nbool adm_alert_hysteresis_trigger(int32_t altitude_ft);\nbool adm_alert_hysteresis_release(int32_t altitude_ft);\nadm_alert_level_t adm_alert_update(adm_alert_state_t *state, int32_t altitude_ft);\n\n/* ------------------------------------------------------------------------- */\n/* adm_health.c                                                               */\n/* ------------------------------------------------------------------------- */\n\nuint8_t adm_fault_count_step(uint8_t fault_count);\nvoid adm_fault_count_clear(adm_health_state_t *state);\nbool adm_health_update(adm_health_state_t *state, bool sample_valid);\nbool adm_health_recover(adm_health_state_t *state);\nvoid adm_health_init(adm_health_state_t *state);\n\n/* ------------------------------------------------------------------------- */\n/* adm_output.c                                                               */\n/* ------------------------------------------------------------------------- */\n\nvoid adm_output_set_safe(adm_output_t *output);\n\n/* ------------------------------------------------------------------------- */\n/* adm_watchdog.c                                                             */\n/* ------------------------------------------------------------------------- */\n\nvoid adm_watchdog_init(adm_watchdog_state_t *watchdog, uint32_t start_ms);\nbool adm_watchdog_service(adm_watchdog_state_t *watchdog, uint32_t now_ms);\n\n/* ------------------------------------------------------------------------- */\n/* adm_config.c                                                               */\n/* ------------------------------------------------------------------------- */\n\nuint16_t adm_crc16_ccitt_false(const uint8_t *data, size_t length);\nbool adm_config_crc_valid(const uint8_t *config_image, size_t length);\n\n/* ------------------------------------------------------------------------- */\n/* adm_monitor.c                                                              */\n/* ------------------------------------------------------------------------- */\n\nvoid adm_monitor_init(adm_monitor_t *monitor);\nbool adm_monitor_step(adm_monitor_t *monitor, uint32_t now_ms,\n                      const adm_pressure_sample_t *sample);\nconst adm_output_t *adm_monitor_output(const adm_monitor_t *monitor);\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif /* ADM_H */\n",
+    "src/adm_alert.c": "/**\n * @file adm_alert.c\n * @brief Altitude advisory level mapping and the latched exceedance hysteresis.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * The alerting model is intentionally small and integer-only: a threshold map\n * converts pressure altitude to NONE, CAUTION or WARNING, and a separate latched\n * state machine prevents chatter around the caution band boundary.\n */\n#include \"adm.h\"\n\n/**\n * @brief Map a pressure altitude to a synthetic advisory level.\n * @details Pure total mapping over int32_t altitude values:\n *          - altitude_ft < 12000 ft                         -> ADM_ALERT_NONE;\n *          - 12000 ft <= altitude_ft < 15000 ft              -> ADM_ALERT_CAUTION;\n *          - altitude_ft >= 15000 ft                         -> ADM_ALERT_WARNING.\n *          The function keeps no state and does not modify its argument.\n * @param altitude_ft Pressure altitude in whole feet.\n * @return ADM_ALERT_NONE, ADM_ALERT_CAUTION or ADM_ALERT_WARNING according to the bands above.\n * @satisfies SSY-LLR-011\n */\nadm_alert_level_t adm_alert_level(int32_t altitude_ft)\n{\n    if (altitude_ft >= ADM_ALTITUDE_WARNING_FT) {\n        return ADM_ALERT_WARNING;\n    }\n\n    if (altitude_ft >= ADM_ALTITUDE_CAUTION_FT) {\n        return ADM_ALERT_CAUTION;\n    }\n\n    return ADM_ALERT_NONE;\n}\n\n/**\n * @brief Upper trigger predicate of the altitude-exceedance hysteresis.\n * @details Returns true when altitude_ft is greater than or equal to the upper\n *          trigger threshold ADM_ALTITUDE_TRIGGER_FT (12000 ft), inclusive. It is\n *          a pure predicate used by adm_alert_update(); it neither changes state\n *          nor outputs an advisory level.\n * @param altitude_ft Pressure altitude in whole feet.\n * @return true when altitude_ft >= 12000 ft; false otherwise.\n * @satisfies SSY-LLR-005\n */\nbool adm_alert_hysteresis_trigger(int32_t altitude_ft)\n{\n    return altitude_ft >= ADM_ALTITUDE_TRIGGER_FT;\n}\n\n/**\n * @brief Lower release predicate of the altitude-exceedance hysteresis.\n * @details Returns true when altitude_ft is less than or equal to the lower\n *          release threshold ADM_ALTITUDE_RELEASE_FT (11800 ft), inclusive. This\n *          200 ft band width (12000 - 11800 ft) is the synthetic hysteresis.\n *          This is a pure predicate; adm_alert_update() owns the latch state.\n * @param altitude_ft Pressure altitude in whole feet.\n * @return true when altitude_ft <= 11800 ft; false otherwise.\n */\nbool adm_alert_hysteresis_release(int32_t altitude_ft)\n{\n    return altitude_ft <= ADM_ALTITUDE_RELEASE_FT;\n}\n\n/**\n * @brief Update the latched exceedance state and publish the resulting advisory level.\n * @details Applies the latched hysteresis state machine and maps severity:\n *          - If the latch is clear, it becomes true when altitude_ft >= 12000 ft\n *            (adm_alert_hysteresis_trigger()). Otherwise the latch stays clear.\n *          - If the latch is true, it is cleared only when altitude_ft <= 11800 ft\n *            (adm_alert_hysteresis_release()). Strictly between 11800 ft and\n *            12000 ft an already latched alert therefore remains latched; at\n *            11800 ft or below the release condition clears it.\n *          - When the latch is clear after this update, the function returns\n *            ADM_ALERT_NONE.\n *          - When the latch is true after this update, the function returns\n *            adm_alert_level(altitude_ft), except that a current mapping of\n *            ADM_ALERT_NONE is lifted to ADM_ALERT_CAUTION. This holds the\n *            advisory at CAUTION for a still-latched input strictly between\n *            11800 ft and 12000 ft; at input <= 11800 ft the release condition\n *            has already cleared the latch and the function returns NONE. For a\n *            still-latched input at 12000..14999 ft it returns CAUTION and at\n *            15000 ft or above it returns WARNING.\n *          A NULL state is rejected by returning ADM_ALERT_WARNING without any\n *          memory access (fail-safe advisory only). The function is deterministic\n *          and total for every int32_t altitude_ft and every bool latch value.\n * @param[in,out] state Hysteresis latch state; updated in place when non-NULL.\n * @param altitude_ft Pressure altitude in whole feet for this update.\n * @return The post-update advisory level: ADM_ALERT_NONE when clear, otherwise\n *         at least ADM_ALERT_CAUTION as mapped above.\n * @satisfies SSY-LLR-005, SSY-LLR-011\n */\nadm_alert_level_t adm_alert_update(adm_alert_state_t *state, int32_t altitude_ft)\n{\n    if (state == NULL) {\n        return ADM_ALERT_WARNING;\n    }\n\n    if (!state->exceedance_latched) {\n        if (adm_alert_hysteresis_trigger(altitude_ft)) {\n            state->exceedance_latched = true;\n        } else {\n            /* Still below the trigger threshold: remain clear. */\n        }\n    } else if (adm_alert_hysteresis_release(altitude_ft)) {\n        state->exceedance_latched = false;\n    } else {\n        /* Latched inside the release band: stay latched. */\n    }\n\n    if (!state->exceedance_latched) {\n        return ADM_ALERT_NONE;\n    }\n\n    const adm_alert_level_t mapped_level = adm_alert_level(altitude_ft);\n\n    if (mapped_level == ADM_ALERT_NONE) {\n        return ADM_ALERT_CAUTION;\n    }\n\n    return mapped_level;\n}\n",
+    "src/adm_altitude.c": "/**\n * @file adm_altitude.c\n * @brief ISA pressure-altitude lookup, vertical-speed limiting and the altitude step.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * The synthetic ADM demo maps static pressure to pressure altitude with a small\n * integer interpolation table, then prevents the published altitude from moving\n * faster than the vertical-speed limit. The table is an illustrative ISA-1976\n * lower-atmosphere model, not a certified air-data algorithm.\n *\n * Table construction (all values rounded to the nearest whole pascal):\n *   - P0 = 101325 Pa, T0 = 288.15 K, L0 = 0.0065 K/m, g0 = 9.80665 m/s^2,\n *     R = 287.05287 J/(kg*K), troposphere top 11000 m, T11 = 216.65 K.\n *   - Below 11000 m: P = P0 * (1 - L0*h/T0)^(g0/(R*L0)).\n *   - From 11000 m upward: P = P11 * exp(-g0*(h-11000)/(R*T11)).\n *   - Geopotential height h = altitude_ft * 0.3048 m.\n * The anchors run from -1000 ft to 50000 ft in 1000 ft steps (52 entries).\n */\n#include \"adm.h\"\n\n/**\n * @brief ISA pressure anchors in pascals, indexed by ascending altitude.\n * @details Index i corresponds to altitude ADM_ISA_TABLE_MIN_ALT_FT + i * 1000 ft.\n *          The sequence is strictly decreasing; values are generated from the\n *          ISA-1976 formulas recorded in the file header and rounded to 1 Pa.\n */\nstatic const uint32_t k_isa_pressure_pa[ADM_ISA_TABLE_POINTS] = {\n    UINT32_C(105041), UINT32_C(101325), UINT32_C(97717), UINT32_C(94213),\n    UINT32_C(90812),  UINT32_C(87511),  UINT32_C(84307), UINT32_C(81200),\n    UINT32_C(78185),  UINT32_C(75262),  UINT32_C(72428), UINT32_C(69682),\n    UINT32_C(67020),  UINT32_C(64441),  UINT32_C(61943), UINT32_C(59524),\n    UINT32_C(57182),  UINT32_C(54915),  UINT32_C(52722), UINT32_C(50600),\n    UINT32_C(48548),  UINT32_C(46563),  UINT32_C(44645), UINT32_C(42791),\n    UINT32_C(41001),  UINT32_C(39271),  UINT32_C(37601), UINT32_C(35989),\n    UINT32_C(34433),  UINT32_C(32932),  UINT32_C(31485), UINT32_C(30090),\n    UINT32_C(28745),  UINT32_C(27449),  UINT32_C(26201), UINT32_C(24999),\n    UINT32_C(23842),  UINT32_C(22729),  UINT32_C(21663), UINT32_C(20646),\n    UINT32_C(19677),  UINT32_C(18754),  UINT32_C(17874), UINT32_C(17035),\n    UINT32_C(16236),  UINT32_C(15474),  UINT32_C(14748), UINT32_C(14056),\n    UINT32_C(13396),  UINT32_C(12767),  UINT32_C(12168), UINT32_C(11597)\n};\n\n/**\n * @brief Convert static pressure in pascals to pressure altitude in feet.\n * @details The ISA-1976 lookup table in this file has one anchor every 1000 ft\n *          from -1000 ft through 50000 ft (52 anchors, pressures rounded to 1 Pa).\n *          The result is defined in three regions:\n *          - pressure_pa >= table[0] (the -1000 ft anchor, 105041 Pa): the\n *            result saturates to -1000 ft;\n *          - pressure_pa <= table[51] (the 50000 ft anchor, 11597 Pa): the\n *            result saturates to 50000 ft;\n *          - otherwise: locate the adjacent anchors whose pressures bracket\n *            pressure_pa and linearly interpolate in pressure,\n *            altitude = lower_anchor_altitude +\n *                       (P_lower_anchor - pressure_pa) * 1000 / (P_lower_anchor - P_upper_anchor),\n *            rounding the fractional feet to the nearest whole foot with exact\n *            halves rounded upward. The function is total over all uint32_t\n *            inputs and never wraps or overflows: intermediates use 64 bits.\n *          Integer inputs equal to an interior anchor pressure return that\n *          anchor's altitude exactly.\n * @param pressure_pa Static pressure input, whole pascals, any uint32_t value.\n * @return Pressure altitude in whole feet, in the closed range -1000..50000 ft.\n * @satisfies SSY-LLR-003\n */\nint32_t adm_pressure_to_altitude_ft(uint32_t pressure_pa)\n{\n    const size_t last = (size_t)ADM_ISA_TABLE_POINTS - (size_t)1u;\n\n    if (pressure_pa >= k_isa_pressure_pa[0]) {\n        return ADM_ISA_TABLE_MIN_ALT_FT;\n    }\n\n    if (pressure_pa <= k_isa_pressure_pa[last]) {\n        return ADM_ISA_TABLE_MAX_ALT_FT;\n    }\n\n    size_t lower = 0u;\n\n    while ((lower < last) && (pressure_pa < k_isa_pressure_pa[lower + 1u])) {\n        ++lower;\n    }\n\n    const uint32_t p_at_or_below = k_isa_pressure_pa[lower];\n    const uint32_t p_below = k_isa_pressure_pa[lower + 1u];\n    const uint32_t delta_p = p_at_or_below - pressure_pa;\n    const uint32_t span_p = p_at_or_below - p_below;\n    const uint64_t rounded_numerator =\n        ((uint64_t)delta_p * (uint64_t)(uint32_t)ADM_ISA_TABLE_STEP_FT) +\n        ((uint64_t)span_p / UINT64_C(2));\n    const uint32_t offset_ft = (uint32_t)(rounded_numerator / (uint64_t)span_p);\n\n    return ADM_ISA_TABLE_MIN_ALT_FT +\n           (int32_t)(lower * (size_t)ADM_ISA_TABLE_STEP_FT) +\n           (int32_t)offset_ft;\n}\n\n/**\n * @brief Saturate a requested vertical speed to the symmetric operating limit.\n * @details The synthetic limit is +/- ADM_MAX_VERTICAL_SPEED_FPM, i.e. +/- 6000\n *          ft/min. Values inside the closed interval [-6000, +6000] ft/min are\n *          returned unchanged; larger magnitudes are clipped to the matching\n *          boundary. INT32_MIN and INT32_MAX are handled without negation, so\n *          the function is total over int32_t.\n * @param requested_fpm Requested vertical speed in whole feet per minute.\n * @return The requested value limited to the closed interval [-6000, +6000] ft/min.\n * @satisfies SSY-LLR-004\n */\nint32_t adm_altitude_rate_limit(int32_t requested_fpm)\n{\n    if (requested_fpm > ADM_MAX_VERTICAL_SPEED_FPM) {\n        return ADM_MAX_VERTICAL_SPEED_FPM;\n    }\n\n    if (requested_fpm < -ADM_MAX_VERTICAL_SPEED_FPM) {\n        return -ADM_MAX_VERTICAL_SPEED_FPM;\n    }\n\n    return requested_fpm;\n}\n\n/**\n * @brief Process one raw pressure sample into a rate-limited altitude and vertical speed.\n * @details This is the integrating altitude step of the synthetic ADM monitor.\n *          It validates the raw code with adm_pressure_raw_in_range(), converts\n *          it to pascals with adm_raw_counts_to_pressure_pa(), resolves the\n *          target pressure altitude with adm_pressure_to_altitude_ft(), and then\n *          limits how quickly the published altitude may approach that target:\n *          - First accepted sample: load the target altitude directly, publish\n *            vertical_speed_fpm = 0 and rate_limited = false, store the timestamp\n *            and return true.\n *          - Later accepted samples: let dt_ms be the unsigned 32-bit difference\n *            timestamp_ms - state->last_timestamp_ms (wrap-aware). Let\n *            delta = target_altitude - state->altitude_ft. The largest change\n *            allowed this cycle is floor(6000 * dt_ms / 60000) ft, i.e. the\n *            equivalent of 6000 ft/min for dt_ms; for dt_ms == 0 it is 0 ft.\n *            If delta exceeds that magnitude, only the allowed boundary amount\n *            is applied and rate_limited is true; otherwise the target is reached\n *            exactly and rate_limited is false. The new output altitude is the\n *            previous output altitude plus the applied change. For dt_ms > 0 the\n *            published vertical_speed_fpm is the actual applied change converted\n *            to ft/min, rounded to the nearest whole ft/min with exact halves\n *            away from zero, and passed through adm_altitude_rate_limit(); for\n *            dt_ms == 0 it is 0 ft/min. State timestamp and altitude are then\n *            updated and true is returned.\n *          - Invalid inputs: if state or output is NULL, or the raw code is\n *            outside 400..3800 counts, return false without modifying state or\n *            output.\n *          All intermediates are 64-bit where needed, so wrap of dt_ms, large\n *          timestamp gaps and extreme requested rates cannot overflow the\n *          arithmetic or produce a published altitude change beyond the limit.\n * @param[in,out] state Persistent altitude state; initialized fields must be\n *                      zero/false before the first sample.\n * @param timestamp_ms Capture timestamp of this sample on the wrapping counter, ms.\n * @param pressure_counts Raw pressure ADC code for this sample, in counts.\n * @param[out] output Receives the accepted step's altitude, vertical speed and\n *                    rate-limited indication. Ignored when the function returns false.\n * @return true when the sample was accepted and output was produced; false on a\n *         NULL pointer or out-of-range raw code.\n * @satisfies SSY-LLR-003\n * @satisfies SSY-LLR-004\n */\nbool adm_altitude_step(adm_altitude_state_t *state, uint32_t timestamp_ms,\n                       int32_t pressure_counts, adm_altitude_output_t *output)\n{\n    if ((state == NULL) || (output == NULL)) {\n        return false;\n    }\n\n    if (!adm_pressure_raw_in_range(pressure_counts)) {\n        return false;\n    }\n\n    const uint32_t pressure_pa = adm_raw_counts_to_pressure_pa(pressure_counts);\n    const int32_t target_altitude_ft = adm_pressure_to_altitude_ft(pressure_pa);\n\n    if (!state->initialized) {\n        state->initialized = true;\n        state->last_timestamp_ms = timestamp_ms;\n        state->altitude_ft = target_altitude_ft;\n        output->altitude_ft = target_altitude_ft;\n        output->vertical_speed_fpm = INT32_C(0);\n        output->rate_limited = false;\n        return true;\n    }\n\n    const uint32_t dt_ms = timestamp_ms - state->last_timestamp_ms;\n    const int64_t delta_ft = (int64_t)target_altitude_ft - (int64_t)state->altitude_ft;\n    int64_t allowed_ft = INT64_C(0);\n\n    if (dt_ms > UINT32_C(0)) {\n        allowed_ft = ((int64_t)ADM_MAX_VERTICAL_SPEED_FPM * (int64_t)dt_ms) / INT64_C(60000);\n    } else {\n        /* No elapsed time: no altitude movement is allowed this cycle. */\n    }\n\n    int64_t applied_ft = delta_ft;\n\n    if (applied_ft > allowed_ft) {\n        applied_ft = allowed_ft;\n    } else if (applied_ft < -allowed_ft) {\n        applied_ft = -allowed_ft;\n    } else {\n        /* Requested altitude change lies inside the permitted band. */\n    }\n\n    const bool rate_limited = (applied_ft != delta_ft);\n    int32_t vertical_speed_fpm = INT32_C(0);\n\n    if (dt_ms > UINT32_C(0)) {\n        const int64_t dt = (int64_t)dt_ms;\n        const int64_t rate_numerator = applied_ft * INT64_C(60000);\n        int64_t rounded_fpm;\n\n        if (rate_numerator >= INT64_C(0)) {\n            rounded_fpm = (rate_numerator + (dt / INT64_C(2))) / dt;\n        } else {\n            rounded_fpm = -((-rate_numerator + (dt / INT64_C(2))) / dt);\n        }\n\n        /* |rounded_fpm| <= 6000 is guaranteed by the applied_ft bound above. */\n        vertical_speed_fpm = adm_altitude_rate_limit((int32_t)rounded_fpm);\n    } else {\n        /* dt_ms == 0 keeps the altitude unchanged and reports 0 ft/min. */\n    }\n\n    const int64_t new_altitude_ft = (int64_t)state->altitude_ft + applied_ft;\n\n    state->last_timestamp_ms = timestamp_ms;\n    state->altitude_ft = (int32_t)new_altitude_ft;\n    output->altitude_ft = state->altitude_ft;\n    output->vertical_speed_fpm = vertical_speed_fpm;\n    output->rate_limited = rate_limited;\n    return true;\n}\n",
+    "src/adm_config.c": "/**\n * @file adm_config.c\n * @brief Synthetic configuration-image CRC-16/CCITT-FALSE check for the ADM demo.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * Provides a table-free bitwise CRC implementation and a small helper that\n * compares the computed CRC with a little-endian checksum appended to a byte\n * image.\n */\n#include \"adm.h\"\n\n/**\n * @brief Compute CRC-16/CCITT-FALSE over a byte buffer, bit by bit.\n * @details Parameters: generating polynomial 0x1021, initial register value\n *          0xFFFF, input bytes processed most-significant bit first with no\n *          reflection, and no final XOR (0x0000). The routine uses a small\n *          bitwise loop rather than a lookup table so that its code size is\n *          constant. A NULL data pointer is treated as an empty buffer, returning\n *          the initial register value 0xFFFF. The standard check vector is\n *          CRC(\"123456789\") = 0x29B1.\n * @param data Pointer to the first byte to check; may be NULL only when treated as empty.\n * @param length Number of bytes to process, starting at data.\n * @return The 16-bit CRC register value after processing all length bytes.\n */\nuint16_t adm_crc16_ccitt_false(const uint8_t *data, size_t length)\n{\n    uint16_t crc = UINT16_C(0xFFFF);\n\n    if (data == NULL) {\n        return crc;\n    }\n\n    for (size_t index = 0u; index < length; ++index) {\n        crc = (uint16_t)(crc ^ (uint16_t)((uint16_t)data[index] << 8));\n\n        for (unsigned bit = 0u; bit < 8u; ++bit) {\n            if ((crc & UINT16_C(0x8000)) != UINT16_C(0)) {\n                crc = (uint16_t)((uint16_t)(crc << 1) ^ UINT16_C(0x1021));\n            } else {\n                crc = (uint16_t)(crc << 1);\n            }\n        }\n    }\n\n    return crc;\n}\n\n/**\n * @brief Validate a configuration image whose final two bytes hold its little-endian CRC.\n * @details The image layout is [payload bytes][checksum low byte][checksum high byte].\n *          The stored checksum is reconstructed as\n *          config_image[length-2] | (config_image[length-1] << 8). The computed\n *          value is CRC-16/CCITT-FALSE over exactly the first length-2 payload\n *          bytes using the parameters documented on adm_crc16_ccitt_false().\n *          The function returns true only when the two 16-bit values are equal.\n *          A NULL image or an image shorter than 2 bytes fails validation (returns\n *          false) because it cannot contain both payload and checksum. On failure\n *          the caller is expected to reject the table and keep using the safe\n *          default configuration; this helper itself only reports the verdict.\n * @param config_image Complete configuration image, payload followed by its CRC.\n * @param length Total image length in bytes, including the trailing 2 CRC bytes.\n * @return true when length >= 2 and the stored little-endian CRC equals the computed CRC.\n */\nbool adm_config_crc_valid(const uint8_t *config_image, size_t length)\n{\n    if ((config_image == NULL) || (length < 2u)) {\n        return false;\n    }\n\n    const size_t payload_length = length - 2u;\n    const uint16_t computed_crc = adm_crc16_ccitt_false(config_image, payload_length);\n    const uint16_t stored_crc =\n        (uint16_t)((uint16_t)config_image[payload_length] |\n                   (uint16_t)((uint16_t)config_image[payload_length + 1u] << 8));\n\n    return computed_crc == stored_crc;\n}\n",
+    "src/adm_health.c": "/**\n * @file adm_health.c\n * @brief Fault-counter saturation, fault latching and five-cycle health recovery.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * The synthetic health manager is a small debounce/hysteresis state machine:\n * consecutive invalid cycles increment an 8-bit saturating fault counter, the\n * fault latches once a threshold is reached, and clearing that latch requires a\n * run of consecutive valid cycles. All state is held in the caller-owned\n * adm_health_state_t; no hidden global state is used.\n */\n#include \"adm.h\"\n\n/**\n * @brief Advance the 8-bit fault counter by one with saturation at 255.\n * @details For any input c in 0..254 counts the function returns c + 1. For\n *          c == ADM_FAULT_COUNT_MAX (255 counts) it returns 255 unchanged, so\n *          repeated fault cycles can never wrap the uint8_t counter back to 0.\n *          The function is pure and total over uint8_t, with no state.\n * @param fault_count Current unsigned 8-bit fault counter value, in counts.\n * @return Saturated next counter value: min(fault_count + 1, 255).\n * @satisfies SSY-LLR-006\n */\nuint8_t adm_fault_count_step(uint8_t fault_count)\n{\n    if (fault_count >= ADM_FAULT_COUNT_MAX) {\n        return ADM_FAULT_COUNT_MAX;\n    }\n\n    return (uint8_t)(fault_count + UINT8_C(1));\n}\n\n/**\n * @brief Clear the health counters without changing the latched fault state.\n * @details Resets both fault_count and recovery_count to 0 counts. It is used by\n *          adm_health_init() and is also available to a ground-maintenance or\n *          diagnostic reset. It intentionally does not clear fault_latched: only\n *          the recovery sequence or re-initialisation may clear a latched fault.\n *          A NULL state is ignored.\n * @param[in,out] state Health-monitor state whose counters are cleared; may be NULL.\n * @return None.\n * @satisfies SSY-LLR-099\n */\nvoid adm_fault_count_clear(adm_health_state_t *state)\n{\n    if (state == NULL) {\n        return;\n    }\n\n    state->fault_count = UINT8_C(0);\n    state->recovery_count = UINT8_C(0);\n}\n\n/**\n * @brief Initialise a health-manager state to the healthy, unfaulted condition.\n * @details Clears the latched-fault flag and then clears both counters through\n *          adm_fault_count_clear().\n * @param[out] state Caller-owned health state to initialise; NULL is ignored.\n * @return None.\n */\nvoid adm_health_init(adm_health_state_t *state)\n{\n    if (state == NULL) {\n        return;\n    }\n\n    state->fault_latched = false;\n    adm_fault_count_clear(state);\n}\n\n/**\n * @brief Update health state for one processing cycle and report whether it is healthy.\n * @details Behaviour by input and current state:\n *          - Invalid cycle (sample_valid == false): reset recovery_count to 0,\n *            advance fault_count through adm_fault_count_step() (saturating at\n *            255), and if the resulting fault_count is greater than or equal to\n *            ADM_HEALTH_FAULT_THRESHOLD (3 counts) set fault_latched to true.\n *            The latch, once set, is never cleared on an invalid cycle. Returns\n *            true only if no fault is latched after the update.\n *          - Valid cycle while a fault is latched: call adm_health_recover() to\n *            advance the consecutive-valid recovery sequence; the latch clears\n *            only when that function reports completion. Returns true only when\n *            the latch is clear after the update.\n *          - Valid cycle while no fault is latched: clear fault_count and\n *            recovery_count and return true. Thus fault_count counts consecutive\n *            invalid cycles before a latch, and a latched fault requires the\n *            recovery sequence in adm_health_recover().\n *          A NULL state returns false (treated as unhealthy) without any access.\n *          The return value is true exactly when the health state is unfaulted\n *          after this update.\n * @param[in,out] state Health state to update in place.\n * @param sample_valid true when this cycle's sample passed validation; false otherwise.\n * @return true when the resulting health state has no latched fault; false when\n *         the state is NULL or a fault is latched after the update.\n * @satisfies SSY-LLR-007\n */\nbool adm_health_update(adm_health_state_t *state, bool sample_valid)\n{\n    if (state == NULL) {\n        return false;\n    }\n\n    if (!sample_valid) {\n        state->recovery_count = UINT8_C(0);\n        state->fault_count = adm_fault_count_step(state->fault_count);\n\n        if (state->fault_count >= ADM_HEALTH_FAULT_THRESHOLD) {\n            state->fault_latched = true;\n        }\n\n        return !state->fault_latched;\n    }\n\n    if (state->fault_latched) {\n        (void)adm_health_recover(state);\n        return !state->fault_latched;\n    }\n\n    state->fault_count = UINT8_C(0);\n    state->recovery_count = UINT8_C(0);\n    return true;\n}\n\n/**\n * @brief Advance the consecutive-valid recovery sequence of a latched fault.\n * @details Recovery is deliberately slower than fault detection. Each call on a\n *          latched state represents one valid processing cycle: recovery_count is\n *          incremented by 1 count, up to ADM_HEALTH_RECOVERY_CYCLES (5 counts).\n *          On the call that reaches 5 consecutive valid counts, the function\n *          returns true and atomically clears fault_latched, fault_count and\n *          recovery_count. Before that count is reached it returns false and\n *          keeps the latch set. An invalid cycle is handled by adm_health_update(),\n *          which resets recovery_count to 0 so that the five valid cycles must be\n *          consecutive. If state is NULL or no fault is latched, the function\n *          returns false and changes nothing.\n * @param[in,out] state Health state whose recovery counter/latch may be updated.\n * @return true only when this call completed the 5th consecutive valid cycle and\n *         cleared the fault latch; false otherwise.\n * @satisfies SSY-LLR-012\n */\nbool adm_health_recover(adm_health_state_t *state)\n{\n    if ((state == NULL) || !state->fault_latched) {\n        return false;\n    }\n\n    if (state->recovery_count < ADM_HEALTH_RECOVERY_CYCLES) {\n        state->recovery_count = (uint8_t)(state->recovery_count + UINT8_C(1));\n    } else {\n        /* Defensive only: normal operation clears the counter on recovery. */\n    }\n\n    if (state->recovery_count >= ADM_HEALTH_RECOVERY_CYCLES) {\n        state->fault_latched = false;\n        state->fault_count = UINT8_C(0);\n        state->recovery_count = UINT8_C(0);\n        return true;\n    }\n\n    return false;\n}\n",
+    "src/adm_input.c": "/**\n * @file adm_input.c\n * @brief Sample timestamp freshness, raw pressure range validation and ADC transfer.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * This module contains small, integer-only input-conditioning functions for the\n * synthetic ADM demonstration project. Every arithmetic path is deterministic\n * and free of dynamic memory or floating-point operations.\n */\n#include \"adm.h\"\n\n/**\n * @brief Decide whether a sample timestamp is fresh enough to process.\n * @details Forms the sample age as the unsigned 32-bit difference\n *          age_ms = now_ms - sample_ms. Subtraction modulo 2^32 handles a\n *          monotonic millisecond counter wrap, so a sample captured just before\n *          wrap remains fresh just after wrap. The sample is fresh when\n *          0 <= age_ms <= ADM_SAMPLE_MAX_AGE_MS (100 ms), inclusive; any other\n *          modular age is stale. A timestamp slightly ahead of now_ms produces\n *          a very large unsigned age and is therefore treated as stale.\n * @param now_ms Current value of the wrapping processing counter, milliseconds.\n * @param sample_ms Capture timestamp of the sample, same counter, milliseconds.\n * @return true when the modular sample age is at most 100 ms; false otherwise.\n * @satisfies SSY-LLR-001\n */\nbool adm_timestamp_is_fresh(uint32_t now_ms, uint32_t sample_ms)\n{\n    const uint32_t age_ms = now_ms - sample_ms;\n\n    return age_ms <= ADM_SAMPLE_MAX_AGE_MS;\n}\n\n/**\n * @brief Check that a raw pressure ADC code lies in the plausible closed range.\n * @details The raw code is tested as a signed 32-bit integer before any scaling,\n *          truncation or transfer-curve conversion. Exactly the codes from 400\n *          through 3800 counts inclusive are accepted. Codes below 400 counts or\n *          above 3800 counts are rejected.\n * @param raw_counts Raw pressure ADC code to validate, in counts.\n * @return true when ADM_PRESSURE_RAW_MIN_COUNTS <= raw_counts <=\n *         ADM_PRESSURE_RAW_MAX_COUNTS (400..3800 counts inclusive); false otherwise.\n * @satisfies SSY-LLR-002\n */\nbool adm_pressure_raw_in_range(int32_t raw_counts)\n{\n    return (raw_counts >= ADM_PRESSURE_RAW_MIN_COUNTS) &&\n           (raw_counts <= ADM_PRESSURE_RAW_MAX_COUNTS);\n}\n\n/**\n * @brief Convert a raw ratiometric pressure ADC code to pascals.\n * @details Synthetic transfer curve used only to feed the ISA conversion in this\n *          demo: 0 counts maps to 0 Pa and 4095 counts maps to 120000 Pa. The\n *          integer result is rounded to the nearest pascal, with half values\n *          rounded upward. Inputs outside 0..4095 counts are clamped to that\n *          range so the helper is total; the caller is responsible for the\n *          electrical plausibility check on the raw code.\n * @param raw_counts Raw ADC code, nominally 0..4095 counts.\n * @return Pressure in pascals, in the range 0..120000 Pa.\n */\nuint32_t adm_raw_counts_to_pressure_pa(int32_t raw_counts)\n{\n    int32_t bounded_counts = raw_counts;\n\n    if (bounded_counts < INT32_C(0)) {\n        bounded_counts = INT32_C(0);\n    } else if (bounded_counts > ADM_ADC_FULL_SCALE_COUNTS) {\n        bounded_counts = ADM_ADC_FULL_SCALE_COUNTS;\n    } else {\n        /* Value already within the ADC full-scale range. */\n    }\n\n    const uint64_t numerator =\n        ((uint64_t)(uint32_t)bounded_counts * (uint64_t)ADM_ADC_FULL_SCALE_PRESSURE_PA) +\n        ((uint64_t)ADM_ADC_FULL_SCALE_COUNTS / UINT64_C(2));\n\n    return (uint32_t)(numerator / (uint64_t)ADM_ADC_FULL_SCALE_COUNTS);\n}\n",
+    "src/adm_monitor.c": "/**\n * @file adm_monitor.c\n * @brief Top-level one-cycle orchestration of the synthetic ADM monitor.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * This module wires the small, independently testable building blocks together:\n * input freshness and range checks, pressure-altitude tracking with vertical\n * speed limiting, latched health supervision, altitude alert hysteresis and\n * fail-safe output publication. It is demonstration control flow, not a\n * partitioned or certified executive.\n */\n#include \"adm.h\"\n\n/**\n * @brief Initialise a complete ADM monitor context to the power-up safe state.\n * @details Zero-initialises the whole context, then initialises the health\n *          manager (counters clear, no latched fault) and publishes the fixed\n *          fail-safe output through adm_output_set_safe(). Because the output is\n *          fail-safe and valid is false, the monitor may be observed safely\n *          before its first processing call. A NULL monitor pointer is ignored.\n * @param[out] monitor Caller-owned monitor context to initialise; may be NULL.\n * @return None.\n */\nvoid adm_monitor_init(adm_monitor_t *monitor)\n{\n    if (monitor == NULL) {\n        return;\n    }\n\n    *monitor = (adm_monitor_t){0};\n    adm_health_init(&monitor->health);\n    adm_output_set_safe(&monitor->output);\n}\n\n/**\n * @brief Run one processing cycle of the synthetic ADM monitor.\n * @details Cycle semantics:\n *          1. Increment cycle_count (wrapping). A cycle is accepted only if\n *             sample is non-NULL, its capture timestamp is fresh for now_ms\n *             according to adm_timestamp_is_fresh(), and adm_altitude_step()\n *             accepts its raw pressure code. Timestamp freshness uses a wrapping\n *             32-bit millisecond counter. The altitude tracker is updated only\n *             for accepted samples.\n *          2. An unaccepted cycle increments rejected_cycles, feeds false to\n *             adm_health_update(), and immediately publishes the fail-safe output\n *             via adm_output_set_safe(). If a health fault is latched after that\n *             update, fault_cycles is incremented and the alert latch is cleared.\n *             The function returns false.\n *          3. For an accepted sample, adm_health_update() is called with true.\n *             While a fault remains latched (including the five-cycle recovery\n *             run) the published output stays fail-safe, fault_cycles increments\n *             and false is returned; the internal altitude tracker still tracks\n *             accepted samples so it can resume smoothly after recovery.\n *          4. Once health is unfaulted, adm_alert_update() evaluates the latched\n *             altitude alert for the accepted altitude and the monitor publishes\n *             valid = true with the limited altitude, its rounded vertical speed\n *             and the mapped alert level. The function returns true.\n *          All state lives in *monitor; no global or dynamically allocated state\n *          is used.\n * @param[in,out] monitor Previously initialised monitor context; NULL returns false.\n * @param now_ms Current processing time on the wrapping millisecond counter.\n * @param sample Pressure sample to evaluate; NULL marks a missing/invalid cycle.\n * @return true when this cycle published a valid, unfaulted output; false when\n *         the sample was rejected, health was latched, or monitor was NULL.\n */\nbool adm_monitor_step(adm_monitor_t *monitor, uint32_t now_ms,\n                      const adm_pressure_sample_t *sample)\n{\n    if (monitor == NULL) {\n        return false;\n    }\n\n    monitor->cycle_count = monitor->cycle_count + UINT32_C(1);\n\n    adm_altitude_output_t candidate = {INT32_C(0), INT32_C(0), false};\n    bool sample_accepted = false;\n\n    if ((sample != NULL) && adm_timestamp_is_fresh(now_ms, sample->timestamp_ms)) {\n        sample_accepted = adm_altitude_step(&monitor->altitude, sample->timestamp_ms,\n                                            sample->raw_counts, &candidate);\n    } else {\n        /* Missing or stale sample: handled as an unaccepted cycle below. */\n    }\n\n    if (!sample_accepted) {\n        monitor->rejected_cycles = monitor->rejected_cycles + UINT32_C(1);\n        (void)adm_health_update(&monitor->health, false);\n\n        if (monitor->health.fault_latched) {\n            monitor->fault_cycles = monitor->fault_cycles + UINT32_C(1);\n            monitor->alert.exceedance_latched = false;\n        } else {\n            /* Below the latch threshold: output is still fail-safe this cycle. */\n        }\n\n        adm_output_set_safe(&monitor->output);\n        return false;\n    }\n\n    const bool healthy = adm_health_update(&monitor->health, true);\n\n    if (!healthy) {\n        monitor->fault_cycles = monitor->fault_cycles + UINT32_C(1);\n        monitor->alert.exceedance_latched = false;\n        adm_output_set_safe(&monitor->output);\n        return false;\n    }\n\n    const adm_alert_level_t alert_level = adm_alert_update(&monitor->alert, candidate.altitude_ft);\n\n    monitor->output.valid = true;\n    monitor->output.altitude_ft = candidate.altitude_ft;\n    monitor->output.vertical_speed_fpm = candidate.vertical_speed_fpm;\n    monitor->output.alert_level = alert_level;\n    return true;\n}\n\n/**\n * @brief Return a read-only pointer to the most recently published monitor output.\n * @details The returned pointer aliases monitor->output inside the caller-owned\n *          context and remains valid only while that context is valid and not\n *          modified. A NULL monitor yields a NULL pointer.\n * @param monitor Monitor context to read; may be NULL.\n * @return Address of the published output record, or NULL when monitor is NULL.\n */\nconst adm_output_t *adm_monitor_output(const adm_monitor_t *monitor)\n{\n    if (monitor == NULL) {\n        return NULL;\n    }\n\n    return &monitor->output;\n}\n",
+    "src/adm_output.c": "/**\n * @file adm_output.c\n * @brief Fail-safe output conditioning for the synthetic ADM.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * On power-up, an invalid or stale input, or a latched health fault, the monitor\n * publishes the fixed fail-safe output defined here rather than extrapolating a\n * comforting value. The function performs only fixed assignments to the caller's\n * output record.\n */\n#include \"adm.h\"\n\n/**\n * @brief Force the published ADM output to its fixed fail-safe default.\n * @details Assigns the following values to *output:\n *          - valid = false (the published data are not to be consumed as valid);\n *          - altitude_ft = 0 ft;\n *          - vertical_speed_fpm = 0 ft/min;\n *          - alert_level = ADM_ALERT_WARNING.\n *          This is the same default established at power-up/monitor\n *          initialisation by adm_monitor_init(). While the monitor remains\n *          fail-safe, callers must not replace these values with stale,\n *          extrapolated or unvalidated data. Calling the function repeatedly is\n *          harmless and always produces the identical output. A NULL output\n *          pointer is ignored without any memory access.\n * @param[out] output Output record to put in the fail-safe state; may be NULL.\n * @return None.\n * @satisfies SSY-LLR-010\n */\nvoid adm_output_set_safe(adm_output_t *output)\n{\n    if (output == NULL) {\n        return;\n    }\n\n    output->valid = false;\n    output->altitude_ft = INT32_C(0);\n    output->vertical_speed_fpm = INT32_C(0);\n    output->alert_level = ADM_ALERT_WARNING;\n}\n",
+    "src/adm_watchdog.c": "/**\n * @file adm_watchdog.c\n * @brief Synthetic watchdog service-window model for the ADM demonstration.\n * @details SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * Models a windowed watchdog service check with a startup grace window and a\n * bounded interval between subsequent services. The model is a plain integer\n * state machine; it does not touch hardware registers or reset the processor.\n */\n#include \"adm.h\"\n\n/**\n * @brief Initialise a synthetic watchdog service state.\n * @details Records the monitor start time, clears the serviced flag and clears\n *          any previous sticky fault so that the next service is treated as the\n *          first service after power-up. A NULL pointer is ignored.\n * @param[out] watchdog Watchdog state to initialise; may be NULL.\n * @param start_ms Monitor start time on the wrapping millisecond counter.\n * @return None.\n */\nvoid adm_watchdog_init(adm_watchdog_state_t *watchdog, uint32_t start_ms)\n{\n    if (watchdog == NULL) {\n        return;\n    }\n\n    watchdog->window_start_ms = start_ms;\n    watchdog->last_service_ms = start_ms;\n    watchdog->serviced = false;\n    watchdog->fault = false;\n}\n\n/**\n * @brief Present one watchdog service (pet) at a given time and judge its timing.\n * @details First service after adm_watchdog_init(): accepted when the unsigned\n *          32-bit elapsed time since window_start_ms is at most\n *          ADM_WATCHDOG_WINDOW_MS (100 ms), i.e. the startup service window is\n *          the closed interval [0, 100] ms after start. Any first service later\n *          than 100 ms is a timeout and fails.\n *          Subsequent services: let interval = now_ms - last_service_ms as an\n *          unsigned 32-bit millisecond difference. The service is accepted only\n *          when 40 ms <= interval <= 100 ms (ADM_WATCHDOG_MIN_INTERVAL_MS through\n *          ADM_WATCHDOG_MAX_INTERVAL_MS inclusive). An interval below 40 ms is an\n *          early service; an interval above 100 ms is a timeout. Both reject the\n *          service, leave last_service_ms unchanged and set the sticky fault flag.\n *          Once fault is set, every later service returns false until the state\n *          is re-initialised with adm_watchdog_init(). An accepted service updates\n *          last_service_ms to now_ms and returns true. A NULL state returns false.\n * @param[in,out] watchdog Watchdog state to update in place.\n * @param now_ms Current time on the same wrapping millisecond counter as init.\n * @return true when the service is accepted; false when it is early, late,\n *         already faulted, or the state pointer is NULL.\n */\nbool adm_watchdog_service(adm_watchdog_state_t *watchdog, uint32_t now_ms)\n{\n    if (watchdog == NULL) {\n        return false;\n    }\n\n    if (watchdog->fault) {\n        return false;\n    }\n\n    if (!watchdog->serviced) {\n        const uint32_t startup_delay_ms = now_ms - watchdog->window_start_ms;\n\n        if (startup_delay_ms <= ADM_WATCHDOG_WINDOW_MS) {\n            watchdog->last_service_ms = now_ms;\n            watchdog->serviced = true;\n            return true;\n        }\n\n        watchdog->fault = true;\n        return false;\n    }\n\n    const uint32_t interval_ms = now_ms - watchdog->last_service_ms;\n\n    if ((interval_ms >= ADM_WATCHDOG_MIN_INTERVAL_MS) &&\n        (interval_ms <= ADM_WATCHDOG_MAX_INTERVAL_MS)) {\n        watchdog->last_service_ms = now_ms;\n        return true;\n    }\n\n    watchdog->fault = true;\n    return false;\n}\n",
+    "tests/test_adm.c": "/*\n * SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件\n *\n * test_adm.c — dependency-free C11 host self-test for the synthetic ADM demo.\n * Exercises every public production function through normal, boundary and error\n * cases. It is a developer smoke/unit test, not an independent verification\n * activity and not certification evidence.\n */\n#include \"adm.h\"\n\n#include <stdbool.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstatic unsigned g_checks = 0u;\nstatic unsigned g_failures = 0u;\n\n#define CHECK(condition)                                                       \\\n    do {                                                                       \\\n        ++g_checks;                                                            \\\n        if (!(condition)) {                                                    \\\n            ++g_failures;                                                      \\\n            fprintf(stderr, \"FAIL %s:%d: %s\\n\", __FILE__, __LINE__,            \\\n                    #condition);                                               \\\n        }                                                                      \\\n    } while (0)\n\n#define CHECK_EQ(actual, expected)                                             \\\n    do {                                                                       \\\n        const long long actual_value_ = (long long)(actual);                   \\\n        const long long expected_value_ = (long long)(expected);               \\\n        ++g_checks;                                                            \\\n        if (actual_value_ != expected_value_) {                                \\\n            ++g_failures;                                                      \\\n            fprintf(stderr,                                                    \\\n                    \"FAIL %s:%d: %s = %lld, expected %s = %lld\\n\",            \\\n                    __FILE__, __LINE__, #actual, actual_value_, #expected,     \\\n                    expected_value_);                                          \\\n        }                                                                      \\\n    } while (0)\n\nstatic int32_t target_for_raw_counts(int32_t raw_counts)\n{\n    return adm_pressure_to_altitude_ft(adm_raw_counts_to_pressure_pa(raw_counts));\n}\n\nstatic void test_timestamp_freshness(void)\n{\n    CHECK(adm_timestamp_is_fresh(UINT32_C(1000), UINT32_C(1000)));\n    CHECK(adm_timestamp_is_fresh(UINT32_C(1100), UINT32_C(1000)));\n    CHECK(!adm_timestamp_is_fresh(UINT32_C(1101), UINT32_C(1000)));\n    CHECK(adm_timestamp_is_fresh(UINT32_C(1036), UINT32_C(1000)));\n    CHECK(adm_timestamp_is_fresh(UINT32_C(1037), UINT32_C(1000)));\n\n    /* Unsigned subtraction across a monotonic counter wrap. */\n    CHECK(adm_timestamp_is_fresh(UINT32_C(0x00000020), UINT32_C(0xFFFFFFF0)));\n    CHECK(adm_timestamp_is_fresh(UINT32_C(0x00000054), UINT32_C(0xFFFFFFF0)));\n    CHECK(!adm_timestamp_is_fresh(UINT32_C(0x00000055), UINT32_C(0xFFFFFFF0)));\n    CHECK(adm_timestamp_is_fresh(UINT32_C(0x00000000), UINT32_C(0xFFFFFFF0)));\n\n    /* A timestamp ahead of \"now\" wraps to a huge unsigned age and is stale. */\n    CHECK(!adm_timestamp_is_fresh(UINT32_C(1000), UINT32_C(1050)));\n    CHECK(!adm_timestamp_is_fresh(UINT32_C(0), UINT32_C(1)));\n    CHECK(adm_timestamp_is_fresh(UINT32_C(0), UINT32_C(0)));\n}\n\nstatic void test_pressure_raw_range(void)\n{\n    CHECK(adm_pressure_raw_in_range(INT32_C(400)));\n    CHECK(adm_pressure_raw_in_range(INT32_C(401)));\n    CHECK(adm_pressure_raw_in_range(INT32_C(2047)));\n    CHECK(adm_pressure_raw_in_range(INT32_C(3799)));\n    CHECK(adm_pressure_raw_in_range(INT32_C(3800)));\n\n    CHECK(!adm_pressure_raw_in_range(INT32_C(399)));\n    CHECK(!adm_pressure_raw_in_range(INT32_C(0)));\n    CHECK(!adm_pressure_raw_in_range(INT32_C(-1)));\n    CHECK(!adm_pressure_raw_in_range(INT32_MIN));\n    CHECK(!adm_pressure_raw_in_range(INT32_C(3801)));\n    CHECK(!adm_pressure_raw_in_range(INT32_MAX));\n}\n\nstatic void test_raw_counts_to_pressure_transfer(void)\n{\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_C(0)), 0);\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_C(400)), 11722);\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_C(2047)), 59985);\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_C(2048)), 60015);\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_C(3800)), 111355);\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_C(4095)), 120000);\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_C(-100)), 0);\n    CHECK_EQ(adm_raw_counts_to_pressure_pa(INT32_MAX), 120000);\n}\n\nstatic void test_pressure_altitude(void)\n{\n    static const struct {\n        uint32_t pressure_pa;\n        int32_t altitude_ft;\n    } anchors[] = {\n        {UINT32_C(105041), INT32_C(-1000)},\n        {UINT32_C(101325), INT32_C(0)},\n        {UINT32_C(97717), INT32_C(1000)},\n        {UINT32_C(72428), INT32_C(9000)},\n        {UINT32_C(52722), INT32_C(17000)},\n        {UINT32_C(50600), INT32_C(18000)},\n        {UINT32_C(23842), INT32_C(35000)},\n        {UINT32_C(22729), INT32_C(36000)},\n        {UINT32_C(11597), INT32_C(50000)}\n    };\n\n    for (size_t i = 0u; i < (sizeof anchors / sizeof anchors[0]); ++i) {\n        CHECK_EQ(adm_pressure_to_altitude_ft(anchors[i].pressure_pa), anchors[i].altitude_ft);\n    }\n\n    /* Saturation at both ends of the pressure domain, including uint32 extremes. */\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(105042)), -1000);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(200000)), -1000);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_MAX), -1000);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(11596)), 50000);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(1)), 50000);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(0)), 50000);\n\n    /* Linear interpolation and nearest-foot rounding. */\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(105040)), -1000);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(105039)), -999);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(105038)), -999);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(103183)), -500);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(95965)), 1500);\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(120000)), -1000);\n\n    /* As pressure rises over the whole domain, altitude is non-increasing. */\n    int32_t previous_altitude = adm_pressure_to_altitude_ft(UINT32_C(11597));\n    CHECK_EQ(previous_altitude, 50000);\n    for (uint32_t pressure = UINT32_C(11598); pressure <= UINT32_C(105041); pressure += UINT32_C(17)) {\n        const int32_t altitude = adm_pressure_to_altitude_ft(pressure);\n        CHECK(altitude <= previous_altitude);\n        CHECK((altitude >= -1000) && (altitude <= 50000));\n        previous_altitude = altitude;\n    }\n    CHECK_EQ(adm_pressure_to_altitude_ft(UINT32_C(105041)), -1000);\n\n    /* The raw transfer plus ISA table covers the accepted raw counts domain. */\n    CHECK_EQ(target_for_raw_counts(INT32_C(400)), adm_pressure_to_altitude_ft(UINT32_C(11722)));\n    CHECK((target_for_raw_counts(INT32_C(400)) > 49000) && (target_for_raw_counts(INT32_C(400)) <= 50000));\n    CHECK_EQ(target_for_raw_counts(INT32_C(3800)), -1000);\n}\n\nstatic void test_altitude_rate_limit(void)\n{\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(0)), 0);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(1)), 1);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(5999)), 5999);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(6000)), 6000);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(6001)), 6000);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(20000)), 6000);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_MAX), 6000);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(-1)), -1);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(-5999)), -5999);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(-6000)), -6000);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(-6001)), -6000);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_C(-20000)), -6000);\n    CHECK_EQ(adm_altitude_rate_limit(INT32_MIN), -6000);\n}\n\nstatic void test_altitude_step(void)\n{\n    adm_altitude_state_t state = {false, UINT32_C(0), INT32_C(0)};\n    adm_altitude_output_t output = {INT32_C(777), INT32_C(888), true};\n\n    CHECK(!adm_altitude_step(NULL, UINT32_C(0), INT32_C(2047), &output));\n    CHECK(!adm_altitude_step(&state, UINT32_C(0), INT32_C(2047), NULL));\n\n    /* Out-of-range raw code is rejected without touching state or output. */\n    CHECK(!adm_altitude_step(&state, UINT32_C(1000), INT32_C(399), &output));\n    CHECK(!adm_altitude_step(&state, UINT32_C(1000), INT32_C(3801), &output));\n    CHECK(!state.initialized);\n    CHECK_EQ(output.altitude_ft, 777);\n    CHECK_EQ(output.vertical_speed_fpm, 888);\n    CHECK(output.rate_limited);\n\n    /* First accepted sample loads the target directly with zero vertical speed. */\n    const int32_t sea_level_area_target = target_for_raw_counts(INT32_C(2047));\n    CHECK(adm_altitude_step(&state, UINT32_C(1000), INT32_C(2047), &output));\n    CHECK(state.initialized);\n    CHECK_EQ(state.last_timestamp_ms, 1000);\n    CHECK_EQ(state.altitude_ft, sea_level_area_target);\n    CHECK_EQ(output.altitude_ft, sea_level_area_target);\n    CHECK_EQ(output.vertical_speed_fpm, 0);\n    CHECK(!output.rate_limited);\n\n    /* Large upward demand over 100 ms is limited to floor(6000*100/60000)=10 ft. */\n    const int32_t before_up = state.altitude_ft;\n    CHECK(adm_altitude_step(&state, UINT32_C(1100), INT32_C(1000), &output));\n    CHECK_EQ(output.altitude_ft, before_up + 10);\n    CHECK_EQ(state.altitude_ft, before_up + 10);\n    CHECK_EQ(state.last_timestamp_ms, 1100);\n    CHECK_EQ(output.vertical_speed_fpm, 6000);\n    CHECK(output.rate_limited);\n\n    /* Large downward demand over 100 ms is limited to -10 ft. */\n    adm_altitude_state_t down_state = {true, UINT32_C(1000), INT32_C(20000)};\n    CHECK(adm_altitude_step(&down_state, UINT32_C(1100), INT32_C(3800), &output));\n    CHECK_EQ(output.altitude_ft, 19990);\n    CHECK_EQ(output.vertical_speed_fpm, -6000);\n    CHECK(output.rate_limited);\n    CHECK(down_state.altitude_ft == 19990);\n    CHECK_EQ(down_state.last_timestamp_ms, 1100);\n\n    /* Small demand inside the limit reaches the target exactly, without flag. */\n    const int32_t raw2048_target = target_for_raw_counts(INT32_C(2048));\n    adm_altitude_state_t small_state = {true, UINT32_C(1000), raw2048_target - INT32_C(4)};\n    CHECK(adm_altitude_step(&small_state, UINT32_C(2000), INT32_C(2048), &output));\n    CHECK_EQ(output.altitude_ft, raw2048_target);\n    CHECK_EQ(output.vertical_speed_fpm, 240);\n    CHECK(!output.rate_limited);\n    CHECK_EQ(small_state.altitude_ft, raw2048_target);\n\n    /* Exactly at the allowed boundary: +6000 ft/min over 100 ms = +10 ft. */\n    adm_altitude_state_t boundary_state = {true, UINT32_C(1000), raw2048_target - INT32_C(10)};\n    CHECK(adm_altitude_step(&boundary_state, UINT32_C(1100), INT32_C(2048), &output));\n    CHECK_EQ(output.altitude_ft, raw2048_target);\n    CHECK_EQ(output.vertical_speed_fpm, 6000);\n    CHECK(!output.rate_limited);\n\n    /* dt_ms == 0 holds altitude and reports zero speed but flags the shortfall. */\n    adm_altitude_state_t zero_dt_state = {true, UINT32_C(5000), raw2048_target - INT32_C(3)};\n    CHECK(adm_altitude_step(&zero_dt_state, UINT32_C(5000), INT32_C(2048), &output));\n    CHECK_EQ(output.altitude_ft, raw2048_target - 3);\n    CHECK_EQ(output.vertical_speed_fpm, 0);\n    CHECK(output.rate_limited);\n    CHECK_EQ(zero_dt_state.last_timestamp_ms, 5000);\n\n    /* Unsigned timestamp subtraction across wrap: dt = 16 ms -> allowed 1 ft. */\n    adm_altitude_state_t wrap_state = {true, UINT32_C(0xFFFFFFF0), raw2048_target + INT32_C(100)};\n    CHECK(adm_altitude_step(&wrap_state, UINT32_C(0x00000000), INT32_C(2048), &output));\n    CHECK_EQ(output.altitude_ft, raw2048_target + 99);\n    CHECK_EQ(output.vertical_speed_fpm, -3750);\n    CHECK(output.rate_limited);\n    CHECK_EQ(wrap_state.last_timestamp_ms, 0);\n\n    /* A very long gap cannot overflow the multiplication. */\n    adm_altitude_state_t long_gap_state = {true, UINT32_C(0), INT32_C(0)};\n    CHECK(adm_altitude_step(&long_gap_state, UINT32_MAX, INT32_C(2047), &output));\n    CHECK_EQ(output.altitude_ft, sea_level_area_target);\n    CHECK(!output.rate_limited);\n    CHECK((output.vertical_speed_fpm >= -6000) && (output.vertical_speed_fpm <= 6000));\n}\n\nstatic void test_alert_level(void)\n{\n    CHECK_EQ(ADM_ALERT_NONE, 0);\n    CHECK_EQ(ADM_ALERT_CAUTION, 1);\n    CHECK_EQ(ADM_ALERT_WARNING, 2);\n\n    CHECK_EQ(adm_alert_level(INT32_MIN), ADM_ALERT_NONE);\n    CHECK_EQ(adm_alert_level(INT32_C(-500)), ADM_ALERT_NONE);\n    CHECK_EQ(adm_alert_level(INT32_C(0)), ADM_ALERT_NONE);\n    CHECK_EQ(adm_alert_level(INT32_C(11999)), ADM_ALERT_NONE);\n    CHECK_EQ(adm_alert_level(INT32_C(12000)), ADM_ALERT_CAUTION);\n    CHECK_EQ(adm_alert_level(INT32_C(12001)), ADM_ALERT_CAUTION);\n    CHECK_EQ(adm_alert_level(INT32_C(14999)), ADM_ALERT_CAUTION);\n    CHECK_EQ(adm_alert_level(INT32_C(15000)), ADM_ALERT_WARNING);\n    CHECK_EQ(adm_alert_level(INT32_C(15001)), ADM_ALERT_WARNING);\n    CHECK_EQ(adm_alert_level(INT32_MAX), ADM_ALERT_WARNING);\n}\n\nstatic void test_alert_hysteresis(void)\n{\n    CHECK(adm_alert_hysteresis_trigger(INT32_C(12000)));\n    CHECK(adm_alert_hysteresis_trigger(INT32_C(12001)));\n    CHECK(adm_alert_hysteresis_trigger(INT32_MAX));\n    CHECK(!adm_alert_hysteresis_trigger(INT32_C(11999)));\n    CHECK(!adm_alert_hysteresis_trigger(INT32_MIN));\n\n    CHECK(adm_alert_hysteresis_release(INT32_C(11800)));\n    CHECK(adm_alert_hysteresis_release(INT32_C(11799)));\n    CHECK(adm_alert_hysteresis_release(INT32_MIN));\n    CHECK(!adm_alert_hysteresis_release(INT32_C(11801)));\n    CHECK(!adm_alert_hysteresis_release(INT32_MAX));\n\n    adm_alert_state_t state = {false};\n\n    /* Below trigger: clear and NONE even inside the band. */\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11999)), ADM_ALERT_NONE);\n    CHECK(!state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11500)), ADM_ALERT_NONE);\n    CHECK(!state.exceedance_latched);\n\n    /* Reaching the trigger sets the latch and returns CAUTION. */\n    CHECK_EQ(adm_alert_update(&state, INT32_C(12000)), ADM_ALERT_CAUTION);\n    CHECK(state.exceedance_latched);\n\n    /* Inside the release band a latched alert cannot fall back to NONE. */\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11999)), ADM_ALERT_CAUTION);\n    CHECK(state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11801)), ADM_ALERT_CAUTION);\n    CHECK(state.exceedance_latched);\n\n    /* At the release threshold exactly, the latch clears and output is NONE. */\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11800)), ADM_ALERT_NONE);\n    CHECK(!state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11999)), ADM_ALERT_NONE);\n    CHECK(!state.exceedance_latched);\n\n    /* Latch at the warning boundary; mapped levels above are passed through. */\n    CHECK_EQ(adm_alert_update(&state, INT32_C(15000)), ADM_ALERT_WARNING);\n    CHECK(state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(&state, INT32_C(14999)), ADM_ALERT_CAUTION);\n    CHECK(state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11801)), ADM_ALERT_CAUTION);\n    CHECK(state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(&state, INT32_C(11800)), ADM_ALERT_NONE);\n    CHECK(!state.exceedance_latched);\n\n    /* A continuing warning stays warning; a NULL state returns the fail-safe advisory. */\n    CHECK_EQ(adm_alert_update(&state, INT32_MAX), ADM_ALERT_WARNING);\n    CHECK(state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(&state, INT32_MAX), ADM_ALERT_WARNING);\n    CHECK(state.exceedance_latched);\n    CHECK_EQ(adm_alert_update(NULL, INT32_C(20000)), ADM_ALERT_WARNING);\n}\n\nstatic void test_fault_counter(void)\n{\n    CHECK_EQ(ADM_FAULT_COUNT_MAX, 255);\n    CHECK_EQ(adm_fault_count_step(UINT8_C(0)), 1);\n    CHECK_EQ(adm_fault_count_step(UINT8_C(1)), 2);\n    CHECK_EQ(adm_fault_count_step(UINT8_C(253)), 254);\n    CHECK_EQ(adm_fault_count_step(UINT8_C(254)), 255);\n    CHECK_EQ(adm_fault_count_step(UINT8_C(255)), 255);\n    CHECK_EQ(adm_fault_count_step(UINT8_C(255)), 255);\n\n    uint8_t counter = UINT8_C(0);\n    for (unsigned i = 0u; i < 1000u; ++i) {\n        counter = adm_fault_count_step(counter);\n    }\n    CHECK_EQ(counter, 255);\n\n    adm_health_state_t state = {UINT8_C(255), UINT8_C(4), true};\n    adm_fault_count_clear(&state);\n    CHECK_EQ(state.fault_count, 0);\n    CHECK_EQ(state.recovery_count, 0);\n    CHECK(state.fault_latched);\n    adm_fault_count_clear(NULL);\n}\n\nstatic void test_health_fault_latch(void)\n{\n    adm_health_state_t state = {UINT8_C(0), UINT8_C(0), false};\n\n    /* Two invalid cycles are below threshold; the state is still healthy. */\n    CHECK(adm_health_update(&state, false));\n    CHECK_EQ(state.fault_count, 1);\n    CHECK(!state.fault_latched);\n    CHECK(adm_health_update(&state, false));\n    CHECK_EQ(state.fault_count, 2);\n    CHECK(!state.fault_latched);\n\n    /* Third consecutive invalid cycle latches the fault. */\n    CHECK(!adm_health_update(&state, false));\n    CHECK_EQ(state.fault_count, 3);\n    CHECK(state.fault_latched);\n\n    /* Further invalid cycles do not clear the latch and keep counting. */\n    CHECK(!adm_health_update(&state, false));\n    CHECK_EQ(state.fault_count, 4);\n    CHECK(state.fault_latched);\n\n    /* A valid cycle before the threshold clears the consecutive-invalid count. */\n    adm_health_state_t reset_state = {UINT8_C(0), UINT8_C(0), false};\n    CHECK(adm_health_update(&reset_state, false));\n    CHECK_EQ(reset_state.fault_count, 1);\n    CHECK(adm_health_update(&reset_state, true));\n    CHECK_EQ(reset_state.fault_count, 0);\n    CHECK_EQ(reset_state.recovery_count, 0);\n    CHECK(!reset_state.fault_latched);\n    CHECK(adm_health_update(&reset_state, false));\n    CHECK_EQ(reset_state.fault_count, 1);\n    CHECK(!reset_state.fault_latched);\n\n    CHECK(!adm_health_update(NULL, true));\n    CHECK(!adm_health_update(NULL, false));\n\n    /* init clears a dirty state, including a latched fault. */\n    adm_health_state_t dirty = {UINT8_C(200), UINT8_C(4), true};\n    adm_health_init(&dirty);\n    CHECK_EQ(dirty.fault_count, 0);\n    CHECK_EQ(dirty.recovery_count, 0);\n    CHECK(!dirty.fault_latched);\n    adm_health_init(NULL);\n}\n\nstatic void test_health_recovery(void)\n{\n    adm_health_state_t state = {UINT8_C(0), UINT8_C(0), false};\n    CHECK(!adm_health_recover(&state));\n    CHECK_EQ(state.fault_count, 0);\n    CHECK_EQ(state.recovery_count, 0);\n    CHECK(!state.fault_latched);\n    CHECK(!adm_health_recover(NULL));\n\n    /* Latch a fault through the top-level health update. */\n    CHECK(adm_health_update(&state, false));\n    CHECK(adm_health_update(&state, false));\n    CHECK(!adm_health_update(&state, false));\n    CHECK(state.fault_latched);\n    CHECK_EQ(state.fault_count, 3);\n    CHECK_EQ(state.recovery_count, 0);\n\n    for (uint8_t cycle = UINT8_C(1); cycle < UINT8_C(5); ++cycle) {\n        CHECK(!adm_health_recover(&state));\n        CHECK(state.fault_latched);\n        CHECK_EQ(state.recovery_count, cycle);\n        CHECK_EQ(state.fault_count, 3);\n    }\n\n    /* The fifth consecutive valid recovery call clears latch and both counters. */\n    CHECK(adm_health_recover(&state));\n    CHECK(!state.fault_latched);\n    CHECK_EQ(state.fault_count, 0);\n    CHECK_EQ(state.recovery_count, 0);\n\n    /* A further recovery call on the healthy state is a no-op false. */\n    CHECK(!adm_health_recover(&state));\n    CHECK_EQ(state.fault_count, 0);\n    CHECK_EQ(state.recovery_count, 0);\n    CHECK(!state.fault_latched);\n\n    /* Any invalid cycle resets the partial recovery run. */\n    adm_health_state_t broken = {UINT8_C(0), UINT8_C(0), false};\n    CHECK(adm_health_update(&broken, false));\n    CHECK(adm_health_update(&broken, false));\n    CHECK(!adm_health_update(&broken, false));\n    CHECK(!adm_health_update(&broken, true));  /* valid #1 while latched */\n    CHECK(!adm_health_update(&broken, true));  /* valid #2 while latched */\n    CHECK_EQ(broken.recovery_count, 2);\n    CHECK(broken.fault_latched);\n    CHECK(!adm_health_update(&broken, false)); /* invalid resets the run */\n    CHECK_EQ(broken.recovery_count, 0);\n    CHECK_EQ(broken.fault_count, 4);\n    CHECK(broken.fault_latched);\n\n    for (unsigned cycle = 1u; cycle <= 4u; ++cycle) {\n        CHECK(!adm_health_update(&broken, true));\n        CHECK_EQ(broken.recovery_count, cycle);\n        CHECK(broken.fault_latched);\n    }\n    CHECK(adm_health_update(&broken, true));  /* fifth consecutive valid clears */\n    CHECK(!broken.fault_latched);\n    CHECK_EQ(broken.fault_count, 0);\n    CHECK_EQ(broken.recovery_count, 0);\n}\n\nstatic void test_safe_output_and_power_on(void)\n{\n    adm_output_t output = {true, INT32_C(13809), INT32_C(6000), ADM_ALERT_CAUTION};\n    adm_output_set_safe(&output);\n    CHECK(!output.valid);\n    CHECK_EQ(output.altitude_ft, 0);\n    CHECK_EQ(output.vertical_speed_fpm, 0);\n    CHECK_EQ(output.alert_level, ADM_ALERT_WARNING);\n    adm_output_set_safe(&output);\n    CHECK(!output.valid);\n    CHECK_EQ(output.altitude_ft, 0);\n    CHECK_EQ(output.vertical_speed_fpm, 0);\n    CHECK_EQ(output.alert_level, ADM_ALERT_WARNING);\n    adm_output_set_safe(NULL);\n\n    adm_monitor_t monitor; /* deliberately uninitialised; init must establish safe state */\n    adm_monitor_init(&monitor);\n    const adm_output_t *published = adm_monitor_output(&monitor);\n    CHECK(published != NULL);\n    if (published != NULL) {\n        CHECK(!published->valid);\n        CHECK_EQ(published->altitude_ft, 0);\n        CHECK_EQ(published->vertical_speed_fpm, 0);\n        CHECK_EQ(published->alert_level, ADM_ALERT_WARNING);\n    }\n    CHECK_EQ(monitor.cycle_count, 0);\n    CHECK_EQ(monitor.rejected_cycles, 0);\n    CHECK_EQ(monitor.fault_cycles, 0);\n    CHECK_EQ(monitor.health.fault_count, 0);\n    CHECK_EQ(monitor.health.recovery_count, 0);\n    CHECK(!monitor.health.fault_latched);\n    CHECK(!monitor.alert.exceedance_latched);\n    CHECK(!monitor.altitude.initialized);\n    CHECK(adm_monitor_output(NULL) == NULL);\n    adm_monitor_init(NULL);\n    CHECK(!adm_monitor_step(NULL, UINT32_C(0), NULL));\n}\n\nstatic void test_watchdog_service_window(void)\n{\n    adm_watchdog_state_t watchdog;\n    adm_watchdog_init(&watchdog, UINT32_C(1000));\n    CHECK(!watchdog.serviced);\n    CHECK(!watchdog.fault);\n    CHECK(adm_watchdog_service(&watchdog, UINT32_C(1000)));\n    CHECK(watchdog.serviced);\n    CHECK(!watchdog.fault);\n    CHECK_EQ(watchdog.last_service_ms, 1000);\n    CHECK(adm_watchdog_service(&watchdog, UINT32_C(1040)));\n    CHECK_EQ(watchdog.last_service_ms, 1040);\n    CHECK(adm_watchdog_service(&watchdog, UINT32_C(1140)));\n    CHECK_EQ(watchdog.last_service_ms, 1140);\n    CHECK(!adm_watchdog_service(&watchdog, UINT32_C(1179))); /* 39 ms: early */\n    CHECK(watchdog.fault);\n    CHECK_EQ(watchdog.last_service_ms, 1140);\n    CHECK(!adm_watchdog_service(&watchdog, UINT32_C(1240))); /* sticky fault */\n    CHECK(watchdog.fault);\n    CHECK_EQ(watchdog.last_service_ms, 1140);\n\n    /* Re-init clears the sticky fault; first service has a [0,100] ms startup window. */\n    adm_watchdog_init(&watchdog, UINT32_C(5000));\n    CHECK(adm_watchdog_service(&watchdog, UINT32_C(5100)));\n    CHECK(!watchdog.fault);\n    CHECK_EQ(watchdog.last_service_ms, 5100);\n    CHECK(adm_watchdog_service(&watchdog, UINT32_C(5200)));\n    CHECK(!adm_watchdog_service(&watchdog, UINT32_C(5301))); /* 101 ms: timeout */\n    CHECK(watchdog.fault);\n\n    adm_watchdog_init(&watchdog, UINT32_C(5000));\n    CHECK(!adm_watchdog_service(&watchdog, UINT32_C(5101)));\n    CHECK(watchdog.fault);\n    CHECK(!watchdog.serviced);\n    CHECK_EQ(watchdog.last_service_ms, 5000);\n\n    /* Counter wrap: 100 ms between accepted services spanning 2^32. */\n    adm_watchdog_init(&watchdog, UINT32_C(0xFFFFFFF0));\n    CHECK(adm_watchdog_service(&watchdog, UINT32_C(0xFFFFFFF0)));\n    CHECK(adm_watchdog_service(&watchdog, UINT32_C(0x00000054)));\n    CHECK(!watchdog.fault);\n    CHECK_EQ(watchdog.last_service_ms, UINT32_C(0x00000054));\n\n    CHECK(!adm_watchdog_service(NULL, UINT32_C(0)));\n    adm_watchdog_init(NULL, UINT32_C(0));\n}\n\nstatic void test_config_crc(void)\n{\n    static const uint8_t check_vector[] = {\n        (uint8_t)'1', (uint8_t)'2', (uint8_t)'3', (uint8_t)'4', (uint8_t)'5',\n        (uint8_t)'6', (uint8_t)'7', (uint8_t)'8', (uint8_t)'9'\n    };\n    CHECK_EQ(adm_crc16_ccitt_false(check_vector, sizeof check_vector), 0x29B1);\n    CHECK_EQ(adm_crc16_ccitt_false(NULL, 0u), 0xFFFF);\n\n    /* Payload followed by its little-endian CRC. */\n    uint8_t image[7] = {\n        UINT8_C(0x41), UINT8_C(0x44), UINT8_C(0x4D), UINT8_C(0x01), UINT8_C(0x02),\n        UINT8_C(0x00), UINT8_C(0x00)\n    };\n    const uint16_t crc = adm_crc16_ccitt_false(image, 5u);\n    image[5] = (uint8_t)(crc & UINT16_C(0x00FF));\n    image[6] = (uint8_t)((crc >> 8) & UINT16_C(0x00FF));\n    CHECK(adm_config_crc_valid(image, sizeof image));\n\n    /* Any single-bit corruption of payload or checksum must fail. */\n    image[2] = (uint8_t)(image[2] ^ UINT8_C(0x01));\n    CHECK(!adm_config_crc_valid(image, sizeof image));\n    image[2] = (uint8_t)(image[2] ^ UINT8_C(0x01));\n    CHECK(adm_config_crc_valid(image, sizeof image));\n    image[5] = (uint8_t)(image[5] ^ UINT8_C(0x80));\n    CHECK(!adm_config_crc_valid(image, sizeof image));\n\n    /* The checksum is little-endian; a byte-swapped field is rejected. */\n    image[5] = (uint8_t)((crc >> 8) & UINT16_C(0x00FF));\n    image[6] = (uint8_t)(crc & UINT16_C(0x00FF));\n    CHECK(!adm_config_crc_valid(image, sizeof image));\n\n    /* Too short or absent images have no valid checksum. */\n    static const uint8_t tiny[2] = {UINT8_C(0x00), UINT8_C(0x00)};\n    static const uint8_t one_byte[1] = {UINT8_C(0x00)};\n    CHECK(!adm_config_crc_valid(NULL, sizeof image));\n    CHECK(!adm_config_crc_valid(one_byte, sizeof one_byte));\n    CHECK(!adm_config_crc_valid(tiny, 1u));\n}\n\nstatic void test_monitor_step(void)\n{\n    adm_monitor_t monitor;\n    adm_monitor_init(&monitor);\n    const adm_output_t *output = adm_monitor_output(&monitor);\n    CHECK(output != NULL);\n    if (output == NULL) {\n        return;\n    }\n\n    /* First valid cycle: direct altitude, zero vertical speed, mapped alert. */\n    adm_pressure_sample_t sample = {UINT32_C(1000), INT32_C(2047)};\n    const int32_t first_target = target_for_raw_counts(INT32_C(2047));\n    CHECK(adm_monitor_step(&monitor, UINT32_C(1000), &sample));\n    CHECK(output->valid);\n    CHECK_EQ(output->altitude_ft, first_target);\n    CHECK_EQ(output->vertical_speed_fpm, 0);\n    CHECK_EQ(output->alert_level, ADM_ALERT_CAUTION);\n    CHECK_EQ(monitor.cycle_count, 1);\n    CHECK_EQ(monitor.rejected_cycles, 0);\n    CHECK_EQ(monitor.fault_cycles, 0);\n    CHECK(!monitor.health.fault_latched);\n    CHECK(memcmp(output, &monitor.output, sizeof *output) == 0);\n\n    /* Second fresh sample requesting a large climb is rate limited to 10 ft / 100 ms. */\n    sample.timestamp_ms = UINT32_C(1100);\n    sample.raw_counts = INT32_C(1000);\n    CHECK(adm_monitor_step(&monitor, UINT32_C(1100), &sample));\n    CHECK(output->valid);\n    CHECK_EQ(output->altitude_ft, first_target + 10);\n    CHECK_EQ(output->vertical_speed_fpm, 6000);\n    CHECK_EQ(output->alert_level, ADM_ALERT_CAUTION);\n    CHECK_EQ(monitor.altitude.altitude_ft, first_target + 10);\n    CHECK(monitor.alert.exceedance_latched);\n\n    /* A stale sample publishes fixed fail-safe output immediately and counts a fault. */\n    sample.timestamp_ms = UINT32_C(1000);\n    CHECK(!adm_monitor_step(&monitor, UINT32_C(1201), &sample));\n    CHECK(!output->valid);\n    CHECK_EQ(output->altitude_ft, 0);\n    CHECK_EQ(output->vertical_speed_fpm, 0);\n    CHECK_EQ(output->alert_level, ADM_ALERT_WARNING);\n    CHECK_EQ(monitor.rejected_cycles, 1);\n    CHECK_EQ(monitor.health.fault_count, 1);\n    CHECK(!monitor.health.fault_latched);\n    CHECK_EQ(monitor.altitude.altitude_ft, first_target + 10); /* tracker not updated by rejected cycle */\n    CHECK_EQ(monitor.cycle_count, 3);\n\n    /* Next fresh valid cycle clears the transient fault count and publishes again. */\n    sample.timestamp_ms = UINT32_C(1300);\n    sample.raw_counts = INT32_C(1000);\n    CHECK(adm_monitor_step(&monitor, UINT32_C(1300), &sample));\n    CHECK(output->valid);\n    CHECK_EQ(output->altitude_ft, first_target + 30);\n    CHECK_EQ(output->vertical_speed_fpm, 6000);\n    CHECK_EQ(monitor.health.fault_count, 0);\n    CHECK(!monitor.health.fault_latched);\n    CHECK_EQ(monitor.rejected_cycles, 1);\n    CHECK_EQ(monitor.cycle_count, 4);\n\n    /* A raw out-of-range sample on a separate healthy monitor follows the same safe path. */\n    adm_monitor_t bad;\n    adm_monitor_init(&bad);\n    adm_pressure_sample_t bad_sample = {UINT32_C(0), INT32_C(399)};\n    CHECK(!adm_monitor_step(&bad, UINT32_C(0), &bad_sample));\n    CHECK(!bad.output.valid);\n    CHECK_EQ(bad.output.alert_level, ADM_ALERT_WARNING);\n    CHECK_EQ(bad.rejected_cycles, 1);\n    CHECK_EQ(bad.health.fault_count, 1);\n    CHECK(!bad.health.fault_latched);\n    CHECK(!adm_monitor_step(&bad, UINT32_C(1), NULL));\n    CHECK_EQ(bad.output.alert_level, ADM_ALERT_WARNING);\n    CHECK_EQ(bad.health.fault_count, 2);\n    CHECK(!bad.health.fault_latched);\n    CHECK_EQ(bad.rejected_cycles, 2);\n}\n\nstatic void test_monitor_fault_and_recovery(void)\n{\n    adm_monitor_t monitor;\n    adm_monitor_init(&monitor);\n    const int32_t first_target = target_for_raw_counts(INT32_C(1000));\n\n    /* Start with one valid sample; raw 1000 produces a pressure altitude in the WARNING band. */\n    adm_pressure_sample_t sample = {UINT32_C(0), INT32_C(1000)};\n    CHECK(adm_monitor_step(&monitor, UINT32_C(0), &sample));\n    CHECK(monitor.output.valid);\n    CHECK_EQ(monitor.output.altitude_ft, first_target);\n    CHECK_EQ(monitor.output.alert_level, ADM_ALERT_WARNING);\n\n    /* Three missing samples in a row latch the health fault on the third. */\n    for (unsigned cycle = 1u; cycle <= 3u; ++cycle) {\n        CHECK(!adm_monitor_step(&monitor, cycle * UINT32_C(100), NULL));\n        CHECK(!monitor.output.valid);\n        CHECK_EQ(monitor.output.alert_level, ADM_ALERT_WARNING);\n    }\n    CHECK(monitor.health.fault_latched);\n    CHECK_EQ(monitor.health.fault_count, 3);\n    CHECK_EQ(monitor.rejected_cycles, 3);\n    CHECK_EQ(monitor.fault_cycles, 1);\n    CHECK(!monitor.alert.exceedance_latched);\n\n    /* Interrupt the recovery run once to show that the five valid cycles must be consecutive. */\n    sample.timestamp_ms = UINT32_C(400);\n    sample.raw_counts = INT32_C(2047);\n    CHECK(!adm_monitor_step(&monitor, UINT32_C(400), &sample)); /* recovery count 1 */\n    CHECK(!monitor.output.valid);\n    CHECK_EQ(monitor.health.recovery_count, 1);\n    CHECK(monitor.health.fault_latched);\n    CHECK(!adm_monitor_step(&monitor, UINT32_C(500), NULL)); /* invalid resets the run */\n    CHECK_EQ(monitor.health.recovery_count, 0);\n    CHECK_EQ(monitor.health.fault_count, 4);\n    CHECK(monitor.health.fault_latched);\n    CHECK_EQ(monitor.fault_cycles, 3);\n\n    /* Five consecutive valid cycles: only the fifth publishes again. */\n    for (unsigned cycle = 1u; cycle <= 5u; ++cycle) {\n        const uint32_t now_ms = UINT32_C(600) + (cycle * UINT32_C(100));\n        sample.timestamp_ms = now_ms;\n        sample.raw_counts = INT32_C(2047);\n        const bool published = adm_monitor_step(&monitor, now_ms, &sample);\n        if (cycle < 5u) {\n            CHECK(!published);\n            CHECK(!monitor.output.valid);\n            CHECK_EQ(monitor.output.alert_level, ADM_ALERT_WARNING);\n            CHECK(monitor.health.fault_latched);\n            CHECK_EQ(monitor.health.recovery_count, cycle);\n        } else {\n            CHECK(published);\n            CHECK(monitor.output.valid);\n            CHECK(!monitor.health.fault_latched);\n            CHECK_EQ(monitor.health.fault_count, 0);\n            CHECK_EQ(monitor.health.recovery_count, 0);\n            CHECK_EQ(monitor.output.alert_level, ADM_ALERT_WARNING);\n            CHECK(monitor.alert.exceedance_latched);\n        }\n    }\n    /*\n     * The internal altitude tracker kept following accepted samples while the\n     * output was fail-safe. Starting at first_target it descends toward the raw\n     * 2047 target in these bounded steps: 40 ft at t=400 ms, 30 ft at t=700 ms\n     * (300 ms gap), then 10 ft at each of t=800, 900, 1000 and 1100 ms. The\n     * fifth recovered cycle therefore publishes first_target - 110 ft.\n     */\n    CHECK_EQ(monitor.output.altitude_ft, first_target - INT32_C(110));\n    CHECK_EQ(monitor.output.vertical_speed_fpm, -6000);\n    CHECK_EQ(monitor.rejected_cycles, 4);\n    CHECK_EQ(monitor.fault_cycles, 7);\n    CHECK_EQ(monitor.cycle_count, 11);\n}\n\ntypedef struct {\n    const char *name;\n    void (*run)(void);\n} test_case_t;\n\nint main(void)\n{\n    static const test_case_t tests[] = {\n        {\"timestamp_freshness (LLR-001)\", test_timestamp_freshness},\n        {\"pressure_raw_range (LLR-002)\", test_pressure_raw_range},\n        {\"raw_counts_to_pressure_transfer (helper)\", test_raw_counts_to_pressure_transfer},\n        {\"pressure_altitude_ISA (LLR-003)\", test_pressure_altitude},\n        {\"altitude_rate_limit (LLR-004)\", test_altitude_rate_limit},\n        {\"altitude_step (LLR-003/004)\", test_altitude_step},\n        {\"alert_level (LLR-011)\", test_alert_level},\n        {\"alert_hysteresis (LLR-005/011)\", test_alert_hysteresis},\n        {\"fault_counter (LLR-006)\", test_fault_counter},\n        {\"health_fault_latch (LLR-007)\", test_health_fault_latch},\n        {\"health_recovery (LLR-012)\", test_health_recovery},\n        {\"safe_output_and_power_on (LLR-010)\", test_safe_output_and_power_on},\n        {\"watchdog_service_window (gap 008 related)\", test_watchdog_service_window},\n        {\"config_crc (gap 009 related)\", test_config_crc},\n        {\"monitor_step integration\", test_monitor_step},\n        {\"monitor_fault_and_recovery integration\", test_monitor_fault_and_recovery}\n    };\n\n    printf(\"ADM synthetic demo self-test\\n\");\n    for (size_t i = 0u; i < (sizeof tests / sizeof tests[0]); ++i) {\n        const unsigned failures_before = g_failures;\n        tests[i].run();\n        printf(\"[%s] %s\\n\", (g_failures == failures_before) ? \"PASS\" : \"FAIL\", tests[i].name);\n    }\n\n    printf(\"%u checks, %u failure(s), %zu test groups\\n\", g_checks, g_failures,\n           sizeof tests / sizeof tests[0]);\n    return (g_failures == 0u) ? EXIT_SUCCESS : EXIT_FAILURE;\n}\n"
+  },
+  "demo": true,
+  "hierarchy": {
+    "schemaVersion": "traceweave.hierarchy/v1",
+    "tool": {
+      "name": "tw_hierarchy",
+      "version": "1.0.0"
+    },
+    "sources": {
+      "baseModel": {
+        "file": "../../engine/build/demo/trace-model.json",
+        "sha256": "524f4012dea44ddfb15f29303382b0e8031c830174eea862dd10cd57fb716e39"
+      },
+      "top": {
+        "file": "requirements/TOP_Snapshot.doors.csv",
+        "sha256": "0376490ce0c55df73d166f997a2975c17fa0aba9e490fbfbc59c1b5fcf5571aa",
+        "rows": 4
+      },
+      "high": {
+        "file": "requirements/HLR_Snapshot.doors.csv",
+        "sha256": "c9accaf6afc659df6b3ec1371f558a4f20b2d20778926689ec7632b95b99151e",
+        "rows": 8
+      },
+      "links": {
+        "file": "requirements/TRACE_LINKS.doors.csv",
+        "sha256": "d93784121cb02c6521ae30f0ffbc269354fbdeb6f1e970eb1127a1c5a1ee7113",
+        "rows": 25
+      }
+    },
+    "levels": [
+      {
+        "id": "TOP",
+        "name": "顶层需求",
+        "englishName": "Top-Level Requirements",
+        "order": 1,
+        "shortName": "顶层"
+      },
+      {
+        "id": "HLR",
+        "name": "高级需求",
+        "englishName": "High-Level Requirements",
+        "order": 2,
+        "shortName": "高级"
+      },
+      {
+        "id": "LLR",
+        "name": "低级需求",
+        "englishName": "Low-Level Requirements",
+        "order": 3,
+        "shortName": "低级"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "SSY-TOP-001",
+        "level": "TOP",
+        "title": "提供可信的大气数据采样与飞行参数计算",
+        "text": "系统应持续获取可信的大气数据输入，对采样新鲜度与压力原始码值进行前置有效性判定，并据此计算压力高度与垂直速度，使飞行参数输出具有确定、可重复且边界清晰的行为。本条为合成演示的顶层任务级需求，经高级需求分解到低级需求与代码实现，不构成适航批准或认证依据。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "2011",
+          "objectId": "682011",
+          "status": "Synthetic-Demo",
+          "modified": "1794992400",
+          "file": "requirements/TOP_Snapshot.doors.csv",
+          "row": 2
+        }
+      },
+      {
+        "id": "SSY-TOP-002",
+        "level": "TOP",
+        "title": "提供及时、确定的高度超限告警",
+        "text": "系统应基于压力高度及时给出可预期、无抖动的高度超限告警与告警等级指示，在告警阈值和迟滞区间附近保持行为唯一，避免告警闪烁或等级跳变误导机组。本条为合成演示的顶层任务级需求，非真实航空器需求，也不作为符合性判定证据。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "2012",
+          "objectId": "682012",
+          "status": "Synthetic-Demo",
+          "modified": "1794992640",
+          "file": "requirements/TOP_Snapshot.doors.csv",
+          "row": 3
+        }
+      },
+      {
+        "id": "SSY-TOP-003",
+        "level": "TOP",
+        "title": "检测并隔离故障，保证失效安全输出",
+        "text": "系统应持续检测运行中的输入、计算与健康异常，对故障进行饱和计数、阈值锁存与受控恢复，并在上电或故障锁存期间把对外输出置于预定义的失效安全状态，防止错误数据继续驱动告警或显示。本条为合成演示的顶层任务级需求，非认证证据。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "2013",
+          "objectId": "682013",
+          "status": "Synthetic-Demo",
+          "modified": "1794992880",
+          "file": "requirements/TOP_Snapshot.doors.csv",
+          "row": 4
+        }
+      },
+      {
+        "id": "SSY-TOP-004",
+        "level": "TOP",
+        "title": "保障配置完整性与运行可维护性",
+        "text": "系统应通过看门狗约束软件执行时序、在加载时校验配置数据完整性，并保留维护诊断与趋势记录能力，使运行异常能够被发现、定位与恢复。本条为合成演示的顶层任务级需求；其中维护诊断能力在本次演示中仅分配到高级需求，未继续分解到低级需求，用于展示层间追溯缺口。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "2014",
+          "objectId": "682014",
+          "status": "Synthetic-Demo",
+          "modified": "1794993120",
+          "file": "requirements/TOP_Snapshot.doors.csv",
+          "row": 5
+        }
+      },
+      {
+        "id": "SSY-HLR-001",
+        "level": "HLR",
+        "title": "采样有效性与压力输入合理性校验",
+        "text": "在每个 ADM 处理周期内，对采样时间戳新鲜度和压力 ADC 原始码值范围执行前置校验；仅当样本既未过期又处于有效量程内时才允许下游解算使用。校验应明确计数器回绕与量程端点行为，并向上支撑可信大气数据采样目标。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3011",
+          "objectId": "783011",
+          "status": "Synthetic-Demo",
+          "modified": "1794996000",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 2
+        }
+      },
+      {
+        "id": "SSY-HLR-002",
+        "level": "HLR",
+        "title": "气压高度与垂直速度解算",
+        "text": "将已通过合理性校验的压力原始码值按 ISA 模型换算为压力高度并规范舍入，同时根据相邻周期高度差解算高度变化率并限幅为垂直速度，向告警与显示提供确定的飞行参数。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3012",
+          "objectId": "783012",
+          "status": "Synthetic-Demo",
+          "modified": "1794996240",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 3
+        }
+      },
+      {
+        "id": "SSY-HLR-003",
+        "level": "HLR",
+        "title": "高度超限告警迟滞与等级映射",
+        "text": "在压力高度越限时产生带迟滞的告警锁存，并按压力高度区间向显示与告警消费者提供确定的告警等级映射，保证阈值边界附近告警不抖动、等级不发散。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3013",
+          "objectId": "783013",
+          "status": "Synthetic-Demo",
+          "modified": "1794996480",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 4
+        }
+      },
+      {
+        "id": "SSY-HLR-004",
+        "level": "HLR",
+        "title": "故障计数累积、阈值锁存与恢复",
+        "text": "对运行中检测到的故障事件进行饱和递增计数，在计数达到阈值时锁存故障状态，并在连续若干个有效周期后按规则清除锁存，以区分瞬时扰动与持续故障，避免故障状态无界增长或永久锁死。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3014",
+          "objectId": "783014",
+          "status": "Synthetic-Demo",
+          "modified": "1794996720",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 5
+        }
+      },
+      {
+        "id": "SSY-HLR-005",
+        "level": "HLR",
+        "title": "看门狗服务与配置完整性校验",
+        "text": "通过看门狗服务窗口约束主循环时序，并在加载配置表时校验其 CRC-16/CCITT 完整性，防止失控执行或损坏配置影响大气数据输出；该高级需求同时受系统可用性与配置完整性两个顶层目标约束。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3015",
+          "objectId": "783015",
+          "status": "Synthetic-Demo",
+          "modified": "1794996960",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 6
+        }
+      },
+      {
+        "id": "SSY-HLR-006",
+        "level": "HLR",
+        "title": "上电与失效安全输出管理",
+        "text": "在上电初始化和故障锁存期间，将告警与输出通道置于预定义的失效安全默认状态，仅当系统进入有效运行状态后才允许输出正常测量值。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3016",
+          "objectId": "783016",
+          "status": "Synthetic-Demo",
+          "modified": "1794997200",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 7
+        }
+      },
+      {
+        "id": "SSY-HLR-007",
+        "level": "HLR",
+        "title": "告警、故障状态与失效安全输出协调",
+        "text": "当高度告警与故障锁存同时出现时，协调告警等级映射与失效安全输出覆写，使最终对外输出一致、可预测，且故障状态不会被误表示为正常测量结果；该高级需求由告警与失效安全两个顶层目标共同约束。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3017",
+          "objectId": "783017",
+          "status": "Synthetic-Demo",
+          "modified": "1794997440",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 8
+        }
+      },
+      {
+        "id": "SSY-HLR-008",
+        "level": "HLR",
+        "title": "维护诊断记录与趋势上报",
+        "text": "聚合运行期故障、告警与恢复事件，为地面维护提供诊断记录与趋势上报接口。该高级需求为合成演示中刻意保留的层间缺口：已被顶层目标分配，但尚未分解到任何低级需求或代码实现，平台应显式报告其下游追溯缺失。",
+        "source": {
+          "kind": "doors",
+          "module": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+          "moduleVersion": "C.1",
+          "absoluteNumber": "3018",
+          "objectId": "783018",
+          "status": "Synthetic-Demo",
+          "modified": "1794997680",
+          "file": "requirements/HLR_Snapshot.doors.csv",
+          "row": 9
+        }
+      },
+      {
+        "id": "SSY-LLR-001",
+        "level": "LLR",
+        "title": "采样时间戳新鲜度判定",
+        "text": "ADM 对每个采样执行时间戳新鲜度判定。设当前处理计数器为无符号 32 位 now_ms，样本采集时间戳为同一计数器的 sample_ms，样本年龄 age_ms = now_ms − sample_ms，按模 2^32 无符号算术计算，计数器回绕时不得误判为异常。当 age_ms ≤ 100 ms（ADM_SAMPLE_MAX_AGE_MS）时，adm_timestamp_is_fresh 返回 true，样本判为新鲜；当 age_ms > 100 ms 时返回 false，样本判为陈旧。边界 100 ms 判为新鲜；样本时间戳略超前于 now_ms 时按无符号差值得到的巨大年龄判为陈旧。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1021",
+          "objectId": "482101",
+          "status": "Approved",
+          "modified": "2026-11-16 09:12:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 2
+        }
+      },
+      {
+        "id": "SSY-LLR-002",
+        "level": "LLR",
+        "title": "压力 ADC 原始码值范围校验",
+        "text": "ADM 在将压力 ADC 原始码值用于任何换算之前执行合理性检查。输入 raw_counts 为有符号 int32_t，单位为 counts。仅当 400 counts ≤ raw_counts ≤ 3800 counts（闭合区间 [400, 3800]）时，adm_pressure_raw_in_range 返回 true，判为有效；raw_counts < 400 counts 或 raw_counts > 3800 counts 时返回 false，判为越界。比较必须使用未截断、未缩放的原始码值；边界值 400 counts 与 3800 counts 均判为有效。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1022",
+          "objectId": "482102",
+          "status": "Approved",
+          "modified": "2026-11-16 09:18:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 3
+        }
+      },
+      {
+        "id": "SSY-LLR-003",
+        "level": "LLR",
+        "title": "压力高度 ISA 解算与四舍五入",
+        "text": "压力高度解算采用整数 ISA 查找表与线性插值。adm_pressure_to_altitude_ft 接受 uint32_t 压力 pressure_pa（Pa，整数），返回 int32_t 压力高度（ft）。查找表由 ISA 1976 标准大气参数（海平面压力 P0 = 101325 Pa、海平面温度 T0 = 288.15 K、温度递减率 L0 = 0.0065 K/m、重力加速度 g0 = 9.80665 m/s²、气体常数 R = 287.05287 J/(kg·K)、对流层顶 11 km、其上等温 216.65 K；位势高度 h = altitude_ft × 0.3048 m）计算的 −1000 ft 至 50000 ft 锚点组成，每 1000 ft 一个锚点共 52 个，锚点压力四舍五入到 1 Pa（−1000 ft 为 105041 Pa，0 ft 为 101325 Pa，50000 ft 为 11597 Pa）。当 pressure_pa ≥ 105041 Pa 时饱和输出 −1000 ft；当 pressure_pa ≤ 11597 Pa 时饱和输出 50000 ft；其余输入在相邻的两个表锚点间线性插值：设较低高度锚点高度为 alt_lo、压力为 P_lo，较高高度锚点压力为 P_hi，则结果为 alt_lo + (P_lo − pressure_pa) × 1000 ÷ (P_lo − P_hi) ft，并四舍五入到最近整数英尺（恰好 0.5 ft 向上入）。输入等于任一内部锚点压力时输出该锚点高度。adm_altitude_step 必须对每个被接受的样本通过上述换算得到目标压力高度，并据此输出压力高度（受 SSY-LLR-004 的垂直速度限幅约束）；首个有效样本直接输出目标高度。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1023",
+          "objectId": "482103",
+          "status": "Approved",
+          "modified": "2026-11-16 10:02:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 4
+        }
+      },
+      {
+        "id": "SSY-LLR-004",
+        "level": "LLR",
+        "title": "垂直速度 ±6000 ft/min 限幅",
+        "text": "垂直速度限幅。adm_altitude_rate_limit 将请求垂直速度 requested_fpm（int32_t，ft/min）饱和到闭区间 [−6000, +6000] ft/min：requested_fpm > 6000 返回 6000，requested_fpm < −6000 返回 −6000，其余原值返回。adm_altitude_step 对已初始化状态的每个被接受样本限制压力高度的每周期变化：设本次与上次被接受样本时间戳的无符号 32 位差为 Δt_ms（毫秒，回绕按模 2^32），上周期输出高度为 h_prev，本周期目标高度为 h_target，则本周期允许的最大高度变化为 floor(6000 × Δt_ms ÷ 60000) ft（Δt_ms = 0 时为 0 ft）。若 |h_target − h_prev| 超过允许值，只按允许的边界量移动输出高度并令 rate_limited = true；否则输出高度等于 h_target 并令 rate_limited = false。Δt_ms > 0 时，输出的 vertical_speed_fpm 取本周期实际高度增量折算的垂直速度，四舍五入到最近整数 ft/min（恰好 0.5 ft/min 远离零入），再经 adm_altitude_rate_limit 限幅，其绝对值不得超过 6000 ft/min；Δt_ms = 0 时输出高度不变且 vertical_speed_fpm = 0。首个有效样本直接装载目标高度，vertical_speed_fpm = 0，rate_limited = false。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1024",
+          "objectId": "482104",
+          "status": "Approved",
+          "modified": "2026-11-16 10:07:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 5
+        }
+      },
+      {
+        "id": "SSY-LLR-005",
+        "level": "LLR",
+        "title": "高度超限告警迟滞锁存",
+        "text": "压力高度超限告警采用锁存迟滞。adm_alert_hysteresis_trigger(altitude_ft) 仅当 altitude_ft ≥ 12000 ft（ADM_ALTITUDE_TRIGGER_FT，含边界）时返回 true；adm_alert_hysteresis_release(altitude_ft) 仅当 altitude_ft ≤ 11800 ft（ADM_ALTITUDE_RELEASE_FT，含边界）时返回 true，两阈值之间的 200 ft 为回差带。adm_alert_update 在锁存未置位时仅当输入 ≥ 12000 ft 才将锁存置位，否则保持未置位并输出 ADM_ALERT_NONE；锁存已置位时，若输入 ≤ 11800 ft 则解除锁存并输出 ADM_ALERT_NONE，若输入 > 11800 ft 则保持锁存。只要锁存在本周期更新后仍为置位，输出就不得为 ADM_ALERT_NONE：当基础等级映射的结果为 NONE 时抬升为 ADM_ALERT_CAUTION（即已置位且 11800 ft < altitude_ft < 12000 ft 时输出 CAUTION），其余情况按 SSY-LLR-011 的等级映射输出。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1025",
+          "objectId": "482105",
+          "status": "Approved",
+          "modified": "2026-11-16 11:25:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 6
+        }
+      },
+      {
+        "id": "SSY-LLR-006",
+        "level": "LLR",
+        "title": "故障计数器饱和递增",
+        "text": "故障计数器为 uint8_t，最大值为 255 counts。adm_fault_count_step 对输入计数 fault_count 执行饱和加一：当 0 ≤ fault_count < 255 时返回 fault_count + 1；当 fault_count = 255 时返回 255 不变，禁止回绕为 0。饱和后即使继续递增，也不得溢出或回绕为 0 或变为小于 255 的其他值。在健康状态机中，每个无效周期由 adm_health_update 以该函数更新 fault_count；未锁存故障的有效周期将 fault_count 清零。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1026",
+          "objectId": "482106",
+          "status": "Approved",
+          "modified": "2026-11-16 13:40:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 7
+        }
+      },
+      {
+        "id": "SSY-LLR-007",
+        "level": "LLR",
+        "title": "故障计数达到阈值置故障锁存",
+        "text": "故障计数阈值判定。健康状态中的 fault_count 为连续无效周期计数（0..255 饱和），故障阈值为 3 counts（ADM_HEALTH_FAULT_THRESHOLD）。adm_health_update 在每个无效周期递增故障计数后执行判定：当 fault_count ≥ 3 时必须立即将 fault_latched 置为 true 并保持锁存，直至满足 SSY-LLR-012 的恢复条件；当 fault_count < 3 且尚未锁存时 fault_latched 保持 false。fault_latched 一旦置位，不得因单个有效周期或额外无效周期而清除，仅由恢复序列完成或重新初始化清除。函数返回 true 当且仅当更新后的 fault_latched 为 false；参数 state 为 NULL 时返回 false。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1027",
+          "objectId": "482107",
+          "status": "Approved",
+          "modified": "2026-11-16 13:46:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 8
+        }
+      },
+      {
+        "id": "SSY-LLR-008",
+        "level": "LLR",
+        "title": "看门狗服务窗口与喂狗要求",
+        "text": "看门狗服务窗口与喂狗要求：adm_watchdog_service 在每个监控周期被调用以模拟一次喂狗。上电后第一次喂狗相对监控启动时间 window_start_ms 的无符号 32 位毫秒差须在 [0, 100] ms 闭区间内，否则判为超时失败。第一次被接受的喂狗之后，任意相邻两次被接受喂狗的时间戳间隔须满足 40 ms ≤ interval ≤ 100 ms（含两端，ADM_WATCHDOG_MIN_INTERVAL_MS = 40 ms，ADM_WATCHDOG_MAX_INTERVAL_MS = 100 ms）。间隔 < 40 ms 判为过早喂狗，间隔 > 100 ms 判为超时喂狗；过早、超时及已故障状态下的喂狗均返回 false，保持上次有效喂狗时间不变并置位粘滞 fault 标志，只有重新初始化才能清除。被接受的喂狗返回 true 并更新最近服务时间。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1028",
+          "objectId": "482108",
+          "status": "Approved",
+          "modified": "2026-11-16 14:05:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 9
+        }
+      },
+      {
+        "id": "SSY-LLR-009",
+        "level": "LLR",
+        "title": "配置表 CRC-16/CCITT 校验",
+        "text": "配置表完整性校验：配置镜像按“载荷字节… + CRC 低字节 + CRC 高字节”存放，末尾 2 字节为小端序 16 位校验字段。adm_crc16_ccitt_false 对给定字节序列计算 CRC-16/CCITT-FALSE：生成多项式 0x1021，初始值 0xFFFF，每个字节高位先处理，输入与输出均不反射，最终结果不异或（XOROUT = 0x0000）；标准校验向量 ASCII “123456789” 的 9 个字节计算结果必须为 0x29B1。adm_config_crc_valid 对完整镜像的前 length − 2 个载荷字节计算上述 CRC，并与末尾两字节按小端序组合出的存储值比较：仅当 length ≥ 2 且两值相等时返回 true；length < 2、镜像指针为空或两值不相等时返回 false（校验失败）。校验失败时配置表不得被采用，系统须继续使用安全默认配置并在 10 ms 内禁止应用该表。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1029",
+          "objectId": "482109",
+          "status": "Approved",
+          "modified": "2026-11-16 14:11:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 10
+        }
+      },
+      {
+        "id": "SSY-LLR-010",
+        "level": "LLR",
+        "title": "上电与故障失效安全默认输出",
+        "text": "上电与失效安全默认输出。adm_output_set_safe 对输出记录执行固定赋值：valid = false，altitude_ft = 0 ft，vertical_speed_fpm = 0 ft/min，alert_level = ADM_ALERT_WARNING。上电或监控初始化（adm_monitor_init）后、尚未完成首个有效处理周期前，输出必须处于上述失效安全默认状态。运行中每次出现采样陈旧、原始码越界、样本缺失或健康状态锁存故障时，adm_monitor_step 必须在该周期立即调用该函数发布上述固定输出，不得保持、外推或发布上一周期的有效高度、垂直速度或告警等级；在重新取得有效周期且健康恢复前保持失效安全。多次调用结果相同；output 为空时安全忽略。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1030",
+          "objectId": "482110",
+          "status": "Approved",
+          "modified": "2026-11-17 09:30:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 11
+        }
+      },
+      {
+        "id": "SSY-LLR-011",
+        "level": "LLR",
+        "title": "压力高度告警等级映射",
+        "text": "告警等级映射。adm_alert_level 按输入压力高度 altitude_ft（int32_t，ft）映射到枚举 adm_alert_level_t：当 altitude_ft < 12000 ft 时返回 ADM_ALERT_NONE；当 12000 ft ≤ altitude_ft < 15000 ft 时返回 ADM_ALERT_CAUTION；当 altitude_ft ≥ 15000 ft 时返回 ADM_ALERT_WARNING。边界 12000 ft 归入 CAUTION，15000 ft 归入 WARNING。该映射无状态、对全部 int32_t 输入均有定义。adm_alert_update 在锁存已置位时使用该映射，并按 SSY-LLR-005 对仍保持锁存但被该映射判为 NONE 的输入抬升为 CAUTION 保持。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1031",
+          "objectId": "482111",
+          "status": "Approved",
+          "modified": "2026-11-17 09:35:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 12
+        }
+      },
+      {
+        "id": "SSY-LLR-012",
+        "level": "LLR",
+        "title": "故障锁存连续 5 个有效周期恢复",
+        "text": "故障恢复要求连续 5 个有效周期。adm_health_recover 仅在 fault_latched 为 true 时推进恢复：每次调用对应 1 个有效采样周期，将 recovery_count 加 1；当 recovery_count 达到 ADM_HEALTH_RECOVERY_CYCLES（5 counts）时，函数返回 true，并在同一次调用内将 fault_latched 清为 false、fault_count 与 recovery_count 均清零；recovery_count 为 1 至 4 counts 时返回 false 且保持锁存。任何无效周期必须使 recovery_count 清零（由 adm_health_update 执行），因此 5 个有效周期必须连续；期间每出现 1 个无效周期，之前累计的有效计数全部作废，下一次有效周期重新从 1 开始计数。fault_latched 为 false 或 state 为空时返回 false 且不改变状态。（合成演示需求，仅用于工具验证，非真实适航软件需求。）",
+        "source": {
+          "kind": "doors",
+          "module": "SSY_LowLevelRequirements",
+          "moduleVersion": "C.3",
+          "absoluteNumber": "1032",
+          "objectId": "482112",
+          "status": "Approved",
+          "modified": "2026-11-17 10:15:00",
+          "file": "requirements/LLR_Snapshot.doors.csv",
+          "row": 13
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "link-0001",
+        "linkId": "LNK-0001",
+        "upstreamId": "SSY-TOP-001",
+        "downstreamId": "SSY-HLR-001",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 2,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-001",
+        "rawTargetId": "SSY-HLR-001",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0002",
+        "linkId": "LNK-0002",
+        "upstreamId": "SSY-TOP-001",
+        "downstreamId": "SSY-HLR-002",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 3,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-001",
+        "rawTargetId": "SSY-HLR-002",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0003",
+        "linkId": "LNK-0003",
+        "upstreamId": "SSY-TOP-002",
+        "downstreamId": "SSY-HLR-003",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 4,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-002",
+        "rawTargetId": "SSY-HLR-003",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0004",
+        "linkId": "LNK-0004",
+        "upstreamId": "SSY-TOP-002",
+        "downstreamId": "SSY-HLR-007",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 5,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-002",
+        "rawTargetId": "SSY-HLR-007",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0005",
+        "linkId": "LNK-0005",
+        "upstreamId": "SSY-TOP-003",
+        "downstreamId": "SSY-HLR-004",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 6,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-003",
+        "rawTargetId": "SSY-HLR-004",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0006",
+        "linkId": "LNK-0006",
+        "upstreamId": "SSY-TOP-003",
+        "downstreamId": "SSY-HLR-005",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 7,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-003",
+        "rawTargetId": "SSY-HLR-005",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0007",
+        "linkId": "LNK-0007",
+        "upstreamId": "SSY-TOP-003",
+        "downstreamId": "SSY-HLR-006",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 8,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-003",
+        "rawTargetId": "SSY-HLR-006",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0008",
+        "linkId": "LNK-0008",
+        "upstreamId": "SSY-TOP-003",
+        "downstreamId": "SSY-HLR-007",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 9,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-003",
+        "rawTargetId": "SSY-HLR-007",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0009",
+        "linkId": "LNK-0009",
+        "upstreamId": "SSY-TOP-004",
+        "downstreamId": "SSY-HLR-005",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 10,
+        "rawDirection": "reversed",
+        "rawSourceId": "SSY-HLR-005",
+        "rawTargetId": "SSY-TOP-004",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0010",
+        "linkId": "LNK-0010",
+        "upstreamId": "SSY-TOP-004",
+        "downstreamId": "SSY-HLR-008",
+        "upstreamLevel": "TOP",
+        "downstreamLevel": "HLR",
+        "relation": "derives",
+        "relationLabel": "派生分解",
+        "origin": "doors-trace-link",
+        "sourceRow": 11,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-TOP-004",
+        "rawTargetId": "SSY-HLR-008",
+        "rawRelation": "derives",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Derives",
+        "sourceModule": "/SSY_TraceWeave/ADM/TopLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0011",
+        "linkId": "LNK-0011",
+        "upstreamId": "SSY-HLR-001",
+        "downstreamId": "SSY-LLR-001",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 12,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-001",
+        "rawTargetId": "SSY-LLR-001",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0012",
+        "linkId": "LNK-0012",
+        "upstreamId": "SSY-HLR-001",
+        "downstreamId": "SSY-LLR-002",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 13,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-001",
+        "rawTargetId": "SSY-LLR-002",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0013",
+        "linkId": "LNK-0013",
+        "upstreamId": "SSY-HLR-002",
+        "downstreamId": "SSY-LLR-003",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 14,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-002",
+        "rawTargetId": "SSY-LLR-003",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0014",
+        "linkId": "LNK-0014",
+        "upstreamId": "SSY-HLR-002",
+        "downstreamId": "SSY-LLR-004",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 15,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-002",
+        "rawTargetId": "SSY-LLR-004",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0015",
+        "linkId": "LNK-0015",
+        "upstreamId": "SSY-HLR-003",
+        "downstreamId": "SSY-LLR-005",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 16,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-003",
+        "rawTargetId": "SSY-LLR-005",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0016",
+        "linkId": "LNK-0016",
+        "upstreamId": "SSY-HLR-003",
+        "downstreamId": "SSY-LLR-011",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 17,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-003",
+        "rawTargetId": "SSY-LLR-011",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0017",
+        "linkId": "LNK-0017",
+        "upstreamId": "SSY-HLR-004",
+        "downstreamId": "SSY-LLR-006",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 18,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-004",
+        "rawTargetId": "SSY-LLR-006",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0018",
+        "linkId": "LNK-0018",
+        "upstreamId": "SSY-HLR-004",
+        "downstreamId": "SSY-LLR-007",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 19,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-004",
+        "rawTargetId": "SSY-LLR-007",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0019",
+        "linkId": "LNK-0019",
+        "upstreamId": "SSY-HLR-004",
+        "downstreamId": "SSY-LLR-012",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 20,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-004",
+        "rawTargetId": "SSY-LLR-012",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0020",
+        "linkId": "LNK-0020",
+        "upstreamId": "SSY-HLR-005",
+        "downstreamId": "SSY-LLR-008",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 21,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-005",
+        "rawTargetId": "SSY-LLR-008",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0021",
+        "linkId": "LNK-0021",
+        "upstreamId": "SSY-HLR-005",
+        "downstreamId": "SSY-LLR-009",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 22,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-005",
+        "rawTargetId": "SSY-LLR-009",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0022",
+        "linkId": "LNK-0022",
+        "upstreamId": "SSY-HLR-005",
+        "downstreamId": "SSY-LLR-012",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 23,
+        "rawDirection": "reversed",
+        "rawSourceId": "SSY-LLR-012",
+        "rawTargetId": "SSY-HLR-005",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "SSY_LowLevelRequirements",
+        "targetModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0023",
+        "linkId": "LNK-0023",
+        "upstreamId": "SSY-HLR-006",
+        "downstreamId": "SSY-LLR-010",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 24,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-006",
+        "rawTargetId": "SSY-LLR-010",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0024",
+        "linkId": "LNK-0024",
+        "upstreamId": "SSY-HLR-007",
+        "downstreamId": "SSY-LLR-011",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 25,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-007",
+        "rawTargetId": "SSY-LLR-011",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      },
+      {
+        "id": "link-0025",
+        "linkId": "LNK-0025",
+        "upstreamId": "SSY-HLR-007",
+        "downstreamId": "SSY-LLR-010",
+        "upstreamLevel": "HLR",
+        "downstreamLevel": "LLR",
+        "relation": "refines",
+        "relationLabel": "细化说明",
+        "origin": "doors-trace-link",
+        "sourceRow": 26,
+        "rawDirection": "as-exported",
+        "rawSourceId": "SSY-HLR-007",
+        "rawTargetId": "SSY-LLR-010",
+        "rawRelation": "refines",
+        "status": "active",
+        "rawStatus": "active",
+        "linkType": "Refines",
+        "sourceModule": "/SSY_TraceWeave/ADM/HighLevelRequirements",
+        "targetModule": "SSY_LowLevelRequirements",
+        "linkModule": "/SSY_TraceWeave/ADM/TraceLinks"
+      }
+    ],
+    "index": {
+      "byRequirement": {
+        "SSY-TOP-001": {
+          "level": "TOP",
+          "upstreamIds": [],
+          "downstreamIds": [
+            "SSY-HLR-001",
+            "SSY-HLR-002"
+          ],
+          "upstreamLinkIds": [],
+          "downstreamLinkIds": [
+            "link-0001",
+            "link-0002"
+          ],
+          "ancestorIds": [],
+          "descendantIds": [
+            "SSY-HLR-001",
+            "SSY-HLR-002",
+            "SSY-LLR-001",
+            "SSY-LLR-002",
+            "SSY-LLR-003",
+            "SSY-LLR-004"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-TOP-002": {
+          "level": "TOP",
+          "upstreamIds": [],
+          "downstreamIds": [
+            "SSY-HLR-003",
+            "SSY-HLR-007"
+          ],
+          "upstreamLinkIds": [],
+          "downstreamLinkIds": [
+            "link-0003",
+            "link-0004"
+          ],
+          "ancestorIds": [],
+          "descendantIds": [
+            "SSY-HLR-003",
+            "SSY-HLR-007",
+            "SSY-LLR-005",
+            "SSY-LLR-010",
+            "SSY-LLR-011"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-TOP-003": {
+          "level": "TOP",
+          "upstreamIds": [],
+          "downstreamIds": [
+            "SSY-HLR-004",
+            "SSY-HLR-005",
+            "SSY-HLR-006",
+            "SSY-HLR-007"
+          ],
+          "upstreamLinkIds": [],
+          "downstreamLinkIds": [
+            "link-0005",
+            "link-0006",
+            "link-0007",
+            "link-0008"
+          ],
+          "ancestorIds": [],
+          "descendantIds": [
+            "SSY-HLR-004",
+            "SSY-HLR-005",
+            "SSY-HLR-006",
+            "SSY-HLR-007",
+            "SSY-LLR-006",
+            "SSY-LLR-007",
+            "SSY-LLR-008",
+            "SSY-LLR-009",
+            "SSY-LLR-010",
+            "SSY-LLR-011",
+            "SSY-LLR-012"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-TOP-004": {
+          "level": "TOP",
+          "upstreamIds": [],
+          "downstreamIds": [
+            "SSY-HLR-005",
+            "SSY-HLR-008"
+          ],
+          "upstreamLinkIds": [],
+          "downstreamLinkIds": [
+            "link-0009",
+            "link-0010"
+          ],
+          "ancestorIds": [],
+          "descendantIds": [
+            "SSY-HLR-005",
+            "SSY-HLR-008",
+            "SSY-LLR-008",
+            "SSY-LLR-009",
+            "SSY-LLR-012"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-001": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-001"
+          ],
+          "downstreamIds": [
+            "SSY-LLR-001",
+            "SSY-LLR-002"
+          ],
+          "upstreamLinkIds": [
+            "link-0001"
+          ],
+          "downstreamLinkIds": [
+            "link-0011",
+            "link-0012"
+          ],
+          "ancestorIds": [
+            "SSY-TOP-001"
+          ],
+          "descendantIds": [
+            "SSY-LLR-001",
+            "SSY-LLR-002"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-002": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-001"
+          ],
+          "downstreamIds": [
+            "SSY-LLR-003",
+            "SSY-LLR-004"
+          ],
+          "upstreamLinkIds": [
+            "link-0002"
+          ],
+          "downstreamLinkIds": [
+            "link-0013",
+            "link-0014"
+          ],
+          "ancestorIds": [
+            "SSY-TOP-001"
+          ],
+          "descendantIds": [
+            "SSY-LLR-003",
+            "SSY-LLR-004"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-003": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-002"
+          ],
+          "downstreamIds": [
+            "SSY-LLR-005",
+            "SSY-LLR-011"
+          ],
+          "upstreamLinkIds": [
+            "link-0003"
+          ],
+          "downstreamLinkIds": [
+            "link-0015",
+            "link-0016"
+          ],
+          "ancestorIds": [
+            "SSY-TOP-002"
+          ],
+          "descendantIds": [
+            "SSY-LLR-005",
+            "SSY-LLR-011"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-004": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-003"
+          ],
+          "downstreamIds": [
+            "SSY-LLR-006",
+            "SSY-LLR-007",
+            "SSY-LLR-012"
+          ],
+          "upstreamLinkIds": [
+            "link-0005"
+          ],
+          "downstreamLinkIds": [
+            "link-0017",
+            "link-0018",
+            "link-0019"
+          ],
+          "ancestorIds": [
+            "SSY-TOP-003"
+          ],
+          "descendantIds": [
+            "SSY-LLR-006",
+            "SSY-LLR-007",
+            "SSY-LLR-012"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-005": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-003",
+            "SSY-TOP-004"
+          ],
+          "downstreamIds": [
+            "SSY-LLR-008",
+            "SSY-LLR-009",
+            "SSY-LLR-012"
+          ],
+          "upstreamLinkIds": [
+            "link-0006",
+            "link-0009"
+          ],
+          "downstreamLinkIds": [
+            "link-0020",
+            "link-0021",
+            "link-0022"
+          ],
+          "ancestorIds": [
+            "SSY-TOP-003",
+            "SSY-TOP-004"
+          ],
+          "descendantIds": [
+            "SSY-LLR-008",
+            "SSY-LLR-009",
+            "SSY-LLR-012"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-006": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-003"
+          ],
+          "downstreamIds": [
+            "SSY-LLR-010"
+          ],
+          "upstreamLinkIds": [
+            "link-0007"
+          ],
+          "downstreamLinkIds": [
+            "link-0023"
+          ],
+          "ancestorIds": [
+            "SSY-TOP-003"
+          ],
+          "descendantIds": [
+            "SSY-LLR-010"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-007": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-002",
+            "SSY-TOP-003"
+          ],
+          "downstreamIds": [
+            "SSY-LLR-011",
+            "SSY-LLR-010"
+          ],
+          "upstreamLinkIds": [
+            "link-0004",
+            "link-0008"
+          ],
+          "downstreamLinkIds": [
+            "link-0024",
+            "link-0025"
+          ],
+          "ancestorIds": [
+            "SSY-TOP-002",
+            "SSY-TOP-003"
+          ],
+          "descendantIds": [
+            "SSY-LLR-010",
+            "SSY-LLR-011"
+          ],
+          "codeLocationUids": []
+        },
+        "SSY-HLR-008": {
+          "level": "HLR",
+          "upstreamIds": [
+            "SSY-TOP-004"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0010"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-004"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": []
+        },
+        "SSY-LLR-001": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-001"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0011"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-001",
+            "SSY-HLR-001"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0013"
+          ]
+        },
+        "SSY-LLR-002": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-001"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0012"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-001",
+            "SSY-HLR-001"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0014"
+          ]
+        },
+        "SSY-LLR-003": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-002"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0013"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-001",
+            "SSY-HLR-002"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0005",
+            "loc-0007"
+          ]
+        },
+        "SSY-LLR-004": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-002"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0014"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-001",
+            "SSY-HLR-002"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0006",
+            "loc-0008"
+          ]
+        },
+        "SSY-LLR-005": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-003"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0015"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-002",
+            "SSY-HLR-003"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0002",
+            "loc-0003"
+          ]
+        },
+        "SSY-LLR-006": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-004"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0017"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-003",
+            "SSY-HLR-004"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0009"
+          ]
+        },
+        "SSY-LLR-007": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-004"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0018"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-003",
+            "SSY-HLR-004"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0011"
+          ]
+        },
+        "SSY-LLR-008": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-005"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0020"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-003",
+            "SSY-TOP-004",
+            "SSY-HLR-005"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": []
+        },
+        "SSY-LLR-009": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-005"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0021"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-003",
+            "SSY-TOP-004",
+            "SSY-HLR-005"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": []
+        },
+        "SSY-LLR-010": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-006",
+            "SSY-HLR-007"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0023",
+            "link-0025"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-002",
+            "SSY-TOP-003",
+            "SSY-HLR-006",
+            "SSY-HLR-007"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0015"
+          ]
+        },
+        "SSY-LLR-011": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-003",
+            "SSY-HLR-007"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0016",
+            "link-0024"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-002",
+            "SSY-TOP-003",
+            "SSY-HLR-003",
+            "SSY-HLR-007"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0001",
+            "loc-0004"
+          ]
+        },
+        "SSY-LLR-012": {
+          "level": "LLR",
+          "upstreamIds": [
+            "SSY-HLR-004",
+            "SSY-HLR-005"
+          ],
+          "downstreamIds": [],
+          "upstreamLinkIds": [
+            "link-0019",
+            "link-0022"
+          ],
+          "downstreamLinkIds": [],
+          "ancestorIds": [
+            "SSY-TOP-003",
+            "SSY-TOP-004",
+            "SSY-HLR-004",
+            "SSY-HLR-005"
+          ],
+          "descendantIds": [],
+          "codeLocationUids": [
+            "loc-0012"
+          ]
+        }
+      }
+    },
+    "traceGaps": [
+      {
+        "requirementId": "SSY-HLR-008",
+        "level": "HLR",
+        "title": "维护诊断记录与趋势上报",
+        "missing": "downstream",
+        "reason": "no-downstream-trace-link"
+      }
+    ],
+    "issues": [],
+    "stats": {
+      "top": 4,
+      "high": 8,
+      "low": 12,
+      "requirements": 24,
+      "links": 25,
+      "topToHigh": 10,
+      "highToLow": 15,
+      "rawLinkRows": 25,
+      "unresolvedLinks": 0,
+      "traceGaps": 1,
+      "issues": 0,
+      "reversedLinks": 2,
+      "multiUpstreamRequirements": 5,
+      "multiDownstreamRequirements": 10
+    }
+  }
+}

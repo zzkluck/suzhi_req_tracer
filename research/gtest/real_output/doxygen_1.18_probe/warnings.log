@@ -1,0 +1,9 @@
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:16: warning: Reference to unknown requirement 'SSY-LLR-003' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:21: warning: Reference to unknown requirement 'SSY-LLR-003' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:22: warning: Reference to unknown requirement 'SSY-LLR-004' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:28: warning: Reference to unknown requirement 'SSY-LLR-005' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:35: warning: Reference to unknown requirement 'SSY-LLR-006' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:41: warning: Reference to unknown requirement 'SSY-LLR-006' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:52: warning: Reference to unknown requirement 'SSY-LLR-005' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:53: warning: Reference to unknown requirement 'SSY-LLR-007' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/fixtures/gtest_real/sample_tests.cpp:62: warning: Reference to unknown requirement 'SSY-LLR-003' found

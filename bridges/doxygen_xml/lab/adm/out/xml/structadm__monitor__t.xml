@@ -1,0 +1,163 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="structadm__monitor__t" kind="struct" language="C++" prot="public">
+    <compoundname>adm_monitor_t</compoundname>
+    <includes refid="adm_8h" local="no">adm.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structadm__monitor__t_1a5462036b6ebb2a388dd0b490c92c53cc" prot="public" static="no" mutable="no">
+        <type><ref refid="structadm__altitude__state__t" kindref="compound">adm_altitude_state_t</ref></type>
+        <definition>adm_altitude_state_t adm_monitor_t::altitude</definition>
+        <argsstring></argsstring>
+        <name>altitude</name>
+        <qualifiedname>adm_monitor_t::altitude</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Altitude tracker and rate limiter state. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="170" column="26" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="170" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" prot="public" static="no" mutable="no">
+        <type><ref refid="structadm__alert__state__t" kindref="compound">adm_alert_state_t</ref></type>
+        <definition>adm_alert_state_t adm_monitor_t::alert</definition>
+        <argsstring></argsstring>
+        <name>alert</name>
+        <qualifiedname>adm_monitor_t::alert</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Alert hysteresis state. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="171" column="23" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="171" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" prot="public" static="no" mutable="no">
+        <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref></type>
+        <definition>adm_health_state_t adm_monitor_t::health</definition>
+        <argsstring></argsstring>
+        <name>health</name>
+        <qualifiedname>adm_monitor_t::health</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Fault/recovery health state. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="172" column="24" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="172" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" prot="public" static="no" mutable="no">
+        <type><ref refid="structadm__output__t" kindref="compound">adm_output_t</ref></type>
+        <definition>adm_output_t adm_monitor_t::output</definition>
+        <argsstring></argsstring>
+        <name>output</name>
+        <qualifiedname>adm_monitor_t::output</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Last published output, always valid or fail-safe. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="173" column="18" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="173" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__monitor__t_1ab971c26023f61bb505b08a6eafe01853" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t adm_monitor_t::cycle_count</definition>
+        <argsstring></argsstring>
+        <name>cycle_count</name>
+        <qualifiedname>adm_monitor_t::cycle_count</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Number of step calls since init (wrapping). </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="174" column="14" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="174" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__monitor__t_1a732aad7f65dc81c947c2f44afdd5ee2b" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t adm_monitor_t::rejected_cycles</definition>
+        <argsstring></argsstring>
+        <name>rejected_cycles</name>
+        <qualifiedname>adm_monitor_t::rejected_cycles</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Step calls that did not yield an accepted sample (wrapping). </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="175" column="14" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="175" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t adm_monitor_t::fault_cycles</definition>
+        <argsstring></argsstring>
+        <name>fault_cycles</name>
+        <qualifiedname>adm_monitor_t::fault_cycles</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Accepted/rejected cycles spent with a latched fault (wrapping). </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="176" column="14" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="176" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Complete top-level ADM monitor context used by <ref refid="adm_8h_1ab3aadbd653d586f54c266f55eff32d54" kindref="member">adm_monitor_step()</ref>. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <collaborationgraph>
+      <node id="3">
+        <label>adm_alert_state_t</label>
+        <link refid="structadm__alert__state__t"/>
+      </node>
+      <node id="2">
+        <label>adm_altitude_state_t</label>
+        <link refid="structadm__altitude__state__t"/>
+      </node>
+      <node id="4">
+        <label>adm_health_state_t</label>
+        <link refid="structadm__health__state__t"/>
+      </node>
+      <node id="1">
+        <label>adm_monitor_t</label>
+        <link refid="structadm__monitor__t"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>altitude</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>alert</edgelabel>
+        </childnode>
+        <childnode refid="4" relation="usage">
+          <edgelabel>health</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>output</edgelabel>
+        </childnode>
+      </node>
+      <node id="5">
+        <label>adm_output_t</label>
+        <link refid="structadm__output__t"/>
+      </node>
+    </collaborationgraph>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="169" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="169" bodyend="177"/>
+    <listofallmembers>
+      <member refid="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" prot="public" virt="non-virtual"><scope>adm_monitor_t</scope><name>alert</name></member>
+      <member refid="structadm__monitor__t_1a5462036b6ebb2a388dd0b490c92c53cc" prot="public" virt="non-virtual"><scope>adm_monitor_t</scope><name>altitude</name></member>
+      <member refid="structadm__monitor__t_1ab971c26023f61bb505b08a6eafe01853" prot="public" virt="non-virtual"><scope>adm_monitor_t</scope><name>cycle_count</name></member>
+      <member refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" prot="public" virt="non-virtual"><scope>adm_monitor_t</scope><name>fault_cycles</name></member>
+      <member refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" prot="public" virt="non-virtual"><scope>adm_monitor_t</scope><name>health</name></member>
+      <member refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" prot="public" virt="non-virtual"><scope>adm_monitor_t</scope><name>output</name></member>
+      <member refid="structadm__monitor__t_1a732aad7f65dc81c947c2f44afdd5ee2b" prot="public" virt="non-virtual"><scope>adm_monitor_t</scope><name>rejected_cycles</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

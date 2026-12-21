@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="generator" content="SSY TraceWeave offline guide builder (self-contained, no external resources)">
+<meta name="description" content="SSY TraceWeave 溯织 · 离线部署与使用指南。面向内网部署工程师与首次试用人员：校验、解压、旗舰五视图操作、证据报告、VS Code、CLI/CMake/DOORS 边界与现场回传。">
+<meta name="author" content="SSY TraceWeave 项目组 · 文档与内网试用交付工作组">
+<title>SSY TraceWeave 溯织 · 离线部署与使用指南 · {{VERSION}} 内网试用版</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>/*__GUIDE_CSS__*/</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 20"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-3"/><rect x="7" y="14" width="10" height="7" rx="1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="手册目录">
+    <div class="sidebar-inner">
+      <button class="spine-close" id="sidebarClose" type="button" aria-label="关闭目录"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <a class="spine-brand" href="#top" aria-label="回到指南开头">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="38" height="38" rx="10" fill="#f4eedf"/>
+          <path d="M9.5 14.2h15.2a4.1 4.1 0 0 1 0 8.2H15.4" fill="none" stroke="#0b5661" stroke-width="2.35" stroke-linecap="round"/>
+          <path d="M30.5 25.8H15.3a4.1 4.1 0 0 1 0-8.2h9.2" fill="none" stroke="#9b5a27" stroke-width="2.35" stroke-linecap="round"/>
+          <circle cx="9.6" cy="14.2" r="2.5" fill="#0b5661"/><circle cx="30.4" cy="25.8" r="2.5" fill="#9b5a27"/>
+        </svg>
+        <span class="spine-word"><span class="spine-name">SSY TraceWeave</span><span class="spine-sub">Field Manual / 部署与使用</span></span>
+      </a>
+      <div class="spine-rule"></div>
+      <div class="spine-caption"><span>本指南目录</span><span>{{VERSION}}</span></div>
+      <div class="toc-wrap">
+        <nav aria-label="章节目录">
+          <div class="toc-group">Orientation · 出发前</div>
+          <ul class="toc">
+            <li><a href="#top" data-target="top"><span class="n">00</span><span>导读与最短路径</span></a></li>
+            <li><a href="#package" data-target="package"><span class="n">01</span><span>包里有什么</span></a></li>
+            <li><a href="#environment" data-target="environment"><span class="n">02</span><span>环境与准备</span></a></li>
+            <li><a href="#verify" data-target="verify"><span class="n">03</span><span>校验与解压</span></a></li>
+            <li><a href="#first-open" data-target="first-open"><span class="n">04</span><span>第一次打开旗舰</span></a></li>
+          </ul>
+          <div class="toc-group">First Run · 第一次试用</div>
+          <ul class="toc">
+            <li><a href="#trial" data-target="trial"><span class="n">05</span><span>推荐试用路线</span></a></li>
+          </ul>
+          <ul class="toc toc-sub" aria-label="七条试用路线">
+            <li><a href="#route-a" data-target="route-a"><span class="n">A</span><span>总览：先读三条异常</span></a></li>
+            <li><a href="#route-b" data-target="route-b"><span class="n">B</span><span>追溯工作台：双向核对</span></a></li>
+            <li><a href="#route-c" data-target="route-c"><span class="n">C</span><span>需求全景：从为什么到代码</span></a></li>
+            <li><a href="#route-d" data-target="route-d"><span class="n">D</span><span>导入项目：扫描与 DOORS 交接</span></a></li>
+            <li><a href="#route-e" data-target="route-e"><span class="n">E</span><span>证据报告：CSV 与打印</span></a></li>
+            <li><a href="#route-f" data-target="route-f"><span class="n">F</span><span>VS Code 只读薄壳（可选）</span></a></li>
+          </ul>
+          <div class="toc-group">Own Data · 进阶与信任</div>
+          <ul class="toc">
+            <li><a href="#advanced" data-target="advanced"><span class="n">06</span><span>用自己的数据：安全离线</span></a></li>
+            <li><a href="#boundaries" data-target="boundaries"><span class="n">07</span><span>数据边界与安全</span></a></li>
+            <li><a href="#troubleshooting" data-target="troubleshooting"><span class="n">08</span><span>故障排查速查</span></a></li>
+          </ul>
+          <div class="toc-group">Field Notes · 现场与交付</div>
+          <ul class="toc">
+            <li><a href="#field-check" data-target="field-check"><span class="n">09</span><span>内网实测与回传</span></a></li>
+            <li><a href="#rollback" data-target="rollback"><span class="n">10</span><span>停止、回滚与清理</span></a></li>
+            <li><a href="#index" data-target="index"><span class="n">11</span><span>文档索引与版本溯源</span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="spine-foot">
+        <div class="spine-foot-top"><span class="dot" aria-hidden="true"></span><span>本页离线自包含 · 单文件</span></div>
+        <p>勾选进度只保存在当前浏览器：<strong class="mono" style="color:#d8e7dd"><span data-check-progress>0</span> / <span data-check-total>6</span></strong> 条路线。不会上传，也不写入平台证据。</p>
+      </div>
+      <div class="spine-sign"><span>Intranet Trial Edition</span><span>{{VERSION}}</span></div>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="workspace">
+    <header class="topbar" aria-label="阅读工具">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button class="btn btn-menu no-print" id="menuBtn" type="button" aria-label="打开目录" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+          <div class="topbar-crumb"><span class="ctx">Field Manual</span><span class="slash" aria-hidden="true">/</span><strong id="currentLabel" aria-live="off">导读与最短路径</strong></div>
+        </div>
+        <div class="topbar-actions no-print">
+          <button class="btn search-trigger" type="button" data-open-search aria-label="打开快速搜索，快捷键 Ctrl 或 Command 加 K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="btn-text">搜索</span><span class="kbd-hint" data-kbd-search>Ctrl K</span></button>
+          <button class="btn print-trigger" type="button"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span class="btn-text">打印 / PDF</span></button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><span id="readingProgress"></span></div>
+    </header>
+
+    <main class="manual" id="main" tabindex="-1">
+      <div class="manual-inner">
+        <article aria-label="SSY TraceWeave 离线部署与使用指南">
+
+          <!-- ============ 00 · HERO / QUICK PATH ============ -->
+          <section class="hero" id="top" data-spy data-label="导读与最短路径" data-search-title="封面与导读 · 5 分钟最短路径" data-search-sub="版本、适用对象、四条边界与五步启动卡" data-search-keywords="最短路径 五分种 快速开始 版本 封面 导读 离线 内网试用 部署 边界">
+            <div class="hero-grid">
+              <div class="hero-copy">
+                <p class="hero-eyebrow"><span><span class="bar" aria-hidden="true"></span>SSY TraceWeave</span><span aria-hidden="true">·</span><span>Field Manual</span><span class="issue">Deployment &amp; First Run / 01</span></p>
+                <h1 class="hero-title"><span class="hero-org">SSY TraceWeave <span class="cn">溯织</span></span><span class="hero-title-cn">离线部署与使用指南</span></h1>
+                <p class="hero-edition"><span>内网试用版</span><span class="slash" aria-hidden="true">/</span><span class="en" lang="en">Intranet Trial Edition</span></p>
+                <p class="hero-lede">把经过校验的离线包放进内网，打开旗舰工作台，用合成数据走完第一次部署、试用与回传。写给要让它真正跑起来的工程师，也写给要判断证据能说明什么的审阅者。</p>
+                <dl class="hero-meta">
+                  <div><dt>版本 / Edition</dt><dd><code>{{VERSION}}</code><span class="meta-soft"> · 内网试用候选</span></dd></div>
+                  <div><dt>快照 / Snapshot</dt><dd><time datetime="2026-12-17">2026-12-17</time></dd></div>
+                  <div><dt>读者 / For</dt><dd>部署 · 试用工程师　/　需求 · 质量审阅者</dd></div>
+                </dl>
+                <div class="boundary-strip" role="group" aria-label="四个最重要的边界">
+                  <span class="boundary-title">边界先读</span>
+                  <span class="pill pill-solid">离线</span>
+                  <span class="pill">只读证据平台原型</span>
+                  <span class="pill">未工具鉴定</span>
+                  <span class="pill pill-warn">真实 DOORS 待现场验证</span>
+                </div>
+              </div>
+
+              <aside class="quick-card" aria-labelledby="quick-title">
+                <div class="quick-top"><span class="quick-label">QUICK START / 00</span><span class="quick-time"><strong>5</strong> 分钟</span></div>
+                <h2 class="quick-title" id="quick-title">最短路径</h2>
+                <p class="quick-sub">第一次拿到包，只做这五件事。</p>
+                <ol class="quick-steps">
+                  <li><span class="q-num" aria-hidden="true">1</span><div><strong>拿到离线包</strong><span>认准主推归档 <code>{{PACKAGE_NAME}}.zip</code>；<code>.tar.gz</code> 内容相同，二选一。</span></div></li>
+                  <li><span class="q-num" aria-hidden="true">2</span><div><strong>先验证，后解压</strong><span>用系统 SHA-256 工具比对交付方给出的归档哈希。完整解压后，在包根运行 <code>tools/verify_release.py</code>，看到末行 <code>RESULT: PASS</code>。</span></div></li>
+                  <li><span class="q-num" aria-hidden="true">3</span><div><strong>完整解压到本地</strong><span>不要从压缩包预览里直接运行，也不要只拖出一个 HTML。用纯 ASCII、可写的目录，例如 <code>C:\tw\</code> 或 <code>~/tw-trial</code>。</span></div></li>
+                  <li><span class="q-num" aria-hidden="true">4</span><div><strong>打开旗舰工作台</strong><span>双击 <code>studio/dist/index.html</code>（<code>file://</code> 可用）；或运行 <code>tools/Start-Studio.cmd</code> / <code>Start-Studio.command</code> / <code>start-studio.sh</code> 起本机静态预览。</span></div></li>
+                  <li><span class="q-num" aria-hidden="true">5</span><div><strong>开始第一次试用</strong><span>点「总览」读三条异常，再进「追溯工作台」和「需求全景」；可选安装 VSIX、跑 CLI，均不影响核心验收。</span></div></li>
+                </ol>
+                <div class="quick-foot"><span>无需联网</span><span>无需账号</span><span>核心 Web 不装 Node / Python</span></div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ============ 01 · WHAT IS IN THE PACKAGE ============ -->
+          <section class="chapter" id="package" data-spy data-label="01 · 包里有什么" data-search-title="包里有什么 · 目录地图与能力清单" data-search-sub="旗舰 studio、备选 web、engine、hierarchy、project_import、onboarding、VSIX 与各边界标签" data-search-keywords="目录 结构 包里有什么 studio web engine hierarchy project_import onboarding doors doxygen doors_sync bridges gtest vscode vsix 能力 布局 树">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">01</span><span class="chapter-kicker">What’s inside</span><span class="line" aria-hidden="true"></span></div>
+              <h2>包里有什么：一张地图，几种证据</h2>
+              <p class="chapter-deck">这不是一堆散装源码，而是一份可搬迁的内网试用快照。先把入口、模型和边界对上号：<strong>旗舰 Studio 是主战场，其余工具各管一段证据链。</strong></p>
+            </header>
+
+            <div class="codeblock dark-tree">
+              <div class="code-head"><span class="code-label"><span class="code-note" style="margin-left:0">包根目录速览 · {{PACKAGE_NAME}}/</span></span><button class="copy-btn" type="button" aria-label="复制目录树"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="path">{{PACKAGE_NAME}}/</span>
+├── <span class="cmd">DEPLOYMENT-AND-USAGE-GUIDE.html</span>   ← 你正在读的现场手册（单文件离线）
+├── START-HERE.md · README.md · RELEASE-NOTES.md
+├── INTRANET-TRIAL-GUIDE.md · VERIFY.md · THIRD-PARTY-NOTICES.md
+├── MANIFEST.json · SHA256SUMS · LICENSE
+├── <span class="flag">tools/</span>        verify_release.py · Start-Studio.cmd · Start-Studio.command · start-studio.sh
+├── <span class="flag">studio/</span>       dist/index.html + 模型 JSON · qa-artifacts/ · README.md
+├── <span class="flag">web/</span>          dist/ · README.md                         ← 备选浅色基线
+├── <span class="flag">engine/</span>       traceweave_engine/ · demo/ · build/demo/ · tests/ · README.md
+├── <span class="flag">hierarchy/</span>    tw_hierarchy · build/demo/ · tests/ · README.md
+├── <span class="flag">onboarding/</span>   tw-onboarding · build/demo/ · fixtures/ · tests/ · README.md
+├── <span class="flag">project_import/</span> traceweave_import/ · build/demo/ · verification/ · README.md
+├── <span class="flag">doors/</span>        *.dxl 参考模板 · validate_*.py · fixtures/ · README*.md
+├── <span class="flag">doxygen/</span>      Doxyfile 模板 · tools/ · lab*/ · README.md    ← 不含 Doxygen 二进制
+├── <span class="flag">doors_sync/</span>  tw_doors_sync 原型 · demo/ · windows/ 模板 · README.md
+├── bridges/doxygen_xml/ · research/gtest/                    ← 研究/待适配链路
+├── <span class="flag">examples/</span>     cmake-adm · multi-level-adm · air-data-monitor
+├── <span class="flag">vscode-extension/</span> dist/ssy-traceweave-shell-0.1.0.vsix · demo-workspace/ · README.md
+├── <span class="flag">docs/</span>        proposal/ · qualification/ · verification/ · design/ · operations/
+│             usability/ · screenshots/ · repository-overview.md
+├── delivery-report.html · delivery-report/preview-print.pdf   ← 历史评审快照
+└── <span class="out">（不随包）</span> node_modules/ · .vscode-test/ · 原始 File API 回复/红队原始树等</code></pre>
+            </div>
+            <p class="table-caption">完整文件清单以包内 <span class="file-ref">MANIFEST.json</span> 为准。目录树是阅读地图，不是逐文件清单；<code>research/gtest</code>、<code>bridges/doxygen_xml</code> 是可选研究/待适配材料，不是旗舰主路径。</p>
+
+            <h3>能力清单：先看证据等级，再决定怎么用</h3>
+            <div class="table-wrap" role="region" aria-label="包内能力清单与验证边界" tabindex="0">
+              <table class="table-wide roomy">
+                <thead><tr><th scope="col">位置 / 入口</th><th scope="col">它是什么</th><th scope="col">验证状态与使用边界</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>旗舰 Studio</strong><br><code>studio/dist/index.html</code><br><code>studio/dist/*.json</code></td><td>Quiet Precision 单文件工作台，五项主导航：<strong>总览 / 追溯工作台 / 覆盖与缺口 / 需求全景 / 证据报告</strong>，加右上「导入项目」。R4 基础模型 <strong>12 / 10 / 2 / 14 / 1 / 83.3%</strong>；rc1 的「需求全景」是四列泳道的 <strong>TOP 4 / HLR 8 / LLR 12 / 25 links、24 节点合成演示视图</strong>，用于理解拓扑与人工核对小示例，<strong>不是 5k–6k 真实需求全量方案</strong>；含三预设预计算快照。</td><td><span class="pill-mini t-ok">最终自动化已实测</span><br>无头 Chromium <strong>247 / 247</strong>（旧 121 + 新 126），直接 <code>file://</code> 可用、无外呼。不是 Safari / Firefox / Windows 实机全量认证。rc2 的检索优先/聚焦局部证据链 UI 仍在开发、<strong>不包含在 rc1</strong>。</td></tr>
+                  <tr><td><strong>备选 Web 基线</strong><br><code>web/dist/index.html</code></td><td>浅色 Web 功能基线，用于对照旧版能力，不是主推界面。</td><td><span class="pill-mini t-ok">已实测</span> 30 / 30；可选，不必先学它。</td></tr>
+                  <tr><td><strong>证据引擎 CLI</strong><br><code>engine/</code><br><code>engine/build/demo/</code></td><td>纯 Python 标准库：从工作区扫描 canonical <code>trace-model.json</code>，校验 schema/统计/引用，导出 CSV/HTML，可选 GTest 域。</td><td><span class="pill-mini t-ok">已实测原型</span> 299 测试；<code>verify</code> 对最终 demo 退出 0。<code>verify</code> 是模型一致性，不是需求或软件验证通过。</td></tr>
+                  <tr><td><strong>三层层级工具</strong><br><code>hierarchy/</code></td><td>TOP → HLR → LLR 的 overlay 构建、校验、上下游 <code>related</code> 查询；为旗舰全景提供真实拓扑。</td><td><span class="pill-mini t-ok">已实测原型</span> 78 测试；合成演示 24 需求、25 条规范化链接、1 处层间缺口 HLR-008。</td></tr>
+                  <tr><td><strong>CMake 导入 Helper</strong><br><code>project_import/</code><br><code>build/demo/</code></td><td>用真实 CMake File API + codemodel-v2 扫描合成工程，生成证据与交接快照；供旗舰「导入项目」消费。</td><td><span class="pill-mini t-ok">有条件已实测</span> 26 测试，需真实 CMake 4.3.3 + Ninja 1.13.2（macOS arm64）。UI 只读预计算，不执行 CMake；真实 <code>configure</code> 会执行项目 CMake 代码。</td></tr>
+                  <tr><td><strong>Onboarding 交接</strong><br><code>onboarding/</code> · <code>tw-onboarding</code></td><td>将扫描/证据整理成可供人工评审的 DOORS 交接四件套与候选清单；Proposed 未批准。</td><td><span class="pill-mini t-ok">已实测原型</span> 29 测试；不写回 DOORS，不自动创建需求。</td></tr>
+                  <tr><td><strong>DOORS 只读模板</strong><br><code>doors/*.dxl</code> · <code>validate_*.py</code></td><td><code>export_llr_csv.dxl</code> 复用为九列需求导出；<code>export_trace_links_csv.dxl</code> 为独立链接模板；校验器检查自制 CSV 格式/契约。</td><td><span class="pill-mini t-warn">参考模板 · 未实机</span> 44 测试仅覆盖静态参考与合成 CSV；<strong>未在真实 DOORS 8.3 / 9.2 编译运行</strong>。</td></tr>
+                  <tr><td><strong>Doxygen 集成资产</strong><br><code>doxygen/</code> · <code>bridges/doxygen_xml/</code></td><td>1.18 原生 <code>@requirement</code> catalogue 的模板/实验；另含 XML → 模型桥研究。</td><td><span class="pill-mini t-warn">条件研究 · 未主链路</span>工具 12 测试；<strong>不含 Doxygen 二进制</strong>。桥自身 27 测试通过，但对桥模型 <code>engine verify</code> 仍 rc1，<strong>原生桥验证待适配</strong>。</td></tr>
+                  <tr><td><strong>同步原型</strong><br><code>doors_sync/</code></td><td>请求 → 队列 → 导出代理 → 验收/暂存 → 人工激活的异步协议与状态机；含 Windows 模板。</td><td><span class="pill-mini t-warn">合成数据原型</span> 48 测试；<code>ExportAgent.ps1</code>、任务计划模板<strong>未在 Windows 执行</strong>。普通试用者无需启用。</td></tr>
+                  <tr><td><strong>VS Code 薄壳</strong><br><code>vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix</code></td><td>可选只读需求查看器：CodeLens、需求卡、缺口/孤立提示；读取最终 <code>trace-model.json</code>。</td><td><span class="pill-mini t-ok">已实测原型</span> 单元 24/24 + 真实扩展宿主集成 18/18（VS Code 1.151.0 macOS arm64）。不解析源码、不写回；不提供旗舰新全景/导入页面。</td></tr>
+                  <tr><td><strong>示例与说明</strong><br><code>examples/</code> · <code>docs/</code> · <code>delivery-report.html</code></td><td>三个合成示例；提案、DRAFT/TEMPLATE 资格材料、验证与可用性证据；离线交付评审报告。</td><td>研究与评审材料，不是认证结论。<code>delivery-report.html</code> 是 <strong>14:27 历史快照</strong>（仍写 Studio 121/121）；最终口径看包内 README、RELEASE-NOTES 与 <code>studio/qa-artifacts/</code>。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout info" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">i</span>先分清</div>
+              <div class="callout-body"><p><strong>「已实测」指本快照实际运行过的自动化/合成实验，不等于第三方认证，也不等于所有目标机器都通过。</strong>自动测试的参考环境是 macOS arm64 + Python 3.14.6（CMake 组合另需 CMake 4.3.3 / Ninja 1.13.2）。你在内网的结果如实记入第 09 章，尤其关注浏览器差异、真实 DOORS、Safari 打印与本机权限。</p></div>
+            </div>
+          </section>
+
+          <!-- ============ 02 · ENVIRONMENT ============ -->
+          <section class="chapter" id="environment" data-spy data-label="02 · 环境与准备" data-search-title="环境与准备 · 哪些需要安装，哪些不需要" data-search-sub="浏览器、Python ≥3.10、Node 仅重建、CMake+Ninja、VS Code、Doxygen、DOORS 与权限空间" data-search-keywords="环境 要求 浏览器 Chromium Safari Edge Chrome Firefox Python 3.10 Node CMake Ninja VS Code Doxygen DOORS 管理员 权限 磁盘 空间 版本 检查">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">02</span><span class="chapter-kicker">Before you start</span><span class="line" aria-hidden="true"></span></div>
+              <h2>环境与准备：别为没用到的功能装环境</h2>
+              <p class="chapter-deck">核心 Web 是纯静态的单文件页面。第一次试用只需要一台有现代浏览器的机器；Python、CMake、VS Code 与 Doxygen 都只服务于各自的可选路径。</p>
+            </header>
+
+            <div class="role-line" aria-label="按角色选择路径">
+              <span class="role"><span class="rn">01</span>部署 / 首次试用</span><span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role"><span class="rn">02</span>现代浏览器 + 可写解压目录</span><span class="role-arrow" aria-hidden="true">→</span>
+              <span class="role"><span class="rn">03</span>够用，别先装别的</span>
+            </div>
+
+            <div class="table-wrap" role="region" aria-label="环境要求与验证口径" tabindex="0">
+              <table class="table-wide roomy">
+                <thead><tr><th scope="col">组件 / 时机</th><th scope="col">要求与实测口径</th><th scope="col">不要默认承诺</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>现代浏览器</strong><br><span class="dim">核心 Web，必需</span></td><td>直接打开单文件或本机 HTTP 预览。最终自动化真实运行于<strong>无头 Chromium</strong>（含 1600 / 1440 / 1280 与 390×844 模拟、<code>file://</code>、reduced-motion）。内网建议优先新版 <strong>Chrome / Edge</strong>。</td><td>Safari 真实试用推动了修复，但<strong>最终构建的真实 Safari 全量自动化与打印复测未完成</strong>；Firefox、旧版 Safari/Edge、移动真机未全面验证。</td></tr>
+                  <tr><td><strong>Python ≥ 3.10</strong><br><span class="dim">可选：自检 / CLI / 导入 / 同步原型</span></td><td>本机验证主用 <strong>3.14.6</strong>。纯标准库，<strong>无需 <code>pip install</code> 任何第三方依赖</strong>。Windows 推荐用 <code>py -3</code> 启动器。</td><td>不是打开旗舰的前提。若没有 Python：仍可双击 <code>studio/dist/index.html</code>；包完整性可先按归档哈希与交付方核对，或按 <code>VERIFY.md</code> 用系统工具手工校验。</td></tr>
+                  <tr><td><strong>Node.js</strong><br><span class="dim">仅从源码重建前端 / QA 时</span></td><td>试用包已带最终构建产物（<code>studio/dist</code>、<code>web/dist</code>、VSIX）。从源码重建需要对应构建工具链，属于开发活动。</td><td><strong>不在内网试用包内，不是运行条件。</strong>无需 <code>npm install</code>，不需要 Node / npm 来部署、看页面或跑 Python CLI。</td></tr>
+                  <tr><td><strong>CMake + Ninja</strong><br><span class="dim">仅真实 CMake 导入与对应测试</span></td><td>实测组合：<strong>CMake 4.3.3 + Ninja 1.13.2</strong>，macOS arm64、AppleClang、Python 3.14.6。真实 26 项导入测试约数秒。</td><td>其他版本、Windows/Linux 生成器与交叉工具链<strong>未验证</strong>，愿意试可现场记录。旗舰导入页只读预计算快照，<strong>永远不需要本机 CMake</strong>。</td></tr>
+                  <tr><td><strong>VS Code 1.151.0</strong><br><span class="dim">仅安装 VSIX 薄壳时</span></td><td>本包实测环境：VS Code <strong>1.151.0</strong> stable，macOS arm64；真实扩展宿主集成 18/18、单元 24/24、VSIX 实际安装成功。</td><td>不是 Marketplace 发布、未签名上架；其他版本/OS 未实测。仅只读需求查看器，不能替代旗舰，也没有新全景/导入页面。</td></tr>
+                  <tr><td><strong>Doxygen 1.18.0</strong><br><span class="dim">仅可选研究闭环，需自备</span></td><td>研究与验证环境实测 <strong>1.18.0</strong> macOS arm64；包内只有模板、工具与实验资料，<strong>不含大二进制/下载缓存</strong>。需要时由组织从官方渠道取得并核对来源/哈希。</td><td>Windows / Linux 未实机；旧版 <strong>1.9.8</strong> 行为不同：无原生 <code>@requirement</code>，裸标签会被当未知命令，新式 <code>.dox</code> 被静默忽略，只有另一套 ALIASES 降级且不等价。不是主试用门槛。</td></tr>
+                  <tr><td><strong>DOORS Classic 8.3 / 9.2</strong><br><span class="dim">仅真机导出试验，另行安排</span></td><td>Windows 客户端 + 有权限的测试模块副本 + 低权限只读导出账号；由现场管理员按组织批准方式准备。参考模板面向 Classic 8.3 / 9.2，但均<strong>未实机编译或执行</strong>。</td><td>不直连数据库、不写回、不在生产模块上试未经验证的 DXL。无环境时在反馈中写 <strong>N/A（无可用 DOORS）</strong>，不阻塞首次 Web 试用。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>在终端记下现场版本</h3>
+            <p>只需把实际输出抄入第 09 章记录表；缺失的可选工具记“未安装”，不要为通过检查而临时安装。</p>
+            <div class="cols-2">
+              <div>
+                <p class="kicker">macOS · Linux</p>
+                <div class="codeblock">
+                  <div class="code-head"><span class="code-label">shell <span class="code-note">可选工具存在时再记录版本</span></span><button class="copy-btn" type="button" aria-label="复制 macOS 或 Linux 环境检查命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code>uname -srm
+python3 --version
+cmake --version | head -n 1
+ninja --version
+code --version | head -n 1
+doxygen --version</code></pre>
+                </div>
+              </div>
+              <div>
+                <p class="kicker">Windows · PowerShell</p>
+                <div class="codeblock">
+                  <div class="code-head"><span class="code-label">powershell <span class="code-note">可选工具存在时再记录版本</span></span><button class="copy-btn" type="button" aria-label="复制 Windows PowerShell 环境检查命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code>Get-ComputerInfo |
+  Select-Object WindowsProductName, OsHardwareAbstractionLayer
+py -3 --version
+python3 --version
+cmake --version
+ninja --version
+code --version
+doxygen --version</code></pre>
+                </div>
+              </div>
+            </div>
+            <p class="table-caption">Windows 优先尝试 <code>py -3 --version</code>；没有 <code>py</code> 启动器时再试 <code>python3</code> 或 <code>python --version</code>，确认是 3.10+。浏览器版本在「关于 Chrome / Edge / Safari」或地址栏 <code>chrome://version</code> 查看。参考实测环境：macOS arm64（Darwin 25.x 内核）、Python 3.14.6、CMake 4.3.3、Ninja 1.13.2、VS Code 1.151.0；Doxygen 1.18.0 仅研究环境。</p>
+
+            <div class="callout important" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">!</span>权限 · 空间 · 门槛</div>
+              <div class="callout-body">
+                <ul>
+                  <li><strong>不需要管理员权限来读页面。</strong>用已有浏览器打开本地单文件即可；本地静态服务器默认绑定 <code>127.0.0.1:4319</code>，不需入站防火墙放行或外网。若组织策略禁止运行 <code>.cmd</code>/<code>.command</code>/脚本，按规范请管理员审批或手工打开浏览器，不要绕过安全控制。</li>
+                  <li><strong>目标目录要可写。</strong>完整解压、可选的导入草稿（浏览器标签会话）、下载导出文件与安装 VSIX 都需要可写位置。建议纯 ASCII、短路径、本地盘，例如 <code>C:\tw\</code> 或 <code>~/tw-trial</code>；网络共享只读目录可能让解压、启动脚本或下载失败。</li>
+                  <li><strong>空间按实物预留。</strong>本快照解压后为数十 MB 量级（文档与证据占多数），归档约其七成；为“归档 + 完整解压副本 + 自己的导出/临时构建”留出合计空间并加余量，以你收到的实际文件属性为准。<strong>没有经认证的最低 CPU / 内存配置</strong>，不编造硬阈值；老办公机可直接先开总览观察体验。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="trial-reset no-print">
+              <button class="btn" id="resetChecks" type="button">清除本指南的阅读勾选</button>
+              <span>只复位 A–F 路线与页脚进度，不删除任何平台数据、导出文件或浏览器里的导入草稿。</span>
+            </div>
+          </section>
+
+          <!-- ============ 03 · VERIFY & EXTRACT ============ -->
+          <section class="chapter" id="verify" data-spy data-label="03 · 校验与解压" data-search-title="校验与解压 · 拿到归档的第一步" data-search-sub="归档名、Get-FileHash / shasum / sha256sum、解压命令、verify_release.py 的 RESULT: PASS 与失败处置" data-search-keywords="校验 解压 哈希 SHA256 SHA-256 verify_release RESULT PASS Get-FileHash shasum sha256sum unzip Expand-Archive tar 完整性 归档 损坏">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">03</span><span class="chapter-kicker">Chain of custody</span><span class="line" aria-hidden="true"></span></div>
+              <h2>校验与解压：先确认你拿到的是完整包</h2>
+              <p class="chapter-deck">先校验归档，再完整解压，最后让包内自检核对每个文件。三步都通过才进入部署；任何一步失败，停下来重新取包或反馈，<strong>不要为了让校验通过去修改清单或哈希文件。</strong></p>
+            </header>
+
+            <h3>03.1　认归档，核对交付方给的 SHA-256</h3>
+            <p>主推通用归档 <code>{{PACKAGE_NAME}}.zip</code>，另有内容相同的 <code>{{PACKAGE_NAME}}.tar.gz</code>（macOS / Linux 备选）；任选其一，完整解压后顶层目录都是 <code>{{PACKAGE_NAME}}/</code>。<strong>归档字节数与 SHA-256 由交付消息或交付方在包外提供的校验清单给出</strong>（例如发布目录的 <code>release/LATEST.json</code>；若另发 <code>release/SHA256SUMS</code> 则以它为准）。</p>
+            <div class="callout boundary" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">◆</span>为什么本文不写死归档哈希</div>
+              <div class="callout-body"><p>本指南就在离线包内。把指南纳入包、再压缩成归档，会同时改变归档本身的字节数/SHA-256，形成自引用循环。因此这里只固定<strong>包名、版本与包内校验方法</strong>；归档指纹以交付方最终随附信息为准，包内 <code>SHA256SUMS</code> 校验的是解压后的文件（含 <code>MANIFEST.json</code>），不是外层归档。</p></div>
+            </div>
+            <div class="cols-2">
+              <div>
+                <p class="kicker">macOS</p>
+                <div class="codeblock">
+                  <div class="code-head"><span class="code-label">terminal <span class="code-note">与交付指纹对照，大小写不敏感</span></span><button class="copy-btn" type="button" aria-label="复制 macOS 归档哈希命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code>shasum -a 256 {{PACKAGE_NAME}}.zip</code></pre>
+                </div>
+              </div>
+              <div>
+                <p class="kicker">Linux</p>
+                <div class="codeblock">
+                  <div class="code-head"><span class="code-label">terminal <span class="code-note">输出 64 位十六进制与文件名</span></span><button class="copy-btn" type="button" aria-label="复制 Linux 归档哈希命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code>sha256sum {{PACKAGE_NAME}}.zip</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">Windows · PowerShell <span class="code-note">内置 Get-FileHash，无需额外工具或联网</span></span><button class="copy-btn" type="button" aria-label="复制 Windows 归档哈希命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code>(Get-FileHash .\{{PACKAGE_NAME}}.zip -Algorithm SHA256).Hash.ToLower()</code></pre>
+            </div>
+            <p>把输出与交付方给出的 64 位指纹逐字符比较；不要只看前几位。若交付方还给了字节数，可在 PowerShell 用 <code>(Get-Item .\{{PACKAGE_NAME}}.zip).Length</code>、macOS/Linux 用 <code>stat -f%z</code> / <code>stat -c%s</code> 核对。此步不符合就重新安全拷贝归档，不带入内网继续用。</p>
+
+            <h3>03.2　完整解压到纯 ASCII 的本地目录</h3>
+            <p>保留整个目录结构，不要直接从压缩软件预览窗运行里面的网页。下面假设放到你的主目录下 <code>tw-trial</code>（macOS/Linux）或 <code>C:\tw</code>（Windows）；可换成自己受控的短路径。</p>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">macOS / Linux <span class="code-note">zip 与 tar.gz 二选一</span></span><button class="copy-btn" type="button" aria-label="复制 Unix 解压命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="cmd">mkdir -p</span> <span class="path">"$HOME/tw-trial"</span>
+<span class="cmd">unzip</span> {{PACKAGE_NAME}}.zip <span class="flag">-d</span> <span class="path">"$HOME/tw-trial"</span>
+<span class="c"># 或：tar -xzf {{PACKAGE_NAME}}.tar.gz -C "$HOME/tw-trial"</span></code></pre>
+            </div>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">Windows · PowerShell <span class="code-note">也可在资源管理器右键「全部解压缩」；7-Zip 同样可用</span></span><button class="copy-btn" type="button" aria-label="复制 Windows 解压命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="cmd">New-Item</span> -ItemType Directory -Path <span class="path">C:\tw</span> -Force | Out-Null
+<span class="cmd">Expand-Archive</span> -Path .\{{PACKAGE_NAME}}.zip -DestinationPath <span class="path">C:\tw</span></code></pre>
+            </div>
+            <ul class="check-list">
+              <li>解出顶层目录 <code>tw-trial/{{PACKAGE_NAME}}/</code> 或 <code>C:\tw\{{PACKAGE_NAME}}\</code>；里面有 <code>studio/</code>、<code>tools/</code>、<code>README.md</code> 等完整结构。</li>
+              <li>路径尽量用 ASCII 字母数字与短横线；稳妥起见避免中文、表情、过长嵌套与只读/同步盘目录，减少脚本或工具对编码/路径的意外摩擦。</li>
+              <li><strong>只读介质不是障碍，只读权限是。</strong>把包放在只读光盘/只读挂载上，浏览器通常仍能打开静态页面；但解压目标、VS Code 用户扩展目录、下载目录与草稿存储需可写。若全部只读，先拷到本地受控目录。</li>
+            </ul>
+
+            <h3>03.3　包内自检：逐文件核对与冒烟</h3>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">macOS / Linux <span class="code-note">在解压出的包根目录执行</span></span><button class="copy-btn" type="button" aria-label="复制包内自检命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="cmd">cd</span> <span class="path">"$HOME/tw-trial/{{PACKAGE_NAME}}"</span>
+<span class="cmd">python3</span> tools/verify_release.py
+
+<span class="c"># 可选：连 9 套本地单元测试一起跑，并把机器可读结果写到包外</span>
+<span class="cmd">mkdir -p</span> <span class="path">"$HOME/tw-trial-out"</span>
+<span class="cmd">python3</span> tools/verify_release.py --run-tests <span class="flag">--json-out</span> <span class="path">"$HOME/tw-trial-out/selfcheck.json"</span></code></pre>
+            </div>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">Windows · PowerShell <span class="code-note">py -3 是本机验证的 Python 启动方式</span></span><button class="copy-btn" type="button" aria-label="复制 Windows 包内自检命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="cmd">cd</span> <span class="path">C:\tw\{{PACKAGE_NAME}}</span>
+<span class="cmd">py -3</span> tools\verify_release.py
+
+<span class="c"># 可选全量本地单元测试与 JSON 结果（写到包外）</span>
+<span class="cmd">New-Item</span> -ItemType Directory -Path <span class="path">"$env:USERPROFILE\tw-trial-out"</span> -Force | Out-Null
+<span class="cmd">py -3</span> tools\verify_release.py --run-tests <span class="flag">--json-out</span> <span class="path">"$env:USERPROFILE\tw-trial-out\selfcheck.json"</span></code></pre>
+            </div>
+            <div class="callout info" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">i</span>预期输出</div>
+              <div class="callout-body">
+                <p><strong>快速自检（默认）末行应为 <code>RESULT: PASS</code>，退出码 0。</strong>它实际核对：<code>MANIFEST.json</code> 的逐文件路径/字节数/SHA-256 与无未声明文件、<code>SHA256SUMS</code> 覆盖含 <code>MANIFEST.json</code> 的条目、9 个关键产物固定哈希、内容事实（模型统计/层级），并执行一次 <code>engine verify</code> 冒烟。预期可见 <code>engine verify</code> 的 <code>OK:</code> 行；完整输出以你本机实际为准。</p>
+                <p><strong><code>--run-tests</code> 在全部外部工具具备时：9 套 591 项通过，0 失败，0 跳过。</strong>若缺 CMake 或 Ninja，<code>project_import</code> 套件会明确标 <code>SKIP</code>，不计入通过数；<code>RESULT: PASS</code> 只表示所有实际执行的检查通过。把跳过原因抄入反馈。</p>
+              </div>
+            </div>
+            <div class="callout troubleshoot" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">×</span>校验失败怎么办</div>
+              <div class="callout-body"><p>看到 <code>RESULT: FAIL</code> 或 <code>sha256 mismatch</code> / <code>missing file</code>：<strong>停止部署该副本。</strong>先确认是从完整归档一次解压、中途没有断网/磁盘满，再重新解压；仍失败则让交付方核对最终归档指纹。不要手工改 <code>MANIFEST.json</code> 或 <code>SHA256SUMS</code>“让它通过”。若失败的是某项测试而完整性通过，保留完整输出和 <code>selfcheck.json</code> 按第 09 章回传，并注明环境。</p></div>
+            </div>
+            <p class="small muted">没有 Python 也能先用系统工具把 <code>SHA256SUMS</code> 中每行哈希与文件对照（macOS <code>shasum -a 256 -c SHA256SUMS</code>；Linux <code>sha256sum -c SHA256SUMS</code>；Windows 用 <code>Get-FileHash</code> 逐项），再打开静态旗舰。手工核对只证明完整性，不替代可选的测试与引擎冒烟。校验脚本的参数/退出码/常见问题详见包内 <code>VERIFY.md</code>。</p>
+          </section>
+
+          <!-- ============ 04 · FIRST OPEN ============ -->
+          <section class="chapter" id="first-open" data-spy data-label="04 · 第一次打开旗舰" data-search-title="第一次打开旗舰 · file:// 或本机静态预览" data-search-sub="双击 studio/dist/index.html 或 Start-Studio 脚本；首屏五项导航、需要关注 008/009/099、基线 ADM-SYNTHETIC-1.0 与空白排查" data-search-keywords="第一次 打开 旗舰 studio index.html file:// 双击 Start-Studio.cmd command start-studio.sh 4319 127.0.0.1 空白 模型 缺失 离线 无CDN 遥测 首屏 总览 839 coverage">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">04</span><span class="chapter-kicker">First light</span><span class="line" aria-hidden="true"></span></div>
+              <h2>第一次打开旗舰：先看到对的画面</h2>
+              <p class="chapter-deck">旗舰是 <code>studio/dist/index.html</code> 这个单文件。最省事的方式是直接用浏览器打开；遇到本地文件策略、或想完整走 HTTP 回归时，再用随包启动脚本起一个仅监听本机回环的静态服务器。</p>
+            </header>
+
+            <h3>04.1　两种打开方式，先选最简单的那种</h3>
+            <div class="mini-card accent" style="margin-top:13px">
+              <p class="kicker">方式 A · 直接打开单文件（最快）</p>
+              <h4>双击 <code>studio/dist/index.html</code></h4>
+              <p>用新版 Chrome / Edge（macOS 也可用 Safari）打开。HTML/CSS/JS 与演示模型快照已内联/随包提供，<code>file://</code> 下自动回退到内嵌数据；<strong>无需服务器、无需联网、无需账号、无需 Python。</strong></p>
+            </div>
+            <div class="mini-card" style="margin-top:11px">
+              <p class="kicker">方式 B · 本机 HTTP 静态预览（本地文件策略受限或做完整回归时）</p>
+              <h4>从包根运行启动脚本，然后访问 <code>http://127.0.0.1:4319/</code></h4>
+              <p>服务器是 Python 标准库 <code>http.server</code> 的简单包装，只绑定回环地址、只读 <code>studio/dist</code>，没有网络后端。启动后终端会打印本地 URL 与 <code>stop: Ctrl+C</code>；试用结束在该终端按 <code>Ctrl+C</code> 停止。</p>
+            </div>
+            <div class="table-wrap" role="region" aria-label="各系统启动脚本" tabindex="0">
+              <table class="table-min table-mid">
+                <thead><tr><th scope="col">系统</th><th scope="col">随包入口（在包根执行 / 双击）</th><th scope="col">等价的手工静态命令</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Windows</strong></td><td>双击 <code>tools\Start-Studio.cmd</code>，或在包根运行 <code>.\tools\Start-Studio.cmd</code></td><td><code>py -3 -m http.server 4319 --bind 127.0.0.1 --directory studio\dist</code></td></tr>
+                  <tr><td><strong>macOS</strong></td><td>Finder 双击 <code>tools/Start-Studio.command</code>；或终端 <code>sh tools/start-studio.sh</code></td><td><code>python3 -m http.server 4319 --bind 127.0.0.1 --directory studio/dist</code></td></tr>
+                  <tr><td><strong>Linux</strong></td><td>终端在包根 <code>sh tools/start-studio.sh</code>（脚本为 POSIX sh）</td><td><code>python3 -m http.server 4319 --bind 127.0.0.1 --directory studio/dist</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small muted">脚本与手工命令的预期行为相同：默认端口 4319；只读本地静态文件，不执行 <code>studio/dist</code> 以外的后端。参考自动测试在 macOS arm64 上运行；<code>Start-Studio.cmd</code>/<code>start-studio.sh</code> 自身在 Windows/Linux 的实跑未纳入本快照自动验证，如遇平台差异记入实测表，或直接用对应的 <code>python -m http.server</code> 等价命令。没有 Python 时 Windows 脚本会提示直接双击 <code>studio\dist\index.html</code>；macOS 的 POSIX 包装在找不到 Python 3 时会尝试用 <code>open</code> 打开单文件。</p>
+
+            <h3>04.2　首屏应看到的基线</h3>
+            <figure class="doc-figure" id="fig-overview">
+              <img class="shot" src="{{IMG:OVERVIEW}}" width="1600" height="1000" alt="SSY TraceWeave 最终旗舰总览截图：顶部五项主导航，需要关注三条异常 SSY-LLR-008、009 缺口与 099 孤立引用，右侧标注覆盖率 83.3%，下方 12 条低层需求列表。">
+              <figcaption><span class="fig-num">图 04–1</span><span><strong>旗舰首屏 · 总览（最终构建，真实 Chromium 1600×1000）。</strong>你看到的应是这一克制的工作台，而不是登录页、营销首页或加载动画；所有数据均为合成演示。</span></figcaption>
+            </figure>
+            <div class="baseline-plate" aria-label="首屏数字基线">
+              <div class="baseline-head"><strong>快速对数：如果屏幕上的数字不一致，先别继续做验收</strong><span>ADM-SYNTHETIC-1.0 · 合成演示 · 数据生成 2026-12-17 04:53:14 UTC</span></div>
+              <ul class="baseline-grid">
+                <li><span class="big">12</span><small>条低层需求 LLR</small><em>12 total</em></li>
+                <li><span class="big">10</span><small>条已建立代码锚点</small><em>10 anchored</em></li>
+                <li><span class="big">2</span><small>条缺口：LLR-008 / 009</small><em>gaps</em></li>
+                <li><span class="big">14</span><small>个有效代码位置</small><em>来自 15 条标注</em></li>
+                <li><span class="big">1</span><small>条孤立引用：LLR-099</small><em>undefined ref</em></li>
+                <li><span class="big">83.3<span style="font-size:.58em;margin-left:1px">%</span></span><small>声明标注覆盖率 · 10 ÷ 12</small><em>≠ 验证通过</em></li>
+              </ul>
+              <div class="baseline-foot"><span>项目：ADM 大气数据监控器（合成演示）</span><span>引擎 TraceWeave Engine v0.1.0 · schema traceweave/v1</span><span>基线 ADM-SYNTHETIC-1.0</span><span>DO-178C Level C 仅为风格参考，不主张符合性或认证</span></div>
+            </div>
+            <p>逐项核对首屏文字与层级：</p>
+            <ul class="check-list">
+              <li><strong>顶部五项中文主导航：</strong>总览 / 追溯工作台 / 覆盖与缺口 / 需求全景 / 证据报告。当前「总览」有选中标记；右上另有「导入项目」、搜索、绿色的「本地离线」与琥珀色「合成演示」标识。需求全景只在主导航出现一次，没有第二个同名灰按钮。</li>
+              <li><strong>标题与身份：</strong>「总览」旁写「ADM 大气数据监控器（合成演示）」；标签「合成演示数据」「基线 ADM-SYNTHETIC-1.0」「DO-178C Level C 风格 · 合成演示」；右上可见数据生成时间、<code>本地离线 · 非认证证据</code>。</li>
+              <li><strong>「需要关注」三条：</strong>缺口 <code>SSY-LLR-008</code>「看门狗服务窗口与喂狗要求」— 未找到有效代码锚点；缺口 <code>SSY-LLR-009</code>「配置表 CRC-16/CCITT 校验」— 未找到有效代码锚点；孤立引用 <code>SSY-LLR-099</code>「引用了基线中不存在的需求编号」，位置 <code>src/adm_health.c:42 · adm_fault_count_clear</code>。三条是不同类别，不是三个“已确认缺陷”。</li>
+              <li><strong>覆盖摘要数字：</strong>标注覆盖率 <strong>83.3%</strong>（10 / 12 条已建立代码锚点）；有效代码锚点 <strong>14</strong>（来自 15 条标注）；缺口 <strong>2</strong>；孤立引用 <strong>1</strong>（编号未定义）。下方低层需求表共 12 行，001–012，其中 008、009 显示缺口，锚点计数为 0。</li>
+              <li><strong>边界同屏可见：</strong>蓝底提示写「标注覆盖率 ≠ 验证通过。标注仅说明声明了可追溯关系，不等于需求正确或已获适航批准。」页脚还有「本页为合成演示……不主张符合性或认证」。这是阅读整份报告的前提。</li>
+            </ul>
+
+            <div class="callout info" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">i</span>完全离线</div>
+              <div class="callout-body"><p><strong>不需要联网，也不需要账号。</strong>页面无 CDN、无远程字体、无分析/遥测、无后端 API；最终真实 QA 的 HTTP 请求只到本机 <code>127.0.0.1:4319</code> 的 <code>/</code>、<code>/trace-model.json</code>、<code>/trace-model.extended.json</code> 三个本地资源。<code>file://</code> 自动使用内嵌快照。可断网打开后按 F12 看 Console/Network：自动化记录 consoleErrors = 0、失败请求 = 0；你现场若见到外部请求应停止并反馈。</p></div>
+            </div>
+
+            <div class="callout troubleshoot" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">×</span>首屏空白 / 模型缺失时先查这里</div>
+              <div class="callout-body">
+                <ul>
+                  <li><strong>确认已完整解压、从解压根目录打开：</strong>若从压缩包预览或只拖出单个 HTML，可能缺少旁边的模型或无法回退。重新完整解压，再双击 <code>studio/dist/index.html</code>。</li>
+                  <li><strong>换用新版 Chrome / Edge；清掉旧标签重开：</strong>Safari 旧版本或浏览器本地文件策略可能限制脚本/内嵌数据；可改用 <code>Start-Studio</code> 本机 HTTP（<code>http://127.0.0.1:4319/</code>）。不要通过禁用浏览器全部安全策略来“解决”。</li>
+                  <li><strong>核对文件是否完整：</strong>在包根跑 <code>tools/verify_release.py</code>，尤其看 <code>studio/dist/index.html</code>、<code>trace-model.json</code>、<code>trace-model.extended.json</code> 是否被哈希固定。若自检失败，回第 03 章重取/重解压。</li>
+                  <li><strong>F12 看具体错误：</strong>把 Console 首条红色错误与 Network 失败项截图，连同系统、浏览器版本、打开方式（<code>file://</code> 还是 <code>http://127.0.0.1:4319/</code>）回传。不要只写“打不开”。</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ 05 · RECOMMENDED FIRST TRIAL ============ -->
+          <section class="chapter" id="trial" data-spy data-label="05 · 推荐首次试用路线" data-search-title="推荐首次试用路线 · 从总览到证据报告" data-search-sub="A 总览 → B 追溯工作台 → C 需求全景 → D 导入项目与 DOORS 交接 → E 证据报告 → F VS Code 薄壳（可选）" data-search-keywords="首次 试用 路线 checklist 推荐 第一次 怎么用 操作 顺序 总览 工作台 全景 导入 报告">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">05</span><span class="chapter-kicker">Guided first run</span><span class="line" aria-hidden="true"></span></div>
+              <h2>推荐首次试用路线：用一条合成需求，走通整条证据链</h2>
+              <p class="chapter-deck">按 A → F 顺序做，约半小时可走完核心路径（不含安装可选工具）。每一站都按<strong>「目标 — 操作 — 应该看到 — 这意味着什么 / 边界」</strong>编排；右上角勾选只记你的阅读进度，存在这本指南的浏览器 localStorage，不是平台审阅记录，也不进入证据。</p>
+            </header>
+
+            <div class="callout boundary" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">◆</span>rc1 版范围 · 请先读</div>
+              <div class="callout-body"><p><strong>本指南对应第一版内网试用候选 {{VERSION}}。</strong>其中「需求全景」是四列泳道的 <strong>24 节点合成演示原型</strong>（TOP 4 / HLR 8 / LLR 12，25 条层间链接），<strong>适合理解拓扑与人工核对小规模示例，不是 5,000–6,000 条真实需求的全量导航方案</strong>，不应把真实需求全部铺成这张图。面向大规模需求的「检索优先 + 聚焦局部证据链」界面由后续 rc2 单独交付并做 6k 级验证，<strong>不在本 rc1 包内</strong>。rc1 的大规模项目建议先用搜索、追溯工作台与列表逐条定位。</p></div>
+            </div>
+
+            <div class="trial-intro">
+              <p><strong>先准备：</strong>已完成第 03–04 章校验并打开旗舰。若只想抓重点：A、B、C、D、E 是必走，F 与第 06 章的 CLI 全部可选。</p>
+              <span class="trial-meter"><span>阅读勾选</span><strong><span data-check-progress>0</span> / <span data-check-total>6</span></strong></span>
+            </div>
+
+            <!-- ROUTE A -->
+            <section class="route" id="route-a" data-spy data-label="路线 A · 总览：先读三条异常" data-search-title="路线 A · 读懂总览：三条异常与 83.3% 的真实含义" data-search-sub="目标 / 操作 / 预期 / 边界：先识别合成基线，分清缺口 008、009 与孤立引用 099" data-search-keywords="总览 A 三条异常 83.3 缺口 008 009 099 需要关注 孤立引用 已锚定 覆盖 标注覆盖率 不等于 验证" data-route-no="A">
+              <header class="route-head">
+                <span class="route-letter" aria-hidden="true">A</span>
+                <div class="route-title-wrap">
+                  <p class="route-kicker">ROUTE A · ORIENTATION</p>
+                  <h3>先读总览：3 条异常，不是 3 个已确认缺陷</h3>
+                  <span class="route-tag">建议 2 分钟 · 必做</span>
+                </div>
+                <label class="route-check"><input class="trial-check" id="check-a" type="checkbox" data-check="a"><span><span class="todo-word">核对后勾选</span><span class="done-word">已核对</span></span></label>
+              </header>
+              <div class="route-block route-objective">
+                <div class="brief-label">目标<span class="en">Objective</span></div>
+                <div class="brief-copy"><strong>先读懂这份快照是什么、哪里需要关注、数字分母是什么。</strong>不要一上来就相信一个大百分比；先看它统计了什么。</div>
+              </div>
+              <div class="route-block route-ops">
+                <div class="brief-label">操作<span class="en">Do this</span></div>
+                <ol class="op-list">
+                  <li><strong>停在默认的「总览」。</strong>看右上「本地离线」「合成演示」与标题下的三个身份标签；确认项目是 ADM 大气数据监控器（合成演示），基线 ADM-SYNTHETIC-1.0。</li>
+                  <li><strong>读「需要关注 · 3 项待处理」三条。</strong>依次是缺口 SSY-LLR-008 看门狗服务窗口与喂狗要求、缺口 SSY-LLR-009 配置表 CRC-16/CCITT 校验、孤立引用 SSY-LLR-099。第三条下面直接给出位置 <code>src/adm_health.c:42 · adm_fault_count_clear</code>。</li>
+                  <li><strong>点第一条的「查看缺口」，或顶部「覆盖与缺口」。</strong>看页面如何分开解释两类异常：缺口＝需求进了 DOORS 但源码里没有可解析并链接到它的有效代码锚点；孤立引用＝源码 <code>@satisfies</code> 引用了快照里不存在的需求编号，不能归属，也不计有效覆盖。可点筛选「缺口 2」，列表只剩 008、009，右侧对照卡仍保留两类说明。</li>
+                  <li><strong>再回「覆盖与缺口」的第三条，或从总览点 099 的「查看代码位置」。</strong>认一下 ✅/⚠/⛔ 之外还有文字类别：孤立引用与缺口不是同一种异常。</li>
+                </ol>
+                <div class="expected">
+                  <div class="expected-title"><span class="tick" aria-hidden="true">✓</span>你应该看到</div>
+                  <ul>
+                    <li>首屏统计与图 04–1 一致：<strong>12 条 LLR、10 条已建立锚点、2 条缺口（008 看门狗、009 CRC）、83.3% 标注覆盖率、14 个有效代码位置、1 条孤立引用（099 → src/adm_health.c:42，adm_fault_count_clear）</strong>；下方 LLR 表 12 行。</li>
+                    <li>覆盖与缺口页显示 3 条未闭合异常：前两条标为「缺口」，说明未找到有效代码标注 / 未定位到源码位置；第三条单列为「孤立引用」，标出函数与文件行。按缺口筛选后仅两行。</li>
+                    <li>首屏没有“验证通过”“合规认证”等结论；相反，蓝色提示明确写「标注覆盖率 ≠ 验证通过」，页脚说明合成演示。</li>
+                  </ul>
+                </div>
+                <div class="meaning"><span class="meaning-label">边界</span><p><strong>覆盖是“标注存在且可定位”的比例，不是验证充分性、实现正确性或适航符合性。</strong>83.3% = 10 ÷ 12 条 LLR；14 是有效代码位置数（来自 15 条标注，其中 1 条孤立），不是 14 条需求。008、009 当前只是这条快照里追溯链未闭合的线索，<strong>不等于已确认的软件缺陷，更不等于已经做过处置</strong>；099 是非法引用，不应冒充有效需求或计入覆盖。这里的「待处理」只是提醒你优先核对，rc1 的缺口页是只读审阅视图，没有审批或自动关闭工作流。</p></div>
+              </div>
+            </section>
+
+            <!-- ROUTE B -->
+            <section class="route" id="route-b" data-spy data-label="路线 B · 追溯工作台：双向核对" data-search-title="路线 B · 追溯工作台：从需求到源码，再从标注跳到另一条需求" data-search-sub="SSY-LLR-003 → src/adm_altitude.c:63 @satisfies → 切第二实现 adm_altitude_step；005 代码蓝色 011 token 当页跳转；099 孤立；缺口 008 不伪造；专注代码 Esc；hash 刷新保持" data-search-keywords="追溯 工作台 B 双向 SSY-LLR-003 adm_altitude.c L63 L65 adm_altitude_step SSY-LLR-005 SSY-LLR-011 011 蓝色 token 专注代码 Esc 008 099 孤立 空态 刷新 hash 后退 loc-0007">
+              <header class="route-head">
+                <span class="route-letter" aria-hidden="true">B</span>
+                <div class="route-title-wrap">
+                  <p class="route-kicker">ROUTE B · BIDIRECTIONAL TRACE</p>
+                  <h3>追溯工作台：从需求到源码，再从一条标注跳到另一条需求</h3>
+                  <span class="route-tag">建议 6 分钟 · 必做</span>
+                </div>
+                <label class="route-check"><input class="trial-check" id="check-b" type="checkbox" data-check="b"><span><span class="todo-word">核对后勾选</span><span class="done-word">已核对</span></span></label>
+              </header>
+              <div class="route-block route-objective">
+                <div class="brief-label">目标<span class="en">Objective</span></div>
+                <div class="brief-copy"><strong>亲手完成一次“需求 ↔ 代码位置”的双向核对：</strong>看多个实现锚点如何定位，看代码里的 <code>@satisfies</code> 引用如何反查另一条需求，并确认缺口/孤立状态不编造证据。</div>
+              </div>
+              <div class="route-block route-ops">
+                <div class="brief-label">操作<span class="en">Do this</span></div>
+                <ol class="op-list">
+                  <li><strong>进入「追溯工作台」。</strong>在总览点主按钮「进入追溯工作台」，或点顶部导航。默认落在 <code>SSY-LLR-003</code>「压力高度 ISA 解算与四舍五入」。留意地址栏现在带有可恢复的应用路由（如 <code>#/studio/SSY-LLR-003</code>）。</li>
+                  <li><strong>核对默认第一处实现。</strong>右上「当前证据」应显示 <code>SSY-LLR-003 → src/adm_altitude.c:63</code> 和「已锚定」；右侧深色源码区自动定位并高亮 <code>@satisfies SSY-LLR-003</code> 的蓝色 token（行号栏显示 <code>063</code>，即常说的 L63），紧接着的函数声明 <code>int32_t adm_pressure_to_altitude_ft(uint32_t pressure_pa)</code> 在 <code>065</code>（L65）。中间正文上方的「层级上下文」条会显示 <code>顶层 SSY-TOP-001 → 高级 SSY-HLR-002 → 当前 LLR SSY-LLR-003</code>，并可点「需求全景」。</li>
+                  <li><strong>切到第二个实现。</strong>在中间「实现锚点 · 2 个代码位置」里点「定位」第二条 <code>02 adm_altitude_step</code>（也可用源码面板顶部的 ‹ › 锚点导航）。预期「当前证据」变为 <code>src/adm_altitude.c:159</code>，分页显示 <code>02 / 02</code>，函数标题/签名与高亮行一起切到 <code>adm_altitude_step</code>；再切回 01 应回到 <code>adm_pressure_to_altitude_ft</code> 的 L63。</li>
+                  <li><strong>选 SSY-LLR-005，再从代码里的蓝色 token 跳走。</strong>在左侧需求列表点 <code>005 高度超限告警迟滞锁存</code>，看右侧切到 <code>src/adm_alert.c</code> 中属于 005 的标注。在源码面板找到蓝色描边的需求引用 token <code>SSY-LLR-011</code>（窄栏里若没露出，可先点「专注代码」或滚动源码面板）。点击 token：应在<strong>同一页面</strong>切到 <code>SSY-LLR-011</code>「压力高度告警等级映射」，左侧选中 011，右上当前证据为 <code>src/adm_alert.c:21</code>，并出现“已沿标注跳转到 SSY-LLR-011”类提示。<span class="dim">想回去可点左侧 005（回它的默认锚点，不保证记住上次滚动位置）。</span></li>
+                  <li><strong>试两个“没有证据”的状态。</strong>从左侧选 <code>008 看门狗服务窗口与喂狗要求</code>：应是橙色调的覆盖缺口态，说明未观测到有效代码标注、实现锚点为 0，右侧不生成占位源码、不假装有实现。再选带红点的 <code>099 未定义引用（快照外）</code>：应是孤立引用异常态，提示编号不在快照内，只保留对 <code>src/adm_health.c</code> 那个标注的说明。</li>
+                  <li><strong>试「专注代码」与 Esc。</strong>右侧源码面板顶部有蓝色描边的「专注代码」按钮，点后源码区扩展为全宽、字号可读，按钮变为退出/专注状态；按键盘 <code>Esc</code> 退出，应回到原三栏并保留你当前选的锚点。这个模式只改变阅读布局，不改变任何证据。</li>
+                </ol>
+                <figure class="doc-figure" id="fig-studio">
+                  <img class="shot" src="{{IMG:STUDIO}}" width="1600" height="1000" alt="最终追溯工作台截图：默认 SSY-LLR-003，左侧需求列表，中间需求证据含层级上下文与两个实现锚点，右侧深色源码定位第 63 行 @satisfies SSY-LLR-003 并高亮蓝色 token。">
+                  <figcaption><span class="fig-num">图 05–1</span><span><strong>路线 B 的起点 · 追溯工作台最终构建。</strong>中间正文上方的层级上下文条与右上「查看需求全景」是最终版的衔接设计；左侧 13 项包含 12 条 LLR + 1 条快照外孤立引用。</span></figcaption>
+                </figure>
+                <div class="expected">
+                  <div class="expected-title"><span class="tick" aria-hidden="true">✓</span>你应该看到</div>
+                  <ul>
+                    <li>默认 003 的两次定位：<strong>L63 的 <code>@satisfies SSY-LLR-003</code> 高亮</strong>与 <strong>L65 的函数签名</strong>在源码区清楚可见；切到第二锚点后当前证据、函数名、分页器、高亮行同步变为 <code>adm_altitude_step</code> / <code>src/adm_altitude.c:159</code> / <code>02 / 02</code>。行号栏是补零的三位（063、065、159），按实际数值理解即可。</li>
+                    <li>005 源码中的蓝色 <code>SSY-LLR-011</code> token 可点击；一次点击到达 011，地址/选中项/当前证据三处同步。这是同一份源码标注中的<strong>同级引用跳转</strong>，不是层级父子关系。</li>
+                    <li>008 无有效代码锚点时只显示缺口解释；099 显示孤立引用解释。两者都不出现伪造的代码正文或有效覆盖率增量。</li>
+                  <li>点专注代码后源码面板全宽，Esc 返回原锚点；不需要刷新页面。</li>
+                  </ul>
+                </div>
+                <div class="meaning"><span class="meaning-label">边界</span><p><strong>源码区和标注只读，锚点定位是展示快照中的关系，不是形式化验证或静态证明。</strong><code>@satisfies SSY-LLR-005</code> 与同一函数块上的 <code>@satisfies SSY-LLR-011</code> 都只是开发活动声明；tooltip/toast 的“跳转”不表示 011 是 005 的子需求。缺口 008/009 只能说明此快照没找到可解析的有效标注，不能证明源码没有相关实现，也不能替审阅者下“软件有缺陷”的结论。</p>
+                <p><strong>最终构建已修复工作台的核心状态丢失：</strong>刷新保留当前需求与选中锚点（最终自动化与真实 Safari 定向复测均确认，切到 005 第二锚点时保留 005 / <code>src/adm_alert.c:91</code> / 02）；浏览器后退/前进在应用视图间移动，而不是直接离开应用。适用边界是视图、需求、锚点等进入 URL hash 的状态；覆盖页筛选不写入 URL，导入草稿仅保存在当前标签的 sessionStorage。rc1 其他页面仍有小残留（见路线 C/D 的已知限制与最终报告），遇到时记录实际浏览器与步骤。</p></div>
+              </div>
+            </section>
+
+            <!-- ROUTE C -->
+            <section class="route" id="route-c" data-spy data-label="路线 C · 需求全景：rc1 演示视图" data-search-title="路线 C · 需求全景（rc1）：从“为什么存在”到代码，再到层间缺口" data-search-sub="rc1 四列 24 节点演示：HLR-005 双父三子 6 路径、LLR-001 上游与代码、adm_alert_update 两标签 4 条完整链、HLR-008 未分解、099 孤立、联动工作台" data-search-keywords="需求全景 C 三级 三层 HLR-005 TOP-003 TOP-004 LLR-008 009 012 六条 路径 LLR-001 adm_timestamp_is_fresh adm_alert_update 005 011 4 四条 完整链 HLR-008 层间缺口 未分解 代码缺陷 099 orphan 孤立 不冒充 联动 原文 源码 返回">
+              <header class="route-head">
+                <span class="route-letter" aria-hidden="true">C</span>
+                <div class="route-title-wrap">
+                  <p class="route-kicker">ROUTE C · THREE-LEVEL LINEAGE · rc1 DEMO</p>
+                  <h3>需求全景（rc1）：读懂“为什么存在”，也看懂哪里还没接上</h3>
+                  <span class="route-tag">建议 8 分钟 · 必做 · rc1 演示视图</span>
+                </div>
+                <label class="route-check"><input class="trial-check" id="check-c" type="checkbox" data-check="c"><span><span class="todo-word">核对后勾选</span><span class="done-word">已核对</span></span></label>
+              </header>
+              <div class="route-block route-objective">
+                <div class="brief-label">目标<span class="en">Objective</span></div>
+                <div class="brief-copy"><strong>在 rc1 的小规模演示拓扑里，回答两类问题：</strong>一条低层需求为什么存在、由谁分解而来、最终落到哪个函数；一个函数同时服务哪些需求。同时区分“层级未分解”“LLR 无代码锚点”和“孤立引用”。</div>
+              </div>
+              <div class="callout boundary" role="note">
+                <div class="callout-label"><span class="sym" aria-hidden="true">◆</span>这是 rc1 的 24 节点演示，不是大规模方案</div>
+                <div class="callout-body"><p>下面操作的是 <strong>rc1 已实测的四列泳道原型</strong>：24 条合成需求（TOP 4 / HLR 8 / LLR 12）加代码函数节点、25 条规范化层间链接与 1 处层间缺口。它帮助理解来源与去向，<strong>但把数千条真实需求全量铺成这样的图是不可观测的</strong>。rc2 另行开发“检索优先、分页/局部聚焦证据链”的界面并用 6,000 级合成数据压测；<strong>这些 rc2 功能、截图、数字均不属于本 rc1 包</strong>，请勿在 rc1 实测表勾选。</p></div>
+              </div>
+              <div class="route-block route-ops">
+                <div class="brief-label">操作<span class="en">Do this</span></div>
+                <ol class="op-list">
+                  <li><strong>点顶部第五项导航「需求全景」。</strong>顶部统计条应先读成 <strong>顶层 TOP 4 · 高级 HLR 8 · 低级 LLR 12 · 链接 25 · 层间缺口 1（未分解到 LLR）</strong>；下方页脚显示 24 条需求 · 13 个代码块。默认选中高级需求 <code>SSY-HLR-005</code>「看门狗服务与配置完整性校验」：四列分别是从上到下的顶层需求、高级需求、低级需求、代码实现。当前选中只把它相关的 2 个父 TOP-003/004、子 LLR-008/009/012 及其可达代码高亮，其余弱化，不铺满所有连线。</li>
+                  <li><strong>读默认 HLR-005 的多父多子与路径。</strong>右侧「选中节点详情」给出完整原文、上游、下游与全链路路径。它有两父（<code>SSY-TOP-003</code>、<code>SSY-TOP-004</code>）、三子（<code>SSY-LLR-008</code>、<code>SSY-LLR-009</code>、<code>SSY-LLR-012</code>），共 <strong>6 条路径</strong>：其中只有经 LLR-012 抵达代码的 <strong>2 条完整到代码</strong>，另外 4 条分别停在两个代码缺口 LLR-008/009。<span class="dim">右栏内容较长时在面板内部滚动，操作条在文档流尾部，不再固定遮住详情。</span></li>
+                  <li><strong>点低层 <code>SSY-LLR-001</code>「采样时间戳新鲜度判定」。</strong>可在左侧索引或泳道中的 LLR 卡片点选；窄窗口找不到时用搜索框输入编号再选。右侧应显示：当前为低级需求 LLR；上游直接父 <code>SSY-HLR-001</code>，间接祖先 <code>SSY-TOP-001</code>；直接关联代码 <code>adm_timestamp_is_fresh</code>（<code>src/adm_input.c</code>，图注处显示位置 26）；一条完整路径 <code>SSY-TOP-001 → SSY-HLR-001 → SSY-LLR-001 → src/adm_input.c…… adm_timestamp_is_fresh</code>。左侧选中态、泳道高亮与右栏一致。</li>
+                  <li><strong>反向看一个函数服务两条需求。</strong>在搜索框点击或按 <code>/</code> 聚焦，输入 <code>adm_alert_update</code>，按 Enter 固定首个匹配（也可在代码列直接点这个函数节点；↑/↓ 可切换匹配）。右侧应变为代码实现函数块：<code>adm_alert_update</code>（<code>src/adm_alert.c</code> 的函数锚点 <code>L93</code>、说明其标注在 L91），有 <strong>2 条 <code>@satisfies</code>：<code>SSY-LLR-005</code> 与 <code>SSY-LLR-011</code></strong>；直接标注的低层需求列表也同时列出 005、011。下方「全链路路径」给的是从代码反查到顶层的 <strong>4 条完整链</strong>：</li>
+                </ol>
+                <div class="table-wrap" role="region" aria-label="adm_alert_update 的四条完整反向链" tabindex="0" style="margin-top:4px">
+                  <table class="table-narrow">
+                    <thead><tr><th scope="col">链</th><th scope="col">完整路径（顶层 → 高级 → 低层 → 代码实现）</th><th scope="col">经由的 @satisfies</th></tr></thead>
+                    <tbody>
+                      <tr><td class="fit">01</td><td><code>SSY-TOP-002 → SSY-HLR-003 → SSY-LLR-005 → adm_alert_update</code></td><td><code>SSY-LLR-005</code></td></tr>
+                      <tr><td class="fit">02</td><td><code>SSY-TOP-002 → SSY-HLR-003 → SSY-LLR-011 → adm_alert_update</code></td><td><code>SSY-LLR-011</code></td></tr>
+                      <tr><td class="fit">03</td><td><code>SSY-TOP-002 → SSY-HLR-007 → SSY-LLR-011 → adm_alert_update</code></td><td><code>SSY-LLR-011</code></td></tr>
+                      <tr><td class="fit">04</td><td><code>SSY-TOP-003 → SSY-HLR-007 → SSY-LLR-011 → adm_alert_update</code></td><td><code>SSY-LLR-011</code></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="small muted" style="margin-top:-15px">右栏每个 <code>@satisfies</code> 芯片可分别切换聚焦到 005 或 011；011 有 HLR-003 / HLR-007 两个父，这是多父多路径被保留的另一个例子，不是重复计数。</p>
+                <figure class="doc-figure" id="fig-lineage">
+                  <img class="shot" src="{{IMG:LINEAGE}}" width="1600" height="1000" alt="rc1 旗舰需求全景最终截图：四列泳道从顶层到代码，选中 SSY-LLR-001，右栏列上游 SSY-HLR-001 与 SSY-TOP-001、直接关联代码 adm_timestamp_is_fresh 和完整路径。">
+                  <figcaption><span class="fig-num">图 05–2</span><span><strong>路线 C 的第 3 步 · rc1 需求全景选中 SSY-LLR-001。</strong>四列是“顶层 → 高级 → 低级 → 代码实现”，右栏给原文、上下游、关联代码与路径；底部蓝色按钮进入追溯工作台。此图为 rc1 的 24 节点演示界面。</span></figcaption>
+                </figure>
+                <figure class="doc-figure" id="fig-lineage-code">
+                  <img class="shot" src="{{IMG:LINEAGE_CODE}}" width="1600" height="1000" alt="rc1 需求全景截图：搜索并选中代码函数 adm_alert_update，高亮相关上游节点，右栏显示两条 @satisfies 标签 SSY-LLR-005 与 SSY-LLR-011、直接标注的 LLR 与四条完整反向路径。">
+                  <figcaption><span class="fig-num">图 05–3</span><span><strong>路线 C 的第 4 步 · 从代码函数反向多链。</strong>一个 <code>adm_alert_update</code> 同时带有 005、011 两条标注，右栏列出四条抵达该函数的完整链；这是合成演示拓扑的实测结果。</span></figcaption>
+                </figure>
+                <ol class="op-list" start="5" style="counter-reset:op 4">
+                  <li><strong>看一处“层间缺口” <code>SSY-HLR-008</code>。</strong>点泳道上方的琥珀提示条（「层间追溯缺口 1 处 · SSY-HLR-008 尚未分解到 LLR，仍可上溯」），或在高级层点灰化的 <code>SSY-HLR-008</code> 卡片。预期它已由 <code>SSY-TOP-004</code> 派生，但在当前快照中没有任何 HLR → LLR 的链接，说明是「未分解」；直接/间接下游与关联代码为空，路径只有一条停在缺口的上游链，不推断任何子需求或实现。提示应明确写「未分解到 LLR ≠ 代码缺陷，需需求负责人核实」。</li>
+                  <li><strong>试孤立引用 <code>SSY-LLR-099</code>。</strong>在搜索框输入 <code>099</code> 或 <code>adm_fault_count_clear</code>，选中对应的孤立代码函数节点。它是带「099 未定义」/孤立标记的函数块，不是某条 TOP/HLR 的子需求；右栏说明未定义、不在当前 DOORS 三层快照中，<strong>0 条路径、0 条连线</strong>，不能把它当作第三层节点或被折叠的边。可点其「在追溯工作台查看…」看孤立态。</li>
+                  <li><strong>从全景进工作台，再看层级面包屑返回。</strong>重新搜索或点选 <code>SSY-LLR-001</code>，在右侧详情底部点蓝色主按钮「在追溯工作台查看原文与源码」。应跳到 <code>SSY-LLR-001</code> 的工作台并定位对应锚点；正文上方有 <code>顶层 SSY-TOP-001 → 高级 SSY-HLR-001 → 当前 LLR SSY-LLR-001</code> 的层级上下文，右侧有「查看需求全景」。点该条/按钮应回需求全景并定位到当前 LLR，不需要从 37 个节点里重新找。可选：在搜索框输入绝不存在的编号如 <code>NO-SUCH-REQ</code>，确认出现明确“无结果”空态可清除，不猜关系。</li>
+                </ol>
+                <div class="expected">
+                  <div class="expected-title"><span class="tick" aria-hidden="true">✓</span>你应该看到</div>
+                  <ul>
+                    <li>顶部数字 <strong>顶层 4 / 高级 8 / 低级 12 / 链接 25 / 层间缺口 1</strong>，共 24 条需求节点；不把代码函数算进需求数。默认 HLR-005 的 2 父 3 子高亮，右栏为 6 条路径（2 条完整到码，4 条停在缺口）。</li>
+                    <li>LLR-001 页显示上游 <strong>HLR-001 / TOP-001</strong>、直接代码 <strong>adm_timestamp_is_fresh</strong> 与一条完整路径；路径中的需求编号/代码位置可点，可切换聚焦。</li>
+                    <li><code>adm_alert_update</code> 右栏有 <strong>两条 <code>@satisfies</code>（005、011）</strong>，完整路径数 <strong>4</strong>，与上表四条一致；点击不同标签/LLR 可分别聚焦。</li>
+                    <li>HLR-008 是琥珀色“未分解/层间缺口”说明，不是错误崩溃；孤立函数/099 是未定义且 0 路 0 连线；从 LLR-001 进入工作台后可见层级面包屑，点「查看需求全景」能回来定位。</li>
+                  </ul>
+                </div>
+                <div class="meaning"><span class="meaning-label">边界</span><p><strong>层级线来自 DOORS 派生/细化关系的规范化，代码虚线来自 LLR 的 <code>@satisfies</code> 标注，两者不是一回事。</strong>25 条链接是规范化后的层间链接（其中 2 条原始方向按层级翻转保留原始字段），不是 UI 猜的父子。上游/下游的可达代码是按后代 LLR 聚合的索引，不证明分解合理或实现正确。请区分三种“缺”：<strong>HLR-008 层间未分解</strong>（可能只是快照无链接，不等于代码缺陷）、<strong>LLR-008/009 代码锚点缺口</strong>（未观测到有效标注，不等于未实现）、<strong>099 孤立引用</strong>（无定义，不计有效覆盖）。多父多路径是刻意保留的图语义，不强行做树。宽度 ≤899px 时四列叠为单列、SVG 连线隐藏，但高亮和路径文本仍可读；这张演示图不应外推为大规模真实数据的交互方案。<strong>rc1 已知残留：</strong>在全景页内直接点击另一个节点时，选中项与右栏会更新，但地址栏 hash 可能仍停留在进入时的原节点（U-19，不阻断阅读，但刷新/分享深链请留意）；部分未选中节点/父项长标题仍会省略（有悬停全称，U-08 部分改善）。</p></div>
+              </div>
+            </section>
+
+            <!-- ROUTE D -->
+            <section class="route" id="route-d" data-spy data-label="路线 D · 导入项目：扫描与 DOORS 交接" data-search-title="路线 D · 项目导入与 DOORS 交接：三预设、范围变化、未知编号与候选清单" data-search-sub="adm-core / adm-ext-diag / adm-with-tests；013、099 待核实；013→真新增候选、099→疑似笔误；CAND-SSY-LLR-013 PROPOSED_NOT_APPROVED，正文空，代码 hint；缺口不进候选；草稿保留；不写回 DOORS" data-search-keywords="导入项目 D DOORS 交接 CMake 预设 adm-core adm-ext-diag adm-with-tests SSY-LLR-013 099 未知引用 待核实 真新增候选 疑似笔误 笔误 CAND-SSY-LLR-013 PROPOSED_NOT_APPROVED 未批准 正文为空 hint 候选 CSV 缺口 008 009 不写回 草稿 sessionStorage 刷新 保留 人工审批">
+              <header class="route-head">
+                <span class="route-letter" aria-hidden="true">D</span>
+                <div class="route-title-wrap">
+                  <p class="route-kicker">ROUTE D · IMPORT &amp; DOORS HANDOFF</p>
+                  <h3>导入项目与 DOORS 交接：只把经过人工评审的候选交给正规流程</h3>
+                  <span class="route-tag">建议 8 分钟 · 必做</span>
+                </div>
+                <label class="route-check"><input class="trial-check" id="check-d" type="checkbox" data-check="d"><span><span class="todo-word">核对后勾选</span><span class="done-word">已核对</span></span></label>
+              </header>
+              <div class="route-block route-objective">
+                <div class="brief-label">目标<span class="en">Objective</span></div>
+                <div class="brief-copy"><strong>理解“编译哪些目标”如何改变可见证据范围；练习把源码里的未知需求编号做人工分类，确认平台只生成未批准的候选清单，不自动造需求、不写回 DOORS。</strong></div>
+              </div>
+              <div class="callout info" role="note">
+                <div class="callout-label"><span class="sym" aria-hidden="true">i</span>先说明边界</div>
+                <div class="callout-body"><p>这里的导入是<strong>静态合成演示</strong>：旗舰读取本地 Import Helper 对 <code>examples/cmake-adm</code> 运行真实 CMake File API 后得到的<strong>预计算扫描/交接快照</strong>。浏览器页面本身<strong>不会实际运行 CMake</strong>，也没有“上传真实项目后后台扫描”的功能；真实 CMake 命令见第 06 章，仅在受控环境运行。页面顶部应常驻这类说明。</p></div>
+              </div>
+              <div class="route-block route-ops">
+                <div class="brief-label">操作<span class="en">Do this</span></div>
+                <ol class="op-list">
+                  <li><strong>点右上蓝色「导入项目」。</strong>进入「导入 CMake 项目」。页头应写本地 Import Helper 已完成真实扫描、合成示例 <code>examples/cmake-adm</code>、扫描信息 CMake 4.3.3 / Ninja；红/橙色警示语说明浏览器不直接执行 CMake，真实项目要在受控本机/CI 跑 helper 后再看快照。流程分两步：① 选择配置并确认证据范围；② DOORS 交接。</li>
+                  <li><strong>依次点三张预设卡，对照扫描确认数字。</strong>同一份 <code>CMakeLists.txt</code> 因 preset 不同编译不同目标，被观察的源码范围也随之变化：</li>
+                </ol>
+                <div class="table-wrap" role="region" aria-label="三个预设在最终界面上的扫描确认数字" tabindex="0" style="margin-top:4px">
+                  <table class="table-wide">
+                    <thead><tr><th scope="col">预设（界面名）</th><th scope="col">纳入证据源</th><th scope="col">构建目标 / 翻译单元 / 头文件</th><th scope="col">关键差异与要看到的结果</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>adm-core</strong><br><span class="dim">ADM Core — 生产核心（C11, Release）</span></td><td><strong>9</strong> 个文件（8 个 C 源 + <code>include/adm.h</code>）</td><td>目标 <strong>1</strong>；翻译单元 <strong>8</strong>；头文件 1；已排除 0</td><td>基线产品证据范围：活动范围内 <strong>14 条标注 / 11 个编号</strong>（编号列表含 099，这是源码引用不是需求定义）。<code>ADM_ENABLE_EXT_DIAG=OFF</code>、<code>ADM_BUILD_TESTS=OFF</code>。</td></tr>
+                      <tr><td><strong>adm-ext-diag</strong><br><span class="dim">ADM Core + 外部诊断（C11, Release）</span></td><td><strong>11</strong> 个文件（新增 <code>src/adm_ext_diag.c</code>、<code>include/adm_ext_diag.h</code>）</td><td>目标 <strong>1</strong>；翻译单元 <strong>9</strong>；头文件 2；已排除 0</td><td><code>ADM_ENABLE_EXT_DIAG=ON</code>，活动范围变为 <strong>15 条标注 / 12 个编号</strong>；新增的 <code>src/adm_ext_diag.c</code> 带 <code>@satisfies SSY-LLR-013</code>，此编号不在当前 DOORS 快照中，是候选线索而非已批准需求。</td></tr>
+                      <tr><td><strong>adm-with-tests</strong><br><span class="dim">ADM Core + 测试目标（C11, Debug）</span></td><td><strong>9</strong> 个纳入；列表共 <strong>10</strong> 个文件，其中 <strong>1 个仅测试排除</strong></td><td>目标 <strong>2</strong>（产品 1 + 测试 1 已排除）；翻译单元 8；头文件 1；已排除 1</td><td><code>ADM_BUILD_TESTS=ON</code> 且为 Debug。额外出现 <code>adm_tests</code> 测试目标与 <code>tests/adm_cmake_smoke_test.c</code>，标「仅测试排除 / 不进入证据范围」。目标卡小字应为「共 2 个：其中纳入产品证据 1 个，测试目标 1 个已排除」，不再自相矛盾。</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="small muted" style="margin-top:-15px">表内数字为 rc1 最终构建实测的界面扫描确认（不是我们按文件数猜的）。点任一文件行可看目标/语言/编译定义；筛选项分全部、纳入证据源、仅测试排除、未含当前配置、生成文件。</p>
+                <ol class="op-list" start="3" style="counter-reset:op 2">
+                  <li><strong>保持 <code>adm-ext-diag</code>，进入「DOORS 交接」。</strong>点扫描确认右侧的蓝色「下一步：DOORS 交接」或底部「查看 DOORS 交接」。交接中心顶部应写「先确认要交给 DOORS 的是什么，再走人工评审。」摘要三类：<strong>10 条已匹配的 LLR；2 条缺代码证据的需求（008、009），标不导入；2 个待核实的未知编号。</strong>「待核实的未知编号」下列出 <code>SSY-LLR-013</code> 与 <code>SSY-LLR-099</code>，每个都带源码证据位置（013 在 <code>src/adm_ext_diag.c</code> 的 <code>adm_ext_diag_stale_channels</code>/函数锚点 L41；099 在 <code>src/adm_health.c:42</code> 的 <code>adm_fault_count_clear</code>）与非规范性代码上下文提示（Doxygen <code>@brief</code>）。它们目前都未审查，右侧清单不应有候选。</li>
+                  <li><strong>给 <code>SSY-LLR-013</code> 做本地处置：选「真新增候选（待回填 DOORS）」。</strong>这是三项互斥单选：真新增候选（待回填 DOORS）/ 疑似笔误（改代码注释）/ 快照未含该 LLR（仅补导快照）。选中后该项高亮，右侧「候选需求补录清单」从 0 条变为出现唯一的 <code>CAND-SSY-LLR-013</code>，状态 <strong><code>PROPOSED_NOT_APPROVED</code></strong>，计数变为 1 条真新增候选、1 条未审查、其他处置 0。候选的正式标题与正文均写<strong>待需求作者填写 / 留空</strong>；只在“上下文提示”里保留源码 Doxygen <code>@brief</code> 的英文代码线索（hint：<em>Screen enabled extended diagnostic channels for stale sample ages.</em>），明确标注非规范、<strong>不是需求标题</strong>、不是平台自动生成的正文。</li>
+                  <li><strong>给 <code>SSY-LLR-099</code> 选「疑似笔误（改代码注释）」。</strong>它变为本地已选-疑似笔误，右侧候选数量仍只有 <strong>1</strong> 条：<code>CAND-SSY-LLR-013</code>。099 的错误/笔误判断只是评审人本地分类，不会自动改源码，也不会被导出为候选需求；它应留在代码侧由责任人改注释。</li>
+                  <li><strong>确认缺口 008/009 永不进入候选。</strong>交接摘要的「缺代码证据的需求」是另一类；SSY-LLR-008/009 是 DOORS 快照中已经存在的 LLR，只是缺代码标注，界面将“缺代码证据的需求”标不导入。无论你怎么筛选或下载，右侧候选清单只包含人工明确选为“真新增候选”的未知编号，不会把 008/009 变成新需求。</li>
+                  <li><strong>下载候选 CSV 检查内容。</strong>点右侧「下载候选补录 CSV」。参考下载名 <code>TraceWeave-proposed-candidates-adm-ext-diag.csv</code>（包内 QA 的正式字段参照在 <code>studio/qa-artifacts/proposed-candidates-adm-ext-diag.csv</code>；文件说明栏标明本地演示 UI 生成、非后端正式 artifact）。用文本编辑器或表格打开应只有<strong>一行候选数据</strong>：<code>CandidateID=CAND-SSY-LLR-013</code>、<code>ObservedLLRID=SSY-LLR-013</code>、<code>Status=PROPOSED_NOT_APPROVED</code>、<code>ProposedRequirementText</code> 为空、<code>SuggestedTitleHint</code> 仅为 Doxygen @brief 上下文提示；表头 14 列（含 Notes）、数据行 14 列。CSV 是本地预览，正式候选 artifact 仍由受控后端生成器读取评审决定重跑产生。</li>
+                  <li><strong>验证草稿只在本标签保存，且不写回。</strong>保持已选的 013、099，切到顶部「总览」「证据报告」「需求全景」再回「导入项目」，然后刷新页面。预期回来仍是当前配置 <code>adm-ext-diag</code>、DOORS 交接阶段、013 真新增 / 099 疑似笔误、右侧一条 <code>CAND-SSY-LLR-013</code>；平台总览统计和原始交接快照都没被改写。关闭标签页或在新标签打开不会共享草稿，这是本标签 <code>sessionStorage</code> 内的本机演示草稿，不是审批状态。</li>
+                </ol>
+                <figure class="doc-figure" id="fig-import">
+                  <img class="shot" src="{{IMG:IMPORT_HANDOFF}}" width="1600" height="1000" alt="rc1 最终构建的 DOORS 交接中心截图：当前快照 adm-ext-diag，顶部显示 10 已完成匹配、2 缺代码证据不导入、2 待核实未知编号；013 已选真新增候选，099 已选疑似笔误，右侧候选需求补录清单只显示 CAND-SSY-LLR-013、PROPOSED_NOT_APPROVED，正式标题与正文待需求作者填写，代码上下文提示为非规范 Doxygen @brief。">
+                  <figcaption><span class="fig-num">图 05–4</span><span><strong>路线 D 的第 4–6 步 · DOORS 交接中心的本地演示。</strong>人工把 013 标为真新增候选、099 标为疑似笔误后，右侧只出现一条未批准候选；页面反复标注“本地演示处置·不写回 DOORS”。</span></figcaption>
+                </figure>
+                <div class="expected">
+                  <div class="expected-title"><span class="tick" aria-hidden="true">✓</span>你应该看到</div>
+                  <ul>
+                    <li>三个预设都可点选；<strong>adm-core 纳入 9 文件 / 目标 1；adm-ext-diag 纳入 11 文件 / 目标 1；adm-with-tests 纳入 9、共列 10 文件、目标 2、已排除 1（仅测试）</strong>，测试文件为 <code>tests/adm_cmake_smoke_test.c</code>，右侧把被排除文件里的标注与活动范围分开，不计为证据。</li>
+                    <li>在 adm-ext-diag 的 DOORS 交接中：已匹配 LLR 10、缺代码证据需求 2（008/009）、待核实未知编号 2（013 与 099）；两条未知项的证据位置/代码 @brief 线索可见。选择前右侧候选清单为空，提示不自动生成标题/正文。</li>
+                    <li>013 → 真新增候选、099 → 疑似笔误后：右侧只有 <code>CAND-SSY-LLR-013</code>、状态 <code>PROPOSED_NOT_APPROVED</code>，正式标题和正文留空“待需求作者填写”，上下文提示明确说 Doxygen @brief 是非规范代码上下文、不是需求标题。</li>
+                    <li>切页再回来/刷新，草稿仍为 adm-ext-diag、两项处置与候选 1 条仍保留；总览原始统计不变；页面不提示“已批准”或“已写回 DOORS”。</li>
+                  </ul>
+                </div>
+                <div class="meaning"><span class="meaning-label">边界</span><p><strong>平台不自动写回 DOORS，也不自动创建需求。</strong>这里生成的只是候选评审清单的本地预览；<code>PROPOSED_NOT_APPROVED</code> 仅表示未审批建议，<code>待需求作者填写</code> 是字面事实——CSV 的正文为空、标题只给代码提示，代码注释不是需求。正规闭环是：<strong>候选评审 → 需求作者在 DOORS 正规创建/审批 → 导出新快照 → 重新对账/重扫</strong>，每一步都有人工责任与正式记录，不把 UI 的本地单选当批准。就算误选，候选 CSV 也不具备写入 DOORS 的能力。缺代码证据的 008/009 与未知引用是两类问题，不能靠“新建候选需求”掩盖已有 LLR 的缺口。</p>
+                <p><strong>rc1 已知残留（草稿提示）：</strong>本地处置能跨视图、同标签刷新保留，但只存在于当前标签；新开标签是默认空白草稿，且 rc1 页面目前<strong>没有显式提示“草稿仅本标签、不共享”</strong>（真实试用记为 U-20，小项）。同标签跨视图/刷新是最终 QA 与真实 Safari 确认修复的行为；若你开第二个标签看不到 013/099 选择，这是标签隔离而非原标签丢失，请回报时注明操作的是哪个标签。</p></div>
+              </div>
+            </section>
+
+            <!-- ROUTE E -->
+            <section class="route" id="route-e" data-spy data-label="路线 E · 证据报告：CSV 与打印" data-search-title="路线 E · 证据报告：导出可复核的 CSV，并正确打印或存 PDF" data-search-sub="UTF-8 BOM 表头 + 17 数据行 + 全 20 列；14 VALID_ANCHOR / 2 GAP / 1 ORPHAN；Chromium A4 2 页参考；Safari 真实打印待复测" data-search-keywords="证据报告 E 导出 CSV 20 列 17 行 BOM UTF-8 表头 缺口 VALID_ANCHOR GAP_NO_CODE_ANCHOR ORPHAN_REFERENCE 打印 PDF A4 Safari 待复测 Chromium Chrome Edge 2页 来源 校验 下载 拦截">
+              <header class="route-head">
+                <span class="route-letter" aria-hidden="true">E</span>
+                <div class="route-title-wrap">
+                  <p class="route-kicker">ROUTE E · EVIDENCE FOR ARCHIVE</p>
+                  <h3>证据报告：把快照导出为可复核的表格与版式，并知道它不能证明什么</h3>
+                  <span class="route-tag">建议 4 分钟 · 必做</span>
+                </div>
+                <label class="route-check"><input class="trial-check" id="check-e" type="checkbox" data-check="e"><span><span class="todo-word">核对后勾选</span><span class="done-word">已核对</span></span></label>
+              </header>
+              <div class="route-block route-objective">
+                <div class="brief-label">目标<span class="en">Objective</span></div>
+                <div class="brief-copy"><strong>定位归档导出入口，亲自确认 CSV 的结构一致、缺口行可被机器识别，并选对可用的打印路径。</strong>报告是当前离线快照的摘要，不是认证证书。</div>
+              </div>
+              <div class="route-block route-ops">
+                <div class="brief-label">操作<span class="en">Do this</span></div>
+                <ol class="op-list">
+                  <li><strong>点顶部「证据报告」。</strong>页眉右侧有「打印证据报告」与蓝色主按钮「导出追溯矩阵 CSV」。报告头部应写 ADM 大气数据监控器（合成演示）、基线 ADM-SYNTHETIC-1.0、TraceWeave Engine v0.1.0、DOORS 离线快照 SSY_LowLevelRequirements vC.3、快照日期 2026-11-18、Schema traceweave/v1、数据模式合成演示 demo:true。结论摘要：范围 12 条 LLR · 10 个源码文件 · 15 条 @satisfies 标注；标注覆盖率 83.3%、已建立代码锚点 10 条 LLR、有效代码锚点 14 处、缺口 2 条需求、孤立引用 1 条标注。蓝框再次说明覆盖率只表示存在可解析、可定位的标注，不证明实现正确、需求完整或替代独立验证。</li>
+                  <li><strong>展开「完整需求—锚点清单」核对来源。</strong>它是可展开的矩阵（12 条需求 · 14 个有效锚点 · 1 个孤立标注）；「来源与校验」列 12 个输入文件（1 个 DOORS CSV、10 个源码/头文件/测试文件、1 个 requirements README），显示各文件短哈希与完整 DOORS SHA-256 摘要，全部来自本地离线快照。不要把页面上的 hash 预览当作“认证签章”。</li>
+                  <li><strong>点「导出追溯矩阵 CSV」，允许浏览器的本地下载。</strong>若浏览器弹“此网站想下载多个文件/允许下载”，确认是本次操作后允许；到默认下载目录找 <code>SSY-TraceWeave_ADM-SYNTHETIC-1.0_trace-matrix.csv</code>（参考下载名）。用文本/CSV 工具检查结构：<strong>UTF-8 BOM 开头（字节 EF BB BF），表头一行 20 列，随后 17 条数据行；每一行也都严格 20 列。</strong>按 <code>row_class</code> 统计应为 <strong>14 条 <code>VALID_ANCHOR</code> + 2 条 <code>GAP_NO_CODE_ANCHOR</code>（SSY-LLR-008、SSY-LLR-009）+ 1 条 <code>ORPHAN_REFERENCE</code>（SSY-LLR-099）</strong>。缺口行的 row_class 在正确列、note 为说明文本，不能错位成第 21 列；矩阵每行带合成演示标记，不是审批表，不含“批准”字段。</li>
+                  <li><strong>打印。</strong>点「打印证据报告」会打开浏览器打印对话框；选择 <strong>A4 纵向</strong>、目标“另存为 PDF”或受控内网打印机。推荐使用 <strong>Chrome / Edge（Chromium）</strong>，最终自动化的无头 Chromium 已实际生成 A4 参考 PDF：<strong>2 页</strong>，来源清单全宽可读，12 个输入文件名与完整 DOORS SHA-256 文本可抽取，不是把右栏压成竖排。可先离线打开随包参考成品 <code>studio/qa-artifacts/evidence-report-A4.pdf</code> 对照应有版式；不同浏览器/字体/默认页边距可能让页数略变，关键是内容完整、不截断。</li>
+                </ol>
+                <figure class="doc-figure" id="fig-assurance">
+                  <img class="shot" src="{{IMG:ASSURANCE}}" width="1600" height="1000" alt="rc1 旗舰证据报告截图：标题证据报告右上打印证据报告与导出追溯矩阵 CSV 按钮，报告内显示标注覆盖率 83.3%、有效锚点 14、缺口 2、孤立引用 1，缺口与孤立引用表以及右侧来源与校验 12 个文件及 DOORS SHA-256。">
+                  <figcaption><span class="fig-num">图 05–5</span><span><strong>路线 E · 证据报告屏显最终构建。</strong>屏幕上是双栏说明；打印时换成白底单列文档流，供 A4 归档。截图里展示的是合成 DEMO 的摘要，不能脱离“合成演示/非认证证据”的上下文单独传播。</span></figcaption>
+                </figure>
+                <div class="expected">
+                  <div class="expected-title"><span class="tick" aria-hidden="true">✓</span>你应该看到</div>
+                  <ul>
+                    <li>真实浏览器下载完成后页面给出下载反馈（文件名/行数等）；下载文件以 UTF-8 BOM 开头，20 列表头为 baseline, demo, generated_at, engine, engine_version, requirement_id, requirement_title, doors_status, doors_module, module_version, absolute_number, object_id, annotation_uid, source_file, symbol, tag_line, anchor_line, raw_satisfies, row_class, note 等业务列（以实际导出为准），17 条记录。</li>
+                    <li>类别分布清晰：14 条有效锚点行（同一需求多个锚点各占一行）、2 条缺口行（008/009）的注释字段仍在 <code>note</code>、1 条孤立引用行（099）；无一行多列/少列，无“错位后空白 row_class”。</li>
+                    <li>打印/另存预览为白底、单列、可读的报告文档，不是把这个多栏工作台原样切纸；A4 参考 PDF 2 页，来源文件名与完整 DOORS SHA-256 完整。</li>
+                  </ul>
+                </div>
+                <div class="callout boundary" role="note">
+                  <div class="callout-label"><span class="sym" aria-hidden="true">◆</span>Safari 打印：已可读，分页仅部分修复</div>
+                  <div class="callout-body"><p>据 rc1 构建上的最新真实 Safari <strong>系统打印预览</strong>定向复测（<code>docs/usability/user-trial-report.md</code> §6 最终版，状态 <strong>Partially Fixed</strong>；该复测<strong>并未实际打印或另存 PDF</strong>）：<strong>旧版右栏逐字竖排的错乱已消失，现在是白底单列可读；但分页仍不理想——预览 3 页，第 1 页大块留白、第 2 页偏挤、第 3 页只剩单行页脚。</strong>这是已知残留，rc2 继续改进，不宣称 Safari 打印完全修好。需要正式归档/打印时，rc1 <strong>优先用 Chrome / Edge（Chromium）打印或另存 A4 PDF</strong>（无头 Chromium 参考为 2 页、内容完整），或以屏幕阅读为主；若用 Safari，请记录实际系统预览页数与分页截图，不把 Chromium PDF 当作 Safari 的实测结果。</p></div>
+                </div>
+                <div class="meaning"><span class="meaning-label">边界</span><p>CSV/PDF 都是<strong>这一份离线合成快照</strong>的导出，脱离报告上下文后仍带合成/已声明演示字段，但它们的可信来源仍是本地快照与证据链，<strong>不是适航证据或符合性记录</strong>。单元格的 <code>Approved</code> 仅复制 DOORS 源库状态 metadata；<code>VALID_ANCHOR</code> 仅说明注释有效可定位，不代表验证充分。预期用 Excel 打开时 BOM 帮助识别 UTF-8；旧版/WPS 若仍乱码用“数据→从文本/CSV→UTF-8”导入，不要先把文件另存成带公式/改列的内容再当原始证据。核查实读记录：真实 Chromium 下载 5,981 字节且带 BOM；随包 <code>studio/qa-artifacts/exported-trace-matrix.csv</code> 是 QA 的 5,978 字节规范化参考副本（无 BOM，但同为表头+17 行、全 20 列），两者不要混为同一份文件。</p></div>
+              </div>
+            </section>
+
+            <!-- ROUTE F -->
+            <section class="route route-optional" id="route-f" data-spy data-label="路线 F · VS Code 薄壳（可选）" data-search-title="路线 F · VS Code 只读薄壳：安装 VSIX、打开正确工作区、读懂三层限制" data-search-sub="界面 Install from VSIX 或 code CLI；命令 SSY TraceWeave: 打开合成演示工作区或打开 vscode-extension/demo-workspace；“未找到模型文件”根因与 modelPath/sourceRoot 修复；只读基础模型不含新全景/导入" data-search-keywords="VS Code VSIX F 可选 薄壳 只读 安装 Install from VSIX code install-extension traceweave-local.ssy-traceweave-shell 打开合成演示工作区 demo-workspace 未找到模型文件 模型缺失 traceweave.modelPath traceweave.sourceRoot 设置 CodeLens 需求卡 005 011 099 不回写 不更新 全景 导入">
+              <header class="route-head">
+                <span class="route-letter" aria-hidden="true">F</span>
+                <div class="route-title-wrap">
+                  <p class="route-kicker">ROUTE F · OPTIONAL EDITOR SHELL</p>
+                  <h3>VS Code 只读薄壳：装得对，也要打开对的文件夹</h3>
+                  <span class="route-tag opt">建议 4 分钟 · 可选 · 不是核心验收前提</span>
+                </div>
+                <label class="route-check"><input class="trial-check" id="check-f" type="checkbox" data-check="f"><span><span class="todo-word">核对后勾选</span><span class="done-word">已核对</span></span></label>
+              </header>
+              <div class="route-block route-objective">
+                <div class="brief-label">目标<span class="en">Objective</span></div>
+                <div class="brief-copy"><strong>可选地把需求卡片带进编辑器：</strong>在源码的 <code>@satisfies</code> 注释上看到 CodeLens，点开只读需求视图。它不是第二套解析器，也不是要替代旗舰的 IDE 平台。</div>
+              </div>
+              <div class="route-block route-ops">
+                <div class="brief-label">操作<span class="en">Do this</span></div>
+                <ol class="op-list">
+                  <li><strong>确认环境并安装本地 VSIX。</strong>参考实测为 VS Code 1.151.0（macOS arm64），其他版本/平台未实机保证。图形界面：打开 Extensions 视图（<code>Ctrl+Shift+X</code>；macOS <code>⇧⌘X</code>）→ 右上扩展视图的 <code>…</code> More Actions 菜单 → <strong>Install from VSIX…</strong> → 选择包内 <code>vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix</code> → 如提示则重新加载窗口。命令行：在包根运行 <code>code --install-extension vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix</code>；若提示 <code>code</code> 不在 PATH，macOS 可在命令面板运行 <code>Shell Command: Install 'code' command in PATH</code>，或直接用图形界面。不需要 Marketplace 联网；安装到用户扩展目录通常无需管理员权限，受管控机器遵循组织规范。</li>
+                  <li><strong>最关键：用内置命令打开合成演示工作区。</strong>打开命令面板（<code>Ctrl+Shift+P</code> / macOS <code>⇧⌘P</code>），输入并执行 <strong><code>SSY TraceWeave: 打开合成演示工作区</code></strong>。它会打开 VSIX 内置的演示工作区副本，自动能找到 <code>.traceweave/trace-model.json</code>。等价的手工方式：VS Code → 文件 → 打开文件夹 → 选择包里的 <code>vscode-extension/demo-workspace</code>（或命令行在包根 <code>code vscode-extension/demo-workspace</code>）。<strong>不要只打开整个仓库/离线包根目录，也不要只打开某一个源码文件</strong>——那样通常看不到模型，扩展会提示<strong>“未找到模型文件”</strong>。</li>
+                  <li><strong>在正确工作区里看 CodeLens 与需求卡。</strong>打开 <code>vscode-extension/demo-workspace/src/adm_input.c</code>（如果内置命令已打开 demo 副本，就在该窗口的资源管理器展开 src）。状态栏应显示类似 <code>SSY Trace · 10/12 已锚定 · 2 缺口 · 1 孤立引用</code>；<code>@satisfies SSY-LLR-001</code> 上方出现可点击的 <code>SSY-LLR-001 · 查看低级需求</code> CodeLens。点它，在旁边打开只读需求卡：状态“已锚定 / 来源 Approved”、完整正文、来源模块/版本/ID、代码实现位置（<code>adm_timestamp_is_fresh</code>，<code>src/adm_input.c</code> 定位行 26、标签行 24）等。卡片里“跳转到代码位置”会回到编辑器；卡片只展示，不改文件。</li>
+                  <li><strong>再看一个多标签与一个孤立/缺口状态。</strong>打开 <code>src/adm_alert.c</code> 到第 91 行附近：同一行有 <strong>SSY-LLR-005 与 SSY-LLR-011 两条独立 CodeLens</strong>，逐条点击应分别打开对应需求卡（真实扩展宿主已验证该行返回这两条 lens）。打开 <code>src/adm_health.c</code> 到第 42 行：孤立引用 <code>SSY-LLR-099</code> 显示 warning 的 CodeLens，点开是“孤立引用/未找到对应需求”的卡片；状态栏总览里可看 008、009 的缺口卡片解释“需求存在但未找到代码锚点”。</li>
+                </ol>
+                <figure class="doc-figure" id="fig-vscode">
+                  <img class="shot" src="{{IMG:VSCODE_CARD}}" width="1600" height="943" alt="真实 VS Code 1.151.0 扩展宿主中的只读需求卡片截图：SSY TraceWeave 扩展打开在 demo-workspace，显示 SSY-LLR-001 已锚定需求卡、正文、代码实现位置 adm_timestamp_is_fresh（src/adm_input.c:26，标注行 L24，@satisfies SSY-LLR-001）与来源信息，底部状态栏显示 10/12 已锚定、2 缺口、1 孤立引用。">
+                  <figcaption><span class="fig-num">图 05–6</span><span><strong>路线 F · 真实 VS Code 1.151.0 扩展开发宿主中的只读需求卡。</strong>截图来自扩展自带的合成 demo-workspace；卡片只读展示最终基础模型，不修改模型或源码。可选路线，不计入旗舰核心验收。</span></figcaption>
+                </figure>
+                <div class="expected">
+                  <div class="expected-title"><span class="tick" aria-hidden="true">✓</span>你应该看到</div>
+                  <ul>
+                    <li>安装后无 Marketplace 远程下载、无账号要求；扩展列表可找到 <code>SSY TraceWeave</code>（扩展 ID <code>traceweave-local.ssy-traceweave-shell</code>，版本 0.1.0）。状态栏真实统计与旗舰基础 R4 一致。</li>
+                    <li>用命令打开内置演示工作区或手动打开 <code>vscode-extension/demo-workspace</code> 文件夹后，源码里的标注上方出现 CodeLens；点 SSY-LLR-001 的 lens 打开如图的需求卡，显示完整正文、来源与实现位置。SSY-LLR-099 为 warning 孤立卡；008/009 为明确缺口说明而非伪造实现。</li>
+                    <li>若只开了仓库/包根或单文件，常见现象就是“未找到模型文件”与空 CodeLens；不是安装坏了，改打开正确 demo 工作区即可，或按下一条手动配置模型路径。</li>
+                  </ul>
+                </div>
+                <div class="mini-card accent" style="margin: 15px 0 14px">
+                  <p class="kicker">排障 · 手动告诉扩展模型和源码在哪里</p>
+                  <h4>设置 <code>traceweave.modelPath</code> 与 <code>traceweave.sourceRoot</code></h4>
+                  <p style="margin-bottom:9px">如果确实要在自己的工作区里用引擎最终产出的模型：在 VS Code 设置（JSON 形式）配置下面两个键。值为绝对路径，或相对首个工作区文件夹的路径；把示例占位替换成你机器上的真实位置。模型必须是最终 <code>trace-model.json</code>（不是供人读的 <code>trace-model.extended.json</code>），且扩展只读取它。</p>
+                  <div class="codeblock">
+                    <div class="code-head"><span class="code-label">settings.json <span class="code-note">占位路径须替换 · 不要在 JSON 中写注释</span></span><button class="copy-btn" type="button" aria-label="复制 VS Code 模型路径设置模板"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code>{
+  "traceweave.modelPath": "C:/tw/ssy-traceweave-0.1.0-rc1/vscode-extension/demo-workspace/.traceweave/trace-model.json",
+  "traceweave.sourceRoot": "C:/tw/ssy-traceweave-0.1.0-rc1/vscode-extension/demo-workspace"
+}</code></pre>
+                  </div>
+                  <p><code>traceweave.modelPath</code> 留空时扩展自动查找工作区下的 <code>**/.traceweave/trace-model.json</code>；可手动指向 <code>engine/build/demo/trace-model.json</code> 或你用引擎最终产出的模型。<code>traceweave.sourceRoot</code> 是可选源码根：模型里的 <code>file</code> 相对路径在它下面解析；留空时依次尝试模型所在 <code>.traceweave/</code> 的父目录、模型目录与工作区文件夹。macOS/Linux 把示例路径换成 <code>/opt/tw/...</code> 或 <code>$HOME/tw-trial/...</code> 实际位置；Windows 用正斜杠或双反斜杠。配置错误/缺模型时扩展会给出中文通知、状态栏警告与错误页，修正后自动恢复，不必重装。</p>
+                </div>
+                <div class="meaning"><span class="meaning-label">边界</span><p><strong>这是只读的薄壳，只消费基础 canonical <code>trace-model.json</code>，不是第二套需求解析器、DAG 图、DOORS/Doxygen 连接器。</strong>它不写源码、不写模型、不扫描重新推导、不连接任何数据库；<code>Approved</code> 仍是 DOORS 来源状态，不是验证通过。rc1 最终构建新增的三层「需求全景」、项目导入/交接、报告导出等<strong>不在这个薄壳里</strong>，扩展仍展示基础 R4 模型（12/10/2/83.3% 等）与它自己的只读需求卡/总览；不要因旗舰有就以为 VSIX 同步更新，扩展界面以实际打开为准。rc1 的开发验证是真实扩展宿主加载、provider、命令与面板 HTML，Webview 内真实鼠标点击未做全自动；可选，不影响内网试用核心路径。卸载用 <code>code --uninstall-extension traceweave-local.ssy-traceweave-shell</code> 或扩展面板卸载。</p></div>
+              </div>
+            </section>
+          </section>
+
+          <!-- ============ 06 · ADVANCED / OWN DATA ============ -->
+          <section class="chapter" id="advanced" data-spy data-label="06 · 用自己的数据：安全离线" data-search-title="进阶 · 把平台用于自己的数据：Engine CLI、CMake 导入、DOORS 与 Doxygen 的真实边界" data-search-sub="纯离线 engine verify/build、hierarchy related；真实 CMake fresh configure 与已有 File API reply；DOORS 只读导出模板未实机、同步原型异步非实时；Doxygen 1.18 不含二进制、XML 桥待适配" data-search-keywords="进阶 自己 数据 Engine CLI traceweave_engine verify build config demo hierarchy tw_hierarchy related GTest import-gtest report-gtest CMake traceweave_import evidence --from-existing-reply DOORS doors.exe batch DXL 导出 同步 doors_sync ExportAgent 未实测 Doxygen 1.18 requirements.dox XML rc1 适配">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">06</span><span class="chapter-kicker">Going further, safely</span><span class="line" aria-hidden="true"></span></div>
+              <h2>进阶：把平台用于自己的数据，先把风险留在隔离区</h2>
+              <p class="chapter-deck">只做第一次试用的读者可以跳过本章——核心验收不需要运行这里的任何命令。想把 CLI、真实 CMake 或 DOORS 接进后续工作流时，按风险从低到高走：<strong>只读自检 → 写包外输出 → 受控合成工程真实扫描 → 现场批准后才碰 DOORS / Doxygen。</strong></p>
+            </header>
+
+            <div class="callout boundary" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">◆</span>先选路线，不越级</div>
+              <div class="callout-body"><p><strong>Engine / hierarchy CLI</strong> 是纯标准库、对包内冻结模型只读的已实测原型；<strong>真实 CMake 导入</strong>会启动 <code>cmake</code>，configure 阶段执行项目提供的 CMake 脚本，只对包内合成示例在隔离临时目录、无凭证环境运行；<strong>DOORS / Doxygen</strong> 是参考模板或条件研究，未在本包主链路实测。</p></div>
+            </div>
+
+            <h3 id="cli">06.1　零风险起步：Engine 与三层层级 CLI</h3>
+            <p>以下在<strong>解压后的包根目录</strong>执行。输出一律写到包外的临时目录（示例为 <code>~/tw-trial-out</code>），不覆盖冻结的 <code>build/demo</code> 产物，也不改动 <code>examples/</code> 源文件。</p>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">bash / zsh <span class="code-note">macOS / Linux · 已实测 verify 与 related</span></span><button class="copy-btn" type="button" aria-label="复制 Engine 与 hierarchy CLI 命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="c"># ① 校验最终演示模型：只读，预期最后一行以 OK: 开头，退出码 0</span>
+PYTHONPATH=engine python3 -m traceweave_engine verify <span class="flag">--model</span> engine/build/demo/trace-model.json
+
+<span class="c"># ② 从合成示例重建模型到包外；--demo 显式标为合成演示</span>
+<span class="cmd">OUT</span>="$HOME/tw-trial-out"; <span class="cmd">mkdir -p</span> "$OUT"
+PYTHONPATH=engine python3 -m traceweave_engine build \
+  <span class="flag">--workspace</span> examples/air-data-monitor <span class="flag">--config</span> engine/demo/adm.traceweave.json \
+  <span class="flag">--demo</span> <span class="flag">--out</span> "$OUT/trace-model.rebuild.json"
+
+<span class="c"># ③ 三层层级 overlay 校验；再以 SSY-HLR-005 为例查询相关节点</span>
+PYTHONPATH=hierarchy python3 -m tw_hierarchy verify \
+  <span class="flag">--model</span> hierarchy/build/demo/trace-model.extended.json <span class="flag">--base-model</span> engine/build/demo/trace-model.json
+PYTHONPATH=hierarchy python3 -m tw_hierarchy related \
+  <span class="flag">--model</span> hierarchy/build/demo/trace-model.extended.json <span class="flag">--id</span> SSY-HLR-005</code></pre>
+            </div>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">Windows · PowerShell <span class="code-note">每条命令前按所调用模块切换 PYTHONPATH</span></span><button class="copy-btn" type="button" aria-label="复制 Windows Engine CLI 环境设置"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="cmd">$env:PYTHONPATH</span> = "engine"
+<span class="cmd">py -3</span> -m traceweave_engine verify --model engine\build\demo\trace-model.json
+
+<span class="c"># 下一步 hierarchy 前把 search path 换成 hierarchy，仍用 py -3 调同一个模块</span>
+<span class="cmd">$env:PYTHONPATH</span> = "hierarchy"
+<span class="cmd">py -3</span> -m tw_hierarchy related --model hierarchy\build\demo\trace-model.extended.json --id SSY-HLR-005</code></pre>
+            </div>
+            <p>预期 <code>verify</code> 的末行形如 <code>OK: engine/build/demo/trace-model.json is a consistent traceweave/v1 model (12 requirements, 10 covered, 2 gaps, 14 valid locations, 1 orphan references, 1 issues).</code> 并退出 0。<code>tw_hierarchy related</code> 输出 JSON 查询结果，<code>status</code> 为 <code>ok</code>，选中 HLR-005 的两条祖先 <code>SSY-TOP-003</code>、<code>SSY-TOP-004</code> 等字段与全景一致。帮助与更多导出：<code>PYTHONPATH=engine python3 -m traceweave_engine --help</code>；<code>export-csv</code>/<code>export-html</code> 可将模型导出到包外（详见 <code>engine/README.md</code>）。<strong><code>verify</code> 成功只表示模型符合 schema、内部统计与引用自洽，不是软件需求被验证。</strong></p>
+            <div class="callout info" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">i</span>可选：GTest 执行事实域</div>
+              <div class="callout-body"><p>Engine CLI 还提供研究/可选域命令 <code>import-gtest</code>（把已运行的 GTest XML/manifest/registered tests 等证据接入模型）与 <code>report-gtest</code>（生成报告）；可用 <code>PYTHONPATH=engine python3 -m traceweave_engine import-gtest --help</code> / <code>report-gtest --help</code> 查看参数，完整契约见 <code>engine/README.md</code> §11，需要准备好真实输入，不在本次 demo <code>verify</code> 路径中。<strong>它汇入的是“这些测试被执行/注册”的事实，不证明需求已被充分验证或结论正确</strong>；不要把测试通过等同于适航验证。</p></div>
+            </div>
+
+            <h3 id="cmake">06.2　真实 CMake 导入：三步得到模型，但不是自动接入生产</h3>
+            <div class="callout boundary" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">◆</span>安全警告：configure 会执行项目代码</div>
+              <div class="callout-body"><p><strong>下面前三条“fresh”命令会真实调用 CMake + Ninja；configure 阶段会读取并执行项目 <code>CMakeLists.txt</code>、被 <code>include()</code> 的脚本与工具链探测。</strong>只对包内合成示例 <code>examples/cmake-adm</code> 运行，并把构建目录与输出放到包外一次性临时目录；不要在带凭证的日常机器上对不受信任的真实仓库直接 fresh configure。正式生产优先“受控 CI 生成 reply → 导入器离线只读”，或直接用旗舰预计算快照。该 CLI 只 configure，不 build/link/run 项目可执行文件——这不等于 configure 无代码执行风险。</p></div>
+            </div>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">bash / zsh <span class="code-note">① 真实扫描（示例仅为合成工程）→ ② 生成模型 → ③ 校验</span></span><button class="copy-btn" type="button" aria-label="复制真实 CMake 导入三步命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="cmd">OUT</span>="$HOME/tw-trial-out"; <span class="cmd">mkdir -p</span> "$OUT"
+
+<span class="c"># ① 真实 configure + CMake File API 扫描，写到包外；只针对包内合成示例</span>
+PYTHONPATH=project_import python3 -m traceweave_import \
+  <span class="flag">--source</span> examples/cmake-adm <span class="flag">--preset</span> adm-ext-diag \
+  <span class="flag">--build-dir</span> "$OUT/cmake-work-ext" <span class="flag">--out</span> "$OUT/scan-ext.json" \
+  <span class="flag">--generated-at</span> 2026-11-18T00:00:00Z
+
+<span class="c"># ② 用冻结 engine 从真实 scan 生成 canonical 模型（托管临时 staging）</span>
+PYTHONPATH=project_import python3 -m traceweave_import.evidence \
+  <span class="flag">--scan</span> "$OUT/scan-ext.json" <span class="flag">--source</span> examples/cmake-adm \
+  <span class="flag">--engine-dir</span> engine <span class="flag">--engine-config</span> engine/demo/adm.traceweave.json \
+  <span class="flag">--generated-at</span> 2026-11-18T00:00:00Z <span class="flag">--out</span> "$OUT/evidence-ext.traceweave.json"
+
+<span class="c"># ③ 验证刚刚产出的真模型</span>
+PYTHONPATH=engine python3 -m traceweave_engine verify <span class="flag">--model</span> "$OUT/evidence-ext.traceweave.json"</code></pre>
+            </div>
+            <p>如果想<strong>复用已有或 CI 产出的 File API reply</strong>（导入器此模式只做文件 I/O，不调用 <code>cmake</code>、不启子进程；前提是受控构建已经在别处读取了构建目录）：</p>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">bash / zsh <span class="code-note">离线 reply 模式：不再启动 CMake，不要求本机有 CMake</span></span><button class="copy-btn" type="button" aria-label="复制离线读取 CMake File API reply 的命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code><span class="c"># 读取上面保留的 "$OUT/cmake-work-ext" 或 CI 交来的构建目录；输出新的包外 scan</span>
+PYTHONPATH=project_import python3 -m traceweave_import \
+  <span class="flag">--source</span> examples/cmake-adm <span class="flag">--from-existing-reply</span> "$OUT/cmake-work-ext" \
+  <span class="flag">--out</span> "$OUT/scan-ext-offline.json"</code></pre>
+            </div>
+            <p class="small muted">CI 方案：由独立受控任务执行 <code>cmake --preset …</code> configure，把 <code>.cmake/api/v1/reply</code> 或整个构建目录作为 artifact 交给离线导入器（<code>--from-existing-reply</code> 已隐含不 configure，不要再叠 <code>--no-configure</code>；也可显式 <code>--no-configure --build-dir</code>）。注意 CI 的 configure 本身仍执行了项目脚本，只是与导入器/分析机隔离。Windows 将 <code>PYTHONPATH=project_import python3</code> 换为设置 <code>$env:PYTHONPATH="project_import"</code> 后用 <code>py -3</code>；输出路径用 <code>$env:USERPROFILE\tw-trial-out</code>。完整选项见 <code>project_import/README.md</code> 与 <code>--help</code>。</p>
+            <div class="meaning"><span class="meaning-label">边界</span><p><strong>三步能产出并校验一个真实扫描得到的合成项目模型；这不等于“把自己的任意项目拖进旗舰即可生产使用”。</strong>rc1 旗舰 UI 只消费随包预计算的三个预设，没有真实项目上传/自动导入入口；该 CLI 的实测组合只有 macOS arm64 + CMake 4.3.3 + Ninja 1.13.2 + Python 3.14.6，其他版本和交叉工具链未验证。后续把真实项目模型呈现到产品界面、重生成交接包并进入 DOORS 审批，仍需工程适配与资格活动，本指南不承诺无缝生产接入。交接生成器的参考入口是 <code>onboarding/tw-onboarding --help</code> 与 <code>onboarding/README.md</code>，其输出仍是评审材料，不是审批结果。</p></div>
+
+            <h3 id="doors">06.3　DOORS：只读导出是参考路径，自动同步是异步原型</h3>
+            <p><strong>没有 Windows DOORS 环境的试用者可直接跳过并把此项记 N/A。</strong>由能够访问测试环境的现场人员按组织规范安排：先在<strong>专用低权限 Windows 导出站</strong>的 DOORS Classic 8.3 或 9.2 客户端上，对测试库或模块副本使用只读参考模板。不要把未经验证的 DXL 直接指向生产库，不直连数据库、不写回、不在交互用户的客户端里混跑。</p>
+            <ul class="check-list warn">
+              <li><strong>要导什么：</strong>按 <code>doors/README.md</code> 与 <code>doors/README-multilevel.md</code> 的配置说明，用 <code>doors/export_llr_csv.dxl</code> 分别对 TOP、HLR、LLR 的目标测试模块只读导出九列需求快照（标题/正文/模块版本/ID/状态等）；用 <code>doors/export_trace_links_csv.dxl</code> 导出独立的层间链接 CSV（<code>TRACE_LINKS.doors.csv</code> 角色，schema <code>doors-trace-links-v1</code>）。<strong>这两个文件是参考模板，从未在真实 DOORS 8.3/9.2 上编译或执行</strong>；九列字段名、层级角色、关系映射均须现场核对，不能把合成夹具或校验器的通过当真实导出成功。</li>
+              <li><strong>怎么降低风险：</strong>仅在测试模块、只读低权限测试账号上先手工冒烟；模板的批处理形状可在 <code>doors/README.md</code> §5 查阅（<code>doors.exe -batch …</code>，实际安装路径/许可/认证参数以现场为准）。<strong>不要把口令写进 DXL、批处理或计划任务参数</strong>，使用站点批准的凭据注入机制；不打印任何真实需求正文到外部。先用 <code>python3 doors/validate_doors_csv.py …</code> 或 <code>validate_trace_links_csv.py</code> 做格式校验；自制 CSV 校验通过只说明格式合约，不证明来源真实/已批准。</li>
+              <li><strong>导出物如何进平台：</strong>由现场受控流程把经过校验的快照复制到内网的平台工作目录，再走正式评审与导入。rc1 的旗舰页面本身没有 DXL 执行/上传入口，也不直连 DOORS；<code>doors_sync</code> 也没有集成成旗舰 UI 的同步中心。任何复制/交接都遵守需求数据分级与最小权限，不把真实导出物带到外网或未经批准的外部服务。</li>
+            </ul>
+            <p><strong>自动同步原型是异步、非实时的。</strong><code>doors_sync/</code> 的 Python 协议/状态机在合成数据上 48 项测试通过：平台“立即同步/定时同步”只写<code>queue/</code>请求；Windows 导出站的代理再离线读取并用只读账号导出，把完整包原子放入 <code>inbox/</code>；平台 watcher 独立验大小/哈希/CSV，验完只到 <code>staged</code>，最后必须由有权限的审阅人 <code>activate</code> 才成为当前证据。<code>doors_sync/windows/ExportAgent.ps1</code>、计划任务模板<strong>未在 Windows 上实机执行</strong>；<code>agent</code> 子命令只是合成导出代理模拟器。普通试用者无需启用，48 项测试不能当作真实 Windows/DOORS 代理已验证。</p>
+
+            <h3 id="doxygen">06.4　Doxygen 1.18：可选研究，主链未接好</h3>
+            <ul class="clean">
+              <li><strong>包内不含 Doxygen 二进制</strong>（也不含下载缓存），只有模板、工具、实验产物与说明。需要时由组织从官方渠道取得 1.18.x，自行核对来源与哈希后放到包外工具目录；研究环境实测的是 <strong>1.18.0 macOS arm64</strong>，Windows/Linux 与其他版本未实机。</li>
+              <li><strong>原生 <code>@requirement</code> 目录是 1.18 的能力，不是旧版通用。</strong>源码保留 <code>@satisfies SSY-LLR-nnn</code>，由受控快照经 <code>doxygen/tools/doors_csv_to_requirement_catalog.py</code> 生成独立的 <code>generated/requirements.dox</code>（catalogue），再用 <code>doxygen/Doxyfile.template</code> 输出 XML；这是可独立复现的实验闭环。旧版 1.9.8 无原生 requirements，裸标签会被当未知命令，新式 <code>.dox</code> 被静默忽略，只有单独的 ALIASES 降级，不能混用配置或宣称等价。</li>
+              <li><strong>它没有无缝接到旗舰或 Engine 主校验。</strong><code>bridges/doxygen_xml</code> 的 XML→模型桥自身 27 项测试通过、研究实验有产物，但对桥模型跑 <code>engine verify</code> 仍返回 rc1，字段待适配（<code>docs/verification/doxygen-xml-adapter-notes.md</code>、<code>bridges/doxygen_xml/README.md</code>）。请不要把 rc1 适配错误当通过，不要把研究桥当作已验证的生产追溯链路；先读 README 再在受控环境实验。<code>doxygen</code> 自带工具 12 项测试只覆盖其 Python 工具范围。</li>
+            </ul>
+          </section>
+
+          <!-- ============ 07 · DATA BOUNDARIES & SAFETY ============ -->
+          <section class="chapter" id="boundaries" data-spy data-label="07 · 数据边界与安全" data-search-title="数据边界与安全：哪些结论不能下，哪些数据不能带出" data-search-sub="合成演示非适航证据；标注覆盖≠验证充分/合规；DOORS Approved 源状态；未鉴定、无 TQL、DO-330 仅草稿；codeContents 全量源码与需求敏感；无遥测；导出账号只读凭据不入平台" data-search-keywords="数据 边界 安全 合成 demo 适航 证据 覆盖 标注 不等于 验证 充分 符合 合规 DOORS Approved 批准 源状态 工具 鉴定 未鉴定 DO330 DO-330 TQL 草稿 codeContents 敏感 源码 需求 内网 分级 外网 遥测 上传 账号 只读 凭据">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">07</span><span class="chapter-kicker">Trust boundaries</span><span class="line" aria-hidden="true"></span></div>
+              <h2>数据边界与安全：能展示证据，不等于能下结论</h2>
+              <p class="chapter-deck">这页是给审阅者的“不能越过”清单，也是部署者保管数据的规则。请在把截图、CSV 或报告带出会议室之前读一遍。</p>
+            </header>
+            <div class="cols-2">
+              <div class="mini-card accent">
+                <p class="kicker">结论边界 · 不要这样写</p>
+                <h4>平台是证据浏览器，不是认证结论</h4>
+                <p><strong>合成 demo 不是你的真实适航证据。</strong>ADM、需求、源码、标注、GTest/DOOR 样本均为合成样本；DO-178C Level C 只是风格参考，不主张符合或认证。<strong>覆盖 = 标注覆盖 ≠ 验证充分/符合性：</strong>83.3% 只表示 10/12 条 LLR 有可解析、可定位的 <code>@satisfies</code> 声明；不证明实现正确、需求完整、测试充分或已获局方批准。<strong>DOORS 的 Approved 只是源快照工作流状态</strong>，不是平台批准、审阅通过或验证结论；UI 的 <code>VALID_ANCHOR</code>/<code>已锚定</code> 也只描述标注关系。</p>
+              </div>
+              <div class="mini-card copper">
+                <p class="kicker">资格边界 · 当前不主张</p>
+                <h4>原型评审材料，不是工具鉴定包</h4>
+                <p><strong>本平台未完成工具鉴定，无 TQL，不构成 DO-330/DO-178C 合规交付物。</strong>包内 <code>docs/qualification/**</code> 是 DRAFT/TEMPLATE 的资格策略、计划、需求、验证/使用限制等讨论稿；<code>delivery-report.html</code> 是历史交付评审叙事，不是认证证书。Suite 的 591 项、247 项、VSIX 24+18 等是开发自测/召回式回归证据，不是独立第三方鉴定或适航当局批准。</p>
+              </div>
+              <div class="mini-card accent">
+                <p class="kicker">数据边界 · 内网按分级保管</p>
+                <h4>模型可能含完整源码与需求正文</h4>
+                <p><strong>TraceWeave 的模型 JSON（<code>codeContents</code> 等）会包含被扫描源码全文，以及需求标题、完整正文与来源元数据。</strong>本试用包全部是合成示例，可以按试用数据管理；一旦换成真实项目，这些快照/导出/报告与原始源码、真实需求同等敏感，须在内网按你们的数据分级、最小权限、保留期限保管。<strong>不要上传外网、公共 AI 服务、个人网盘或未批准的协作工具；</strong>也不要为了反馈问题把真实需求/源码/凭据附到外部邮件。</p>
+              </div>
+              <div class="mini-card copper">
+                <p class="kicker">运行边界 · 不带的就不带</p>
+                <h4>无遥测、无账号、无后端；凭据不入平台</h4>
+                <p><strong>本包无遥测、无 CDN、无账号、无登录、无外呼。</strong>指南自身也只有本地静态文件。VSIX 只读本地模型，不联网。DOORS 导出由现场低权限只读账号在受控导出站完成；<strong>导出凭据只由组织批准的机制提供，不写进 DXL/脚本/平台输入/模型/截图，也不随本包分发。</strong>CMake configure 与 Doxygen 二进制由组织评估供应链与隔离。</p>
+              </div>
+            </div>
+            <div class="callout important" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">!</span>三句现场用语，建议统一</div>
+              <div class="callout-body"><p><strong>照样板说：</strong>“在这份合成快照中，10/12 条 LLR 有可解析的 <code>@satisfies</code> 标注；008、009 未观测到有效代码锚点，099 是孤立引用。”<strong>不要缩写为：</strong>“平台验证 83.3% 需求已满足”或“008/009 是缺陷”。<strong>对外交付时：</strong>只说“内部试用候选、只读证据原型、未工具鉴定、合成演示”，使用本指南/RELEASE-NOTES 的边界口径，不重复也不发明任何“认证”标记。</p></div>
+            </div>
+          </section>
+
+<!-- INSERT_FIELDS -->
+<!-- INSERT_ADVANCED -->
+          <!-- ============ 08 · TROUBLESHOOTING ============ -->
+          <section class="chapter" id="troubleshooting" data-spy data-label="08 · 故障排查速查" data-search-title="故障排查速查：空白、哈希失败、Python、CMake、端口、CSV、Safari、下载、脚本策略与 VSIX" data-search-sub="从真实现象定位；file:// 空白用启动脚本；端口被占用换端口；CSV 乱码；导出下载被拦截；Windows 脚本被策略阻止不要绕过；模型缺失打开 demo 或设 modelPath" data-search-keywords="故障 排查 常见问题 FAQ 空白 打不开 哈希 失败 Python not found 版本 低 CMake 不存在 Generator 失败 Ninja 端口 占用 4349 4321 PORT CSV 乱码 Excel Safari 打印 分页 下载 拦截 中文 路径 权限 Windows 脚本 策略 阻止 不能绕过 VSIX 模型缺失 未找到模型文件 modelPath">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">08</span><span class="chapter-kicker">Troubleshooting desk</span><span class="line" aria-hidden="true"></span></div>
+              <h2>故障排查速查：先确认现象，再动最小的一步</h2>
+              <p class="chapter-deck">这些是 rc1 现场真实可能遇到的情况。先按“最可能的检查”定位；修复后把原始错误/浏览器版本记入反馈，不要用改安全策略、伪造清单或覆盖证据的方式换一个“能打开”。</p>
+            </header>
+            <div class="table-wrap" role="region" aria-label="常见故障与处理" tabindex="0">
+              <table class="table-wide roomy">
+                <thead><tr><th scope="col">你看到的 / 可能原因</th><th scope="col">先这样做</th><th scope="col">备注与不要做</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>双击 <code>studio/dist/index.html</code> 空白、白屏、按钮没反应。</strong>可能是只从 zip 预览里打开、只拖出单文件/解压不全、中文或过长路径、旧浏览器，或本地文件策略限制。</td><td>① 回 <code>tools/verify_release.py</code> 看完整性；② 完整解压到纯 ASCII 短目录后重开 <code>studio/dist/index.html</code>；③ 换新版 Chrome / Edge；④ 在包根用 <code>sh tools/start-studio.sh</code>（macOS/Linux）或双击 <code>tools\Start-Studio.cmd</code>（Windows），访问 <code>http://127.0.0.1:4319/</code>。没有 Python 仍可首选直接打开单文件。</td><td>不要从压缩软件预览窗口直接跑，不要全局关闭浏览器安全策略。F12 的 Console/Network 首条错误最有价值。</td></tr>
+                  <tr><td><strong>点 <code>tools/Start-Studio.cmd</code> 等脚本被组织策略阻止</strong>，或双击无反应。</td><td>按单位规范向管理员申请批准的启动方式；也可以不运行任何脚本，直接用受支持浏览器打开 <code>studio/dist/index.html</code>，或用经批准的 Python 手工 <code>-m http.server 4319 --bind 127.0.0.1 --directory studio/dist</code>。</td><td><strong>不要绕过 PowerShell/应用执行策略、放行未知发布者或改注册表。</strong>脚本只是可选便利，不是核心依赖。</td></tr>
+                  <tr><td><strong>Python not found、<code>py</code> 不存在或版本低</strong>（自检/CLI 时）。</td><td>Windows 先试 <code>py -3 --version</code>，再试 <code>python --version</code>；macOS/Linux 试 <code>python3 --version</code>。需要 3.10+ 才跑 CLI/导入/同步模块。没有合规模块时先继续用核心 Web（单文件）并记可选步骤 N/A。</td><td>核心页面不需 Python。不要从未知来源下载安装器或 <code>pip install</code> 包来“修”它；本包无第三方 Python 依赖。组织批准安装后仍不通过再回传版本与错误原文。</td></tr>
+                  <tr><td><strong>缺 <code>cmake</code> / <code>ninja</code>、Generator 失败、版本不认识 preset</strong>（只可能在真实导入/--run-tests）。</td><td>先跳过：旗舰预计算快照不需要 CMake；<code>--run-tests</code> 的 <code>project_import</code> 套件会明确 SKIP，不算通过也不算失败。若已有受控 CI 的 File API reply，改用 <code>--from-existing-reply</code> 离线读取；否则记录工具版本/完整错误，在批准的隔离环境装 CMake 4.3.3 + Ninja 1.13.2 后再试。</td><td>其他版本、Windows/Linux 生成器、交叉工具链未验证；不要改冻结的 demo 输出冒充真实 fresh 测试通过。SKIP 必须写入反馈。</td></tr>
+                  <tr><td><strong>静态预览端口 4319 被占用 / 地址打开不是当前界面</strong>，或只显示旧页面。</td><td>先在运行脚本的终端按 <code>Ctrl+C</code> 停止；确认不是另一个旧实例占 4319。换空闲高端口：macOS/Linux <code>PORT=4320 sh tools/start-studio.sh</code>，Windows PowerShell <code>$env:PORT=4320; .\tools\Start-Studio.cmd</code>（cmd 用 <code>set PORT=4320</code> 后运行），然后访问 <code>http://127.0.0.1:4320/</code>。或手工把 <code>http.server</code> 后的 4319 改同一端口。</td><td><code>PORT</code> 是 rc1 启动脚本支持的覆盖项，只改端口不改路径；本机 HTTP 只绑定 127.0.0.1，不要改成对公网监听。</td></tr>
+                  <tr><td><strong>证据报告导出 CSV 乱码、列看起来错位或 Excel 显示怪异。</strong></td><td>实际浏览器下载应为 UTF-8 BOM 的 20 列表头 +17 数据行，且每行 20 字段；先确认下载完整、不是旧构建产物。旧版 Excel/WPS 仍乱码时用「数据 → 从文本/CSV → 文件原始格式 UTF-8」导入；用 Python 可 <code>utf-8-sig</code> 读取。</td><td>BOM 只帮助识别编码，不保证所有表格软件自动分列。若真是缺口行多一列/字段错位，保留原 CSV、行号、浏览器版本反馈；不要手改原导出文件当证据。rc1 最终 QA 已回归 20 列全等。</td></tr>
+                  <tr><td><strong>Safari 打印/存 PDF：白底单列可读，但分页有空白、拥挤或孤页脚。</strong>真实 Safari 最新复测确认版式错乱已消失，分页残留（3 页：首页大空白、中页偏挤、末页单行页脚）。</td><td>正常阅读优先屏幕或用 Chrome/Edge。需要正式打印/归档用 Chrome / Edge 的 A4 纵向另存 PDF（无头 Chromium 参考 2 页，来源完整）；Safari 可继续试用但记录它是已知残留，rc2 再改，不阻塞核心验收。</td><td>不要写“Safari 打印已完全修好”。若你的 Safari 版本仍有严重遮挡/竖排，附实际预览截图/PDF；不要把含真实数据的 PDF 发外网。</td></tr>
+                  <tr><td><strong>点导出 CSV 或下载候选文件后没看到文件：浏览器拦截/询问下载、静默到下载目录、<code>file://</code> 策略或磁盘满。</strong></td><td>看地址栏/右上是否有下载许可图标并允许本次本地下载；到浏览器默认下载目录按建议文件名找 <code>SSY-TraceWeave_ADM-SYNTHETIC-1.0_trace-matrix.csv</code> 或 <code>TraceWeave-proposed-candidates-adm-ext-diag.csv</code>。若 <code>file://</code> 下载受策略限制，改用本机 <code>http://127.0.0.1:4319/</code> 的受支持浏览器再导出；确认下载目录可写、磁盘有空间。</td><td>无需授予任何网站长期权限或关闭全局防护；只需向本次本地来源/受支持浏览器确认。不要用截图代替可解析的 CSV 做结构验收。</td></tr>
+                  <tr><td><strong>VS Code 提示“未找到模型文件”、没有 CodeLens / 只开了一张表。</strong>最常见是只打开仓库/离线包根目录或单个文件，没打开含 <code>.traceweave/trace-model.json</code> 的 demo 工作区。</td><td>命令面板执行 <code>SSY TraceWeave: 打开合成演示工作区</code>；或文件→打开文件夹选 <code>vscode-extension/demo-workspace</code>（不是包根、不是只选一个源文件）。要在自己的工作区用则设置 <code>traceweave.modelPath</code> 指向最终 <code>trace-model.json</code>，并用 <code>traceweave.sourceRoot</code> 指向源码根，见路线 F。</td><td>这是配置/打开位置问题，不是重装能解决。别手改模型来补字段；薄壳仍只读基础模型，不含新全景或导入页面。</td></tr>
+                  <tr><td><strong>路径含中文/空格/过长，出现解压失败、脚本找不到路径、模型加载失败。</strong></td><td>移到例如 <code>C:\tw</code> 或 <code>~/tw-trial</code> 重新完整解压；引用路径用引号包裹；确认账号对目标目录与自己的下载目录有写权限。</td><td>不建议在网络同步盘或只读共享里直接运行。临时权限问题找管理员按规范解决，不扩大目录权限到所有人。</td></tr>
+                  <tr><td><strong>自检显示 <code>RESULT: FAIL</code>、SHA-256 mismatch、missing file 或某些测试失败。</strong></td><td>完整性失败：重取归档、重解压，核对交付方最终归档指纹；不部署坏副本。仅测试失败：保存完整 stdout/stderr 与 <code>selfcheck.json</code>，注明是否 SKIP、实际 Python/CMake 版本，再反馈。</td><td>不要手改 <code>MANIFEST.json</code>/<code>SHA256SUMS</code>、跳过失败套件或把 SKIP 报成 PASS。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ============ 09 · FIELD CHECK & FEEDBACK ============ -->
+          <section class="chapter" id="field-check" data-spy data-label="09 · 内网实测与回传" data-search-title="内网实测记录表与反馈模板：逐项 PASS / FAIL / N/A，带截图与日志" data-search-sub="环境版本、归档哈希、verify、核心路线、Safari 分页残留、VSIX、CLI、CMake、DOORS 未测；只回传脱敏日志与证据，不附真实敏感源码/需求" data-search-keywords="实测 检查表 checklist PASS FAIL N/A 反馈 模板 记录 日志 截图 环境 版本 归档 哈希 自检 Safari 分页 残留 VSIX CLI CMake DOORS 回传 敏感 脱敏 结果">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">09</span><span class="chapter-kicker">Field notes &amp; feedback</span><span class="line" aria-hidden="true"></span></div>
+              <h2>内网实测记录与回传：让下一位工程师能复现你的“通过”或“不通过”</h2>
+              <p class="chapter-deck">建议直接打印本章或把表格复制到内网受控文档。每项标 <strong>PASS / FAIL / N/A</strong>，不要只写“正常”；异常记录期望、实际、步骤与脱敏截图/日志。N/A 仅用于未安排或不具备条件的可选项。</p>
+            </header>
+
+            <h3>09.1　先记环境，再逐项验收</h3>
+            <div class="table-wrap" role="region" aria-label="内网实测 checklist" tabindex="0">
+              <table class="table-wide roomy">
+                <thead><tr><th scope="col">检查项（对应章节）</th><th scope="col">通过时应看到 / 记录什么</th><th scope="col">PASS / FAIL / N/A</th><th scope="col">备注 · 证据文件</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>E0 · 环境登记</strong>（02）</td><td>OS 版本+位数/架构；浏览器名+版本（主测与其他已试）；Python（若有）；CMake/Ninja、VS Code、Doxygen、DOORS 版本或“未安装/未测”；是否纯离线、是否管理员安装。</td><td></td><td></td></tr>
+                  <tr><td><strong>E1 · 归档与解压</strong>（03）</td><td>归档名、交付方归档 SHA-256 前 16 位、字节数，自己计算值一致；是否完整解压、解压目录/方式、有无错误。</td><td></td><td></td></tr>
+                  <tr><td><strong>E2 · 包内自检</strong>（03）</td><td><code>tools/verify_release.py</code> 末行 <code>RESULT: PASS</code>、退出码；记录耗时/异常。若有 Python，可加 <code>--run-tests</code>：实跑通过数、失败数、跳过套件；保存 <code>selfcheck.json</code>。</td><td></td><td></td></tr>
+                  <tr><td><strong>E3 · 打开旗舰与首屏</strong>（04）</td><td>方式（<code>file://</code> / 启动脚本 / 手工 HTTP）、浏览器版本；五导航+导入项目存在；合成/离线标识；008/009/099 三条；基线 ADM-SYNTHETIC-1.0、83.3%、14 有效、12 行；Console 无 error、无外部请求。附首屏截图。</td><td></td><td></td></tr>
+                  <tr><td><strong>E4 · 路线 A 总览与缺口</strong>（A）</td><td>能解释缺口与孤立引用差异；筛选缺口 2 行；没有把覆盖率写成验证通过。记录是否有字/层遮挡。</td><td></td><td></td></tr>
+                  <tr><td><strong>E5 · 路线 B 双向追溯</strong>（B）</td><td>003 默认 L63 @satisfies / L65 签名；切第二锚点到 <code>adm_altitude_step</code> <code>src/adm_altitude.c:159</code>，02/02；005 点源码蓝色 011 当页到 SSY-LLR-011；008 缺口、099 孤立不伪造；专注代码/Esc；刷新/后退保留有效，记浏览器差异。</td><td></td><td></td></tr>
+                  <tr><td><strong>E6 · 路线 C rc1 需求全景</strong>（C）</td><td>仅 rc1：TOP4/HLR8/LLR12/25 links/1 层间缺口；HLR-005 双父三子 6 路径（2 到码/4 缺口）；LLR-001 上游/代码/路径；<code>adm_alert_update</code> 005+011 两标签→4 条完整链；HLR-008 未分解≠代码缺陷；099 孤立不冒充层级；进工作台有面包屑、返回定位。记录是否“rc1 24 节点演示”样式的局限，不要把本项当大规模验证。</td><td></td><td></td></tr>
+                  <tr><td><strong>E7 · 路线 D 导入与交接</strong>（D）</td><td>三预设数字/测试排除；ext-diag 待核实 013+099；013→真新增、099→疑似笔误后仅 1 条 CAND-SSY-LLR-013、PROPOSED_NOT_APPROVED、正式标题/正文留空、只 Doxygen hint；008/009 不可候选；下载候选 CSV 只有 1 数据行；切页/刷新草稿保留、无批准/写回误解。</td><td></td><td></td></tr>
+                  <tr><td><strong>E8 · 路线 E CSV 导出</strong>（E）</td><td>实际下载文件名；UTF-8 BOM；表头 20 列；17 数据行全 20 列；14 VALID_ANCHOR / 2 GAP_NO_CODE_ANCHOR（008/009）/1 ORPHAN_REFERENCE；缺口说明在 note。保存真实导出文件或脱敏结构报告。</td><td></td><td></td></tr>
+                  <tr><td><strong>E9 · 证据打印/存 PDF</strong>（E）</td><td>标浏览器/版本与 A4 纵向；Chromium/Chrome/Edge 记录页数、来源完整性、有无被截/难读；无头 Chromium 参考为 2 页。<strong>Safari：</strong>记录实际页数/是否 3 页且首页空白、中页挤、末页孤页脚；可读但分页残留属已知，不计作完整修好。</td><td></td><td></td></tr>
+                  <tr><td><strong>E10 · 路线 F VS Code（可选）</strong>（F）</td><td>VS Code 版本/OS；Install from VSIX 或 CLI 安装结果；执行“打开合成演示工作区”或手动开 demo-workspace 后状态栏、001 CodeLens、卡片、005/011、099 warning；若见“未找到模型文件”记触发方式与是否按路线修复；不要只开根目录。未装记 N/A。</td><td></td><td></td></tr>
+                  <tr><td><strong>E11 · Engine / hierarchy CLI（可选）</strong>（06.1）</td><td>Python 版本；<code>verify</code> 退出 0 与 OK 行；可选 build 到包外的退出码/输出；hierarchy verify 与 related 结果；未运行记 N/A。</td><td></td><td></td></tr>
+                  <tr><td><strong>E12 · 真实 CMake 导入（可选）</strong>（06.2）</td><td>仅隔离合成示例：CMake/Ninja/Python 版本、三步退出码与产物/校验；或 reply 离线模式是否不启动 CMake；未测记 N/A，缺工具/失败记原文。未在目标 OS 验证不推算已通过。</td><td></td><td></td></tr>
+                  <tr><td><strong>E13 · DOORS / Doxygen（另行安排）</strong>（06.3–06.4）</td><td>未具备环境直接记“未测（无可用 DOORS/Doxygen）”。有测试环境才另附批准范围、脱敏日志、模板编译/执行结果或 Doxygen 版本；不得填作默认 PASS。rc1 Doxygen XML 桥未接入主链。</td><td></td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>09.2　可直接复制的回传模板</h3>
+            <p>建议将下面文本与 <code>selfcheck.json</code>、问题截图/导出文件放在单独回传目录交项目对接渠道。按组织数据分级脱敏：只回传合成 demo 输出或自己脱敏后的结构证据，<strong>不要把真实项目需求/源码、真实姓名/邮箱、本机绝对路径、Token/Cookie/凭据、整机目录或浏览器 profile 打包外发</strong>。</p>
+            <div class="codeblock">
+              <div class="code-head"><span class="code-label">feedback.txt <span class="code-note">复制到纯文本 / 内网工单；不要附敏感原数据</span></span><button class="copy-btn" type="button" aria-label="复制内网实测反馈模板"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+<pre tabindex="0"><code>SSY TraceWeave 内网试用反馈 · rc1 edition
+================================================
+包版本 / 包名 : 0.1.0-rc1 / ssy-traceweave-0.1.0-rc1
+报告日期时区 : YYYY-MM-DD HH:MM (UTC+08:00)
+试点单位(可选):
+实测人员角色 :
+主测环境     : OS 版本+架构 / 浏览器名+版本 / 窗口尺寸
+打开方式     : [ ] 双击 index.html (file://)  [ ] 启动脚本  [ ] 其他
+是否气隙离线 : [ ] 是  [ ] 否
+归档文件名   : ssy-traceweave-0.1.0-rc1.zip（或 .tar.gz）
+归档 SHA-256 : （填交付方值与自算值是否一致；只填前16位即可）
+解压目录/方式: （仅记是否ASCII、是否完整，无需本机用户名绝对路径）
+可选工具     : Python ____ / CMake ____ / Ninja ____ / VS Code ____ / Doxygen ____ / DOORS ____
+自检         : tools/verify_release.py = PASS / FAIL ；--run-tests 实跑通过__ 失败__ 跳过__（套件名）
+
+逐项结果（PASS / FAIL / N/A；N/A 或跳过原因）
+E0 环境登记 ......... ____
+E1 归档解压 ......... ____
+E2 包内自检 ......... ____
+E3 首屏/离线 ........ ____
+E4 路线A 总览 ....... ____
+E5 路线B 工作台 ..... ____
+E6 路线C rc1全景 .... ____
+E7 路线D 导入交接 ... ____
+E8 路线E CSV ........ ____
+E9 打印 Chromium .... ____ 页数____  来源完整? ____
+   Safari 打印（记录实际） ____ 页数____  已知分页残留是否复现? ____
+E10 VSIX（可选） .... ____
+E11 Engine/hierarchy . ____
+E12 真实CMake（可选） ____
+E13 DOORS/Doxygen ... ____（未测请写原因）
+
+问题单（每个问题一条；有截图/日志则写重命名后的相对文件名）
+ID: Q-01   发现时间: ____   严重度: P0阻塞 / P1高摩擦 / P2改进 / P3建议
+环境/版本: 包版本 rc1 / 浏览器或工具版本:
+对应检查项: E__   可复现性: 每次 / 偶发 / 仅一次 / 未知
+前置状态: （file:// 或 HTTP；是否刷新/后台恢复；当前需求/预设等）
+操作步骤: 1) ____  2) ____  3) ____
+期望结果: ____
+实际结果: （尽量给原文/数字；截图文件名，不含真实敏感数据）
+原始错误: （Console首条或命令错误摘要；不要把整个profile发来）
+是否已重试/换浏览器结果: ____
+
+总体结论: [ ] 可进入下一轮实测  [ ] 需修复后重试  [ ] 阻塞（一句话理由）
+随附清单: selfcheck.json / 合成CSV / 打印PDF / 截图文件名（已脱敏）____</code></pre>
+            </div>
+          </section>
+
+          <!-- ============ 10 · ROLLBACK ============ -->
+          <section class="chapter" id="rollback" data-spy data-label="10 · 停止、回滚与清理" data-search-title="停止、回滚与清理：关闭本地预览、卸载 VSIX、保留原包与浏览器本地状态" data-search-sub="Ctrl+C 停服务器；关闭标签；卸载扩展命令；只删除自己解压副本与试验输出；不修改包内源数据；指南勾选 localStorage 与平台草稿 sessionStorage 的清理区别" data-search-keywords="停止 回滚 清理 卸载 Ctrl+C 删除 解压 目录 旧包 原zip VS Code uninstall-extension localStorage localStorage sessionStorage 草稿 清除 缓存 数据 只读 不修改 包内 源数据">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">10</span><span class="chapter-kicker">Rollback &amp; clean exit</span><span class="line" aria-hidden="true"></span></div>
+              <h2>停止、回滚与清理：退出也要干净</h2>
+              <p class="chapter-deck">本包是静态快照，不装服务/驱动、不写系统目录、不联网、不自动更新；核心页不修改包内源文件或模型。回滚成本低，代价只是删掉你解压的试用副本和自选输出。</p>
+            </header>
+            <div class="cols-2">
+              <div class="mini-card accent">
+                <p class="kicker">停止与卸载</p>
+                <h4>先关进程，再处理安装项</h4>
+                <p><strong>本地静态预览：</strong>在运行 <code>start-studio.sh</code>/<code>Start-Studio.cmd</code>/<code>http.server</code> 的终端按 <code>Ctrl+C</code>，然后关闭浏览器试用标签。<strong>VS Code 扩展：</strong>扩展面板卸载，或 <code>code --uninstall-extension traceweave-local.ssy-traceweave-shell</code>。可选 <code>--run-tests</code>/CMake 的临时输出只写到你指定的包外目录，按自己的路径清理。</p>
+              </div>
+              <div class="mini-card copper">
+                <p class="kicker">版本回滚</p>
+                <h4>保留原归档与上一版，再删试用副本</h4>
+                <p>升级或换版前保留原始归档、交付方指纹与上一版可用包。rc1 试用结束后，只需停本地预览并删除<strong>你确认过的解压目录 <code>tw-trial/{{PACKAGE_NAME}}/</code></strong> 即可回到使用前状态；VSIX 按上条卸载。不要删除交付方保留的原归档或你的签收记录。不要运行来历不明的“一键清理”脚本。</p>
+              </div>
+              <div class="mini-card accent">
+                <p class="kicker">浏览器本地状态</p>
+                <h4>证据快照只读，阅读/草稿状态在本机浏览器</h4>
+                <p><strong>平台：</strong>应用不修改包内源数据、模型或 DOORS。工作台当前视图/需求/锚点/全景节点可在 URL hash 与浏览器历史里，刷新/回退有效；「导入项目」本地处置草稿保存在<strong>当前标签的 sessionStorage</strong>（键 <code>ssy-tw:import-draft:v1</code> 命名以最终 QA 为准，rc1 实际为 <code>ssy-traceweave:import-draft:v1</code>），关闭标签或清除该来源站点数据即消失，新标签不共享。它只是演示草稿，不是审批。清除站点数据或重开浏览器可重置全部界面本地状态，不影响包内证据。</p>
+              </div>
+              <div class="mini-card copper">
+                <p class="kicker">本指南自己的勾选</p>
+                <h4>只是阅读笔记，不是平台记录</h4>
+                <p>本指南的路线勾选（A–F）与“试用手册进度”只保存在当前浏览器的 localStorage（键 <code>ssy-tw-guide:checks:v1</code>），不含任何项目数据、不上传、不写入证据。可在第 09 章前的阅读进度或下一节按钮清零；打印时不带勾选控件，清空只影响你的阅读进度。平台里的导入草稿与此无关。</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ 11 · INDEX ============ -->
+          <section class="chapter" id="index" data-spy data-label="11 · 文档索引与版本溯源" data-search-title="文档索引与版本溯源：先读哪些、历史快照口径、版本、日期与工作组" data-search-sub="README、START-HERE、RELEASE-NOTES、VERIFY、INTRANET-TRIAL-GUIDE、studio/README、qa-artifacts、proposal 00–06/08、qualification DRAFT、verification、usability、design、operations、screenshots；工作簿版本 rc1 2026-12-17" data-search-keywords="文档 索引 溯源 版本 生成 日期 作者 工作组 README RELEASE-NOTES VERIFY START-HERE INTRANET-TRIAL-GUIDE studio QA 247 docs proposal 00 01 02 03 04 05 06 08 qualification DRAFT verification usability design operations screenshots delivery-report 历史历史快照 121">
+            <header class="chapter-head">
+              <div class="chapter-topline"><span class="chapter-no">11</span><span class="chapter-kicker">Sources &amp; colophon</span><span class="line" aria-hidden="true"></span></div>
+              <h2>文档索引与版本溯源：知道每个数字该信哪一份</h2>
+              <p class="chapter-deck">本指南是现场操作地图，不是唯一的证据仓库。要追原始口径、复跑结果或看哪些尚未实机，按下面的包内相对路径进入对应文档；同一事实若有历史快照冲突，以最终口径为准并在反馈里注明。</p>
+            </header>
+            <div class="docs-grid">
+              <div class="doc-card"><span class="path">START-HERE.md · README.md</span><strong>从这里开始 / 包内总览</strong><p>包内最短上手、组成、关键产物指纹、验证状态快查与许可提示。发布方模板生成的最终版本优先于旧的仓库概览快照。</p></div>
+              <div class="doc-card"><span class="path">RELEASE-NOTES.md · VERIFY.md</span><strong>版本、已验证/未实机、清单校验</strong><p>rc1 渠道、快照日期、逐项实测与已知限制/口径提醒；自检脚本用法、退出码、套件项数与手工核验。与发布包实际内容冲突时反馈，不静默取舍。</p></div>
+              <div class="doc-card"><span class="path">INTRANET-TRIAL-GUIDE.md</span><strong>内网实测速查（T1–T6）</strong><p>现场测试路径、记录模板、VSIX/CLI/CMake/DOORS/Doxygen 边界、清理清单。本指南是更具操作编排的 rc1 版本，两者并用不冲突。</p></div>
+              <div class="doc-card"><span class="path">studio/README.md · studio/qa-artifacts/</span><strong>旗舰最终口径与机器证据</strong><p>五视图、最终 QA <code>qa-report.json</code>/<code>qa-summary.json</code> 247/247、最终功能/限制、导出参考产物与截图索引。数字以这里的最终构建为准。</p></div>
+              <div class="doc-card"><span class="path">engine/README.md · hierarchy/README.md<br>onboarding/README.md · project_import/README.md</span><strong>各后端原型与 CLI 契约</strong><p>测试范围、CLI 参数、模型/overlay schema、导入流程与限制；先读再试，不以本指南的概览代替完整契约。</p></div>
+              <div class="doc-card"><span class="path">doors/README.md · README-multilevel.md<br>doors_sync/README.md · doxygen/README.md</span><strong>参考模板 / 同步原型 / 可选研究</strong><p>九列与 <code>TRACE_LINKS</code> 契约、未实机项、Doxygen 1.18 原生模板与旧版差异；<code>bridges/doxygen_xml/README.md</code> 说明待适配。</p></div>
+              <div class="doc-card"><span class="path">vscode-extension/README.md · verification/SUMMARY.md</span><strong>VSIX 薄壳安装、配置、实测与边界</strong><p>安装、内置演示工作区命令、CodeLens/卡片、模型加载与错误恢复；<code>vscode-extension/screenshots/</code> 为真实扩展宿主图。</p></div>
+              <div class="doc-card"><span class="path">docs/proposal/ · docs/design/ · docs/operations/</span><strong>方案与设计背景（非使用门槛）</strong><p>现有提案 <code>00-technical-proposal.md</code>、<code>01-doors-integration.md</code>、<code>02-doxygen-integration.md</code>、<code>03-architecture.md</code>、<code>04-assurance.md</code>、<code>05-test-traceability.md</code>、<code>06-project-import-and-doors-handoff.md</code>、<code>08-automated-doors-snapshot-sync.md</code>（00–06、08，共 8 篇；无 07）。</p></div>
+              <div class="doc-card"><span class="path">docs/qualification/ · docs/verification/</span><strong>资格材料为 DRAFT/TEMPLATE；验证/adapter 说明</strong><p><code>qualification/README.md</code> 为索引，不是资格通过或 TQL。验证目录含红队/适配说明；它们不是本试用包的认证结论。研究原型与失败/待适配事实同样保留。</p></div>
+              <div class="doc-card"><span class="path">docs/usability/user-trial-report.md · docs/usability/screenshots/</span><strong>独立用户试用报告（持续更新，读最终版）</strong><p>最终报告记载 rc1 上的真实 Safari 复测：CSV 结构/状态保持等已确认修复；打印仅部分修复，可读但 3 页分页仍是残留；另记旧全景 hash 不更新、草稿仅当前标签无提示等已知限制。不要把中间截图当最终结论。</p></div>
+              <div class="doc-card"><span class="path">docs/screenshots/ · studio/qa-artifacts/*.png</span><strong>截图与打印参考</strong><p>本指南七幅图均取自已通过的最终旗舰截图/真实 VS Code 宿主图，压缩为 WebP 内嵌；原图与更多响应式/打印证据在包内。</p></div>
+              <div class="doc-card"><span class="path">delivery-report.html · delivery-report/preview-print.pdf</span><strong>离线交付评审报告（历史快照）</strong><p>保留交付叙事与过程，构建于 14:27，仍写 Studio QA 121/121，未覆盖后来项目导入/全景等最终状态。可读但不作为最终验收数字来源。<code>docs/repository-overview.md</code> 也是更早仓库 README 快照。</p></div>
+            </div>
+
+            <div class="callout info" role="note">
+              <div class="callout-label"><span class="sym" aria-hidden="true">i</span>版本与已知残留摘要</div>
+              <div class="callout-body"><p><strong>rc1 最终自动化：</strong>Studio 无头 Chromium 247/247（A–I 旧 121 + J–N 新 126；其中 J 导入 33、K 缺陷回归 15、L 全景 47、M 响应式 15、N CSV/打印/哈希 16），0 console error；纯 Python 本地测试 9 套合计 591（缺 CMake/Ninja 时导入 26 项 SKIP，不计通过）；VSIX 单元 24/24、扩展宿主集成 18/18。它们是开发验证证据，不是认证。<strong>已知残留请如实记录：</strong>真实 Safari 系统打印预览 <strong>仅部分修复（Partially Fixed）</strong>——单列可读但 3 页分页留白/密度不均，复测未实际打印/存 PDF，rc2 继续改进，归档优先 Chromium。最终独立试用报告还确认 CSV（BOM 实际下载结构/列一致）、工作台刷新/后退、导入草稿同标签保持等修复；残留包括旧全景页内点选另一节点后地址栏 hash 未更新（U-19，不阻断，刷新/分享深链注意）、导入草稿只在本标签且界面无显式提示（U-20）、部分未选中长标题省略；正文里的部分 SSY 交叉引用并非可点击，快照时效/绿色 Approved 需读者理解为源状态。rc1 全景只适用于 24 节点演示，不是大规模方案；rc2 的新聚焦界面仍在开发且不在本包，本指南不声称已交付或已实测 rc2。</p></div>
+            </div>
+
+            <div class="colophon">
+              <div class="colophon-top"><span class="colophon-brand"><span>SSY TraceWeave</span>溯织 · 离线部署与使用指南</span><span class="edition-mark">Intranet Trial Edition · {{VERSION}} · Field Manual / 01</span></div>
+              <p><strong>编制：</strong>SSY TraceWeave 项目组 · 文档与内网试用交付工作组　　<strong>版本：</strong>{{EDITION_LINE}}</p>
+              <p><strong>快照 / 生成日期：</strong>2026-12-17　　<strong>文件：</strong><code>DEPLOYMENT-AND-USAGE-GUIDE.html</code>　　<strong>形态：</strong>单文件离线，CSS / JS / 7 幅 WebP 截图全部内联，无外部请求。</p>
+              <p><strong>定位：</strong>只读证据平台原型的内网试用操作手册 · 未工具鉴定 · 真实 DOORS 待现场验证 · 所有演示数据为合成。本指南不写归档自身 SHA-256；以交付方最终校验信息与包内 <code>MANIFEST.json</code>/<code>SHA256SUMS</code> 为准。</p>
+              <div class="sig"><span>SSY TRACEWEAVE · FIELD MANUAL · DEPLOYMENT &amp; FIRST RUN</span><span>{{PACKAGE_NAME}} · READ ME FIRST / VERIFY FIRST</span></div>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+  </div>
+</div>
+
+<button class="to-top no-print" id="toTop" type="button" aria-label="回到指南开头"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>顶部</button>
+
+<dialog class="search-dialog no-print" id="searchDialog" aria-labelledby="searchTitle">
+  <div class="search-box">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <form id="searchForm" role="search" autocomplete="off">
+      <label class="sr-only" id="searchTitle" for="searchInput">在本指南中快速搜索</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、路线或关键词，例如：校验失败、VSIX、端口…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-describedby="searchHint">
+    </form>
+    <button class="search-close" type="button" aria-label="关闭搜索"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="search-body">
+    <p class="search-hint" id="searchHint">可搜索：需求全景、VSIX、端口、Safari 打印、校验失败、DOORS</p>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索建议"></ul>
+    <p class="search-empty" id="searchEmpty" hidden>没有找到匹配的位置。试试更短的关键词，如「校验」「VSIX」「打印」「DOORS」「CMake」。</p>
+  </div>
+  <div class="search-footer"><span class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 跳转</span><span><kbd>Esc</kbd> 关闭</span></span><span>纯本地索引 · 不联网</span></div>
+</dialog>
+<div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
+<script>/*__GUIDE_JS__*/</script>
+</body>
+</html>

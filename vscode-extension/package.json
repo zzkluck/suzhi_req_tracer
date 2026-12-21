@@ -1,0 +1,87 @@
+{
+  "name": "ssy-traceweave-shell",
+  "displayName": "SSY TraceWeave · 只读需求查看器",
+  "description": "VS Code 薄壳：只读离线 TraceWeave 引擎产出的 trace-model.json，在 @satisfies 标注处显示 CodeLens，点击查看需求卡片。不解析源码、不直连 DOORS。",
+  "version": "0.1.0",
+  "publisher": "traceweave-local",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "traceweave",
+    "ssy",
+    "requirements",
+    "traceability",
+    "read-only"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "traceweave.openRequirement",
+        "title": "SSY TraceWeave: 打开需求卡片",
+        "category": "SSY TraceWeave"
+      },
+      {
+        "command": "traceweave.showOverview",
+        "title": "SSY TraceWeave: 显示需求总览",
+        "category": "SSY TraceWeave"
+      },
+      {
+        "command": "traceweave.reloadModel",
+        "title": "SSY TraceWeave: 重新加载模型",
+        "category": "SSY TraceWeave"
+      },
+      {
+        "command": "traceweave.openDemoWorkspace",
+        "title": "SSY TraceWeave: 打开合成演示工作区",
+        "category": "SSY TraceWeave"
+      }
+    ],
+    "configuration": {
+      "title": "SSY TraceWeave",
+      "properties": {
+        "traceweave.modelPath": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "离线引擎最终产出的 `trace-model.json` 路径（绝对路径，或相对于首个工作区文件夹）。留空时自动发现 `**/.traceweave/trace-model.json`。扩展只读该 JSON，不解析源码，不连接 DOORS。"
+        },
+        "traceweave.sourceRoot": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "可选的源码根目录（绝对路径，或相对于首个工作区文件夹），用于解析模型中 `codeLocations[].file` 的相对路径。留空时自动尝试模型所在 `.traceweave/` 的父目录、模型目录和工作区文件夹。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "node scripts/build.mjs",
+    "test:unit": "node scripts/build.mjs --tests-only && node --test dist/test/unit.test.js",
+    "test:integration": "node scripts/run-integration.mjs",
+    "package": "node scripts/build.mjs && vsce package --allow-missing-repository --baseContentUrl 'https://example.invalid/traceweave-local/ssy-traceweave-shell/blob/main/' --baseImagesUrl 'https://example.invalid/traceweave-local/ssy-traceweave-shell/raw/main/' --out dist/ssy-traceweave-shell-0.1.0.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://example.invalid/traceweave-local/ssy-traceweave-shell.git"
+  }
+}

@@ -1,0 +1,66 @@
+# SSY TraceWeave — line-ending and binary policy
+# Default: normalise text sources to LF in the repository and in checkouts.
+* text=auto eol=lf
+
+# ---------------------------------------------------------------------------
+# Byte-frozen CSV contracts (UTF-8 BOM + CRLF are part of the format)
+# and frozen lab/evidence fixtures. Never let Git rewrite their bytes.
+# ---------------------------------------------------------------------------
+*.csv -text
+doors/fixtures/** -text
+doors_sync/build/demo/** -text
+doors_sync/demo/** -text
+engine/build/demo/** -text
+engine/build/gtest-demo/** -text
+engine/demo/gtest/** -text
+onboarding/build/demo/** -text
+project_import/build/demo/** -text
+project_import/verification/** -text
+hierarchy/build/demo/** -text
+examples/**/requirements/** -text
+vscode-extension/demo-workspace/** -text
+doxygen/lab/** -text
+doxygen/lab-require/** -text
+bridges/doxygen_xml/lab/** -text
+bridges/doxygen_xml/models/** -text
+research/gtest/real_output/** -text
+research/gtest/demo_output/** -text
+research/gtest/fixtures/** -text
+research/gtest/verification/** -text
+
+# Windows launcher scripts: keep the LF bytes used by the frozen release scripts.
+*.cmd text eol=lf
+*.bat text eol=lf
+*.sh text eol=lf
+
+# Media and archives are opaque bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.vsix binary
+*.sqlite3 binary
+*.db binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.wasm binary
+
+# Large single-file deliverables are official documents, but generated:
+# collapse their diffs in review and exclude them from language statistics.
+delivery-report.html linguist-generated=true -diff
+DEPLOYMENT-AND-USAGE-GUIDE.html linguist-generated=true -diff
+DEPLOYMENT-AND-USAGE-GUIDE-rc2.html linguist-generated=true -diff
+package-lock.json linguist-generated=true -diff
+studio/package-lock.json linguist-generated=true -diff
+web/package-lock.json linguist-generated=true -diff
+vscode-extension/package-lock.json linguist-generated=true -diff
+docs/**/*.md linguist-documentation
+packaging/templates/*.md linguist-documentation

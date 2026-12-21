@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirements_8dox" kind="file" language="C++">
+    <compoundname>requirements.dox</compoundname>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="comment">//<sp/>SSY<sp/>TraceWeave<sp/>generated<sp/>requirement<sp/>catalog<sp/>-<sp/>DO<sp/>NOT<sp/>HAND<sp/>EDIT.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Requirements:<sp/>5.<sp/>Regenerate<sp/>from<sp/>the<sp/>controlled<sp/>DOORS<sp/>CSV<sp/>snapshot.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight><highlight class="comment">//<sp/>File<sp/>extension<sp/>is<sp/>.dox.<sp/>Doxygen<sp/>1.18+<sp/>must<sp/>parse<sp/>this<sp/>as<sp/>documentation<sp/>input.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="4"><highlight class="normal"></highlight></codeline>
+<codeline lineno="8"><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight></codeline>
+<codeline lineno="16"><highlight class="normal"></highlight></codeline>
+<codeline lineno="20"><highlight class="normal"></highlight></codeline>
+    </programlisting>
+    <location file="generated/requirements.dox"/>
+  </compounddef>
+</doxygen>

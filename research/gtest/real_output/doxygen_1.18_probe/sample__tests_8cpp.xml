@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="sample__tests_8cpp" kind="file" language="C++">
+    <compoundname>sample_tests.cpp</compoundname>
+    <includes local="no">gtest/gtest.h</includes>
+    <incdepgraph>
+      <node id="1">
+        <label>fixtures/gtest_real/sample_tests.cpp</label>
+        <link refid="sample__tests_8cpp"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>gtest/gtest.h</label>
+      </node>
+    </incdepgraph>
+    <innerclass refid="classadm__fixture_1_1_alert_fixture" prot="public">adm_fixture::AlertFixture</innerclass>
+    <innerclass refid="classadm__fixture_1_1_param_altitude" prot="public">adm_fixture::ParamAltitude</innerclass>
+    <innernamespace refid="namespaceadm__fixture">adm_fixture</innernamespace>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="comment">//<sp/>Synthetic<sp/>ADM<sp/>fixture<sp/>for<sp/>TraceWeave<sp/>GoogleTest<sp/>research.<sp/>NOT<sp/>aviation<sp/>evidence.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;gtest/gtest.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight></codeline>
+<codeline lineno="4" refid="namespaceadm__fixture" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">namespace<sp/></highlight><highlight class="normal"><ref refid="namespaceadm__fixture" kindref="compound">adm_fixture</ref><sp/>{</highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" kindref="member">ClampAltitude</ref>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>value)<sp/>{</highlight></codeline>
+<codeline lineno="7"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(value<sp/>&lt;<sp/>0)<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="8"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(value<sp/>&gt;<sp/>50000)<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>50000;</highlight></codeline>
+<codeline lineno="9"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>value;</highlight></codeline>
+<codeline lineno="10"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="namespaceadm__fixture_1a4cf9855b8fddff20890d957d8d3ca8c4" kindref="member">RaiseAlert</ref>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>altitude)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>altitude<sp/>&gt;=<sp/>40000;<sp/>}</highlight></codeline>
+<codeline lineno="13"><highlight class="normal"></highlight></codeline>
+<codeline lineno="14"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Fixture:<sp/>human-reviewed<sp/>verification<sp/>annotation<sp/>is<sp/>placed<sp/>BEFORE<sp/>the<sp/>macro.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="15"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Each<sp/>@verifies<sp/>carries<sp/>exactly<sp/>one<sp/>requirement<sp/>identifier.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="17"><highlight class="normal"><ref refid="namespaceadm__fixture_1a7e02177420e3dfe5a32250c153419e1a" kindref="member">TEST</ref>(AltitudeTest,<sp/>StepWithinRange)<sp/>{</highlight></codeline>
+<codeline lineno="18"><highlight class="normal"><sp/><sp/>EXPECT_EQ(<ref refid="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" kindref="member">ClampAltitude</ref>(12000),<sp/>12000);</highlight></codeline>
+<codeline lineno="19"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="20"><highlight class="normal"></highlight></codeline>
+<codeline lineno="23"><highlight class="normal"><ref refid="namespaceadm__fixture_1a7e02177420e3dfe5a32250c153419e1a" kindref="member">TEST</ref>(AltitudeTest,<sp/>BoundaryAndRobustness)<sp/>{</highlight></codeline>
+<codeline lineno="24"><highlight class="normal"><sp/><sp/>EXPECT_EQ(<ref refid="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" kindref="member">ClampAltitude</ref>(-1),<sp/>0);</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"><sp/><sp/>EXPECT_EQ(<ref refid="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" kindref="member">ClampAltitude</ref>(50000),<sp/>50000);</highlight></codeline>
+<codeline lineno="26"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"></highlight></codeline>
+<codeline lineno="29"><highlight class="normal"><ref refid="namespaceadm__fixture_1a7e02177420e3dfe5a32250c153419e1a" kindref="member">TEST</ref>(AlertTest,<sp/>RaisesAtThreshold)<sp/>{</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/>EXPECT_TRUE(<ref refid="namespaceadm__fixture_1a4cf9855b8fddff20890d957d8d3ca8c4" kindref="member">RaiseAlert</ref>(40000));</highlight></codeline>
+<codeline lineno="31"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Deliberately<sp/>failing<sp/>synthetic<sp/>assertion<sp/>to<sp/>exercise<sp/>failure<sp/>evidence.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="32"><highlight class="normal"><sp/><sp/>EXPECT_EQ(<ref refid="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" kindref="member">ClampAltitude</ref>(52000),<sp/>52000);</highlight></codeline>
+<codeline lineno="33"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"></highlight></codeline>
+<codeline lineno="36"><highlight class="normal"><ref refid="namespaceadm__fixture_1a7e02177420e3dfe5a32250c153419e1a" kindref="member">TEST</ref>(AlertTest,<sp/>SkippedCase)<sp/>{</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"><sp/><sp/>GTEST_SKIP()<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;synthetic<sp/>runtime<sp/>skip:<sp/>prerequisite<sp/>data<sp/>unavailable&quot;</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="38"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="39"><highlight class="normal"></highlight></codeline>
+<codeline lineno="40"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Disabled<sp/>by<sp/>GoogleTest<sp/>naming<sp/>convention:<sp/>excluded<sp/>from<sp/>normal<sp/>execution.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="42"><highlight class="normal"><ref refid="namespaceadm__fixture_1a7e02177420e3dfe5a32250c153419e1a" kindref="member">TEST</ref>(AlertTest,<sp/>DISABLED_DisabledCase)<sp/>{</highlight></codeline>
+<codeline lineno="43"><highlight class="normal"><sp/><sp/>EXPECT_TRUE(<ref refid="namespaceadm__fixture_1a4cf9855b8fddff20890d957d8d3ca8c4" kindref="member">RaiseAlert</ref>(41000));</highlight></codeline>
+<codeline lineno="44"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="45"><highlight class="normal"></highlight></codeline>
+<codeline lineno="46" refid="classadm__fixture_1_1_alert_fixture" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">class<sp/></highlight><highlight class="normal"><ref refid="classadm__fixture_1_1_alert_fixture" kindref="compound">AlertFixture</ref><sp/>:<sp/></highlight><highlight class="keyword">public</highlight><highlight class="normal"><sp/>::testing::Test<sp/>{</highlight></codeline>
+<codeline lineno="47"><highlight class="normal"><sp/></highlight><highlight class="keyword">protected</highlight><highlight class="normal">:</highlight></codeline>
+<codeline lineno="48"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="classadm__fixture_1_1_alert_fixture_1a5cf5507d1016cb0c9b8b10af41a40735" kindref="member">SetUp</ref>()</highlight><highlight class="keyword"><sp/>override<sp/></highlight><highlight class="normal">{<sp/><ref refid="classadm__fixture_1_1_alert_fixture_1a7258c7559d38777e5abf15defb760884" kindref="member">altitude_</ref><sp/>=<sp/>39999;<sp/>}</highlight></codeline>
+<codeline lineno="49"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="classadm__fixture_1_1_alert_fixture_1a7258c7559d38777e5abf15defb760884" kindref="member">altitude_</ref>{0};</highlight></codeline>
+<codeline lineno="50"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="51"><highlight class="normal"></highlight></codeline>
+<codeline lineno="54"><highlight class="normal"><ref refid="namespaceadm__fixture_1a15a7ef761db4d5fc5136f576e551b07f" kindref="member">TEST_F</ref>(<ref refid="classadm__fixture_1_1_alert_fixture" kindref="compound">AlertFixture</ref>,<sp/>DoesNotRaiseBelowThreshold)<sp/>{</highlight></codeline>
+<codeline lineno="55"><highlight class="normal"><sp/><sp/>EXPECT_FALSE(<ref refid="namespaceadm__fixture_1a4cf9855b8fddff20890d957d8d3ca8c4" kindref="member">RaiseAlert</ref>(altitude_));</highlight></codeline>
+<codeline lineno="56"><highlight class="normal"><sp/><sp/>altitude_<sp/>=<sp/>40000;</highlight></codeline>
+<codeline lineno="57"><highlight class="normal"><sp/><sp/>EXPECT_TRUE(<ref refid="namespaceadm__fixture_1a4cf9855b8fddff20890d957d8d3ca8c4" kindref="member">RaiseAlert</ref>(altitude_));</highlight></codeline>
+<codeline lineno="58"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="59"><highlight class="normal"></highlight></codeline>
+<codeline lineno="60" refid="classadm__fixture_1_1_param_altitude" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">class<sp/></highlight><highlight class="normal"><ref refid="classadm__fixture_1_1_param_altitude" kindref="compound">ParamAltitude</ref><sp/>:<sp/></highlight><highlight class="keyword">public</highlight><highlight class="normal"><sp/>::testing::TestWithParam&lt;int&gt;<sp/>{};</highlight></codeline>
+<codeline lineno="61"><highlight class="normal"></highlight></codeline>
+<codeline lineno="63"><highlight class="normal"><ref refid="namespaceadm__fixture_1a150c415fc526595e4411672ca181b17f" kindref="member">TEST_P</ref>(<ref refid="classadm__fixture_1_1_param_altitude" kindref="compound">ParamAltitude</ref>,<sp/>ClampHonorsBoundaries)<sp/>{</highlight></codeline>
+<codeline lineno="64"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>value<sp/>=<sp/>GetParam();</highlight></codeline>
+<codeline lineno="65"><highlight class="normal"><sp/><sp/>EXPECT_EQ(<ref refid="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" kindref="member">ClampAltitude</ref>(value),<sp/>value);</highlight></codeline>
+<codeline lineno="66"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"></highlight></codeline>
+<codeline lineno="68"><highlight class="normal">std::string<sp/><ref refid="namespaceadm__fixture_1a7bfdb10a6e6d6b8b2d8819ce4b3df9c9" kindref="member">ParamName</ref>(const<sp/>::testing::TestParamInfo&lt;int&gt;&amp;<sp/>info)<sp/>{</highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="stringliteral">&quot;Bound&quot;</highlight><highlight class="normal"><sp/>+<sp/>std::to_string(info.param);</highlight></codeline>
+<codeline lineno="70"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="71"><highlight class="normal"></highlight></codeline>
+<codeline lineno="72"><highlight class="normal"><ref refid="namespaceadm__fixture_1a8c94fd356d8483afcfb8171bd105a40b" kindref="member">INSTANTIATE_TEST_SUITE_P</ref>(BoundaryValues,<sp/><ref refid="classadm__fixture_1_1_param_altitude" kindref="compound">ParamAltitude</ref>,</highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>::testing::Values(0,<sp/>50000),<sp/><ref refid="namespaceadm__fixture_1a7bfdb10a6e6d6b8b2d8819ce4b3df9c9" kindref="member">ParamName</ref>);</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"></highlight></codeline>
+<codeline lineno="75"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Intentionally<sp/>unannotated:<sp/>must<sp/>surface<sp/>as<sp/>a<sp/>test<sp/>without<sp/>verification<sp/>mapping.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="76"><highlight class="normal"><ref refid="namespaceadm__fixture_1a7e02177420e3dfe5a32250c153419e1a" kindref="member">TEST</ref>(UnannotatedTest,<sp/>PassesButHasNoVerificationAnnotation)<sp/>{</highlight></codeline>
+<codeline lineno="77"><highlight class="normal"><sp/><sp/>EXPECT_EQ(<ref refid="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" kindref="member">ClampAltitude</ref>(100),<sp/>100);</highlight></codeline>
+<codeline lineno="78"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="79"><highlight class="normal"></highlight></codeline>
+<codeline lineno="80"><highlight class="normal">}<sp/><sp/></highlight><highlight class="comment">//<sp/>namespace<sp/>adm_fixture</highlight><highlight class="normal"></highlight></codeline>
+    </programlisting>
+    <location file="fixtures/gtest_real/sample_tests.cpp"/>
+  </compounddef>
+</doxygen>

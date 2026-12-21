@@ -1,0 +1,27 @@
+Running main() from /Users/zzkluck/Projects/agent_workspace/vscode_ext/research/gtest/.sources/googletest-1.18.0/googletest/src/gtest_main.cc
+
+Repeating all tests (iteration 1) . . .
+
+Note: Google Test filter = AltitudeTest.StepWithinRange
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from AltitudeTest
+[ RUN      ] AltitudeTest.StepWithinRange
+[       OK ] AltitudeTest.StepWithinRange (0 ms)
+[----------] 1 test from AltitudeTest (0 ms total)
+
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Repeating all tests (iteration 2) . . .
+
+Note: Google Test filter = AltitudeTest.StepWithinRange
+[==========] Running 1 test from 1 test suite.
+[----------] 1 test from AltitudeTest
+[ RUN      ] AltitudeTest.StepWithinRange
+[       OK ] AltitudeTest.StepWithinRange (0 ms)
+[----------] 1 test from AltitudeTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.

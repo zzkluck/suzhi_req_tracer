@@ -1,0 +1,240 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__monitor_8c" kind="file" language="C++">
+    <compoundname>adm_monitor.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c</label>
+        <link refid="adm__monitor_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__monitor_8c_1a0bf79b686fb76d8f6bdf6114a8538222" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_monitor_init</definition>
+        <argsstring>(adm_monitor_t *monitor)</argsstring>
+        <name>adm_monitor_init</name>
+        <param>
+          <type><ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref> *</type>
+          <declname>monitor</declname>
+        </param>
+        <briefdescription>
+<para>Initialise a complete ADM monitor context to the power-up safe state. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Zero-initialises the whole context, then initialises the health manager (counters clear, no latched fault) and publishes the fixed fail-safe output through <ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe()</ref>. Because the output is fail-safe and valid is false, the monitor may be observed safely before its first processing call. A NULL monitor pointer is ignored. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">monitor</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Caller-owned monitor context to initialise; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" line="24" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" bodystart="24" bodyend="33"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__monitor_8c_1ab3aadbd653d586f54c266f55eff32d54" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_monitor_step</definition>
+        <argsstring>(adm_monitor_t *monitor, uint32_t now_ms, const adm_pressure_sample_t *sample)</argsstring>
+        <name>adm_monitor_step</name>
+        <param>
+          <type><ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref> *</type>
+          <declname>monitor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>now_ms</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structadm__pressure__sample__t" kindref="compound">adm_pressure_sample_t</ref> *</type>
+          <declname>sample</declname>
+        </param>
+        <briefdescription>
+<para>Run one processing cycle of the synthetic ADM monitor. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Cycle semantics:<orderedlist>
+<listitem><para>Increment cycle_count (wrapping). A cycle is accepted only if sample is non-NULL, its capture timestamp is fresh for now_ms according to <ref refid="adm_8h_1a399414e7ca4a74ed77a6387613985454" kindref="member">adm_timestamp_is_fresh()</ref>, and <ref refid="adm_8h_1abbb79938d108f2a904dd1e8c3afe77e6" kindref="member">adm_altitude_step()</ref> accepts its raw pressure code. Timestamp freshness uses a wrapping 32-bit millisecond counter. The altitude tracker is updated only for accepted samples.</para>
+</listitem><listitem><para>An unaccepted cycle increments rejected_cycles, feeds false to <ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update()</ref>, and immediately publishes the fail-safe output via <ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe()</ref>. If a health fault is latched after that update, fault_cycles is incremented and the alert latch is cleared. The function returns false.</para>
+</listitem><listitem><para>For an accepted sample, <ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update()</ref> is called with true. While a fault remains latched (including the five-cycle recovery run) the published output stays fail-safe, fault_cycles increments and false is returned; the internal altitude tracker still tracks accepted samples so it can resume smoothly after recovery.</para>
+</listitem><listitem><para>Once health is unfaulted, <ref refid="adm_8h_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update()</ref> evaluates the latched altitude alert for the accepted altitude and the monitor publishes valid = true with the limited altitude, its rounded vertical speed and the mapped alert level. The function returns true. All state lives in *monitor; no global or dynamically allocated state is used. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">monitor</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Previously initialised monitor context; NULL returns false. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>now_ms</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current processing time on the wrapping millisecond counter. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>sample</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure sample to evaluate; NULL marks a missing/invalid cycle. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when this cycle published a valid, unfaulted output; false when the sample was rejected, health was latched, or monitor was NULL. </para>
+</simplesect>
+</para>
+</listitem></orderedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" line="66" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" bodystart="66" bodyend="116"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__monitor_8c_1a9b5297a2a54cbb14c66bf7046cc634a7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>const <ref refid="structadm__output__t" kindref="compound">adm_output_t</ref> *</type>
+        <definition>const adm_output_t * adm_monitor_output</definition>
+        <argsstring>(const adm_monitor_t *monitor)</argsstring>
+        <name>adm_monitor_output</name>
+        <param>
+          <type>const <ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref> *</type>
+          <declname>monitor</declname>
+        </param>
+        <briefdescription>
+<para>Return a read-only pointer to the most recently published monitor output. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The returned pointer aliases monitor-&gt;output inside the caller-owned context and remains valid only while that context is valid and not modified. A NULL monitor yields a NULL pointer. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>monitor</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Monitor context to read; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Address of the published output record, or NULL when monitor is NULL. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" line="126" column="20" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c" bodystart="126" bodyend="133"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Top-level one-cycle orchestration of the synthetic ADM monitor. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>This module wires the small, independently testable building blocks together: input freshness and range checks, pressure-altitude tracking with vertical speed limiting, latched health supervision, altitude alert hysteresis and fail-safe output publication. It is demonstration control flow, not a partitioned or certified executive. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="13"><highlight class="normal"></highlight></codeline>
+<codeline lineno="24"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a0bf79b686fb76d8f6bdf6114a8538222" kindref="member">adm_monitor_init</ref>(<ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref><sp/>*monitor)</highlight></codeline>
+<codeline lineno="25"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="26"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(monitor<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"></highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/>*monitor<sp/>=<sp/>(<ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref>){0};</highlight></codeline>
+<codeline lineno="31"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a7834b0b575a3ac133ac518c688b62d9a" kindref="member">adm_health_init</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" kindref="member">health</ref>);</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>);</highlight></codeline>
+<codeline lineno="33"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"></highlight></codeline>
+<codeline lineno="66"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1ab3aadbd653d586f54c266f55eff32d54" kindref="member">adm_monitor_step</ref>(<ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref><sp/>*monitor,<sp/>uint32_t<sp/>now_ms,</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structadm__pressure__sample__t" kindref="compound">adm_pressure_sample_t</ref><sp/>*sample)</highlight></codeline>
+<codeline lineno="68"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(monitor<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="71"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"></highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1ab971c26023f61bb505b08a6eafe01853" kindref="member">cycle_count</ref><sp/>=<sp/>monitor-&gt;<ref refid="structadm__monitor__t_1ab971c26023f61bb505b08a6eafe01853" kindref="member">cycle_count</ref><sp/>+<sp/>UINT32_C(1);</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"></highlight></codeline>
+<codeline lineno="75"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="structadm__altitude__output__t" kindref="compound">adm_altitude_output_t</ref><sp/>candidate<sp/>=<sp/>{INT32_C(0),<sp/>INT32_C(0),<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">};</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>sample_accepted<sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="77"><highlight class="normal"></highlight></codeline>
+<codeline lineno="78"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>((sample<sp/>!=<sp/>NULL)<sp/>&amp;&amp;<sp/><ref refid="adm_8h_1a399414e7ca4a74ed77a6387613985454" kindref="member">adm_timestamp_is_fresh</ref>(now_ms,<sp/>sample-&gt;<ref refid="structadm__pressure__sample__t_1a2a43bb6e13070e4e1738c4b69bda52ec" kindref="member">timestamp_ms</ref>))<sp/>{</highlight></codeline>
+<codeline lineno="79"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>sample_accepted<sp/>=<sp/><ref refid="adm_8h_1abbb79938d108f2a904dd1e8c3afe77e6" kindref="member">adm_altitude_step</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1a5462036b6ebb2a388dd0b490c92c53cc" kindref="member">altitude</ref>,<sp/>sample-&gt;<ref refid="structadm__pressure__sample__t_1a2a43bb6e13070e4e1738c4b69bda52ec" kindref="member">timestamp_ms</ref>,</highlight></codeline>
+<codeline lineno="80"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>sample-&gt;<ref refid="structadm__pressure__sample__t_1a77b24078bfb4eda1a40f0efe0a006723" kindref="member">raw_counts</ref>,<sp/>&amp;candidate);</highlight></codeline>
+<codeline lineno="81"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="82"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>Missing<sp/>or<sp/>stale<sp/>sample:<sp/>handled<sp/>as<sp/>an<sp/>unaccepted<sp/>cycle<sp/>below.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="83"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="84"><highlight class="normal"></highlight></codeline>
+<codeline lineno="85"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!sample_accepted)<sp/>{</highlight></codeline>
+<codeline lineno="86"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1a732aad7f65dc81c947c2f44afdd5ee2b" kindref="member">rejected_cycles</ref><sp/>=<sp/>monitor-&gt;<ref refid="structadm__monitor__t_1a732aad7f65dc81c947c2f44afdd5ee2b" kindref="member">rejected_cycles</ref><sp/>+<sp/>UINT32_C(1);</highlight></codeline>
+<codeline lineno="87"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(void)<ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" kindref="member">health</ref>,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="88"><highlight class="normal"></highlight></codeline>
+<codeline lineno="89"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(monitor-&gt;<ref refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" kindref="member">health</ref>.<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="90"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" kindref="member">fault_cycles</ref><sp/>=<sp/>monitor-&gt;<ref refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" kindref="member">fault_cycles</ref><sp/>+<sp/>UINT32_C(1);</highlight></codeline>
+<codeline lineno="91"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" kindref="member">alert</ref>.<ref refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kindref="member">exceedance_latched</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="92"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="93"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>Below<sp/>the<sp/>latch<sp/>threshold:<sp/>output<sp/>is<sp/>still<sp/>fail-safe<sp/>this<sp/>cycle.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="95"><highlight class="normal"></highlight></codeline>
+<codeline lineno="96"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>);</highlight></codeline>
+<codeline lineno="97"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="98"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="99"><highlight class="normal"></highlight></codeline>
+<codeline lineno="100"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>healthy<sp/>=<sp/><ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" kindref="member">health</ref>,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="101"><highlight class="normal"></highlight></codeline>
+<codeline lineno="102"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!healthy)<sp/>{</highlight></codeline>
+<codeline lineno="103"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" kindref="member">fault_cycles</ref><sp/>=<sp/>monitor-&gt;<ref refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" kindref="member">fault_cycles</ref><sp/>+<sp/>UINT32_C(1);</highlight></codeline>
+<codeline lineno="104"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" kindref="member">alert</ref>.<ref refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kindref="member">exceedance_latched</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="105"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kindref="member">adm_output_set_safe</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>);</highlight></codeline>
+<codeline lineno="106"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="107"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"></highlight></codeline>
+<codeline lineno="109"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref><sp/>alert_level<sp/>=<sp/><ref refid="adm_8h_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update</ref>(&amp;monitor-&gt;<ref refid="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" kindref="member">alert</ref>,<sp/>candidate.<ref refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" kindref="member">altitude_ft</ref>);</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"></highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>.<ref refid="structadm__output__t_1a366d8c2a53aab14240ca49eda0e2cea4" kindref="member">valid</ref><sp/>=<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>.<ref refid="structadm__output__t_1aa75ff4a99e24bfc159ab8fcd32b9ef3d" kindref="member">altitude_ft</ref><sp/>=<sp/>candidate.<ref refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" kindref="member">altitude_ft</ref>;</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>.<ref refid="structadm__output__t_1a99aefc2ef246ddf1eca60de513b9a640" kindref="member">vertical_speed_fpm</ref><sp/>=<sp/>candidate.<ref refid="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" kindref="member">vertical_speed_fpm</ref>;</highlight></codeline>
+<codeline lineno="114"><highlight class="normal"><sp/><sp/><sp/><sp/>monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>.<ref refid="structadm__output__t_1a6ab9a051d7b4e2a628fbe12a8bd00106" kindref="member">alert_level</ref><sp/>=<sp/>alert_level;</highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="116"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="117"><highlight class="normal"></highlight></codeline>
+<codeline lineno="126"><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structadm__output__t" kindref="compound">adm_output_t</ref><sp/>*<ref refid="adm_8h_1a9b5297a2a54cbb14c66bf7046cc634a7" kindref="member">adm_monitor_output</ref>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structadm__monitor__t" kindref="compound">adm_monitor_t</ref><sp/>*monitor)</highlight></codeline>
+<codeline lineno="127"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="128"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(monitor<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="129"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>NULL;</highlight></codeline>
+<codeline lineno="130"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="131"><highlight class="normal"></highlight></codeline>
+<codeline lineno="132"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>&amp;monitor-&gt;<ref refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kindref="member">output</ref>;</highlight></codeline>
+<codeline lineno="133"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c"/>
+  </compounddef>
+</doxygen>

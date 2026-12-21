@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "traceweave/v1",
+  "project": {
+    "name": "SSY TraceWeave GTest 合成演示（非适航证据）",
+    "description": "Synthetic GTest traceability demo; not aviation evidence, not CI attestation.",
+    "baseline": "GTEST-SYNTHETIC-1.0"
+  },
+  "generatedAt": "2026-12-17T00:00:00Z",
+  "tool": {
+    "name": "TraceWeave Engine",
+    "version": "0.1.0"
+  },
+  "sources": {
+    "doorsSnapshots": [
+      {
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "sha256": "99842d2394a48399588243ef042d74d82af18879a430f44ae54d0b80166778af",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0"
+      }
+    ],
+    "codeFiles": [
+      {
+        "file": "src/gtest_demo.c",
+        "sha256": "77ea2eb9ade40dec3cf70320ca2c7c31ac64c669ab50d0fbfee068639228edd4",
+        "language": "c"
+      },
+      {
+        "file": "tests/gtest/sample_tests.cpp",
+        "sha256": "7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "language": "cpp"
+      }
+    ],
+    "markdownDocuments": []
+  },
+  "requirements": [
+    {
+      "id": "SSY-LLR-003",
+      "title": "[synthetic demo] altitude step normal range",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0101",
+        "objectId": "7001",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 2
+      }
+    },
+    {
+      "id": "SSY-LLR-004",
+      "title": "[synthetic demo] altitude step boundary",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0102",
+        "objectId": "7002",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 3
+      }
+    },
+    {
+      "id": "SSY-LLR-005",
+      "title": "[synthetic demo] altitude alert threshold",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0103",
+        "objectId": "7003",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 4
+      }
+    },
+    {
+      "id": "SSY-LLR-006",
+      "title": "[synthetic demo] prerequisite missing / skipped coverage",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0104",
+        "objectId": "7004",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 5
+      }
+    },
+    {
+      "id": "SSY-LLR-007",
+      "title": "[synthetic demo] alert below threshold",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0105",
+        "objectId": "7005",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 6
+      }
+    },
+    {
+      "id": "SSY-LLR-008",
+      "title": "[synthetic demo] requirement with no test in this fixture",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0106",
+        "objectId": "7006",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 7
+      }
+    }
+  ],
+  "codeLocations": [
+    {
+      "uid": "loc-0001",
+      "requirementId": "SSY-LLR-003",
+      "file": "src/gtest_demo.c",
+      "symbol": "demo_clamp_altitude",
+      "signature": "int demo_clamp_altitude(int value)",
+      "anchorLine": 3,
+      "commentStartLine": 2,
+      "commentEndLine": 2,
+      "endLine": 3,
+      "tag": "@satisfies",
+      "tagLine": 2,
+      "rawValue": "SSY-LLR-003",
+      "evidence": "@satisfies SSY-LLR-003",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0002",
+      "requirementId": "SSY-LLR-004",
+      "file": "src/gtest_demo.c",
+      "symbol": "demo_altitude_lower_bound",
+      "signature": "int demo_altitude_lower_bound(void)",
+      "anchorLine": 6,
+      "commentStartLine": 5,
+      "commentEndLine": 5,
+      "endLine": 6,
+      "tag": "@satisfies",
+      "tagLine": 5,
+      "rawValue": "SSY-LLR-004",
+      "evidence": "@satisfies SSY-LLR-004",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0003",
+      "requirementId": "SSY-LLR-005",
+      "file": "src/gtest_demo.c",
+      "symbol": "demo_raise_alert",
+      "signature": "int demo_raise_alert(int altitude)",
+      "anchorLine": 9,
+      "commentStartLine": 8,
+      "commentEndLine": 8,
+      "endLine": 9,
+      "tag": "@satisfies",
+      "tagLine": 8,
+      "rawValue": "SSY-LLR-005",
+      "evidence": "@satisfies SSY-LLR-005",
+      "status": "linked"
+    }
+  ],
+  "issues": [],
+  "gaps": [
+    {
+      "requirementId": "SSY-LLR-006",
+      "title": "[synthetic demo] prerequisite missing / skipped coverage",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-007",
+      "title": "[synthetic demo] alert below threshold",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-008",
+      "title": "[synthetic demo] requirement with no test in this fixture",
+      "reason": "no-code-anchor"
+    }
+  ],
+  "orphans": [],
+  "stats": {
+    "requirements": 6,
+    "covered": 3,
+    "gaps": 3,
+    "coveragePct": 50.0,
+    "validLocations": 3,
+    "orphanReferences": 0,
+    "totalAnnotations": 3,
+    "issues": 0
+  },
+  "codeContents": {
+    "src/gtest_demo.c": "/* SSY TraceWeave synthetic GTest traceability demo. NOT aviation evidence. */\n/** @satisfies SSY-LLR-003 */\nint demo_clamp_altitude(int value) { return value < 0 ? 0 : (value > 50000 ? 50000 : value); }\n\n/** @satisfies SSY-LLR-004 */\nint demo_altitude_lower_bound(void) { return 0; }\n\n/** @satisfies SSY-LLR-005 */\nint demo_raise_alert(int altitude) { return altitude >= 40000; }\n",
+    "tests/gtest/sample_tests.cpp": "// Synthetic ADM fixture for TraceWeave GoogleTest research. NOT aviation evidence.\n#include <gtest/gtest.h>\n\nnamespace adm_fixture {\n\nint ClampAltitude(int value) {\n  if (value < 0) return 0;\n  if (value > 50000) return 50000;\n  return value;\n}\n\nbool RaiseAlert(int altitude) { return altitude >= 40000; }\n\n// Fixture: human-reviewed verification annotation is placed BEFORE the macro.\n// Each @verifies carries exactly one requirement identifier.\n/// @verifies SSY-LLR-003\nTEST(AltitudeTest, StepWithinRange) {\n  EXPECT_EQ(ClampAltitude(12000), 12000);\n}\n\n/// @verifies SSY-LLR-003\n/// @verifies SSY-LLR-004\nTEST(AltitudeTest, BoundaryAndRobustness) {\n  EXPECT_EQ(ClampAltitude(-1), 0);\n  EXPECT_EQ(ClampAltitude(50000), 50000);\n}\n\n/// @verifies SSY-LLR-005\nTEST(AlertTest, RaisesAtThreshold) {\n  EXPECT_TRUE(RaiseAlert(40000));\n  // Deliberately failing synthetic assertion to exercise failure evidence.\n  EXPECT_EQ(ClampAltitude(52000), 52000);\n}\n\n/// @verifies SSY-LLR-006\nTEST(AlertTest, SkippedCase) {\n  GTEST_SKIP() << \"synthetic runtime skip: prerequisite data unavailable\";\n}\n\n// Disabled by GoogleTest naming convention: excluded from normal execution.\n/// @verifies SSY-LLR-006\nTEST(AlertTest, DISABLED_DisabledCase) {\n  EXPECT_TRUE(RaiseAlert(41000));\n}\n\nclass AlertFixture : public ::testing::Test {\n protected:\n  void SetUp() override { altitude_ = 39999; }\n  int altitude_{0};\n};\n\n/// @verifies SSY-LLR-005\n/// @verifies SSY-LLR-007\nTEST_F(AlertFixture, DoesNotRaiseBelowThreshold) {\n  EXPECT_FALSE(RaiseAlert(altitude_));\n  altitude_ = 40000;\n  EXPECT_TRUE(RaiseAlert(altitude_));\n}\n\nclass ParamAltitude : public ::testing::TestWithParam<int> {};\n\n/// @verifies SSY-LLR-003\nTEST_P(ParamAltitude, ClampHonorsBoundaries) {\n  const int value = GetParam();\n  EXPECT_EQ(ClampAltitude(value), value);\n}\n\nstd::string ParamName(const ::testing::TestParamInfo<int>& info) {\n  return \"Bound\" + std::to_string(info.param);\n}\n\nINSTANTIATE_TEST_SUITE_P(BoundaryValues, ParamAltitude,\n                         ::testing::Values(0, 50000), ParamName);\n\n// Intentionally unannotated: must surface as a test without verification mapping.\nTEST(UnannotatedTest, PassesButHasNoVerificationAnnotation) {\n  EXPECT_EQ(ClampAltitude(100), 100);\n}\n\n}  // namespace adm_fixture\n"
+  },
+  "demo": true
+}

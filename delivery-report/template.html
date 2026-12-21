@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f3f0e8">
+<title>SSY TraceWeave 溯织 · 交付评审报告（2026-12-17）</title>
+<meta name="description" content="SSY TraceWeave 溯织交付评审报告：需求—代码双向追溯证据平台的最终 R4 交付事实、验收证据、架构、使用路径、边界与试点路线。离线自包含中文 HTML，适合打印评审。">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#summary">跳到执行摘要</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3ZM12 9v5M12 17.4h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.3c0 4.5 3 8.2 7.5 9.7 4.5-1.5 7.5-5.2 7.5-9.7V6L12 3Z"/><path d="m8.7 12 2.2 2.2 4.4-4.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10.8" width="16" height="10.2" rx="2"/><path d="M8 10.8V7a4 4 0 0 1 8 0v3.8M12 15v2.2"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6.5 9V3.5h11V9M6.5 18H4.2A2.2 2.2 0 0 1 2 15.8v-4.4A2.2 2.2 0 0 1 4.2 9.2h15.6a2.2 2.2 0 0 1 2.2 2.2v4.4a2.2 2.2 0 0 1-2.2 2.2h-2.3M6.5 14h11v6.5h-11V14Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H4.2A1.8 1.8 0 0 1 2.4 13.2V4.6a1.8 1.8 0 0 1 1.8-1.8h8.6a1.8 1.8 0 0 1 1.8 1.8v1.3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3H6.5A1.8 1.8 0 0 0 4.7 4.8v14.4A1.8 1.8 0 0 0 6.5 21h11a1.8 1.8 0 0 0 1.8-1.8V8.8L13.5 3Z"/><path d="M13.5 3v5.8h5.8M8 13h8M8 16.8h5.2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.6-9 4.6-9-4.6L12 3ZM3.5 12l8.5 4.4 8.5-4.4M3.5 16.4l8.5 4.4 8.5-4.4"/></symbol>
+  <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="m12 2.6 2.3 1.8 2.9-.1.9 2.8 2.4 1.7-.9 2.8.9 2.8-2.4 1.7-.9 2.8-2.9-.1L12 21.4l-2.3-1.8-2.9.1-.9-2.8-2.4-1.7.9-2.8-.9-2.8 2.4-1.7.9-2.8 2.9.1L12 2.6Z"/><path d="m8.6 12.1 2.2 2.2 4.5-4.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 10.7v5.6M12 7.4h.01"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.2 12S5.7 5.3 12 5.3 21.8 12 21.8 12 18.3 18.7 12 18.7 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<header class="topbar" role="banner">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="SSY TraceWeave 溯织 · 返回报告封面">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d5357"/><path d="M6.4 11.4c3 0 3 9.2 6 9.2s3-9.2 6-9.2 3 9.2 6 9.2" fill="none" stroke="#f7f3e8" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="brand-word">SSY TraceWeave<span class="brand-slash">/</span><span class="brand-cn">溯织</span></span>
+    </a>
+    <div class="topbar-context" aria-hidden="true"><span class="ctx-label">READING</span><span id="topbarNo">00</span><span class="ctx-sep">/</span><strong id="topbarTitle">交付评审报告</strong></div>
+    <div class="topbar-actions">
+      <button class="btn btn-toc js-only" type="button" aria-haspopup="dialog" aria-controls="tocDialog" aria-label="打开报告目录"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><span class="btn-text">目录</span></button>
+      <button class="btn btn-primary btn-print js-only" type="button" data-print aria-label="打印报告或另存为 PDF"><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg><span class="btn-long">打印 / 另存 PDF</span><span class="btn-short">打印</span></button>
+    </div>
+  </div>
+  <div class="progress-track" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+</header>
+
+<div class="print-running header" aria-hidden="true"><span class="pr-brand">SSY TraceWeave 溯织 · 交付评审报告</span><span class="pr-mid">需求—代码双向追溯证据平台 · 工程原型 · 合成演示</span><span class="pr-right">R4 FINAL · 2026-12-17</span></div>
+<div class="print-running footer" aria-hidden="true"><span>内部评审材料 · 不构成适航符合性声明、验证结论或工具鉴定</span><span class="pr-right">v1.0 · SSY / TW–DR–2026.12.17</span></div>
+
+<div class="report-layout">
+  <aside class="rail" aria-label="报告目录与档案信息">
+    <div class="rail-inner">
+      <div class="rail-kicker">交付档案 · Dossier</div>
+      <div class="rail-date">2026.12.17</div>
+      <p class="rail-sub">工程原型 · 合成演示<br>评审稿 v1.0 · 终态 R4</p>
+      <div class="rail-rule"></div>
+      <nav aria-label="章节目录">
+        <ol class="toc">
+          <li><a href="#summary"><span class="num">01</span><span><span class="toc-label">执行摘要</span><span class="toc-en">Executive Summary</span></span></a></li>
+          <li><a href="#register"><span class="num">02</span><span><span class="toc-label">验收总览</span><span class="toc-en">Acceptance Register</span></span></a></li>
+          <li><a href="#paths"><span class="num">03</span><span><span class="toc-label">路径与界面</span><span class="toc-en">Workflows &amp; Interface</span></span></a></li>
+          <li><a href="#architecture"><span class="num">04</span><span><span class="toc-label">架构与数据流</span><span class="toc-en">Architecture &amp; Flow</span></span></a></li>
+          <li><a href="#evidence"><span class="num">05</span><span><span class="toc-label">证据与质量门禁</span><span class="toc-en">Evidence &amp; Gates</span></span></a></li>
+          <li><a href="#index"><span class="num">06</span><span><span class="toc-label">交付物索引</span><span class="toc-en">Deliverables Index</span></span></a></li>
+          <li><a href="#roadmap"><span class="num">07</span><span><span class="toc-label">边界与试点路线</span><span class="toc-en">Boundaries &amp; Roadmap</span></span></a></li>
+          <li><a href="#appendix"><span class="num">08</span><span><span class="toc-label">附录 · 口径与指纹</span><span class="toc-en">Appendix &amp; Provenance</span></span></a></li>
+        </ol>
+      </nav>
+      <div class="rail-foot">
+        <div class="dot-line"><i></i>以工作区终态文件为准</div>
+        所有数字可回到原件；如本报告与原件不一致，以原件为准。<br>
+        阅读约 15 分钟 · 支持打印 / 另存 PDF。
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="cover" id="top">
+      <div class="cover-topline"><span>Delivery Review Dossier · 交付评审报告</span><span class="cover-no">TW–DR–2026.12.17 · v1.0</span></div>
+      <div class="cover-rule"></div>
+      <div class="cover-tags">
+        <span class="pill pill-proto"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>工程原型 · 可供评审与试点</span>
+        <span class="pill pill-amber"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>合成演示数据 · 非审定证据</span>
+        <span class="pill pill-plain">评审稿 v1.0</span>
+        <span class="pill pill-plain">2026-12-17</span>
+      </div>
+
+      <h1><span class="h1-latin">SSY TraceWeave</span><span class="h1-han">溯织</span></h1>
+
+      <div class="cover-title-row">
+        <p class="cover-title">交付评审报告</p>
+        <span class="cover-title-en">Delivery Review Report</span>
+        <p class="cover-sub">需求—代码双向追溯证据平台</p>
+      </div>
+
+      <div class="cover-lower">
+        <p class="cover-lede">一套面向 <strong>DO-178C Level C 语境与气隙内网</strong>的<strong>离线 LLR ↔ 源代码声明追溯证据平台原型</strong>。<br>需求权威留在 DOORS，代码事实留在 Git / CI；TraceWeave 不实时连接、不写回，只把人工声明编译为可定位、可校验、可独立复核的只读证据。</p>
+        <aside class="verdict-card" aria-label="审阅者速览">
+          <div class="verdict-eyebrow">审阅者速览 · In brief</div>
+          <p class="verdict-title">最终 <em>R4</em> 核心验收范围<br>通过独立红队复测</p>
+          <dl class="verdict-rows">
+            <div><dt>结论</dt><dd>在声明的核心追溯、校验与导出范围内，无开放发现。</dd></div>
+            <div><dt>范围</dt><dd>仅最终冻结快照 04:53:24Z；RT-01..08 均已 Closed。</dd></div>
+            <div><dt>不可声称</dt><dd class="warn">适航符合性、验证通过、工具已鉴定或生产就绪。</dd></div>
+          </dl>
+          <a class="verdict-link" href="#summary">阅读执行摘要 <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </aside>
+      </div>
+
+      <dl class="cover-meta">
+        <div><dt>版本 / 日期</dt><dd>评审稿 v1.0 · 2026-12-17<small>Asia/Shanghai</small></dd></div>
+        <div><dt>交付形态</dt><dd>工程原型 · 离线可运行<small>可供评审、演示与受控试点</small></dd></div>
+        <div><dt>最终冻结快照</dt><dd>R4 · 2026-12-17 04:53:24Z<small>12:53:24 +08:00 · 独立红队复测</small></dd></div>
+        <div><dt>数据口径</dt><dd>合成演示 · <code>demo:true</code><small>不得作为真实审定或符合性证据</small></dd></div>
+      </dl>
+
+      <div class="cover-boundary">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div><strong>重要边界，请先读：</strong>本报告所有运行数字来自合成 ADM 演示或合成 lab，界面与导出常驻 <code>demo:true</code>，不得当作真实审定证据。TraceWeave 尚未获得 DO-330 资格或任何 TQL；真实 DOORS 8.3/9.2、DXL 模板与目标平台均未实机验证。报告中的“通过”仅指最终 R4 冻结快照在其声明的核心验收范围内可由独立红队验收。</div>
+      </div>
+
+      <div class="cover-foot">
+        <span>SSY TraceWeave 溯织 · 交付评审报告 · 工作区终态固化 · R4 / 2026-12-17</span>
+        <a class="scroll-hint" href="#summary">从执行摘要开始 <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </div>
+    </header>
+    <!-- ===================== 01 执行摘要 ===================== -->
+    <section class="chapter" id="summary" aria-labelledby="summary-title">
+      <header class="chapter-head with-index" data-index="01">
+        <div class="chapter-kicker"><span class="chapter-num">01</span><span class="bar"></span><span class="chapter-label">执行摘要</span><span class="en">Executive Summary</span></div>
+        <h2 id="summary-title">一份可复核的证据编译器，<span class="mark">走完了从方案到独立验证的原型闭环。</span></h2>
+        <p class="chapter-dek">用一分钟先看清三件事：交付了什么，哪些结论已经站得住，以及哪些话现在还不能说。</p>
+      </header>
+      <div class="chapter-body">
+        <div class="statement">
+          <div class="left">
+            <div class="statement-kicker"><span class="kicker-inline">核心判断 · The bottom line</span></div>
+            <p class="statement-title">这不是一个需求连接器，<br>而是一台<em>离线证据编译器</em>。</p>
+            <p>TraceWeave 把 DOORS 冻结的 LLR 快照，与 Git / CI 中带 <code>@satisfies</code> 声明的源码，编译成一份确定性的 canonical JSON。工程师、审阅者与管理者从同一份只读产物出发，各自看见需求、源码、缺口与可归档的证据。</p>
+          </div>
+          <div class="right">
+            <p>本次交付完成了从技术方案、离线引擎，到旗舰审阅界面与可选 VS Code 薄壳的原型闭环。最终 <strong>R4 冻结快照</strong>经独立红队四阶段对抗后，在其声明的核心验收范围内通过；此前发现的缺陷全部保留原始记录，并经修复与独立复测关闭。</p>
+            <p>它证明的是离线追溯证据索引的<strong>技术可行性与可复核性</strong>，不是产品已具备适航信用。因此，本报告评审的是“工程原型 + 证据强度”，而不是一张认证证书。</p>
+          </div>
+        </div>
+
+        <div class="triptych" aria-label="交付结论的三个切面">
+          <article class="tri tri-delivered">
+            <div class="tri-label"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>已交付 · Delivered</div>
+            <h3>端到端原型闭环</h3>
+            <p>六份技术方案文档、离线引擎、Quiet Precision 旗舰界面、备选基线、可安装的只读 VS Code 薄壳，以及可裁剪的 DO-330 材料底稿。</p>
+          </article>
+          <article class="tri tri-evidenced">
+            <div class="tri-label"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg>已证明 · Evidenced</div>
+            <h3>在限定范围内可复核</h3>
+            <p>R4 冻结快照 299 项引擎测试通过；独立红队 57/57 最终检查满足、3/3 强化探针通过；Studio 真实浏览器 QA 121/121；模型可重建并逐字节比对。</p>
+          </article>
+          <article class="tri tri-out">
+            <div class="tri-label"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>未声称 · Out of scope</div>
+            <h3>认证、信用与真实环境</h3>
+            <p>不是适航符合性声明，不是验证通过结论，不是已鉴定工具；真实 DOORS / DXL 与目标平台未实机，Doxygen 原生桥仍待 profile 适配。</p>
+          </article>
+        </div>
+
+        <div class="metrics" aria-label="四个关键交付数字">
+          <div class="metric">
+            <div class="metric-top"><span class="metric-label">Engine tests · R4 冻结</span><span class="tag">全部 OK</span></div>
+            <div class="metric-value"><span class="metric-num">299</span><span class="metric-unit">项</span></div>
+            <p class="metric-title">离线引擎测试通过</p>
+            <p class="metric-caption">= 原 v1 117 + 红队回归 23 + GTest 域 159。运行摘要 skipped=1 为复制目录外部 parity 的环境跳过，不是失败。</p>
+          </div>
+          <div class="metric">
+            <div class="metric-top"><span class="metric-label">R4 open findings</span><span class="tag">核心验收范围</span></div>
+            <div class="metric-value"><span class="metric-num">0</span><span class="metric-unit">开放</span></div>
+            <p class="metric-title">开放 Blocker / High / Medium / Low 发现</p>
+            <p class="metric-caption">最终冻结 04:53:24Z：RT-01..08 全部 Closed。此前 R1 曾未通过，历史与原始证据完整保留。</p>
+          </div>
+          <div class="metric">
+            <div class="metric-top"><span class="metric-label">Studio QA · real browser</span><span class="tag">0 失败</span></div>
+            <div class="metric-value"><span class="metric-num">121</span><span class="metric-den">/121</span></div>
+            <p class="metric-title">旗舰界面真实浏览器检查通过</p>
+            <p class="metric-caption">consoleErrors=[]；仅 2 个同源本地 HTTP 请求；由 R4 冻结模型重建，四处模型副本 SHA-256 一致。</p>
+          </div>
+          <div class="metric is-warn">
+            <div class="metric-top"><span class="metric-label">Annotation coverage · 合成 ADM</span><span class="tag warn">≠ 验证通过</span></div>
+            <div class="metric-value"><span class="metric-num">83.3</span><span class="metric-unit">%</span></div>
+            <p class="metric-title">标注覆盖率 · 合成 ADM 演示</p>
+            <p class="metric-caption">12 条 LLR：10 条有有效代码锚点、2 条缺口；14 个有效锚点、1 条孤立引用 SSY-LLR-099、15 条标注。只是标注占比。</p>
+          </div>
+        </div>
+        <div class="metrics-foot"><span>口径：以上均为最终 R4 冻结快照与合成演示的交付事实；不同测试集的数字不可相加为“质量分”。</span><span>证据指纹见 08 · 原件索引见 06</span></div>
+
+        <div class="boundary-block" aria-labelledby="boundary-title">
+          <div class="boundary-head">
+            <span class="seal" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></span>
+            <h3 id="boundary-title">不能跨过的三条线</h3>
+            <span class="kicker-inline">Read before use · 使用前必读</span>
+          </div>
+          <p>这是一份工程原型交付报告。以下三条边界决定它现在能用于什么、不能用于什么；后文的每一个结论，都只在相应范围内表述。</p>
+          <ul class="boundary-list">
+            <li>
+              <span class="bl-no">01 · 合成演示</span>
+              <h4>合成演示不是审定证据</h4>
+              <p>所有运行数字来自合成 ADM 与合成 lab；界面和导出常驻 <code>demo:true</code>。83.3% 只是“有至少一个有效 <code>@satisfies</code> 代码锚点的 LLR 占比”，不等于验证通过、实现正确或符合性。</p>
+            </li>
+            <li>
+              <span class="bl-no">02 · 工具资格</span>
+              <h4>工具未鉴定，信用尚未建立</h4>
+              <p>DO-330 材料是 DRAFT / TEMPLATE 底稿：44 条需求台账中 28 条属开发候选证据，不是资格通过率；未授予任何 TQL。红队关闭的是开发候选缺陷，不是正式资格验证或局方批准。</p>
+            </li>
+            <li>
+              <span class="bl-no">03 · 真实环境</span>
+              <h4>真实环境尚未实机</h4>
+              <p>DOORS Classic 8.3/9.2 从未接入，DXL 仅为参考模板，25 项本地测试只覆盖合成 CSV；Doxygen 原生只在 macOS arm64 1.18.0 实测，XML 桥喂给主 <code>verify</code> 仍 rc1，待 profile 适配。</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="recommend">
+          <div class="label">建议下一步<br>Recommended next</div>
+          <ol>
+            <li><strong>可进入评审、演示与受控试点。</strong>以最终 R4 冻结快照与旗舰 Studio 为演示基线，围绕工程师、审阅者、质量角色真实任务收集反馈；不把原型展示当作生产承诺。</li>
+            <li><strong>现场试点第一优先是真实 DOORS 链路。</strong>验证 8.3/9.2 导出站、低权限 <code>doors.exe -batch</code>、DXL 编译与加载、CSV 冻结哈希及单向摆渡；同时拍板 Doxygen XML 桥的 profile 适配路线。</li>
+            <li><strong>资格信用暂按“零信用只读辅助”管理。</strong>保留人工独立复核与全部原始验证记录；未来若要让工具参与判定、削减验证或支持审定决策，由申请人、PSAC 与审查方按预期用途决定是否做正式资格及相应 TQL。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 02 验收总览 ===================== -->
+    <section class="chapter" id="register" aria-labelledby="register-title">
+      <header class="chapter-head with-index" data-index="02">
+        <div class="chapter-kicker"><span class="chapter-num">02</span><span class="bar"></span><span class="chapter-label">验收总览</span><span class="en">Acceptance Register</span></div>
+        <h2 id="register-title">十一项交付，<span class="mark">一张诚实的成熟度地图。</span></h2>
+        <p class="chapter-dek">已完成的不夸大，未验证的不回避。每一项都注明最终状态与关键证据；“通过”“已实测”“待适配”“未鉴定”各有严格所指。</p>
+      </header>
+      <div class="chapter-body">
+        <div class="legend" aria-label="状态图例">
+          <span><i class="lg-green"></i>已验收 / 已通过 · 仅对应冻结快照与声明范围</span>
+          <span><i class="lg-teal"></i>已实测 / 可选 / 已交付 · 原型能力</span>
+          <span><i class="lg-amber"></i>待适配 / 未实机 / 尚未闭合</span>
+          <span><i class="lg-grey"></i>评审稿 / 草案 · 非验收结论</span>
+        </div>
+        <div class="table-wrap">
+          <table class="rtable register">
+            <caption class="sr-only">SSY TraceWeave 交付验收总览：工作流、最终状态、关键证据</caption>
+            <thead><tr><th scope="col" class="col-name">工作流 · 交付物</th><th scope="col" class="col-status">最终状态</th><th scope="col" class="col-evidence">关键证据 · 范围口径</th></tr></thead>
+            <tbody>
+              <tr class="group-row"><td colspan="3"><div class="group-label">A · 核心验收与主交付<span class="group-note">已冻结，并在声明范围内独立验证</span></div></td></tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">P-00–05</span>技术方案</span><span class="reg-desc">主方案 v1.1（评审稿，R4 终态刷新）+ 五份配套：DOORS/DXL、Doxygen、架构、保障、GTest 测试追溯。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-neutral"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>评审稿 · 已交付</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence">00–05 共 <strong>6 份文档</strong>；从执行摘要、接口契约、架构取舍到保障与路线，区分已实测事实、设计决策与现场假设。<span class="sub">是本次评审的主入口与决策底稿，不是已批准基线或符合性声明。主方案 v1.1，2026-12-17。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">E-01</span>离线引擎 TraceWeave Engine 0.1.0</span><span class="reg-desc">纯 Python 标准库的离线证据编译器：冻结 CSV + 只读源码 → canonical <code>traceweave/v1</code> JSON、verify、矩阵 CSV / 审计 HTML 导出与可选 GTest 域。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-green"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg>已验收 · R4 冻结</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>299 tests OK</strong> = 原 v1 117 + 红队回归 23 + GTest 域 159；最终模型 <code>verify</code> rc0。演示模型 SHA-256 <code>524f4012…716e39</code>。<span class="sub"><code>generatedAt 2026-12-17T04:53:14Z</code> · <code>demo:true</code> · 12 需求 / 10 covered / 2 gaps / 14 valid / 1 orphan / 15 annotations / 标注覆盖率 83.3% / issues 1。299 与“通过”仅指最终 R4 冻结快照的核心验收范围。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">V-01</span>独立红队验证 evidence-redteam</span><span class="reg-desc">不参与开发的独立红队，对最终 R4 冻结副本做四阶段对抗、独立复测并给出最终结论；原始复现与阶段记录均保留。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-green"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg>通过 · 独立复测</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>最终检查 57/57 满足</strong>（52 OK + 5 RESOLVED，0 FINDING / 0 MISMATCH / 0 ERROR）；R4 强化探针 3/3 OK。最终 <strong>RT-01..08 全部 Closed</strong>，无开放 Blocker / High / Medium / Low 发现。<span class="sub">报告 232 行，SHA-256 <code>30c5fb12…634d</code>；仅覆盖最终 R4 冻结快照的追溯 / 校验 / 导出，不是认证或需求正确性声明。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">U-01</span>旗舰界面 Studio · Quiet Precision</span><span class="reg-desc">以 R4 模型重建的浅色只读审阅工作台，四导航：总览 / 追溯工作台 / 覆盖与缺口 / 证据报告；无后端、无业务 API、无 CDN。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-green"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg>QA 121/121 · 通过</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>121/121 检查通过</strong>，failed 0，consoleErrors=[]；仅 2 个同源本地 HTTP 请求。engine、src/data、public、dist 四处 SHA-256 一致 <code>524f4012…</code>。<span class="sub">QA 报告 <code>generatedAt 2026-12-17T05:01:40.084Z</code>；四张主截图 1600×1000 已按 R4 重拍。仅在 macOS Chromium headless 实测，限制见 03。</span></p></td>
+              </tr>
+
+              <tr class="group-row"><td colspan="3"><div class="group-label">B · 已实测的扩展能力与客户端<span class="group-note">原型可用，但角色、范围或候选性质各有边界</span></div></td></tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">U-02</span>备选功能基线 web</span><span class="reg-desc">独立交付的浅色功能验证基线，已同步 R4 模型；承担备选与对照角色，不替代旗舰 Studio。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-teal"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>备选可用 · QA 30/30</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence">QA <strong>30/30</strong> 项通过；<code>web/dist</code> 已同步 R4 模型，7 张 <code>web-*.png</code> 已重拍。<span class="sub">与 Studio 消费同一模型，是两套只读前端，不是两套规则 / 数据源。作为备选基线保留，不作为旗舰视觉验收对象。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">X-01</span>VS Code 只读薄壳 0.1.0</span><span class="reg-desc">可选编辑器入口：读取 canonical 模型，提供 CodeLens、需求卡、DocumentLink、Hover、跳转与 watcher 重载；不重算缺口、不连 DOORS。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-teal"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>可选 · 已实测</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>VSIX 真实安装 exit 0</strong>（全新 profile，VS Code 1.151.0）；单测 <strong>24/24</strong>、真实扩展宿主集成 <strong>18/18</strong>；实测 <strong>15 条 CodeLens</strong>（14 shield + 1 warning）。<span class="sub">VSIX <strong>1,974,928 bytes</strong>、SHA-256 <code>720e1a78…cee1</code>；私有原型，未上架 Marketplace、未签名。不是主验收前端，不是第二套解析器。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">D-01</span>Doxygen 1.18.0 原生追溯能力</span><span class="reg-desc">官方 macOS 26.3 arm64 构建实测原生 <code>@requirement</code> / <code>@satisfies</code> / <code>@verifies</code>；从同一需求快照自动生成含缺口的纯注释目录；1.9.8 作对照。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-teal"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>已实测 · 范围限定</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence">合成 lab：5 条 LLR，生成目录后 <strong>rc0、告警 0</strong>，得 <strong>1 条 satisfiedby、4 条缺口</strong>。目录生成器 12 tests 通过；演示目录 12 条（含缺口）与独立生成器逐字节一致。<span class="sub">仅实测 1.18.0 有、1.9.8 无，不外推 Windows/Linux 或最低版本；主演示模型由引擎直接扫描，不是 Doxygen 原生 XML。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">T-01</span>GTest 测试追溯域（Engine 可选）</span><span class="reg-desc">读取真实合成 GTest 1.18 XML、manifest 与注册清单，写入 <code>tests / testCases / testRuns / stats.tests</code>；静态关系仍是候选声明。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-teal"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>已接入 · 候选</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>159 tests</strong>（含在 299 内）；8 模板 / 9 注册实例；4 accepted runs；demo：6 条合成需求、3 covered、3 gaps、<strong>50.0%</strong> 标注覆盖。状态覆盖全通过 / 失败 / 不完整 / 无测试。<span class="sub">全部 <code>@verifies</code> 为候选未获批准（candidate-unapproved）；执行事实 ≠ 验证结论。未接 Web / 真实 CI / DOORS 测试模块；无批准流 / TTL / 重试 / coverageRuns。</span></p></td>
+              </tr>
+
+              <tr class="group-row"><td colspan="3"><div class="group-label">C · 待适配、未实机与资格底稿<span class="group-note">尚未闭合的工程项，以及不产生信用的材料</span></div></td></tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">D-02</span>独立 Doxygen XML 桥</span><span class="reg-desc">用真实重跑的 1.18.0 XML 构建带 profile 标记的模型，并与引擎直接扫描的 canonical 结果对账；揭示原生语义与自研扫描器的差异。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-amber"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>待适配 · 未接主线</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>27 tests 通过</strong>；ADM 原生重跑 <strong>native 13 valid vs direct 14</strong>，对账 <strong>11 match / 1 mismatch</strong>。差异 = native 少 <code>SSY-LLR-011 ← adm_alert_update</code> 一条边，覆盖仍 10/12。<span class="sub"><strong>未闭合：</strong>主 <code>engine verify</code> 对桥模型仍 <strong>rc1</strong>——<code>tag=doxygen:satisfies</code>、精确注释行号为 null，不被 v1 接受；未伪装兼容，未接入主流水线。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">R-01</span>DOORS / DXL 导出参考模板</span><span class="reg-desc">面向 DOORS Classic 8.3/9.2 的离线导出设计：Windows 专用导出站、低权限账户、只读 <code>doors.exe -batch</code> → 冻结 <code>doors-csv-v1</code> → 单向摆渡；不实时、不直读数据库、不写回。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-amber"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>未实机 · 参考模板</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>未在真实 DOORS 8.3 / 9.2 编译、加载或运行。</strong>本地 <strong>25 tests</strong> 通过只证明合成 CSV 的格式、转义、校验与静态断言，不代表 DXL 行为。<span class="sub">列为现场试点第一项：需验证 DXL API、BOM、动态属性、基线加载、权限与补丁行为；RIF / ReqIF 版本门槛已写入方案 01。</span></p></td>
+              </tr>
+              <tr>
+                <td class="col-name" data-label="工作流 · 交付物"><span class="reg-name"><span class="reg-id">Q-01</span>DO-330 / ED-215 工具资格材料包</span><span class="reg-desc">可裁剪的 DRAFT / TEMPLATE 底稿：TQP、工具需求、验证策略与矩阵、TAS / TCI 模板、用户限制与记录清单，以及 R1→R4 关闭史。</span></td>
+                <td class="col-status" data-label="最终状态"><div class="reg-status"><span class="pill pill-neutral"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>DRAFT · 未获资格</span></div></td>
+                <td class="col-evidence" data-label="关键证据 · 范围口径"><p class="reg-evidence"><strong>13 份 Markdown 文档、44 条 TW 需求底稿</strong>（02 / 08 同编号）；自检 exit 0：开发候选 <strong>28</strong> = 21 开发自测通过 + 7 红队关闭；另 PARTIAL_DEV_ONLY 5、NOT_VERIFIED 7、NOT_IMPLEMENTED 4、FAIL_OPEN 0。<span class="sub">全部 DRAFT / TEMPLATE；7 条 REDTEAM_CLOSED 只是开发候选证据，不是正式资格 / TQL / 批准。研发闭环完成，正式资格活动未做。</span></p></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="register-foot">
+          <div><strong>读表方式｜</strong>状态列只描述对应快照与声明范围：“已验收”不等于生产认证，“已实测”不等于全平台承诺，“待适配 / 未实机”不应被当作完成；技术方案与资格底稿是评审材料，不产生信用。</div>
+          <div><strong>关于 299 与 GTest｜</strong>独立红队对 GTest 域仅辅助运行 159 项自带测试，并检查 <code>--include-tests</code> 的 CSV / 模型不回归，未做领域正确性的红队级独立审查。159 计入 299 是测试数量事实，不产生资格信用。</div>
+        </div>
+      </div>
+    </section>
+    <!-- ===================== 03 路径与界面 ===================== -->
+    <section class="chapter" id="paths" aria-labelledby="paths-title">
+      <header class="chapter-head with-index" data-index="03">
+        <div class="chapter-kicker"><span class="chapter-num">03</span><span class="bar"></span><span class="chapter-label">路径与界面</span><span class="en">Workflows &amp; Interface</span></div>
+        <h2 id="paths-title">三条角色路径，<span class="mark">一个只读、安静、可行动的工作台。</span></h2>
+        <p class="chapter-dek">价值不在于展示了多少图，而在于工程师能否从一行代码找到需求，审阅者能否先看见缺口再追溯原因，管理者能否把可复核的证据带走。</p>
+      </header>
+      <div class="chapter-body">
+        <div class="role-paths">
+          <article class="role-path">
+            <div class="role-letter" aria-hidden="true">A<small>Engineer</small></div>
+            <div class="role-content">
+              <div class="role-head"><h3>工程师 · 从代码到需求</h3><span class="role-tag">日常开发 / 影响分析</span></div>
+              <p>在 Studio 的追溯工作台或 VS Code 的源码编辑处，点一条 <code>@satisfies</code> 标注，就能看到完整需求正文、DOORS 来源元数据与所有实现锚点，需要时再定位回源码声明。旗舰演示默认打开 <strong>SSY-LLR-003</strong>，源码窗格自动落到第 63 行 <code>@satisfies</code> 并高亮第 65 行函数声明；点击源码里的 SSY-LLR-011、SSY-LLR-099 也已实测联动。</p>
+              <ol class="steps" aria-label="从代码到需求的路径"><li class="hot">@satisfies SSY-LLR-003</li><li>需求正文 + DOORS 来源</li><li>2 个实现锚点</li><li>定位 L63 / L65</li></ol>
+            </div>
+          </article>
+          <article class="role-path">
+            <div class="role-letter" aria-hidden="true">B<small>Reviewer</small></div>
+            <div class="role-content">
+              <div class="role-head"><h3>审阅者 · 从缺口到证据</h3><span class="role-tag">覆盖审阅 / 质量复核</span></div>
+              <p>先看「覆盖与缺口」，而不是先看一个百分比。<strong>SSY-LLR-008</strong>（看门狗服务窗口与喂狗要求）与 <strong>SSY-LLR-009</strong>（配置表 CRC-16/CCITT 校验）保留完整需求正文与来源，但实现锚点区使用专门的空态，不伪造任何源码行。孤立引用 <strong>SSY-LLR-099</strong> 指向 <code>src/adm_health.c:42</code> 的 <code>adm_fault_count_clear</code>，单列为未定义引用，不计入有效覆盖。随后在「证据报告」核对口径、来源清单与 SHA-256，可打印白底报告或导出完整矩阵 CSV。</p>
+              <ol class="steps" aria-label="从缺口到证据的路径"><li class="hot">覆盖与缺口 · 3 项待处理</li><li>008 / 009 缺口 · 无代码空态</li><li>099 孤立引用 · 不计有效覆盖</li><li>证据报告 · 打印 / CSV</li></ol>
+            </div>
+          </article>
+          <article class="role-path">
+            <div class="role-letter" aria-hidden="true">C<small>Assurance</small></div>
+            <div class="role-content">
+              <div class="role-head"><h3>管理者 / 独立评审 · 从快照到独立证据</h3><span class="role-tag">归档 / 复核 / 验收</span></div>
+              <p>不依赖界面自说自话：以冻结的 canonical 模型及其 SHA-256、<code>generatedAt</code> 为身份，独立重跑 <code>traceweave_engine verify</code> 重算一致性，再导出矩阵 CSV 与无脚本的离线审计 HTML。独立红队、Studio 回归与引擎测试都消费同一份只读产物；原始证据、发现历史与残余边界保留在仓库中，随时可复核。</p>
+              <ol class="steps" aria-label="从快照到独立证据的路径"><li class="hot">R4 冻结 JSON + SHA-256</li><li>engine verify rc0</li><li>export-csv / export-html</li><li>独立复测 · QA · 归档</li></ol>
+            </div>
+          </article>
+        </div>
+
+        <div class="design-note">
+          <div>
+            <span class="dn-kicker">Design direction · 设计取向</span>
+            <div class="dn-title">Quiet Precision<br>适航级清晰</div>
+          </div>
+          <div class="dn-body">
+            <p><strong>被否决的是装饰压过任务，不是“深色”本身。</strong>早期深空星图方案把约一半首屏让给星盘与英文口号，用户直言“花哨、不好用”，并补充航空工业的旧驾驶舱也不是标杆。团队据此整体改向：默认浅色、高对比、系统字体；颜色只承担状态语义；首屏先回答基线是什么、哪里缺证据、下一步点哪里。</p>
+            <p>导航从五个科幻概念收敛为四个任务词——总览 / 追溯工作台 / 覆盖与缺口 / 证据报告。精致来自可理解性线索：清楚的表格、稳定的状态、真实的源码与可读的免责声明，而不是发光、渐变或循环动画。</p>
+          </div>
+        </div>
+
+        <div class="shots">
+          <figure class="shot">
+            <a class="shot-media" href="docs/screenshots/premium-overview.png" target="_blank" rel="noopener" aria-label="打开 Studio 总览截图原图（PNG，1600×1000）">
+              <img src="{{IMG_OVERVIEW}}" width="1600" height="1000" decoding="async" alt="Studio 旗舰界面总览：顶部标注合成演示数据与基线 ADM-SYNTHETIC-1.0；需要关注区列出缺口 SSY-LLR-008、SSY-LLR-009 与孤立引用 SSY-LLR-099；右侧覆盖摘要显示标注覆盖率 83.3%、14 个有效代码锚点、2 个缺口、1 个孤立引用，并注明标注覆盖率不等于验证通过；下方为 12 条 LLR 清单。">
+            </a>
+            <figcaption><span class="fig-no">图 01</span><span class="fig-title">旗舰 Studio ·「总览」：先给需要关注的事，再给百分比</span><span class="fig-meta">真实 Chromium 截图 · 1600×1000 · 基于 R4 冻结模型 · QA 121/121</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-media" href="docs/screenshots/premium-studio.png" target="_blank" rel="noopener" aria-label="打开 Studio 追溯工作台截图原图（PNG，1600×1000）">
+              <img src="{{IMG_STUDIO}}" width="1600" height="1000" decoding="async" alt="Studio 追溯工作台：默认选中 SSY-LLR-003 压力高度 ISA 解算与四舍五入。中栏显示需求正文、DOORS 来源模块 SSY_LowLevelRequirements、版本 C.3、Object ID 482103 与两个实现锚点；左侧为需求列表；右侧深色只读源码窗格显示 src/adm_altitude.c，自动定位第 63 行 @satisfies SSY-LLR-003 并高亮第 65 行函数声明。">
+            </a>
+            <figcaption><span class="fig-no">图 02</span><span class="fig-title">「追溯工作台」：SSY-LLR-003 与 src/adm_altitude.c 的证据对照</span><span class="fig-meta">默认自动定位 L63 @satisfies 与 L65 声明 · 源码只读 · 1600×1000 实拍</span></figcaption>
+          </figure>
+        </div>
+
+        <div class="shots-duo">
+          <figure class="shot">
+            <a class="shot-media" href="docs/screenshots/premium-graph.png" target="_blank" rel="noopener" aria-label="打开 Studio 覆盖与缺口截图原图">
+              <img src="{{IMG_GRAPH}}" width="1600" height="1000" decoding="async" alt="Studio 覆盖与缺口视图：列出三类异常——缺口 SSY-LLR-008 看门狗服务窗口与喂狗要求、缺口 SSY-LLR-009 配置表 CRC-16/CCITT 校验、孤立引用 SSY-LLR-099 引用了不存在的需求编号，来源位置 src/adm_health.c:42 adm_fault_count_clear；右侧解释两类异常的区别与 LLR 锚点分布，10/12 已建立。">
+            </a>
+            <figcaption><span class="fig-no">图 03</span><span class="fig-title">「覆盖与缺口」：缺口与孤立引用分开处置</span><span class="fig-meta">缺口 008 / 009 · 孤立引用 099 · 缺口 ≠ 已确认软件缺陷</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-media" href="docs/screenshots/premium-assurance.png" target="_blank" rel="noopener" aria-label="打开 Studio 证据报告截图原图">
+              <img src="{{IMG_ASSURANCE}}" width="1600" height="1000" decoding="async" alt="Studio 证据报告视图：ADM 大气数据监控器合成演示的可打印审计摘要，显示标注覆盖率 83.3%、10 条已建立锚点 LLR、14 个有效锚点、2 个缺口、1 个孤立引用；列出来源与校验文件指纹，页眉页脚常驻合成演示标识，右上提供打印证据报告与导出追溯矩阵 CSV。">
+            </a>
+            <figcaption><span class="fig-no">图 04</span><span class="fig-title">「证据报告」：可打印、可导出的审计摘要</span><span class="fig-meta">白底报告排版 · 来源文件 SHA-256 · 口径与限制同页可见</span></figcaption>
+          </figure>
+        </div>
+
+        <div class="qa-panel">
+          <div class="qa-col pos">
+            <h4><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg>界面实测 · 已经做到的</h4>
+            <ul>
+              <li><strong>121/121</strong> 真实浏览器断言通过，failed 0，consoleErrors=[]；HTTP 模式仅 2 个同源本地请求。</li>
+              <li>默认 <strong>SSY-LLR-003</strong>，源码自动定位 L63 <code>@satisfies</code> 与 L65 声明；点击源码 SSY-LLR-011 / 099 联动、缺口 008 无代码空态均经实测。</li>
+              <li><code>file://</code> 直接打开可用并回退内嵌快照；模型文件可替换；全部模型来自 R4 字节一致副本，没有编造源码行。</li>
+              <li>JS/CSS 全部内联，无 CDN、远程字体、图片外链或遥测；证据报告打印走 <code>@media print</code>，白底并展示完整矩阵。</li>
+            </ul>
+          </div>
+          <div class="qa-col lim">
+            <h4><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>已知限制 · 不应夸大的</h4>
+            <ul>
+              <li><strong>仅浅色主题</strong>，未实现全站深色切换；只有代码证据区是局部高对比的深色只读表面。</li>
+              <li>只在 <strong>macOS Chromium headless</strong> 实测；手机 390、Safari、Firefox、Windows / Linux 及真实屏幕 DPI 未逐项验证。</li>
+              <li>未做真实读屏器（VoiceOver / NVDA）实测，未跑完整 Lighthouse / axe；不宣称 WCAG 全量符合或认证级无障碍。</li>
+              <li>1440 宽默认右栏源码 514px，低于理想 600–640px；「专注代码」可一键展开到约 1392px（1280 时约 1244px）。</li>
+              <li>无 URL 路由、深链或主题 / 布局持久化；刷新回到总览。Studio 的打印支持聚焦证据报告，其它视图不是打印交付。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="subhead"><span class="sub-no">03.2</span><h3>可选薄壳：把入口放回工程师的编辑器</h3><span class="sub-en">Optional VS Code shell</span></div>
+        <div class="vsix">
+          <div class="vsix-copy">
+            <h4>VS Code 只读需求查看器 0.1.0</h4>
+            <p>对每天泡在编辑器里的工程师，入口应该就在标注旁边。扩展在真实源码的每条 <code>@satisfies</code> 上方显示 CodeLens，点击在旁侧打开符合 Quiet Precision 的浅色只读需求卡：完整正文、DOORS 来源、实现位置、一键跳回代码。它还提供 DocumentLink、Hover、缺口与孤立引用的独立语义，以及模型文件变更后的 watcher 自动重载。</p>
+            <div class="vsix-facts" aria-label="VS Code 薄壳实测数字">
+              <div><strong>24/24</strong><span>单元测试通过</span></div>
+              <div><strong>18/18</strong><span>VS Code 1.151.0 扩展宿主集成</span></div>
+              <div><strong>15</strong><span>CodeLens 实测 · 14 shield + 1 warning</span></div>
+            </div>
+            <p>打包为可安装的私有 VSIX：<strong>1,974,928 bytes</strong>，SHA-256 <code>720e1a78…cee1</code>；已在全新 profile 用 VS Code 1.151.0 CLI 真实安装成功（exit 0）。</p>
+            <p class="fine"><strong>边界：</strong>读取 canonical 模型，不重新解析源码计算缺口，也不连接 DOORS；是可选薄壳，不是主验收前端或第二套解析器。未自动化 Webview DOM 内真实鼠标 / Ctrl+Click，也未做真实用户测试；未上架 Marketplace、未签名。</p>
+          </div>
+          <figure class="shot">
+            <a class="shot-media" href="vscode-extension/screenshots/requirement-SSY-LLR-001.png" target="_blank" rel="noopener" aria-label="打开 VS Code 需求卡截图原图（PNG，2880×1698）">
+              <img src="{{IMG_VSCODE}}" width="1800" height="1061" decoding="async" alt="真实 VS Code 1.151.0 扩展开发宿主中的 TraceWeave 只读需求卡：浅色页面显示 SSY-LLR-001 采样时间戳新鲜度判定，状态已锚定，来源 Approved；下方列出代码实现位置 adm_timestamp_is_fresh，位于 src/adm_input.c:26、标注行 L24、@satisfies SSY-LLR-001，并可跳转到代码位置；页面常驻合成演示标识。">
+            </a>
+            <figcaption><span class="fig-no">图 05</span><span class="fig-title">真实 VS Code 1.151.0 扩展宿主 · SSY-LLR-001 浅色只读需求卡</span><span class="fig-meta">真实 Electron 窗口截图 · 原图 2880×1698 · Default Light Modern 主题</span></figcaption>
+          </figure>
+        </div>
+        <div class="alt-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div><strong>备选功能基线 web 的角色：</strong>独立浅色功能验证基线，QA <strong>30/30</strong>、已同步 R4 模型并重拍 7 张 <code>web-*.png</code>。它与 Studio 消费同一模型，保留用于功能对照与回归；主视觉与主验收前端仍是 Studio。</div>
+        </div>
+      </div>
+    </section>
+    <!-- ===================== 04 架构与数据流 ===================== -->
+    <section class="chapter" id="architecture" aria-labelledby="architecture-title">
+      <header class="chapter-head with-index" data-index="04">
+        <div class="chapter-kicker"><span class="chapter-num">04</span><span class="bar"></span><span class="chapter-label">架构与数据流</span><span class="en">Architecture &amp; Flow</span></div>
+        <h2 id="architecture-title">两侧各自权威，<span class="mark">在离线编译器处相会。</span></h2>
+        <p class="chapter-dek">核心架构决策只有一句：不把追溯做成实时连接器，而把证据做成可冻结、可重算、可独立审阅的编译产物。TraceWeave 只做声明关联，不连接 DOORS 数据库，不写回，也不替任何人作出验证判定。</p>
+      </header>
+      <div class="chapter-body">
+        <p class="lede">需求会变，代码会动，组织与权限边界也不会因为一个插件而消失。把两侧的权威各自留在原处，再让一台离线编译器从冻结快照里生产只读证据，系统因此更容易验证、归档，也更诚实地暴露自己的局限。</p>
+
+        <div class="principles">
+          <div class="principle"><span class="p-no">PRINCIPLE 01</span><h3>两侧各自权威</h3><p>DOORS 管需求基线，Git / CI 管代码事实。TraceWeave 不直读数据库、不抓包、不写回，也不做实时同步。</p></div>
+          <div class="principle"><span class="p-no">PRINCIPLE 02</span><h3>离线编译，一次产出</h3><p>同一份冻结输入经 Engine 归一、匹配、分类，输出确定性的 canonical JSON；verify 可重算一致性，CSV / HTML 可离线归档。</p></div>
+          <div class="principle"><span class="p-no">PRINCIPLE 03</span><h3>只读消费，语义分层</h3><p>Studio、备选 web 与 VS Code 薄壳只读同一产物。声明、执行事实与判断分开记账，前端不替有权限的人说“已验证”。</p></div>
+        </div>
+
+        <figure class="arch-figure">
+          <div class="arch-swipe-hint" aria-hidden="true">← 左右滑动查看完整架构图 →</div>
+          <div class="arch-shell">
+            <div class="arch-scroll" tabindex="0" role="region" aria-label="架构与数据流图，可横向滚动。下方有同义文字说明。">
+              <svg class="arch-svg" viewBox="0 0 1100 512" role="img" aria-labelledby="archTitle archDesc">
+                <title id="archTitle">TraceWeave 离线证据编译架构与数据流</title>
+                <desc id="archDesc">需求权威侧：DOORS Classic 8.3/9.2 经设计中的只读 DXL 导出冻结为 doors-csv-v1 CSV，由同一快照自动生成含缺口的 requirements.dox，供 Doxygen 1.18.0 原生解析；真实 XML 由独立桥转成模型，但待适配，尚未接入主线。代码事实侧：Git / CI 钉住提交的只读源码与冻结 CSV 一起进入当前主演示的 TraceWeave Engine 直接扫描；Engine 产出 canonical traceweave/v1 JSON，供 Studio、web、VS Code 与 CSV / HTML 导出只读消费。</desc>
+                <defs>
+                  <marker id="arr-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse"><path d="M1.4 1.3 8.8 5 1.4 8.7" fill="none" stroke="#0d5357" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                  <marker id="arr-copper" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.4 1.3 8.8 5 1.4 8.7" fill="none" stroke="#9a5a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                  <marker id="arr-mute" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.6" markerHeight="6.6" orient="auto-start-reverse"><path d="M1.4 1.3 8.8 5 1.4 8.7" fill="none" stroke="#7b8a84" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                  <filter id="engShadow" x="-8%" y="-16%" width="116%" height="138%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0a292c" flood-opacity=".18"/></filter>
+                </defs>
+                <rect x="0" y="0" width="1100" height="512" rx="22" fill="#fbf9f3"/>
+
+                <!-- row labels -->
+                <text x="24" y="35" font-size="12.2" font-weight="700" fill="#925616" letter-spacing=".6">A · 需求权威｜冻结快照与原生 Doxygen 实验链</text>
+                <text x="24" y="250" font-size="12.2" font-weight="700" fill="#0d5357" letter-spacing=".6">B · 代码事实｜当前主演示：Engine 直接读取冻结输入</text>
+
+                <!-- Row 1 nodes -->
+                <g>
+                  <rect x="24" y="62" width="166" height="124" rx="13" fill="#fffaf0" stroke="#d5b683" stroke-width="1.2" stroke-dasharray="5 4"/>
+                  <text x="38" y="87" font-size="15.4" font-weight="680" fill="#142723">DOORS Classic</text>
+                  <text x="38" y="106" font-size="15.4" font-weight="680" fill="#142723">8.3 / 9.2</text>
+                  <text x="38" y="127" font-size="11" fill="#5c4a32">Windows 导出站 · 低权限</text>
+                  <text x="38" y="143" font-size="10.6" fill="#5c4a32">doors.exe -batch · 只读 DXL</text>
+                  <rect x="38" y="154" width="108" height="20" rx="10" fill="#f7edd9" stroke="#e4cda5" stroke-width="1"/>
+                  <text x="92" y="168" text-anchor="middle" font-size="10.2" font-weight="650" fill="#7b4516">设计路线 · 未实机</text>
+                </g>
+                <g>
+                  <rect x="219" y="62" width="191" height="124" rx="13" fill="#fffaf0" stroke="#d5b683" stroke-width="1.2" stroke-dasharray="5 4"/>
+                  <text x="234" y="88" font-size="16" font-weight="680" fill="#142723">冻结需求快照</text>
+                  <text x="234" y="109" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.4" font-weight="650" fill="#0d5357">doors-csv-v1 CSV</text>
+                  <text x="234" y="130" font-size="11.4" fill="#5c4a32">固定九列 · UTF-8 BOM · 哈希清单</text>
+                  <text x="234" y="147" font-size="11" fill="#6a583d">按批准基线冻结 · 单向摆渡</text>
+                  <text x="234" y="169" font-size="10" font-weight="600" fill="#9a5a22">设计路线 · 尚未由真实 DXL 产出</text>
+                </g>
+                <path d="M191 124 H214" fill="none" stroke="#7b8a84" stroke-width="1.6" marker-end="url(#arr-mute)"/>
+                <path d="M411 124 H434" fill="none" stroke="#7b8a84" stroke-width="1.6" marker-end="url(#arr-mute)"/>
+
+                <g>
+                  <rect x="439" y="62" width="158" height="124" rx="13" fill="#fffdf8" stroke="#b9d4ce" stroke-width="1.3"/>
+                  <text x="453" y="87" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.6" font-weight="650" fill="#0d5357">requirements.dox</text>
+                  <text x="453" y="108" font-size="15.2" font-weight="680" fill="#142723">自动需求目录</text>
+                  <text x="453" y="130" font-size="10.8" fill="#40524d">同一快照生成 · 纯注释 .dox</text>
+                  <text x="453" y="147" font-size="10.8" fill="#40524d">覆盖全部 LLR · 含 2 条缺口</text>
+                  <text x="453" y="166" font-size="10.1" font-weight="600" fill="#0d5357">业务源码一字不改</text>
+                </g>
+                <path d="M598 124 H621" fill="none" stroke="#7b8a84" stroke-width="1.6" marker-end="url(#arr-mute)"/>
+
+                <g>
+                  <rect x="626" y="62" width="196" height="124" rx="13" fill="#f0f7f4" stroke="#8fbab1" stroke-width="1.4"/>
+                  <text x="640" y="86" font-size="15.4" font-weight="700" fill="#142723">Doxygen 1.18.0</text>
+                  <text x="640" y="106" font-size="13.2" font-weight="680" fill="#0d5357">原生需求追溯 · 已实测</text>
+                  <text x="640" y="127" font-size="10.4" fill="#40524d">官方 macOS 26.3 arm64 构建</text>
+                  <text x="640" y="143" font-size="10.4" fill="#40524d">@requirement / @satisfies / @verifies</text>
+                  <rect x="640" y="153" width="155" height="20" rx="10" fill="#f7edd9" stroke="#e4cda5" stroke-width="1"/>
+                  <text x="717.5" y="167" text-anchor="middle" font-size="10.1" font-weight="650" fill="#7b4516">对照 1.9.8：无原生 · 目录静默无效</text>
+                </g>
+                <path d="M823 124 H846" fill="none" stroke="#7b8a84" stroke-width="1.6" marker-end="url(#arr-mute)"/>
+
+                <g>
+                  <rect x="851" y="62" width="225" height="124" rx="13" fill="#fbf4e5" stroke="#d5b683" stroke-width="1.4" stroke-dasharray="6 4"/>
+                  <text x="865" y="84" font-size="15.4" font-weight="700" fill="#142723">独立 Doxygen XML 桥</text>
+                  <rect x="865" y="91" width="126" height="20" rx="10" fill="#f7edd9" stroke="#e4cda5" stroke-width="1"/>
+                  <text x="928" y="105" text-anchor="middle" font-size="10.1" font-weight="650" fill="#7b4516">待适配 · 未接入主线</text>
+                  <text x="865" y="127" font-size="10.6" fill="#40524d">27 tests 通过 · 真实 XML 重跑</text>
+                  <text x="865" y="142" font-size="10.6" fill="#40524d">对账 11 match / 1 mismatch</text>
+                  <text x="865" y="157" font-size="10.6" fill="#40524d">native 13 valid vs direct 14</text>
+                  <text x="865" y="173" font-size="10.2" font-weight="650" fill="#8a5315">主 engine verify 仍 rc1 · 待 profile</text>
+                </g>
+
+                <!-- Main demo vertical input: frozen CSV -> Engine -->
+                <path d="M314.5 187 V273" fill="none" stroke="#0d5357" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+                <text x="326" y="221" font-size="12" font-weight="700" fill="#0d5357">主演示路径 · 当前交付</text>
+                <text x="326" y="238" font-size="10.7" fill="#40524d">冻结 CSV + 只读源码 → Engine 直接扫描</text>
+
+                <!-- dashed adaption path: bridge -> Engine -->
+                <path d="M964 187 C964 246 884 224 678 276" fill="none" stroke="#9a5a22" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arr-copper)"/>
+
+                <!-- Row 2: code authority -->
+                <g>
+                  <rect x="24" y="308" width="208" height="128" rx="13" fill="#eef6f3" stroke="#9dc3ba" stroke-width="1.4"/>
+                  <text x="38" y="335" font-size="15.4" font-weight="700" fill="#142723">Git / CI · 代码事实</text>
+                  <text x="38" y="356" font-size="11.3" fill="#334742">钉住提交 · 干净工作区</text>
+                  <text x="38" y="374" font-size="11.1" fill="#334742">C / C++ 源码 + @satisfies 注释</text>
+                  <text x="38" y="393" font-size="10.6" fill="#5f706a">@satisfies 是人工声明线索</text>
+                  <text x="38" y="417" font-size="10.3" font-weight="650" fill="#0d5357">权威留在 Git / CI · 只读工作区</text>
+                </g>
+                <path d="M233 372 H286" fill="none" stroke="#0d5357" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+
+                <!-- Engine core -->
+                <g filter="url(#engShadow)">
+                  <rect x="296" y="280" width="392" height="184" rx="16" fill="#0e3334"/>
+                </g>
+                <text x="320" y="307" font-family="SF Mono, Menlo, Consolas, monospace" font-size="9.7" font-weight="600" fill="#9ed8ca" letter-spacing="1.2">TRACEWEAVE ENGINE 0.1.0 · OFFLINE</text>
+                <rect x="565" y="292" width="102" height="22" rx="11" fill="#173f40" stroke="#3c716d" stroke-width="1"/>
+                <text x="616" y="307" text-anchor="middle" font-size="10.2" font-weight="650" fill="#b9e5d7">R4 已验收</text>
+                <text x="320" y="343" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', serif" font-size="31" font-weight="700" fill="#fbf7eb" letter-spacing="1">离线证据编译器</text>
+                <text x="320" y="366" font-size="11.8" fill="#c7dfd6">纯 Python 标准库 · 零第三方运行依赖 · 无网络 · 无交互</text>
+                <g font-size="10.5" font-weight="550" fill="#e2f0ea">
+                  <rect x="320" y="383" width="104" height="24" rx="6" fill="#164244" stroke="#2c6160" stroke-width="1"/><text x="372" y="398.5" text-anchor="middle">归一 · 精确匹配</text>
+                  <rect x="432" y="383" width="80" height="24" rx="6" fill="#164244" stroke="#2c6160" stroke-width="1"/><text x="472" y="398.5" text-anchor="middle">缺口 · 孤立</text>
+                  <rect x="520" y="383" width="55" height="24" rx="6" fill="#164244" stroke="#2c6160" stroke-width="1"/><text x="547.5" y="398.5" text-anchor="middle">verify</text>
+                  <rect x="583" y="383" width="84" height="24" rx="6" fill="#164244" stroke="#2c6160" stroke-width="1"/><text x="625" y="398.5" text-anchor="middle">导出 · 归档</text>
+                </g>
+                <text x="320" y="440" font-size="10.8" fill="#a9cdc2">输出 canonical traceweave/v1 · 确定性 · 可复核 · 可重算</text>
+
+                <!-- Engine -> shared read-only outputs -->
+                <path d="M688 372 H724" fill="none" stroke="#0d5357" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+                <g>
+                  <rect x="734" y="280" width="342" height="184" rx="15" fill="#fffdf8" stroke="#a9c9c1" stroke-width="1.4"/>
+                  <text x="756" y="309" font-size="16.2" font-weight="700" fill="#142723">共享只读产物与消费端</text>
+                  <text x="756" y="327" font-family="SF Mono, Menlo, Consolas, monospace" font-size="11.1" font-weight="600" fill="#0d5357">canonical traceweave/v1 JSON · SHA-256</text>
+                  <circle cx="761" cy="349" r="3.1" fill="#0d5357"/><text x="772" y="353" font-size="12" font-weight="680" fill="#142723">Studio · 旗舰审阅工作台（主界面）</text>
+                  <circle cx="761" cy="370" r="3.1" fill="#0d5357"/><text x="772" y="374" font-size="11.8" fill="#334742">web · 功能验证基线（备选）</text>
+                  <circle cx="761" cy="391" r="3.1" fill="#0d5357"/><text x="772" y="395" font-size="11.8" fill="#334742">VS Code 只读薄壳（可选 · 15 CodeLens）</text>
+                  <circle cx="761" cy="412" r="3.1" fill="#0d5357"/><text x="772" y="416" font-size="11.8" fill="#334742">CSV 追溯矩阵 / 离线审计 HTML（归档）</text>
+                  <line x1="756" y1="432" x2="1054" y2="432" stroke="#e7e2d6" stroke-width="1"/>
+                  <text x="756" y="449" font-size="10.2" fill="#5f706a">只读 · 无业务后端 · 无 CDN · 无遥测 · 多前端共享同一模型</text>
+                </g>
+              </svg>
+            </div>
+            <div class="arch-legend" aria-label="架构图图例">
+              <span><i></i>当前主演示 · 有效路径</span>
+              <span><i class="dash"></i>待适配 · 未进入主引擎</span>
+              <span><i class="muted"></i>设计路线 / 上下游关系</span>
+              <span style="margin-left:auto;color:var(--faint)">暖色虚线节点 = 设计路线或尚未闭合的工程项</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-no">图 06</span><strong>TraceWeave 离线证据编译架构。</strong>主演示由 Engine 直接扫描冻结 CSV 与只读源码；Doxygen 原生链为已实测的独立实验支路，XML 桥待适配。DOORS 导出侧为设计路线、未实机。详见 <code>docs/proposal/03-architecture.md</code> 与 <code>bridges/doxygen_xml/README.md</code>。</figcaption>
+        </figure>
+        <div class="arch-text"><strong>如何读这张图：</strong>沿深青色实线，冻结 CSV 与只读源码进入 Engine，产出 canonical <code>traceweave/v1</code>，再由 Studio、web、VS Code 与导出器只读消费——这是当前主演示真正跑通的路径。左上暖色是需求权威侧的设计路线（DXL 未实机）；Doxygen 1.18 原生能力已实测，但独立 XML 桥到主引擎仍待 profile 适配。无论哪条路径，Engine 都只做声明关联，不做验证判定。</div>
+
+        <div class="subhead"><span class="sub-no">04.1</span><h3>关键设计决策与它们的代价</h3><span class="sub-en">Design decisions &amp; trade-offs</span></div>
+        <ol class="decisions">
+          <li class="decision">
+            <span class="d-no">D1</span>
+            <div><h4>两侧各自权威：需求在 DOORS，代码事实在 Git / CI</h4><p>TraceWeave 只读取已冻结的 CSV 与只读源码工作区，不直连 DOORS、不抓包、不写回、不做实时同步。代价是证据有快照时点，需求或代码变化后必须重新编译；收益是权限边界清楚、输入可冻结、结果可复现。</p></div>
+            <span class="pill pill-sm pill-teal d-tag">架构原则</span>
+          </li>
+          <li class="decision">
+            <span class="d-no">D2</span>
+            <div><h4>离线证据编译器：冻结输入 → 确定性 canonical JSON → 可重算</h4><p>Engine 纯 Python 标准库、零第三方运行依赖、无网络；输出带 <code>generatedAt</code>、来源哈希、stats、gaps、orphans、issues 与 codeContents。<code>verify</code> 重算 schema、统计与引用一致性；演示模型 rc0。所有前端共享同一字节模型，避免规则分叉。</p></div>
+            <span class="pill pill-sm pill-teal d-tag">已实测 · 已交付</span>
+          </li>
+          <li class="decision">
+            <span class="d-no">D3</span>
+            <div><h4>自动需求目录：解决“源码只有 @satisfies、没有 @requirement”</h4><p>从同一份冻结 LLR 快照生成仅含注释的独立 <code>requirements.dox</code>，声明全部 LLR，<strong>包括没有代码锚点的缺口</strong>；业务源码一字不改。R4 验证：演示目录 12 条（含 008 / 009）与独立生成器逐字节一致；真 Doxygen 1.18 合成 lab 中 5 条需求仅 1 条出现 <code>&lt;satisfiedby&gt;</code>，其余 4 条如实保留为缺口。</p></div>
+            <span class="pill pill-sm pill-teal d-tag">实测 · 合成 lab</span>
+          </li>
+          <li class="decision">
+            <span class="d-no">D4</span>
+            <div><h4>钉住版本、显式降级，并尊重原生“一行一条、一个 ID”</h4><p>官方 1.18.0 原生支持；旧 1.9.8 无原生能力，喂新目录 rc0 却静默无效，只能显式降级（无参 ALIASES + <code>\xrefitem</code> 或独立扫描器），能力不等价。已验证“1.18.0 有、1.9.8 无”，不推断最低版本或其它平台。原生只把每条指令的第一个 ID 变成边：ADM 的逗号多 ID 行使 SSY-LLR-011 少一条锚点边，正是 native 13 vs direct 14 的来源。</p></div>
+            <span class="pill pill-sm pill-amber d-tag">实测边界</span>
+          </li>
+        </ol>
+
+        <div class="semantic-layers" aria-label="声明的三个语义层">
+          <div class="layer l1"><span class="l-k"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Declaration · 声明层</span><h4>@satisfies 人工声明线索</h4><p>回答“作者声明这条需求在哪里被实现”。只生成可解析的代码锚点、缺口与孤立引用。覆盖率的全部含义到这里为止。</p></div>
+          <div class="layer l2"><span class="l-k"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Execution · 执行层</span><h4>GTest 运行状态 · 测试声明</h4><p>回答“某次运行中这些测试通过了吗”。这是合成运行 fixture 的执行事实；<code>@verifies</code> 关系仍是未批准候选，执行状态不自动变成验证结论。</p></div>
+          <div class="layer l3"><span class="l-k"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Judgement · 判定层</span><h4>有权限的人 · 评审与适航结论</h4><p>回答“证据是否充分、是否满足标准”。由项目验证、质量、适航与审查方基于完整证据链判断；TraceWeave 不替代，也不自动生成这种判定。</p></div>
+        </div>
+
+        <div class="big-quote" style="margin-top:30px">
+          <p>“声明的归声明，执行的归执行，<em>判定的归有权限的人。</em>”</p>
+          <footer>TraceWeave 语义纪律 —— 本报告的全部分寸感来自这句话</footer>
+        </div>
+      </div>
+    </section>
+    <!-- ===================== 05 实测证据与质量门禁 ===================== -->
+    <section class="chapter" id="evidence" aria-labelledby="evidence-title">
+      <header class="chapter-head with-index" data-index="05">
+        <div class="chapter-kicker"><span class="chapter-num">05</span><span class="bar"></span><span class="chapter-label">实测证据与质量门禁</span><span class="en">Evidence &amp; Quality Gates</span></div>
+        <h2 id="evidence-title">可信不是因为一直全绿，<span class="mark">而是因为问题被找到、修复，并被独立复测关闭。</span></h2>
+        <p class="chapter-dek">R4 的结论由三样东西支撑：可复验的冻结身份、独立于开发的对抗性复测、把适用边界写清楚的原始记录。以下同时保留红队最初发现问题的历史，因为可信度恰恰来自这条闭环。</p>
+      </header>
+      <div class="chapter-body">
+
+        <div class="subhead"><span class="sub-no">05.1</span><h3>R4 最终冻结：先确认我们谈的是同一份证据</h3><span class="sub-en">Freeze identity &amp; final statistics</span></div>
+        <div class="freeze-card" aria-label="R4 最终冻结身份">
+          <div class="freeze-top">
+            <span class="freeze-kicker">R4 Final Freeze · 最终冻结快照</span>
+            <span class="pill pill-green"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg>独立红队复测通过 · 仅限核心验收范围</span>
+          </div>
+          <div class="freeze-grid">
+            <div class="freeze-cell"><span class="f-label">Frozen at · 冻结时刻</span><span class="f-value">04:53:24Z</span><span class="f-sub">2026-12-17 · 12:53:24 +08:00</span></div>
+            <div class="freeze-cell"><span class="f-label">Model generatedAt · 模型生成</span><span class="f-value mono-cell">2026-12-17T04:53:14Z</span><span class="f-sub"><code>demo:true</code> · <code>schemaVersion: traceweave/v1</code></span></div>
+            <div class="freeze-cell"><span class="f-label">Engine tests · 自带测试</span><span class="f-value">299 OK</span><span class="f-sub">= 117 + 23 + 159 · 运行摘要 skipped=1（环境跳过，非失败）</span></div>
+            <div class="freeze-cell"><span class="f-label">Independent checks · 红队最终检查</span><span class="f-value">57 / 57</span><span class="f-sub">满足 = 52 OK + 5 RESOLVED · 另 R4 强化探针 3/3 OK</span></div>
+          </div>
+          <div class="freeze-hashes">
+            <div class="hash-item"><span class="h-label">演示模型 SHA-256</span><code id="hashModel">524f4012dea44ddfb15f29303382b0e8031c830174eea862dd10cd57fb716e39</code><button class="copy-btn js-only" type="button" data-copy-target="hashModel" aria-label="复制最终演示模型 SHA-256"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+            <div class="hash-item"><span class="h-label">红队报告 SHA-256</span><code id="hashRedteam">30c5fb12c580cf90e9b471e181d1a98393fa00c4f2882e47bbae9a586d9f634d</code><button class="copy-btn js-only" type="button" data-copy-target="hashRedteam" aria-label="复制独立红队报告 SHA-256"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">复制</span></button></div>
+          </div>
+          <p style="margin:11px 0 0;color:#afcdc2;font-size:11.5px;line-height:1.75">最终冻结的 engine 副本共 59 个非缓存文件；红队只读复制后复核与工作区逐文件一致。所有重建、比对与结论只对这份快照负责；源码、配置或环境任何变动都需重新验证。</p>
+        </div>
+
+        <p>冻结的是内容，不是口号。最终合成 ADM 演示模型的完整统计如下：它同时告诉我们哪里已经建立声明锚点、哪里是缺口，以及 <strong>83.3% 不能说明什么</strong>。</p>
+        <div class="model-snapshot" role="group" aria-label="合成 ADM 演示模型快照">
+          <div class="ms-head">
+            <div class="ms-title"><span class="ms-k">DEMO MODEL · R4 冻结</span>ADM 大气数据监控器（合成演示）<span class="pill pill-sm pill-neutral">demo:true</span><span class="pill pill-sm pill-teal">traceweave/v1</span></div>
+            <span class="ms-time">generatedAt 2026-12-17T04:53:14Z · Engine 0.1.0</span>
+          </div>
+          <div class="ms-grid">
+            <div class="ms-big">
+              <span class="b-label">标注覆盖率 · Annotation coverage</span>
+              <div class="b-num">83.3<small>%</small></div>
+              <p>10 / 12 条 LLR 至少有一个可解析、可定位的有效 <code>@satisfies</code> 代码锚点。</p>
+              <span class="not">≠ 验证通过率 · 不代表需求正确、完整或已验证</span>
+            </div>
+            <div>
+              <div class="anchor-map" role="img" aria-label="12 条 LLR 的锚点分布：SSY-LLR-001 至 007 已建立有效代码锚点；008 与 009 是缺口；010 至 012 已建立有效代码锚点。">
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>001</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>002</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>003</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>004</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>005</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>006</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>007</div>
+                <div class="anchor-cell gap"><b>008</b><em>缺口</em></div>
+                <div class="anchor-cell gap"><b>009</b><em>缺口</em></div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>010</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>011</div>
+                <div class="anchor-cell"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>012</div>
+              </div>
+              <div class="anchor-key"><span><i class="k-green"></i>已建立有效代码锚点 · 10 条</span><span><i class="k-amber"></i>缺口 · 2 条</span><span>格内省略前缀 SSY-LLR-</span></div>
+            </div>
+          </div>
+          <dl class="ms-facts">
+            <div><dt>有效代码锚点 validLocations</dt><dd>14<small>处</small></dd></div>
+            <div><dt>全部 @satisfies 标注 totalAnnotations</dt><dd>15<small>条</small></dd></div>
+            <div><dt>缺口 gaps</dt><dd>2<small>条需求</small></dd></div>
+            <div><dt>孤立引用 orphanReferences</dt><dd>1<small>条标注</small></dd></div>
+          </dl>
+          <div class="ms-foot">
+            <span><strong>缺口：</strong>SSY-LLR-008 看门狗服务窗口与喂狗要求 · SSY-LLR-009 配置表 CRC-16/CCITT 校验　<strong>孤立引用：</strong>SSY-LLR-099 → src/adm_health.c:42 · adm_fault_count_clear　<strong>issues：</strong>1</span>
+            <a class="src-link" href="engine/build/demo/trace-model.json" target="_blank" rel="noopener">核对模型原件 ↗</a>
+          </div>
+        </div>
+
+        <div class="subhead"><span class="sub-no">05.2</span><h3>从 R1 未通过到 R4 通过：问题、修复、独立复测关闭</h3><span class="sub-en">Independent red-team closure</span></div>
+        <p>独立红队 <code>evidence-redteam</code> 不参与开发，不修改引擎；它自己编写对抗脚本，在自己的只读副本上复测，并且不因开发的自带测试全绿就采信。四个阶段、结论逐次变化，全部保留。</p>
+
+        <div class="timeline" aria-label="独立红队四阶段时间线">
+          <div class="stage r1">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div class="stage-code"><strong>R1</strong><time>03:10:44Z</time></div>
+            <span class="stage-verdict">原始基线 · 未通过</span>
+            <h4>发现真实缺陷：自带 117 测试全绿仍漏检</h4>
+            <p>复现 HIGH RT-01 普通语句误锚、MEDIUM RT-02 CSV 公式注入、RT-03 verify 接受 NaN，以及 LOW RT-04..07。原始复现与证据固化保留。</p>
+          </div>
+          <div class="stage r2">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div class="stage-code"><strong>R2</strong><time>04:24:46Z</time></div>
+            <span class="stage-verdict">P0 修复 · 仅一项关闭</span>
+            <h4>只关闭 HIGH 误锚，整体仍不放行</h4>
+            <p>开发修复后，红队独立复测确认 RT-01 关闭；RT-02..07 仍可复现，明确不予放行。同一批反例继续保留为回归证据。</p>
+          </div>
+          <div class="stage r3">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div class="stage-code"><strong>R3</strong><time>04:38:12Z</time></div>
+            <span class="stage-verdict">条件通过 · 新 LOW 开放</span>
+            <h4>原七项关闭，却新发现 RT-08 FIFO 阻塞</h4>
+            <p>RT-01..07 均独立关闭；红队没有停下，进一步发现无写端普通 FIFO 会让 build 无限阻塞。新增 LOW，结论仅条件通过。</p>
+          </div>
+          <div class="stage r4">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div class="stage-code"><strong>R4</strong><time>04:53:24Z</time></div>
+            <span class="stage-verdict">最终结论 · 通过</span>
+            <h4>RT-08 定向热修，经红队自有探针关闭</h4>
+            <p>新增强化探针 3/3 OK：0.073 秒 rc0，仅普通文件进入模型，FIFO / socket 均被跳过并明确记错。<strong>RT-01..08 全部 Closed</strong>，无开放发现。</p>
+          </div>
+        </div>
+
+        <div class="findings-caption"><h4>八项发现登记 · RT-01..08</h4><span>1 HIGH · 2 MEDIUM · 5 LOW　｜　最终状态：全部 Closed</span></div>
+        <div class="table-wrap">
+          <table class="rtable findings">
+            <caption class="sr-only">独立红队 RT-01 至 RT-08 发现、影响与关闭阶段</caption>
+            <thead><tr><th scope="col" class="c-id">编号</th><th scope="col" class="c-sev">级别</th><th scope="col">问题与影响（发现时）</th><th scope="col" class="c-when">最终处置</th></tr></thead>
+            <tbody>
+              <tr><td class="c-id"><span class="fid">RT-01</span></td><td class="c-sev"><span class="sev sev-high">HIGH</span></td><td>核心正确性：非声明的普通语句前 <code>@satisfies</code> 被误锚成变量 / 函数声明，缺口静默变 covered、issues=0。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R2</span></td></tr>
+              <tr><td class="c-id"><span class="fid">RT-02</span></td><td class="c-sev"><span class="sev sev-med">MEDIUM</span></td><td>CSV 公式注入：导出的追溯矩阵未中和公式前缀单元格；文本标题来自外部快照，在表格软件中可能被求值。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R3</span></td></tr>
+              <tr><td class="c-id"><span class="fid">RT-03</span></td><td class="c-sev"><span class="sev sev-med">MEDIUM</span></td><td>校验假阴性：<code>verify</code> 接受 <code>stats.coveragePct: NaN</code> / Infinity 并返回 0（OK），后续导出渲染 <code>nan%</code>。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R3</span></td></tr>
+              <tr><td class="c-id"><span class="fid">RT-04</span></td><td class="c-sev"><span class="sev sev-low">LOW</span></td><td>输入健壮性：模型 JSON 的超长整数字面量引发未捕获 traceback，而非干净报错。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R3</span></td></tr>
+              <tr><td class="c-id"><span class="fid">RT-05</span></td><td class="c-sev"><span class="sev sev-low">LOW</span></td><td>二进制检测：只在文件前 8192 字节找 NUL；尾部 NUL 的源码后缀文件仍被解码进入 <code>codeContents</code>。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R3</span></td></tr>
+              <tr><td class="c-id"><span class="fid">RT-06</span></td><td class="c-sev"><span class="sev sev-low">LOW</span></td><td>本机文件边界：显式 <code>.c</code> 文件符号链接被跟随，工作区外文件全文进入 <code>codeContents</code>。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R3</span></td></tr>
+              <tr><td class="c-id"><span class="fid">RT-07</span></td><td class="c-sev"><span class="sev sev-low">LOW</span></td><td>CSV 健壮性：带 NUL 的快照 ID / 标题未被拒绝，NUL 进入模型、问题消息与导出。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R3</span></td></tr>
+              <tr><td class="c-id"><span class="fid">RT-08</span></td><td class="c-sev"><span class="sev sev-low">LOW</span></td><td>本机输入健壮性：无写端普通 FIFO 使 <code>build</code> 无限阻塞；R3 新发现，当时条件通过。</td><td class="c-when"><span class="closed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed · R4</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="findings-note">“Closed · Rn”为首次被独立复测确认关闭的阶段；最终 R4 上 RT-01..07 保持关闭、RT-08 经定向热修后关闭，全部为 Closed。R1 的高危发现与各阶段“未通过 / 不放行 / 条件通过”的记录没有删除或覆盖。</p>
+
+        <div class="subhead"><span class="sub-no">05.3</span><h3>两段闭环，看清“问题 → 修复 → 独立复测”</h3><span class="sub-en">How a finding actually closes</span></div>
+        <div class="incidents">
+          <article class="incident">
+            <div class="incident-top"><span class="sev sev-high">HIGH</span><span class="pill pill-sm pill-green"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed</span><span class="inc-rt">RT-01 · 核心正确性 · R1 首现 · R2 关闭</span></div>
+            <h4>把“测试全绿”当作结论，是 R1 最大的教训。</h4>
+            <ol class="incident-steps">
+              <li><span class="st">01 问题</span><p>在 <code>x = 1;</code> 等普通语句前放一行 <code>@satisfies</code>，引擎把它误认成变量 / 函数声明，产出虚假的符号与位置，<strong>缺口静默变成 covered 且 issues=0</strong>。当时 117 个自带测试全绿，却没有覆盖这种语句。</p></li>
+              <li><span class="st">02 修复</span><p>开发收窄声明识别并补充回归测试。红队不采信开发测试，而是用自己编写的脚本，对 R2、R3、R4 的冻结副本反复独立复测同一批反例与合法正例。</p></li>
+              <li><span class="st">03 关闭</span><p><strong>R2 独立复测确认关闭</strong>；R3、R4 持续保持关闭。最终报告仍保留 R1 原始基线的最小复现与原始发现记录，不因最终通过而抹去历史。</p></li>
+            </ol>
+            <div class="incident-lesson"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg><div><strong>启示｜</strong>测试全绿 ≠ 声明成立。独立对抗验证与可复现的反例，和功能实现同样重要。</div></div>
+          </article>
+          <article class="incident">
+            <div class="incident-top"><span class="sev sev-low">LOW</span><span class="pill pill-sm pill-green"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Closed</span><span class="inc-rt">RT-08 · 本机输入健壮性 · R3 新发现 · R4 关闭</span></div>
+            <h4>一个 LOW，也足以让开发者的 build 永远等下去。</h4>
+            <ol class="incident-steps">
+              <li><span class="st">01 问题</span><p>R3 阶段红队新发现：文档声称特殊文件会被跳过并记 <code>FILE_READ_ERROR</code>，但工作区里一个无写端的普通 FIFO 会让 <code>build</code> <strong>无限阻塞</strong>。级别是 LOW，却是真实可用性陷阱，R3 因此仅条件通过。</p></li>
+              <li><span class="st">02 修复</span><p>R4 是<strong>只针对 RT-08 的定向热修</strong>（相对 R3 仅 builder、回归测试、README 与 demo 时间戳等 5 个文件不同）；红队重新冻结、只读复制，并自写强化探针，不采信开发测试。</p></li>
+              <li><span class="st">03 独立复测</span><p>同一 workspace 同时放入普通 <code>src/real.c</code>、无写端 FIFO、已绑定 AF_UNIX socket：<strong>3/3 OK，0.073 秒 rc0</strong>。仅 real.c 进入模型并产生 linked 位置；pipe / socket 不进模型，各记一条 <code>FILE_READ_ERROR</code>，外层 5 秒超时未触发。</p></li>
+            </ol>
+            <div class="incident-lesson"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg><div><strong>启示｜</strong>低危不等于可以带着走。快速返回、明确报错、不读取特殊文件内容——修复后行为与文档承诺一致。</div></div>
+          </article>
+        </div>
+        <div class="callout amber"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><div><strong>R4“通过”的边界：</strong>只覆盖最终冻结副本（04:53:24Z）的核心追溯、校验与导出行为，是开发候选缺陷的关闭，不构成正式资格验证、需求正确性或适航认证。红队未真实重跑 Excel / LibreOffice、Doxygen 原生、DOORS、真实仓库或 Windows / Linux；FIFO / socket 仅在 macOS Python 3.14.6 本地验证；GTest 159 项仅辅助运行与检查 <code>--include-tests</code> 不回归，未对其领域正确性做红队级审查。</div></div>
+
+        <div class="subhead"><span class="sub-no">05.4</span><h3>Doxygen：原生能力已实测，到主引擎仍有两步</h3><span class="sub-en">Native lab &amp; reconciliation</span></div>
+        <div class="dox-grid">
+          <div class="dox-main">
+            <p><strong>原生能力与自动目录。</strong>Doxygen 1.18.0 官方 macOS 26.3 arm64 构建已实测原生需求追溯：<code>@requirement</code>、<code>@satisfies</code>、<code>@verifies</code>。引擎的 <code>generate-doxygen-catalog</code> 通过 12 个离线测试；它从同一份冻结快照自动生成只含注释的 <code>requirements.dox</code>，覆盖全部 LLR 包括缺口，演示 12 条声明与独立生成器逐字节一致（SHA-256 <code>24d237e7…073f</code>）。真实合成 lab 中，5 条 LLR 加入目录后 Doxygen 1.18.0 rc0、告警日志 0 字节，仅 SSY-LLR-003 出现 <code>&lt;satisfiedby&gt;</code>，其余 4 条如实保留为缺口。</p>
+            <div class="dox-rule"><strong>一行一条，一个 ID。</strong><span>这是 Doxygen 原生标签的行为，别把自研扫描器的逗号多 ID 约定当成原生能力。<code>@satisfies SSY-LLR-005, SSY-LLR-011</code> 在真实 XML 中只形成第一个 ID 的 <code>satisfiedby</code>，第二个 ID 变成链接描述文本，不形成边。</span></div>
+            <p><strong>旧版只能显式降级。</strong>1.9.8 对照无原生需求实体，裸 <code>@satisfies</code> 是 unknown command；把 1.18 的目录喂给 1.9.8 会 rc0、无告警、零需求实体——<strong>静默无效</strong>。旧环境只能使用无参 ALIASES + <code>\xrefitem</code> 或独立扫描器，并明确能力不等价。已验证的只有“1.18.0 有、1.9.8 无”，不推断最低引入版本或 Windows / Linux。</p>
+          </div>
+          <div class="dox-side">
+            <div class="dox-metrics" aria-label="Doxygen 实测关键数字">
+              <div class="dox-metric"><span class="dm-label">Generator · 自动目录</span><span class="dm-value">12 tests</span><span class="dm-desc">离线测试通过；演示 12 条声明含缺口，与独立生成器逐字节同一。</span></div>
+              <div class="dox-metric"><span class="dm-label">Native lab · 合成实测</span><span class="dm-value">1 / 4</span><span class="dm-desc">5 条 LLR：1 条 satisfiedby、4 条缺口；rc0，告警 0 字节。</span></div>
+              <div class="dox-metric"><span class="dm-label">ADM native · 对账</span><span class="dm-value">11 ↔ 1</span><span class="dm-desc">11 需求 match、1 条 mismatch；native 13 vs direct 14 valid，覆盖仍 10/12。</span></div>
+              <div class="dox-metric"><span class="dm-label">Bridge · 独立 XML 桥</span><span class="dm-value">27 tests</span><span class="dm-desc">通过；真实重跑 1.18.0 XML 的输出与对账可复现。</span></div>
+            </div>
+            <div class="pending-card">
+              <div class="pending-head"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>尚未闭合 · Pending profile adaptation</div>
+              <h4>主 engine verify 对桥模型仍 rc1，不算已接通</h4>
+              <p>ADM 的唯一 mismatch 是 native 少了 <code>SSY-LLR-011 ← adm_alert_update</code> 一条锚点边（源码逗号多 ID 的第二 ID 不形成原生边）；SSY-LLR-011 仍由 <code>adm_alert_level</code> 覆盖，所以 covered 不变。桥输出 <code>tag="doxygen:satisfies"</code>，且 XML 无法提供精确的标签 / 注释行号，桥如实填 <code>null</code>、不伪造；现行 v1 只接受源码原始拼写 tag 与正整数行号，因此 <strong>verify rc1</strong>（lab 4 条 ERROR、ADM 每位置 4 类）。</p>
+              <p><strong>现状：</strong>原生能力与对账是独立实测；XML 桥尚未接入主流水线，<strong>主演示由引擎直接扫描源码产生</strong>。下一步二选一：为 profile 扩展 v1 接受该语义，或增加直接扫描补全层交叉核对后合并；由引擎与架构 owner 决策。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="subhead"><span class="sub-no">05.5</span><h3>GTest 可选域：执行事实已接入，但仍不是验证结论</h3><span class="sub-en">Optional test-traceability domain</span></div>
+        <div class="gtest-card">
+          <div class="gt-top">
+            <div class="gt-title"><span class="k">OPTIONAL DOMAIN · ENGINE</span>GTest 测试追溯 · 已实际接入 Engine 可选域</div>
+            <span class="pill pill-amber"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>候选声明 · 非验证结论</span>
+          </div>
+          <div class="gt-body">
+            <div>
+              <p>Engine 已提供 <code>import-gtest</code>、<code>report-gtest</code> 与 <code>verify / export-* --include-tests</code>，消费真实合成 GTest 1.18 的 XML、run manifest 与注册清单，写入可选顶层键 <code>tests / testCases / testRuns</code> 与 <code>stats.tests</code>。它补的是“某次测试运行发生了什么”这一维度，<strong>不改变 v1 覆盖统计</strong>；159 个 GTest 域单测已包含在总量 299 内。</p>
+              <p>演示模型：6 条合成需求中 3 covered、3 gaps、3 个有效代码锚点、标注覆盖 <strong>50.0%</strong>；8 个模板（7 已标注 + 1 未映射）、9 个注册实例全部映射、4 份真实合成 GTest 1.18 fixtures 运行全部 accepted。需求执行状态覆盖全通过 / 失败 / 不完整 / 无测试。但所有 <code>@verifies</code> 关系仍是 <strong>candidate-unapproved</strong>：<strong>执行事实 ≠ 验证结论</strong>。</p>
+              <div class="gt-states" aria-label="演示模型需求执行状态分布">
+                <span class="gt-state pass"><i></i>全通过 3</span><span class="gt-state fail"><i></i>失败 1</span><span class="gt-state inc"><i></i>不完整 1</span><span class="gt-state none"><i></i>无测试 1</span><span class="gt-state"><i></i>stale 0</span>
+              </div>
+            </div>
+            <div class="gt-nums">
+              <div class="gt-num"><strong>159</strong><span>GTest 域测试 · 含在 299 内</span></div>
+              <div class="gt-num"><strong>8 / 9</strong><span>模板 / 注册实例 · 4 accepted runs</span></div>
+              <div class="gt-num"><strong>6 · 3 · 3</strong><span>demo 需求 / covered / gaps · 50.0%</span></div>
+              <div class="gt-num"><strong>0</strong><span>已批准验证关系 · 全部为候选未批准</span></div>
+            </div>
+          </div>
+          <div class="gt-foot"><strong>边界：</strong>不执行测试、不验证二进制或 commit 的真实性；测试通过只说明该次运行的结果，XML / 注册清单有过滤、跳过、禁用、重复等陷阱（详见方案 05）。<strong>未接 Web / 真实 CI / DOORS 测试模块</strong>；无批准流、TTL、重试或 <code>coverageRuns</code>。独立红队仅辅助运行 159 项自带测试并检查 <code>--include-tests</code> 的 CSV / 模型不回归，未对该领域做红队级独立审查；早期研究原型 28 tests 保留，不再代表最终引擎能力。</div>
+        </div>
+      </div>
+    </section>
+    <!-- ===================== 06 交付物索引 ===================== -->
+    <section class="chapter" id="index" aria-labelledby="index-title">
+      <header class="chapter-head with-index" data-index="06">
+        <div class="chapter-kicker"><span class="chapter-num">06</span><span class="bar"></span><span class="chapter-label">交付物索引</span><span class="en">Deliverables Index</span></div>
+        <h2 id="index-title">每一项结论，<span class="mark">都能回到一份原件。</span></h2>
+        <p class="chapter-dek">按“方案—证据—界面—过程”四组索骥。所有链接均为相对路径，随工作区一起离线可用；Markdown 在浏览器中以纯文本显示，建议用支持 Markdown 的编辑器阅读。</p>
+      </header>
+      <div class="chapter-body">
+        <div class="quick-links" aria-label="三个最常用入口">
+          <a class="quick-link" href="studio/dist/index.html" target="_blank" rel="noopener">
+            <span class="ql-top"><span>先看产品 · Open Studio</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span>
+            <strong>Quiet Precision 工作台</strong>
+            <span class="ql-desc">studio/dist/index.html · 离线单文件，可直接在浏览器打开；亦可本地静态服务托管</span>
+          </a>
+          <a class="quick-link" href="docs/proposal/00-technical-proposal.md" target="_blank" rel="noopener">
+            <span class="ql-top"><span>先读方案 · Read Proposal</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span>
+            <strong>主方案 v1.1 · 评审入口</strong>
+            <span class="ql-desc">docs/proposal/00-technical-proposal.md · 最终 R4 终态刷新；配套 01–05</span>
+          </a>
+          <a class="quick-link" href="vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix" target="_blank" rel="noopener">
+            <span class="ql-top"><span>可选安装 · VSIX</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span>
+            <strong>只读需求查看器 0.1.0</strong>
+            <span class="ql-desc">1,974,928 bytes · SHA-256 720e1a78…cee1 · VS Code 1.151.0 真实安装实测</span>
+          </a>
+        </div>
+
+        <div class="index-grid">
+          <div class="index-group">
+            <div class="index-group-head"><span class="ig-no">A</span><h3>方案与架构</h3><span class="ig-en">Proposal</span></div>
+            <ul class="doc-list">
+              <li><a class="doc-link" href="docs/proposal/00-technical-proposal.md" target="_blank" rel="noopener"><span><span class="dl-name">00 · 技术主方案 v1.1</span><span class="dl-desc">评审入口：执行摘要、最终交付事实、决策取舍、架构、契约与路线（R4 终态刷新）</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/proposal/01-doors-integration.md" target="_blank" rel="noopener"><span><span class="dl-name">01 · DOORS Classic 离线集成与 DXL</span><span class="dl-desc">8.3/9.2 只读导出站、doors-csv-v1、基线 / 权限 / 单向摆渡、RIF / ReqIF 版本门槛与现场验收清单</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/proposal/02-doxygen-integration.md" target="_blank" rel="noopener"><span><span class="dl-name">02 · Doxygen 1.18.0 原生追溯与目录生成</span><span class="dl-desc">原生 @requirement / @satisfies / @verifies、1.9.8 对照、自动需求目录、多 ID 语义与降级边界</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/proposal/03-architecture.md" target="_blank" rel="noopener"><span><span class="dl-name">03 · 架构与数据流详稿</span><span class="dl-desc">方案比较、部署与非功能、身份与契约、权威边界、测试扩展、分期与风险</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/proposal/04-assurance.md" target="_blank" rel="noopener"><span><span class="dl-name">04 · 适航保障与安全</span><span class="dl-desc">DO-178C Level C 定位、三层结论、工具资格判断、人员 / 变更控制、证据完整性与局方验收</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/proposal/05-test-traceability.md" target="_blank" rel="noopener"><span><span class="dl-name">05 · GTest 测试追溯方案</span><span class="dl-desc">GTest 1.18 XML 语义、注册清单 / 运行对账、tests / testCases / testRuns 契约与限制</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+            </ul>
+          </div>
+
+          <div class="index-group">
+            <div class="index-group-head"><span class="ig-no">B</span><h3>证据与原件</h3><span class="ig-en">Evidence &amp; sources</span></div>
+            <ul class="doc-list">
+              <li><a class="doc-link" href="docs/verification/evidence-redteam-report.md" target="_blank" rel="noopener"><span><span class="dl-name">独立红队最终验证报告 · R4</span><span class="dl-desc">232 行 · SHA-256 30c5fb12…634d · 四阶段发现、修复、复测关闭与残余边界</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="engine/README.md" target="_blank" rel="noopener"><span><span class="dl-name">离线引擎 README · 终态</span><span class="dl-desc">CLI、traceweave/v1 契约、确定性、验收与 GTest 可选域 §11；含 299 tests 口径</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="engine/build/demo/trace-model.json" target="_blank" rel="noopener"><span><span class="dl-name">engine/build/demo/trace-model.json</span><span class="dl-desc">R4 最终演示模型 · demo:true · generatedAt 2026-12-17T04:53:14Z · SHA-256 524f4012…716e39</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="engine/build/demo/trace-matrix.csv" target="_blank" rel="noopener"><span><span class="dl-name">engine/build/demo/ 导出产物</span><span class="dl-desc">trace-matrix.csv · audit-summary.html · doxygen/requirements.dox（12 条含缺口）；与独立生成器逐字节一致</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="engine/build/gtest-demo/trace-model.json" target="_blank" rel="noopener"><span><span class="dl-name">GTest 域演示模型 · 可选域</span><span class="dl-desc">6 合成需求 / 3 covered / 3 gaps / 50.0% 标注覆盖；8 模板 / 9 实例 / 4 accepted runs；全部候选未批准</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="bridges/doxygen_xml/README.md" target="_blank" rel="noopener"><span><span class="dl-name">独立 Doxygen XML 桥 README</span><span class="dl-desc">27 tests · 真实重跑 1.18.0 · native 13 vs direct 14、11 match / 1 mismatch · engine verify rc1 待适配</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/verification/doxygen-xml-adapter-notes.md" target="_blank" rel="noopener"><span><span class="dl-name">Doxygen XML 适配记录</span><span class="dl-desc">桥与 v1 契约的差异、rc1 原因与 profile 适配建议</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/qualification/README.md" target="_blank" rel="noopener"><span><span class="dl-name">DO-330 / ED-215 工具资格材料包 · 终态导航</span><span class="dl-desc">DRAFT / TEMPLATE：13 份文档、44 条需求底稿、开发候选 28；未获资格、无 TQL、不产生信用</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="README.md" target="_blank" rel="noopener"><span><span class="dl-name">仓库根 README · 总览与一键运行</span><span class="dl-desc">快速看旗舰界面、CLI、备选基线、VS Code 薄壳与关键边界；全仓文档地图</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+            </ul>
+          </div>
+
+          <div class="index-group">
+            <div class="index-group-head"><span class="ig-no">C</span><h3>界面与客户端</h3><span class="ig-en">Interfaces &amp; clients</span></div>
+            <ul class="doc-list">
+              <li><a class="doc-link" href="studio/README.md" target="_blank" rel="noopener"><span><span class="dl-name">旗舰 Studio README · Quiet Precision</span><span class="dl-desc">运行 / 构建、四视图、QA 121/121 复跑方式与已知限制</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="studio/dist/index.html" target="_blank" rel="noopener"><span><span class="dl-name">studio/dist/index.html · 可直接打开的旗舰界面</span><span class="dl-desc">JS / CSS / 模型内嵌的离线单文件；如配同目录 trace-model.json 可运行时热替换</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/screenshots/premium-overview.png" target="_blank" rel="noopener"><span><span class="dl-name">主截图 · premium-overview / premium-studio / premium-graph / premium-assurance</span><span class="dl-desc">四张 1600×1000 真实 Chromium 截图，已按 R4 冻结模型重拍；本报告图 01–04 即其优化内嵌版</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="web/README.md" target="_blank" rel="noopener"><span><span class="dl-name">web · 备选功能基线</span><span class="dl-desc">独立浅色 QA 30/30；web/dist/index.html 为离线单文件，已同步 R4 模型；角色为备选对照</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="vscode-extension/README.md" target="_blank" rel="noopener"><span><span class="dl-name">VS Code 只读薄壳 README</span><span class="dl-desc">安装、命令、配置、CodeLens / 需求卡 / DocumentLink / Hover / watcher 与限制；单测 24/24、集成 18/18</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix" target="_blank" rel="noopener"><span><span class="dl-name">ssy-traceweave-shell-0.1.0.vsix · 可安装薄壳</span><span class="dl-desc">1,974,928 bytes · SHA-256 720e1a78…cee1 · 27 归档条目 · 全新 profile 真实安装 exit 0</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="vscode-extension/screenshots/requirement-SSY-LLR-001.png" target="_blank" rel="noopener"><span><span class="dl-name">真实扩展宿主截图 · requirement-SSY-LLR-001.png</span><span class="dl-desc">VS Code 1.151.0 Electron 窗口中的浅色只读需求卡；本报告图 05 即其内嵌版</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+            </ul>
+          </div>
+
+          <div class="index-group">
+            <div class="index-group-head"><span class="ig-no">D</span><h3>设计与过程档案</h3><span class="ig-en">Design &amp; process</span></div>
+            <ul class="doc-list">
+              <li><a class="doc-link" href="docs/design/ux-research-and-redesign-brief.md" target="_blank" rel="noopener"><span><span class="dl-name">Quiet Precision · UX 研究与重设计 brief</span><span class="dl-desc">专家走查 + 公开设计资料：为何否决装饰优先的星图旧案，四个任务视图与验收标准（不是用户实测）</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="docs/operations/subagent-delivery-report.md" target="_blank" rel="noopener"><span><span class="dl-name">子智能体交付异常 · 只读取证报告</span><span class="dl-desc">AMBIGUOUS_DELIVERY 源自模型提供方插件出站推理连接，不是项目架构或离线链路不稳定；工程过程注记</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="doors/README.md" target="_blank" rel="noopener"><span><span class="dl-name">doors · DXL 参考模板与本地校验</span><span class="dl-desc">导出模板状态、合成 CSV 静态校验与 25 项本地测试；不代表真实 DOORS 行为</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+              <li><a class="doc-link" href="engine/build/demo/audit-summary.html" target="_blank" rel="noopener"><span><span class="dl-name">audit-summary.html · 引擎离线审计摘要</span><span class="dl-desc">Engine 的 export-html 产物：无脚本、无外链、自包含；与 Studio 证据报告可交叉核对</span></span><span class="dl-arrow" aria-hidden="true">↗</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="index-foot"><span>路径均相对仓库根目录（与本报告同级）；VSIX 与截图可直接打开 / 下载。若将报告移出工作区，请连同工作区一并移动以保留相对链接。</span><span>本报告为单文件自包含；仅内嵌 5 张 WebP，无外部资源。</span></div>
+      </div>
+    </section>
+
+    <!-- ===================== 07 边界、风险与试点路线 ===================== -->
+    <section class="chapter" id="roadmap" aria-labelledby="roadmap-title">
+      <header class="chapter-head with-index" data-index="07">
+        <div class="chapter-kicker"><span class="chapter-num">07</span><span class="bar"></span><span class="chapter-label">边界、风险与试点路线</span><span class="en">Boundaries &amp; Roadmap</span></div>
+        <h2 id="roadmap-title">把原型用于现实之前，<span class="mark">先把未知写清楚。</span></h2>
+        <p class="chapter-dek">成熟不是把“待验证”说成“已完成”，而是知道下一步该验证什么、由谁确认、到什么证据才算过关。以下风险按当前事实登记，并给出分阶段、可回退的行动建议。</p>
+      </header>
+      <div class="chapter-body">
+        <div class="subhead" style="margin-top:8px;border-top:0;padding-top:0"><span class="sub-no">07.1</span><h3>边界与风险登记</h3><span class="sub-en">Open boundaries register</span></div>
+        <div class="table-wrap">
+          <table class="rtable risks">
+            <caption class="sr-only">当前主要边界、风险与建议应对</caption>
+            <thead><tr><th scope="col" class="c-risk">风险 · 边界</th><th scope="col" class="c-state">当前状态</th><th scope="col">事实与影响</th><th scope="col">建议应对</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="c-risk"><div class="risk-name"><span class="risk-id">R-01</span><strong>真实 DOORS / DXL 未实机</strong></div></td>
+                <td class="c-state col-state" data-label="当前状态"><span class="pill pill-sm pill-amber">未实机 · 最高优先</span></td>
+                <td class="col-impact" data-label="事实与影响"><p>DXL 参考模板从未在 DOORS Classic 8.3 / 9.2 客户端编译、加载或运行；25 项本地测试只覆盖合成 CSV 的格式、转义、校验与静态断言。</p><span class="sub">设计明确不直读数据库、不抓包、不写回、不实时同步；真实 API、BOM、动态属性与权限仍未知。</span></td>
+                <td class="col-action"><p>Windows 专用导出站、低权限专用账户、受控 <code>doors.exe -batch</code> 只读导出；验证 API、BOM、动态属性、基线加载、权限与补丁行为，再冻结 CSV + 清单哈希并无损单向摆渡。</p><span class="risk-action"><strong>动作：</strong>列为 2–6 周试点第一项；未闭合前不将真实项目需求用于任何结论。</span></td>
+              </tr>
+              <tr>
+                <td class="c-risk"><div class="risk-name"><span class="risk-id">R-02</span><strong>Doxygen 原生桥尚未接入主引擎</strong></div></td>
+                <td class="c-state col-state" data-label="当前状态"><span class="pill pill-sm pill-amber">待适配 · 未接主线</span></td>
+                <td class="col-impact" data-label="事实与影响"><p>原生能力在 macOS arm64 1.18.0 实测，1.9.8 静默无效；独立 XML 桥 27 tests，但 native 13 vs direct 14、11 match / 1 mismatch（逗号第二 ID 丢失），且主 <code>engine verify</code> 对桥模型仍 rc1（tag 与空行号不被 v1 接受）。</p><span class="sub">主演示由引擎直接扫描源码，不依赖 Doxygen 原生 XML；未验证 Windows / Linux 或最低版本。</span></td>
+                <td class="col-action"><p>钉住 1.18.0；源码注释按“一行一条、一个 ID”。由引擎 / 架构 owner 二选一：扩展 v1 profile 接受 <code>doxygen:satisfies</code> 与可空行号，或加直接扫描补全层交叉核对后合并。</p><span class="risk-action"><strong>动作：</strong>把 profile 适配与真实 lab 对账列为 2–6 周工程项；闭合前不称原生 XML 已接入。</span></td>
+              </tr>
+              <tr>
+                <td class="c-risk"><div class="risk-name"><span class="risk-id">R-03</span><strong>工具未鉴定、无资格信用</strong></div></td>
+                <td class="c-state col-state" data-label="当前状态"><span class="pill pill-sm pill-amber">未鉴定 · 零信用</span></td>
+                <td class="col-impact" data-label="事实与影响"><p>44 条需求台账：开发候选 28（21 开发自测通过 + 7 红队关闭）只是开发候选证据，不是资格通过率；另 PARTIAL_DEV_ONLY 5、NOT_VERIFIED 7、NOT_IMPLEMENTED 4、FAIL_OPEN 0。材料全 DRAFT / TEMPLATE，未签批、未授予任何 TQL。</p><span class="sub">红队关闭 ≠ 正式资格独立验证、局方批准或适航认证。</span></td>
+                <td class="col-action"><p>当前只按“零信用只读辅助 + 人工独立复核”使用，保留全部原始验证、限制、问题与回归记录。若用途依赖自动判定或削减验证：目标 Level C 下 Criterion 1→TQL-3、Criterion 2/3→TQL-5 是条件式公开映射（非本工具定级），由申请人 PSAC / TQP 与审查方书面确认。</p><span class="risk-action"><strong>动作：</strong>先完成预期用途决策记录、PSAC 工具评估与数据保密安排；不预授予信用。</span></td>
+              </tr>
+              <tr>
+                <td class="c-risk"><div class="risk-name"><span class="risk-id">R-04</span><strong>合成演示与语义误读</strong></div></td>
+                <td class="c-state col-state" data-label="当前状态"><span class="pill pill-sm pill-amber">边界 · 非证据</span></td>
+                <td class="col-impact" data-label="事实与影响"><p>全部展示与验收数字来自合成 ADM、合成 lab 与真实合成 GTest fixtures；83.3% 只是标注覆盖率，缺口不等于已确认软件缺陷，孤立引用不等于需求缺失；GTest 执行状态不是验证结论。模型 <code>codeContents</code> 含完整源码全文，真实项目数据须先评估分级与访问控制。</p><span class="sub">演示标识 <code>demo:true</code> 为固定口径，不可将合成结果用作真实审定或符合性证据。</span></td>
+                <td class="col-action"><p>评审与演示始终连同口径声明；真实试点仅用经批准、分级、最小化后的数据，落实访问控制、脱敏、单向摆渡与留存期限；界面与导出保持合成 / 真实标识清楚可辨，真实结果不得回填到本报告数字。</p><span class="risk-action"><strong>动作：</strong>数据合规与分类确认先于任何真实数据导入。</span></td>
+              </tr>
+              <tr>
+                <td class="c-risk"><div class="risk-name"><span class="risk-id">R-05</span><strong>生产化与体验残余缺口</strong></div></td>
+                <td class="c-state col-state" data-label="当前状态"><span class="pill pill-sm pill-neutral">未实现 · 生产化</span></td>
+                <td class="col-impact" data-label="事实与影响"><p>VSIX 未上架 Marketplace / 未签名；无批准流、TTL、重试、coverageRuns；GTest 域未接 Web / 真实 CI / DOORS；真实项目规模性能未测；Studio 只在 macOS Chromium headless 实测，仅浅色主题，未做真实读屏器或完整 Lighthouse / axe，1440 默认右栏源码 514px。Doxygen / GTest 未统一纳入发布门禁。</p><span class="sub">这些是生产化工作项，不影响“原型已验收范围”的表述，但不能被读成生产能力。</span></td>
+                <td class="col-action"><p>签名发布与制品 / 配置 / 变更管理；真实 CI 与批准流、TTL、重试、coverageRuns；性能规模压测、Windows / Linux / 跨浏览器矩阵、读屏与全量可访问性审计、权限隔离与独立安全评审；正式资格所需 TOR / TQP、独立验证与 TAS / TCI 签批。</p><span class="risk-action"><strong>动作：</strong>列为生产化阶段；每项完成前不使用“已批准 / 可运营”措辞。</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="subhead"><span class="sub-no">07.2</span><h3>建议节奏：先评审，再受控试点，最后才谈生产化</h3><span class="sub-en">Suggested pacing · not a committed schedule</span></div>
+        <div class="roadmap">
+          <div class="phase p1">
+            <div class="phase-top"><span class="phase-time">0–2 天</span><span class="p-k">Now · 评审与演示</span></div>
+            <h3>冻结基线，<br>听见真实反馈</h3>
+            <p class="phase-lede">目标：让决策者与一线使用者基于同一套准确事实完成评审，不急着扩大承诺。</p>
+            <ul>
+              <li>以最终 R4 冻结快照与旗舰 Studio 做端到端演示：从代码到需求、缺口到证据、快照到独立验证三条路径。</li>
+              <li>走查缺口语义、83.3% 口径、三条不可跨越的边界；收集工程师、审阅者、质量角色对任务流的具体反对意见。</li>
+              <li>确认试点范围、数据合规授权、成功 / 停止标准；任何对 R4 的改动重新冻结，不边演示边改基线。</li>
+            </ul>
+          </div>
+          <div class="phase p2">
+            <div class="phase-top"><span class="phase-time">2–6 周</span><span class="p-k">Pilot · 受控试点</span></div>
+            <h3>真实 DOORS 先行，<br>收窄并验证</h3>
+            <p class="phase-lede">目标：用最小范围的真实环境回答“在受控条件下能否稳定工作、是否省时间且不出新错”。</p>
+            <ul>
+              <li><strong>第一优先：</strong>DOORS 8.3 / 9.2 导出站与 DXL 实机验收；冻结 CSV、清单哈希、单向摆渡全链路打通并留存记录。</li>
+              <li>Doxygen XML 桥 profile 适配与对账：在钉住 1.18.0 与显式降级之间做决定，原生标签按“一行一条、一个 ID”。</li>
+              <li>经批准选小范围真实项目离线试运行：保留人工独立复核，记录误报 / 漏报、人工确认成本、缺口处理时效与失败模式。</li>
+              <li>完成用途决策记录与工具评估；若拟申请正式资格，按经批准的 TQP 由具备独立性的人员做验证，而非复用红队结论当资格信用。</li>
+            </ul>
+          </div>
+          <div class="phase p3">
+            <div class="phase-top"><span class="phase-time">生产化 · 分阶段</span><span class="p-k">Production · 尚未开始 / 未验收</span></div>
+            <h3>把原型做成可批准、<br>可运营的产品</h3>
+            <p class="phase-lede">目标：补齐正式信用、工程可靠性与运维所需的证据；以下工作目前均不宣称完成。</p>
+            <ul>
+              <li><strong>签名发布与配置管理：</strong>VSIX 上架前签名；制品、模型、规则与配置哈希、批准记录、来源清单与许可证。</li>
+              <li><strong>CI 与批准流：</strong>GTest 真实 CI 接入、人工审批、TTL、重试、coverageRuns；Doxygen 桥适配通过并纳入发布门禁。</li>
+              <li><strong>规模、平台与安全：</strong>真实项目容量压测、Windows / Linux、多浏览器与真实读屏审计、权限隔离、独立安全评审与运维监控。</li>
+              <li><strong>正式资格：</strong>若预期用途需要信用，完成 TOR / TQP、独立资格验证、TAS / TCI 签批及审查方 / 局方确认；当前材料仍为 DRAFT，不预授予 TQL。</li>
+            </ul>
+          </div>
+        </div>
+        <p class="roadmap-foot"><strong>节奏说明：</strong>0–2 天与 2–6 周是建议节奏，不是已批准排期、合同承诺或审查方期限；每一阶段以试点发现、数据授权与治理确认作门，未满足则不进入下一阶段。</p>
+
+        <div class="go-gate">
+          <div>
+            <span class="gg-k">Go / No-Go · 当前建议</span>
+            <h3>可以进入评审与受控试点；<br>不能进入生产信用。</h3>
+          </div>
+          <p>当前可批准的是：以 R4 冻结快照为评审 / 演示基线，在人工独立复核下做受控试点。<span class="gg-highlight">尚不满足</span>的是：真实 DOORS 链路、Doxygen 桥适配、正式资格信用，以及生产签名、CI、性能与合规。若组织拟把工具输出用于削减验证或支持审定决策，应先由申请人、PSAC 与审查方书面确认预期用途与资格路径。</p>
+        </div>
+
+        <div class="alt-note" style="margin-top:22px">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div><strong>交付后新增需求 · 另行原型研发中，不在本次验收范围：</strong>用户随后提出 CMake 项目导入（按编译配置定位源码），以及读取后的 DOORS 交接提示 / 候选补录设计。相关新工作流正在并行原型研发，尚未验收；本报告的全部数字、状态与结论仍只针对已冻结的 R4 交付范围，不包含这些新增能力。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 08 附录 ===================== -->
+    <section class="chapter" id="appendix" aria-labelledby="appendix-title">
+      <header class="chapter-head with-index" data-index="08">
+        <div class="chapter-kicker"><span class="chapter-num">08</span><span class="bar"></span><span class="chapter-label">附录 · 口径与指纹</span><span class="en">Appendix &amp; Provenance</span></div>
+        <h2 id="appendix-title">口径、指纹与版本：<span class="mark">让每一个数字都能回到原件。</span></h2>
+        <p class="chapter-dek">同一份证据，换一个读者仍应得到同一个意思。本附录定义本报告使用的关键词、列出关键原始文件的 SHA-256，并记录版本与构建来源。</p>
+      </header>
+      <div class="chapter-body">
+        <div class="subhead" style="margin-top:8px;border-top:0;padding-top:0"><span class="sub-no">08.1</span><h3>先对齐语言：本报告如何使用这些词</h3><span class="sub-en">Terms &amp; conventions</span></div>
+        <dl class="def-grid">
+          <div class="def"><dt>工程原型</dt><dd>用于评审、演示与受控试点的原型交付；不是获认证工具、不是生产产品，不替代需求评审、验证、局方审查或人工判定。</dd></div>
+          <div class="def"><dt>最终 R4 · 核心验收范围</dt><dd>2026-12-17 04:53:24Z 冻结副本上的核心追溯、校验与导出行为。独立红队的“通过”仅指这里，不是需求正确性或适航无缺陷。</dd></div>
+          <div class="def"><dt>已验收 / 通过</dt><dd>对应冻结快照在声明范围内满足自带测试、独立复测或真实浏览器 QA；不表示适航符合性、验证通过、无缺陷或获正式批准。</dd></div>
+          <div class="def"><dt>标注覆盖率</dt><dd>至少有一个能解析到需求快照的有效 <code>@satisfies</code> 代码锚点的 LLR 占比。不是验证覆盖率、测试通过率、需求合格率或符合性结论。</dd></div>
+          <div class="def"><dt>缺口 / 孤立引用</dt><dd>缺口 = 需求在快照中但未找到有效代码锚点；孤立引用 = 源码标注指向快照中不存在的编号，不计有效覆盖。两者都不直接等于已确认软件缺陷。</dd></div>
+          <div class="def"><dt>已实测 / 已接入 / 待适配</dt><dd>已实测 = 在说明的环境与版本真实运行过；已接入 = 进入 Engine 能力与测试；待适配 = 独立原型有结果但尚未被主线契约接受。均不自动外推其它环境。</dd></div>
+          <div class="def"><dt>GTest 执行状态</dt><dd>某次 accepted run 中与注册实例关联的测试结果归类（全通过 / 失败 / 不完整 / 无测试等）；是执行事实，不等于验证充分、需求通过或获批准。</dd></div>
+          <div class="def"><dt>DRAFT / 未鉴定</dt><dd>资格材料是草案或模板，未评审、未签批、未授予任何 TQL；44 条需求中的 28 条开发候选证据不是资格通过率，红队关闭不是正式资格验证。</dd></div>
+        </dl>
+
+        <div class="subhead"><span class="sub-no">08.2</span><h3>关键证据指纹 · 生成时实测</h3><span class="sub-en">Evidence fingerprints</span></div>
+        <div class="fingerprints">
+          <table class="fp-table">
+            <caption class="sr-only">关键原始文件 SHA-256 指纹表</caption>
+            <thead><tr><th scope="col">原始文件 · 内容</th><th scope="col">SHA-256</th><th scope="col" style="text-align:right">大小 / 行数</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="fp-file"><code>engine/build/demo/trace-model.json</code></span><span class="fp-what">最终 R4 演示模型 · demo:true · generatedAt 2026-12-17T04:53:14Z</span></td>
+                <td class="fp-hash"><code>524f4012dea44ddfb15f29303382b0e8031c830174eea862dd10cd57fb716e39</code></td>
+                <td class="fp-meta">116,462 B<br>JSON</td>
+              </tr>
+              <tr>
+                <td><span class="fp-file"><code>docs/verification/evidence-redteam-report.md</code></span><span class="fp-what">独立红队最终报告 · R4 · R1→R4 全历史保留</span></td>
+                <td class="fp-hash"><code>30c5fb12c580cf90e9b471e181d1a98393fa00c4f2882e47bbae9a586d9f634d</code></td>
+                <td class="fp-meta">64,753 B<br>232 行</td>
+              </tr>
+              <tr>
+                <td><span class="fp-file"><code>vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix</code></span><span class="fp-what">可安装的 VS Code 只读薄壳 · 27 归档条目 · 私有未签名</span></td>
+                <td class="fp-hash"><code>720e1a78d78ad722a500ceebdde56109d05916751e447d333912b6304772cee1</code></td>
+                <td class="fp-meta">1,974,928 B<br>VSIX</td>
+              </tr>
+              <tr>
+                <td><span class="fp-file"><code>engine/build/gtest-demo/trace-model.json</code></span><span class="fp-what">GTest 可选域演示模型 · 6 合成需求 / 3 covered / 3 gaps / 50.0%</span></td>
+                <td class="fp-hash"><code>93279616ecb5970112597cd96e295e86a17434c811ebc6fdc6c4a798c1587ded</code></td>
+                <td class="fp-meta">41,679 B<br>JSON</td>
+              </tr>
+              <tr>
+                <td><span class="fp-file"><code>engine/build/demo/trace-matrix.csv</code></span><span class="fp-what">演示追溯矩阵导出 · UTF-8 BOM / CSV 防公式注入</span></td>
+                <td class="fp-hash"><code>a57a408be53bbf537141377254bdebea2227ed5bc2a0abb6a2bd46bc8db5e668</code></td>
+                <td class="fp-meta">3,022 B<br>CSV</td>
+              </tr>
+              <tr>
+                <td><span class="fp-file"><code>engine/build/demo/doxygen/requirements.dox</code></span><span class="fp-what">自动生成需求目录 · 12 条 @requirement（含缺口）· 与独立生成器逐字节一致</span></td>
+                <td class="fp-hash"><code>24d237e7af45880a58bf82626f05a05b12e321f1547c487f27d51580007a073f</code></td>
+                <td class="fp-meta">11,626 B<br>Doxygen 注释</td>
+              </tr>
+              <tr>
+                <td><span class="fp-file"><code>engine/build/demo/audit-summary.html</code></span><span class="fp-what">引擎离线审计摘要 HTML · 无脚本 / 无外链 / 自包含</span></td>
+                <td class="fp-hash"><code>fc014a5ef61d270409f245482349c45555376e70f4a15f41aaa8cfc6d5c2069c</code></td>
+                <td class="fp-meta">16,709 B<br>HTML</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="fp-note">以上为生成本报告时对工作区实际文件计算的值（模型统计与全部原始测量汇总于 <code>delivery-report/build-manifest.json</code>）。SHA-256 用于识别原件；任何后续修改都会改变指纹，应以新的评审 / 重新验证记录为准。</p>
+        </div>
+
+        <div class="subhead"><span class="sub-no">08.3</span><h3>版本、构建来源与致谢</h3><span class="sub-en">Colophon &amp; acknowledgements</span></div>
+        <div class="colophon">
+          <div>
+            <p class="c-lede">证据先于结论，<br>边界先于承诺。</p>
+            <p class="c-note">本报告由工作区终态文件于 2026-12-17（Asia/Shanghai）固化生成：数据直接读取 R4 冻结模型、Studio QA 报告、红队最终报告与 DO-330 终态导航；所有内嵌截图为对应源 PNG 的 WebP 优化版，仅压缩编码，未改动内容。HTML 为单文件自包含，无外部字体、脚本、样式或网络请求。</p>
+            <p class="c-note">源码与样式位于 <code>delivery-report/</code>：<code>build.py</code> 负责构建与实测指纹登记，<code>report.css</code> / <code>report.js</code> / <code>template.html</code> 为可维护源；生成清单见 <code>delivery-report/build-manifest.json</code>。工程过程另有一则注记：一次子智能体交付异常的只读取证显示，其来源是模型提供方插件出站推理连接的投递不确定，不是 TraceWeave 项目不稳定，也不影响任何产品结论；取证见索引 D。</p>
+            <div class="thanks"><strong>致谢｜</strong>感谢把交付做实的每一个工作流：技术方案与架构把取舍和边界写进六份文档；离线引擎与独立红队完成 299 项测试与 R1→R4 的对抗闭环；Doxygen、DOORS/DXL 与 GTest 工作流把原生实测、参考模板与候选域诚实分开；旗舰界面、备选基线与 VS Code 薄壳让只读证据可读可用；DO-330 材料包守住研发证据与资格信用的界线。也感谢提出批评、要求重做与最后整合验收的每一位参与者——是你们让这份报告可以只写事实。</div>
+          </div>
+          <div class="c-right">
+            <dl>
+              <dt>报告名称</dt><dd>SSY TraceWeave 溯织 · 交付评审报告 · 需求—代码双向追溯证据平台</dd>
+              <dt>文档版本</dt><dd>v1.0 · 评审稿 · 2026-12-17</dd>
+              <dt>对应基线</dt><dd>最终 R4 冻结快照 · 2026-12-17 04:53:24Z（12:53:24 +08:00）</dd>
+              <dt>产品版本</dt><dd>TraceWeave Engine 0.1.0 · schema <code>traceweave/v1</code></dd>
+              <dt>主方案版本</dt><dd>v1.1 评审稿，按 R4 终态刷新 · 2026-12-17</dd>
+              <dt>数据口径</dt><dd>合成 ADM 演示 / 合成 lab / 合成 GTest fixtures；<code>demo:true</code></dd>
+              <dt>适用场景</dt><dd>评审、演示、受控试点；非适航符合性声明、非验证通过结论、非工具鉴定</dd>
+              <dt>资格状态</dt><dd>未鉴定 · 无 TQL · DO-330 材料 DRAFT / TEMPLATE · 不自称符合任何标准</dd>
+              <dt>构建来源</dt><dd>工作区终态文件直接读取 · Pillow 压缩内嵌 5 张 WebP · 无远程资源</dd>
+              <dt>自校验</dt><dd><code>delivery-report/build-manifest.json</code> 记录构建时本 HTML 的字节数与 SHA-256</dd>
+            </dl>
+          </div>
+        </div>
+
+        <footer class="report-footer">
+          <span class="rf-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d5357"/><path d="M6.4 11.4c3 0 3 9.2 6 9.2s3-9.2 6-9.2 3 9.2 6 9.2" fill="none" stroke="#f7f3e8" stroke-width="2" stroke-linecap="round"/></svg>SSY TraceWeave 溯织 · 交付评审报告 · 2026-12-17 · v1.0</span>
+          <span>工程原型 · 合成演示数据 · 不构成适航符合性声明、验证结论或工具鉴定</span>
+          <a href="#top">回到封面 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<dialog class="toc-dialog" id="tocDialog" aria-labelledby="tocDialogTitle">
+  <div class="toc-dialog-head"><strong id="tocDialogTitle">报告目录</strong><button class="toc-dialog-close" type="button" aria-label="关闭目录">×</button></div>
+  <nav aria-label="移动端章节目录"></nav>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

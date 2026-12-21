@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSY TraceWeave GTest 合成演示（非适航证据） · TraceWeave 审计摘要</title>
+<style>
+:root { color-scheme: light; --ink:#132238; --muted:#52647a; --line:#d5deea; --bg:#f4f7fb; --card:#ffffff; --accent:#0b5cab; --ok:#0d6b45; --warn:#9a4b00; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; }
+header { border-bottom: 3px solid var(--accent); padding-bottom: 16px; margin-bottom: 18px; }
+h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: .2px; }
+h2 { margin: 30px 0 10px; font-size: 18px; }
+.sub { color: var(--muted); margin: 2px 0; }
+.badge { display:inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge.linked { background:#e2f3ea; color:var(--ok); }
+.badge.gap { background:#fff0dc; color:var(--warn); }
+.badge.orphan { background:#fde8e8; color:#9b1c1c; }
+.cards { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 8px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 16px; min-width:118px; }
+.card b { display:block; font-size:22px; line-height:1.25; }
+.card span { color:var(--muted); font-size:12px; }
+.notice { background:#fff8e6; border:1px solid #e9d39a; border-left:4px solid #b7791f; padding:9px 13px; border-radius:4px; margin:12px 0; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { background:#eaf0f7; font-weight:600; white-space:nowrap; }
+tr:last-child td { border-bottom:0; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:12px; }
+code { background:#eef2f7; border-radius:3px; padding:1px 4px; overflow-wrap:anywhere; }
+ul.loc { list-style:none; margin:0; padding:0; }
+ul.loc li { margin:0 0 4px; }
+.muted { color:var(--muted); }
+.tiny { font-size:12px; }
+.empty { color:var(--muted); font-style:italic; }
+.footer { margin-top:28px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:12px; }
+h2 .count { color:var(--muted); font-weight:400; font-size:13px; margin-left:6px; }
+pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body><main>
+<header>
+<h1>SSY TraceWeave GTest 合成演示（非适航证据）</h1>
+<p>Synthetic GTest traceability demo; not aviation evidence, not CI attestation.</p>
+<p class="sub">基线 <strong>GTEST-SYNTHETIC-1.0</strong> · 生成时间 2026-12-17T00:00:00Z UTC</p>
+<p><span class="badge orphan">SYNTHETIC DEMO · 合成演示</span></p>
+</header>
+<div class="notice"><strong>覆盖 ≠ 验证。</strong> 本报告的覆盖率只表示需求是否被至少一个能解析到代码声明的 <code>@satisfies</code> 标注覆盖；它不表示需求正确、完整、已验证或已获适航审定。人工评审、测试、结构覆盖与工具鉴定均不在此报告结论之内。</div>
+<div class="cards">
+<div class="card"><b>6</b><span>需求总数</span></div>
+<div class="card"><b>3</b><span>已标注覆盖 covered</span></div>
+<div class="card"><b>3</b><span>缺口 gaps</span></div>
+<div class="card"><b>50.0%</b><span>标注覆盖率</span></div>
+<div class="card"><b>3</b><span>有效标注位置</span></div>
+<div class="card"><b>0</b><span>孤立引用 orphan</span></div>
+<div class="card"><b>3</b><span>标注总数</span></div>
+<div class="card"><b>0</b><span>Issues</span></div>
+</div>
+<h2>需求 → 代码<span class="count">6 条</span></h2>
+<div class="panel"><table><thead><tr><th>需求 ID / 标题</th><th>来源</th><th>标注状态</th><th>有效代码位置</th></tr></thead><tbody>
+<tr>
+<td><strong class="mono">SSY-LLR-003</strong><br>[synthetic demo] altitude step normal range</td>
+<td class="tiny">SSY_LLR_GTEST_DEMO · SYNTHETIC-1.0<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:2</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/gtest_demo.c:3</code> <strong>demo_clamp_altitude</strong> <span class="muted mono">loc-0001</span><br><span class="tiny muted">@satisfies SSY-LLR-003 · 标签行 2 · 声明 3–3 · <code>int demo_clamp_altitude(int value)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-004</strong><br>[synthetic demo] altitude step boundary</td>
+<td class="tiny">SSY_LLR_GTEST_DEMO · SYNTHETIC-1.0<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:3</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/gtest_demo.c:6</code> <strong>demo_altitude_lower_bound</strong> <span class="muted mono">loc-0002</span><br><span class="tiny muted">@satisfies SSY-LLR-004 · 标签行 5 · 声明 6–6 · <code>int demo_altitude_lower_bound(void)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-005</strong><br>[synthetic demo] altitude alert threshold</td>
+<td class="tiny">SSY_LLR_GTEST_DEMO · SYNTHETIC-1.0<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:4</span></td>
+<td><span class="badge linked">covered</span></td><td>
+<ul class="loc">
+<li><code>src/gtest_demo.c:9</code> <strong>demo_raise_alert</strong> <span class="muted mono">loc-0003</span><br><span class="tiny muted">@satisfies SSY-LLR-005 · 标签行 8 · 声明 9–9 · <code>int demo_raise_alert(int altitude)</code></span></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-006</strong><br>[synthetic demo] prerequisite missing / skipped coverage</td>
+<td class="tiny">SSY_LLR_GTEST_DEMO · SYNTHETIC-1.0<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:5</span></td>
+<td><span class="badge gap">gap</span></td><td><span class="empty">未发现有效代码锚点（no-code-anchor）</span></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-007</strong><br>[synthetic demo] alert below threshold</td>
+<td class="tiny">SSY_LLR_GTEST_DEMO · SYNTHETIC-1.0<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:6</span></td>
+<td><span class="badge gap">gap</span></td><td><span class="empty">未发现有效代码锚点（no-code-anchor）</span></td>
+</tr>
+<tr>
+<td><strong class="mono">SSY-LLR-008</strong><br>[synthetic demo] requirement with no test in this fixture</td>
+<td class="tiny">SSY_LLR_GTEST_DEMO · SYNTHETIC-1.0<br><span class="muted mono">requirements/LLR_Snapshot.doors.csv:7</span></td>
+<td><span class="badge gap">gap</span></td><td><span class="empty">未发现有效代码锚点（no-code-anchor）</span></td>
+</tr>
+</tbody></table></div>
+<h2>缺口 Gaps<span class="count">3 条</span></h2>
+<div class="panel"><table><thead><tr><th>需求 ID</th><th>标题</th><th>原因</th></tr></thead><tbody>
+<tr><td class="mono">SSY-LLR-006</td><td>[synthetic demo] prerequisite missing / skipped coverage</td><td><span class="badge gap">no-code-anchor</span></td></tr>
+<tr><td class="mono">SSY-LLR-007</td><td>[synthetic demo] alert below threshold</td><td><span class="badge gap">no-code-anchor</span></td></tr>
+<tr><td class="mono">SSY-LLR-008</td><td>[synthetic demo] requirement with no test in this fixture</td><td><span class="badge gap">no-code-anchor</span></td></tr>
+</tbody></table></div>
+<h2>孤立引用 Orphans<span class="count">0 条</span></h2>
+<p class="muted tiny">源码注释引用了需求快照中不存在的 ID；这些位置不计入有效覆盖，并已生成 ORPHAN_REFERENCE 警告。</p>
+<p class="empty">无孤立引用。</p>
+<h2>诊断 Issues<span class="count">0 条</span></h2>
+<p class="empty">无诊断。</p>
+<h2>测试执行快照（独立域，仅执行事实）<span class="count">非 v1 覆盖统计，不是验证结论</span></h2>
+<div class="notice"><strong>执行结果仅说明该次运行中 GTest 报告的事实；不等于需求验证充分、独立验证完成或适航批准。</strong> 测试状态不进入上方 <code>covered/gaps/coveragePct</code>；<code>all_passed</code> 只表示所选运行中全部期望已注册实例通过。所有 <code>@verifies</code> 关系当前均为 candidate-unapproved 候选声明，没有批准工作流。</div>
+<p class="muted tiny">collection.status=<code>complete</code> · snapshotId=<code>gtest-demo-20261217</code> · repoKey=<code>ADM-RESEARCH-FIXTURE</code> · commit=<code>0000000000000000000000000000000000000000</code> · 投影运行=<code>research-fixture-basic_run-20261217</code> · selectionRule=<code>explicit-primary-run</code> · freshness=<code>current</code></p>
+<p class="muted tiny">模板 8（有标注 7）· 注册实例 9（已映射 9）· 已接受/拒绝运行 4/0 · 孤立验证声明 0 · 测试诊断 1</p>
+<h3>每需求执行状态（所选运行）</h3>
+<div class="panel"><table><thead><tr><th>需求 ID</th><th>executionState</th><th>期望实例</th><th>通过 / 失败 / 未运行 / 跳过 / 禁用</th><th>已观测实例</th><th>关联模板</th></tr></thead><tbody>
+<tr>
+<td class="mono">SSY-LLR-003</td>
+<td><code>all_passed</code></td>
+<td>4</td>
+<td>4 / 0 / 0 / 0 / 0</td>
+<td class="tiny mono">AltitudeTest.BoundaryAndRobustness = passed; AltitudeTest.StepWithinRange = passed; BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0 = passed; BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000 = passed</td>
+<td class="tiny mono">twtc_a0e588fe60c34e525fee1e9e, twtc_0d7e6a91872eb5ed5ece78dd, twtc_dbe98240760d1f64a983a7f4</td>
+</tr>
+<tr>
+<td class="mono">SSY-LLR-004</td>
+<td><code>all_passed</code></td>
+<td>1</td>
+<td>1 / 0 / 0 / 0 / 0</td>
+<td class="tiny mono">AltitudeTest.BoundaryAndRobustness = passed</td>
+<td class="tiny mono">twtc_0d7e6a91872eb5ed5ece78dd</td>
+</tr>
+<tr>
+<td class="mono">SSY-LLR-005</td>
+<td><code>failed</code></td>
+<td>2</td>
+<td>1 / 1 / 0 / 0 / 0</td>
+<td class="tiny mono">AlertFixture.DoesNotRaiseBelowThreshold = passed; AlertTest.RaisesAtThreshold = failed</td>
+<td class="tiny mono">twtc_3d14dbbe0cdf9669ad2ef6b2, twtc_6e59f3ed40e9722263790a81</td>
+</tr>
+<tr>
+<td class="mono">SSY-LLR-006</td>
+<td><code>incomplete</code></td>
+<td>2</td>
+<td>0 / 0 / 0 / 1 / 1</td>
+<td class="tiny mono">AlertTest.DISABLED_DisabledCase = disabled; AlertTest.SkippedCase = skipped</td>
+<td class="tiny mono">twtc_964f786e0d4af6f206707ef9, twtc_15ce68a47ffe3e88f578ac6d</td>
+</tr>
+<tr>
+<td class="mono">SSY-LLR-007</td>
+<td><code>all_passed</code></td>
+<td>1</td>
+<td>1 / 0 / 0 / 0 / 0</td>
+<td class="tiny mono">AlertFixture.DoesNotRaiseBelowThreshold = passed</td>
+<td class="tiny mono">twtc_6e59f3ed40e9722263790a81</td>
+</tr>
+<tr>
+<td class="mono">SSY-LLR-008</td>
+<td><code>no_tests</code></td>
+<td>0</td>
+<td>0 / 0 / 0 / 0 / 0</td>
+<td class="tiny mono">—</td>
+<td class="tiny mono">—</td>
+</tr>
+</tbody></table></div>
+<h3>运行证据 testRuns</h3>
+<div class="panel"><table><thead><tr><th>runId</th><th>accepted</th><th>commit</th><th>freshness</th><th>filter</th><th>repeat</th><th>exitCode</th><th>XML 摘要</th><th>证据哈希</th></tr></thead><tbody>
+<tr>
+<td class="mono">research-fixture-basic_run-20261217</td>
+<td>true</td>
+<td class="mono tiny">0000000000000000000000000000000000000000</td>
+<td><code>current</code></td>
+<td class="mono tiny"></td>
+<td>1</td>
+<td>1</td>
+<td class="tiny">passed=6, failed=1, skipped=1, disabled=1, notrun=0, error=0</td>
+<td class="tiny mono">sha256:84a18f058d38970e07c72f1378175dc443803e196cfe7a8c80ffd9948db06b0e</td>
+</tr>
+<tr>
+<td class="mono">research-fixture-disabled_enabled_run-20261217</td>
+<td>true</td>
+<td class="mono tiny">0000000000000000000000000000000000000000</td>
+<td><code>current</code></td>
+<td class="mono tiny"></td>
+<td>1</td>
+<td>1</td>
+<td class="tiny">passed=7, failed=1, skipped=1, disabled=0, notrun=0, error=0</td>
+<td class="tiny mono">sha256:2ffaefc80a53baccde0f6762580a161ba5d1da6d741de4cd43f000c64fec3728</td>
+</tr>
+<tr>
+<td class="mono">research-fixture-filtered_run-20261217</td>
+<td>true</td>
+<td class="mono tiny">0000000000000000000000000000000000000000</td>
+<td><code>current</code></td>
+<td class="mono tiny">AltitudeTest.*</td>
+<td>1</td>
+<td>0</td>
+<td class="tiny">passed=2, failed=0, skipped=0, disabled=0, notrun=0, error=0</td>
+<td class="tiny mono">sha256:5589749d8fbff1abd3f84201a1844da6f17d09a756f3b0633789023ee59519c8</td>
+</tr>
+<tr>
+<td class="mono">research-fixture-repeat_run-20261217</td>
+<td>true</td>
+<td class="mono tiny">0000000000000000000000000000000000000000</td>
+<td><code>current</code></td>
+<td class="mono tiny">AltitudeTest.StepWithinRange</td>
+<td>2</td>
+<td>0</td>
+<td class="tiny">passed=1, failed=0, skipped=0, disabled=0, notrun=0, error=0</td>
+<td class="tiny mono">sha256:90bc193f976e3a6222a66ef96a6971e706a9fa399d01418451b38037ce4321ea</td>
+</tr>
+</tbody></table></div>
+<h3>测试域诊断 tests.issues</h3>
+<div class="panel"><table><thead><tr><th>级别</th><th>代码</th><th>消息</th></tr></thead><tbody>
+<tr><td>warning</td><td class="mono">TW-TEST-UNMAPPED</td><td>registered/executed test has no usable @verifies relation to a known LLR; kept as an unmapped test, not assumed to be verification evidence</td></tr>
+</tbody></table></div>
+<h2>输入来源 Sources</h2>
+<h3>DOORS CSV 快照（只读）</h3>
+<div class="panel"><table><thead><tr><th>文件</th><th>模块 / 版本</th><th>SHA-256</th></tr></thead><tbody>
+<tr><td class="mono">requirements/LLR_Snapshot.doors.csv</td><td>SSY_LLR_GTEST_DEMO / SYNTHETIC-1.0</td><td class="mono tiny">99842d2394a48399588243ef042d74d82af18879a430f44ae54d0b80166778af</td></tr>
+</tbody></table></div>
+<h3>已扫描源码文件（2）</h3>
+<div class="panel"><table><thead><tr><th>文件</th><th>语言</th><th>SHA-256</th></tr></thead><tbody>
+<tr><td class="mono">src/gtest_demo.c</td><td>c</td><td class="mono tiny">77ea2eb9ade40dec3cf70320ca2c7c31ac64c669ab50d0fbfee068639228edd4</td></tr>
+<tr><td class="mono">tests/gtest/sample_tests.cpp</td><td>cpp</td><td class="mono tiny">7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b</td></tr>
+</tbody></table></div>
+<div class="footer">TraceWeave Engine v0.1.0 · schema traceweave/v1 · 生成时间 2026-12-17T00:00:00Z · 本文件为离线自包含审计摘要，不加载任何外部资源。</div>
+</main></body></html>

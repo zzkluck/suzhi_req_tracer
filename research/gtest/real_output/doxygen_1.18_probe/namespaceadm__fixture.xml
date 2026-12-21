@@ -1,0 +1,278 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="namespaceadm__fixture" kind="namespace" language="C++">
+    <compoundname>adm_fixture</compoundname>
+    <innerclass refid="classadm__fixture_1_1_alert_fixture" prot="public">adm_fixture::AlertFixture</innerclass>
+    <innerclass refid="classadm__fixture_1_1_param_altitude" prot="public">adm_fixture::ParamAltitude</innerclass>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="namespaceadm__fixture_1afbf781d74252d69c2fd9f34871646f1c" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int adm_fixture::ClampAltitude</definition>
+        <argsstring>(int value)</argsstring>
+        <name>ClampAltitude</name>
+        <qualifiedname>adm_fixture::ClampAltitude</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>value</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="6" column="5" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="6" bodyend="10"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a4cf9855b8fddff20890d957d8d3ca8c4" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_fixture::RaiseAlert</definition>
+        <argsstring>(int altitude)</argsstring>
+        <name>RaiseAlert</name>
+        <qualifiedname>adm_fixture::RaiseAlert</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>altitude</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="12" column="6" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="12" bodyend="12"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a7e02177420e3dfe5a32250c153419e1a" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST</definition>
+        <argsstring>(AltitudeTest, StepWithinRange)</argsstring>
+        <name>TEST</name>
+        <qualifiedname>adm_fixture::TEST</qualifiedname>
+        <param>
+          <type>AltitudeTest</type>
+        </param>
+        <param>
+          <type>StepWithinRange</type>
+        </param>
+        <verifies>
+          <requirement refid="requirement__s_s_y-_l_l_r-003"></requirement>
+        </verifies>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="17" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="17" bodyend="19"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a79d8750c623f9ce3080e35dd464aa5ef" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST</definition>
+        <argsstring>(AltitudeTest, BoundaryAndRobustness)</argsstring>
+        <name>TEST</name>
+        <qualifiedname>adm_fixture::TEST</qualifiedname>
+        <param>
+          <type>AltitudeTest</type>
+        </param>
+        <param>
+          <type>BoundaryAndRobustness</type>
+        </param>
+        <verifies>
+          <requirement refid="requirement__s_s_y-_l_l_r-003"></requirement>
+          <requirement refid="requirement__s_s_y-_l_l_r-004"></requirement>
+        </verifies>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="23" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="23" bodyend="26"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a15c5ed43814cc5e5d6c2a62138598c17" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST</definition>
+        <argsstring>(AlertTest, RaisesAtThreshold)</argsstring>
+        <name>TEST</name>
+        <qualifiedname>adm_fixture::TEST</qualifiedname>
+        <param>
+          <type>AlertTest</type>
+        </param>
+        <param>
+          <type>RaisesAtThreshold</type>
+        </param>
+        <verifies>
+          <requirement refid="requirement__s_s_y-_l_l_r-005"></requirement>
+        </verifies>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="29" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="29" bodyend="33"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a290553096d7b0f98a132823d77edbd01" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST</definition>
+        <argsstring>(AlertTest, SkippedCase)</argsstring>
+        <name>TEST</name>
+        <qualifiedname>adm_fixture::TEST</qualifiedname>
+        <param>
+          <type>AlertTest</type>
+        </param>
+        <param>
+          <type>SkippedCase</type>
+        </param>
+        <verifies>
+          <requirement refid="requirement__s_s_y-_l_l_r-006"></requirement>
+        </verifies>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="36" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="36" bodyend="38"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a63b178443da57d8a54ff92b41b741114" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST</definition>
+        <argsstring>(AlertTest, DISABLED_DisabledCase)</argsstring>
+        <name>TEST</name>
+        <qualifiedname>adm_fixture::TEST</qualifiedname>
+        <param>
+          <type>AlertTest</type>
+        </param>
+        <param>
+          <type>DISABLED_DisabledCase</type>
+        </param>
+        <verifies>
+          <requirement refid="requirement__s_s_y-_l_l_r-006"></requirement>
+        </verifies>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="42" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="42" bodyend="44"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a15a7ef761db4d5fc5136f576e551b07f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST_F</definition>
+        <argsstring>(AlertFixture, DoesNotRaiseBelowThreshold)</argsstring>
+        <name>TEST_F</name>
+        <qualifiedname>adm_fixture::TEST_F</qualifiedname>
+        <param>
+          <type><ref refid="classadm__fixture_1_1_alert_fixture" kindref="compound">AlertFixture</ref></type>
+        </param>
+        <param>
+          <type>DoesNotRaiseBelowThreshold</type>
+        </param>
+        <verifies>
+          <requirement refid="requirement__s_s_y-_l_l_r-005"></requirement>
+          <requirement refid="requirement__s_s_y-_l_l_r-007"></requirement>
+        </verifies>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="54" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="54" bodyend="58"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a150c415fc526595e4411672ca181b17f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST_P</definition>
+        <argsstring>(ParamAltitude, ClampHonorsBoundaries)</argsstring>
+        <name>TEST_P</name>
+        <qualifiedname>adm_fixture::TEST_P</qualifiedname>
+        <param>
+          <type><ref refid="classadm__fixture_1_1_param_altitude" kindref="compound">ParamAltitude</ref></type>
+        </param>
+        <param>
+          <type>ClampHonorsBoundaries</type>
+        </param>
+        <verifies>
+          <requirement refid="requirement__s_s_y-_l_l_r-003"></requirement>
+        </verifies>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="63" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="63" bodyend="66"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a7bfdb10a6e6d6b8b2d8819ce4b3df9c9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>std::string</type>
+        <definition>std::string adm_fixture::ParamName</definition>
+        <argsstring>(const ::testing::TestParamInfo&lt; int &gt; &amp;info)</argsstring>
+        <name>ParamName</name>
+        <qualifiedname>adm_fixture::ParamName</qualifiedname>
+        <param>
+          <type>const ::testing::TestParamInfo&lt; int &gt; &amp;</type>
+          <declname>info</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="68" column="13" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="68" bodyend="70"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a8c94fd356d8483afcfb8171bd105a40b" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::INSTANTIATE_TEST_SUITE_P</definition>
+        <argsstring>(BoundaryValues, ParamAltitude, ::testing::Values(0, 50000), ParamName)</argsstring>
+        <name>INSTANTIATE_TEST_SUITE_P</name>
+        <qualifiedname>adm_fixture::INSTANTIATE_TEST_SUITE_P</qualifiedname>
+        <param>
+          <type>BoundaryValues</type>
+        </param>
+        <param>
+          <type><ref refid="classadm__fixture_1_1_param_altitude" kindref="compound">ParamAltitude</ref></type>
+        </param>
+        <param>
+          <type>::testing::Values(0, 50000)</type>
+        </param>
+        <param>
+          <type><ref refid="namespaceadm__fixture_1a7bfdb10a6e6d6b8b2d8819ce4b3df9c9" kindref="member">ParamName</ref></type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="72" column="1" declfile="fixtures/gtest_real/sample_tests.cpp" declline="72" declcolumn="1"/>
+      </memberdef>
+      <memberdef kind="function" id="namespaceadm__fixture_1a22c4650f68c21d942c397970c80a2afd" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>adm_fixture::TEST</definition>
+        <argsstring>(UnannotatedTest, PassesButHasNoVerificationAnnotation)</argsstring>
+        <name>TEST</name>
+        <qualifiedname>adm_fixture::TEST</qualifiedname>
+        <param>
+          <type>UnannotatedTest</type>
+        </param>
+        <param>
+          <type>PassesButHasNoVerificationAnnotation</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="fixtures/gtest_real/sample_tests.cpp" line="76" column="1" bodyfile="fixtures/gtest_real/sample_tests.cpp" bodystart="76" bodyend="78"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="fixtures/gtest_real/sample_tests.cpp" line="4" column="1"/>
+  </compounddef>
+</doxygen>

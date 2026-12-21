@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.9.8" xml:lang="en-US">
+  <compound refid="aliased_8c" kind="file"><name>aliased.c</name>
+    <member refid="aliased_8c_1adae9bddedbd9201772f239ccb32de2e8" kind="function"><name>alias_one</name></member>
+    <member refid="aliased_8c_1a762066a0898d60966bb058852351481f" kind="function"><name>alias_space</name></member>
+    <member refid="aliased_8c_1a3ba1f2b45d4b4442770ee995648b410b" kind="function"><name>alias_comma_space</name></member>
+    <member refid="aliased_8c_1af74f028a613208df9d7c8b7f38efe8da" kind="function"><name>alias_tight_comma</name></member>
+    <member refid="aliased_8c_1a53b7f9f11dc77fc2f8004da20bf0a0ea" kind="function"><name>alias_two_directives</name></member>
+    <member refid="aliased_8c_1a41e784dd704bda7c04456d43c75f6fdd" kind="function"><name>alias_same_line</name></member>
+    <member refid="aliased_8c_1a7bbb84fb30515b27af9a134f931d9d68" kind="function"><name>alias_continuation</name></member>
+    <member refid="aliased_8c_1ad5bfed6bbdb98a16c4340d5434e43642" kind="function"><name>alias_backslash</name></member>
+    <member refid="aliased_8c_1a3b938a3b70af6a78ceed356ddfea70ab" kind="function"><name>alias_bad</name></member>
+  </compound>
+  <compound refid="satisfies" kind="page"><name>satisfies</name>
+  </compound>
+</doxygenindex>

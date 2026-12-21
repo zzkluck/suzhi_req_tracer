@@ -1,0 +1,16 @@
+{
+  "schema": "traceweave.doors-review-decisions/v1",
+  "note": "Synthetic demo review decisions supplied explicitly by a reviewer: only SSY-LLR-013 is marked as a true-new candidate; SSY-LLR-099 is marked as a suspected typo. Without this file the generator exports zero candidates.",
+  "decisions": {
+    "SSY-LLR-013": {
+      "disposition": "new_requirement_candidate",
+      "note": "Synthetic demo: reviewer confirmed SSY-LLR-013 is a real new requirement candidate, not a typo and not missing from the current snapshot.",
+      "reviewer": "demo-reviewer (synthetic)"
+    },
+    "SSY-LLR-099": {
+      "disposition": "suspect_typo",
+      "note": "Synthetic demo: reviewer judged SSY-LLR-099 a suspected typo; fix the code annotation and re-review, do not import to DOORS.",
+      "reviewer": "demo-reviewer (synthetic)"
+    }
+  }
+}

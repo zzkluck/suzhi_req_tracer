@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirements" kind="requirements">
+    <compoundname>requirements</compoundname>
+    <requirementslist>
+      <requirement refid="">
+        <title></title>
+        <location file="cases/empty_id_catalog.dox" line="1"/>
+      </requirement>
+      <requirement refid="SSY-LLR-778">
+        <title>(Valid neighbour)</title>
+        <location file="cases/empty_id_catalog.dox" line="5"/>
+      </requirement>
+    </requirementslist>
+  </compounddef>
+</doxygen>

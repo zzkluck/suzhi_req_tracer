@@ -1,0 +1,299 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea focused expanded=false
+      - [2] AXWebArea focused expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXLandmarkBanner expanded=false
+          - [4] AXButton expanded=false "SSY TraceWeave 溯织 — 返回总览"
+          - [5] AXGroup subrole=AXLandmarkNavigation expanded=false "主导航"
+            - [6] AXButton expanded=false "总览"
+            - [7] AXButton expanded=false "追溯工作台"
+            - [8] AXButton expanded=false "覆盖与缺口"
+            - [9] AXButton expanded=false "证据报告"
+          - [10] AXButton expanded=false "导入项目 · CMake 项目与 DOORS 交接"
+          - [11] AXButton expanded=false "打开命令面板，搜索需求、文件或操作"
+          - [12] AXStaticText expanded=false = "本地离线"
+          - [13] AXStaticText expanded=false = "合成演示"
+        - [14] AXGroup subrole=AXLandmarkMain expanded=false
+          - [15] AXGroup subrole=AXSectionHeader expanded=false
+            - [16] AXHeading expanded=false "导入 CMake 项目" = "1"
+              - [17] AXStaticText expanded=false = "导入 CMake 项目"
+            - [18] AXGroup expanded=false
+              - [19] AXStaticText expanded=false = "按真实构建配置确定源码证据范围，再把需要人工处理的需求变更交给 DOORS。"
+            - [20] AXGroup expanded=false "本地 Import Helper 扫描"
+              - [21] AXStaticText expanded=false = "本地 Import Helper 已完成真实扫描"
+              - [22] AXStaticText expanded=false = "合成示例 examples/cmake-adm"
+          - [23] AXGroup subrole=AXLandmarkNavigation expanded=false "导入步骤"
+            - [24] AXButton expanded=false "1选择配置并确认证据范围 读取 CMakePresets 与源文件范围"
+            - [25] AXButton expanded=false "2DOORS 交接 确认哪些要补录、哪些不要导入"
+            - [26] AXStaticText expanded=false = "扫描快照"
+            - [27] AXGroup subrole=AXCodeStyleGroup expanded=false
+              - [28] AXStaticText expanded=false = "adm-ext-diag"
+            - [29] AXStaticText expanded=false = "CMake"
+            - [30] AXGroup expanded=false
+              - [31] AXStaticText expanded=false = "4.3.3"
+            - [32] AXStaticText expanded=false = "Ninja"
+          - [33] AXGroup subrole=AXLandmarkRegion expanded=false
+            - [34] AXStaticText expanded=false = "DOORS 交接中心"
+            - [35] AXHeading expanded=false "先确认要交给 DOORS 的是什么，再走人工评审。" = "2"
+              - [36] AXStaticText expanded=false = "先确认要交给 DOORS 的是什么，再走人工评审。"
+            - [37] AXGroup expanded=false
+              - [38] AXStaticText expanded=false = "代码注释不是需求。这里只把"
+              - [39] AXStaticText expanded=false = "已确认为新增需求候选"
+              - [40] AXStaticText expanded=false = "的未知编号整理成 Proposed 补录清单；其余情况应走代码修复或补导快照。"
+            - [41] AXStaticText expanded=false = "当前交接范围"
+            - [42] AXGroup subrole=AXApplicationGroup expanded=false "切换交接的编译配置"
+              - [43] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "adm-core" = "0"
+              - [44] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "adm-ext-diag" = "1"
+              - [45] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "adm-with-tests" = "0"
+            - [46] AXStaticText expanded=false = "本地演示处置 · 不写回 DOORS"
+          - [47] AXGroup subrole=AXLandmarkRegion expanded=false "DOORS 交接四类结论"
+            - [48] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "10 已匹配的 LLR 无需导入，可直接进入追溯 已在快照" = "0"
+            - [49] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "2 缺代码证据的需求 DOORS 中已有；不要导入，下一步补代码锚点 不导入" = "0"
+            - [50] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "2 待核实的未知编号 代码中发现、快照没有；先逐项选择处置 仅新增候选可补录" = "1"
+          - [51] AXGroup subrole=AXLandmarkRegion expanded=false "当前类别的交接明细"
+            - [52] AXGroup subrole=AXSectionHeader expanded=false
+              - [53] AXHeading expanded=false "待核实的未知编号" = "2"
+                - [54] AXStaticText expanded=false = "待核实的未知编号"
+              - [55] AXGroup expanded=false
+                - [56] AXStaticText expanded=false = "源码 @satisfies 引用了当前 DOORS 快照没有定义的编号。请逐项确认性质：只有人工标为“真新增候选”的编号才进入待补录清单。"
+              - [57] AXStaticText expanded=false = "本类 "
+              - [58] AXStaticText expanded=false = "2"
+              - [59] AXStaticText expanded=false = " 项"
+            - [60] AXGroup subrole=AXDocumentArticle expanded=false
+              - [61] AXGroup subrole=AXSectionHeader expanded=false
+                - [62] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [63] AXStaticText expanded=false = "SSY-LLR-013"
+                - [64] AXStaticText expanded=false = "代码未知引用"
+                - [65] AXGroup expanded=false "源码标注引用了当前 DOORS 快照中不存在的 ID；可能是笔误、错模块、快照未含该 LLR 或真实新增需求，平台不自动判定，等待人工逐条核实。"
+                  - [66] AXStaticText expanded=false = "源码标注引用了当前 DOORS 快照中不存在的 ID；可能是笔误、错模块、快照未含该 LLR 或真实新增需求，平台不自动判定，等待人工逐条核实。"
+                - [67] AXStaticText expanded=false = "本地已选 · 真新增候选（待回填 DOORS）"
+              - [68] AXGroup expanded=false "SSY-LLR-013 的源码证据位置"
+                - [69] AXStaticText expanded=false = "证据"
+                - [70] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [71] AXStaticText expanded=false = "src/adm_ext_diag.c"
+                  - [72] AXStaticText expanded=false = ":"
+                  - [73] AXStaticText expanded=false = "39"
+                - [74] AXStaticText expanded=false = "→"
+                - [75] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [76] AXStaticText expanded=false = "adm_ext_diag_stale_channels"
+                - [77] AXStaticText expanded=false = "·"
+                - [78] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [79] AXStaticText expanded=false = "@satisfies SSY-LLR-013"
+                - [80] AXStaticText expanded=false = "函数锚点 L"
+                - [81] AXStaticText expanded=false = "41"
+                - [82] AXGroup expanded=false help="Screen enabled extended diagnostic channels for stale sample ages."
+                  - [83] AXStaticText expanded=false = "代码上下文提示 · 非规范"
+                  - [84] AXStaticText expanded=false = "“"
+                  - [85] AXStaticText expanded=false = "Screen enabled extended diagnostic channels for stale sample ages."
+                  - [86] AXStaticText expanded=false = "”"
+                  - [87] AXGroup expanded=false
+                    - [88] AXStaticText expanded=false = "Doxygen @brief"
+              - [89] AXGroup subrole=AXFieldset expanded=false "如何处置 SSY-LLR-013 本地演示，不写回 DOORS"
+                - [90] AXStaticText expanded=false = "如何处置 "
+                - [91] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [92] AXStaticText expanded=false = "SSY-LLR-013"
+                - [93] AXStaticText expanded=false = "本地演示，不写回 DOORS"
+                - [94] AXGroup expanded=false
+                  - [95] AXRadioButton focused expanded=false valueWritable=false "真新增候选（待回填 DOORS） 进入补录 人工核实后确认为真实新增需求（尚未在 DOORS 中存在）。 后续：需求管理员核实、人工撰写正文、评审审批；批准后导出新快照回平台重扫。" = "1"
+                  - [96] AXStaticText expanded=false = "真新增候选（待回填 DOORS）"
+                  - [97] AXGroup expanded=false
+                    - [98] AXStaticText expanded=false = "进入补录"
+                  - [99] AXStaticText expanded=false = "人工核实后确认为真实新增需求（尚未在 DOORS 中存在）。"
+                  - [100] AXStaticText expanded=false = "后续：需求管理员核实、人工撰写正文、评审审批；批准后导出新快照回平台重扫。"
+                - [101] AXGroup expanded=false
+                  - [102] AXRadioButton expanded=false valueWritable=false "疑似笔误（改代码注释） 人工判断该引用很可能是写错的 ID（笔误或错模块）。" = "0"
+                  - [103] AXStaticText expanded=false = "疑似笔误（改代码注释）"
+                  - [104] AXStaticText expanded=false = "人工判断该引用很可能是写错的 ID（笔误或错模块）。"
+                - [105] AXGroup expanded=false
+                  - [106] AXRadioButton expanded=false valueWritable=false "快照未含该 LLR（仅补导快照） 人工判断该 LLR 很可能已存在，但当前导入的 DOORS 快照未包含它。" = "0"
+                  - [107] AXStaticText expanded=false = "快照未含该 LLR（仅补导快照）"
+                  - [108] AXStaticText expanded=false = "人工判断该 LLR 很可能已存在，但当前导入的 DOORS 快照未包含它。"
+                - [109] AXGroup subrole=AXApplicationStatus expanded=false
+                  - [110] AXStaticText expanded=false = "此项会以“Proposed（未批准）”进入右侧候选补录清单；标题与正文保持待需求作者填写。"
+            - [111] AXGroup subrole=AXDocumentArticle expanded=false
+              - [112] AXGroup subrole=AXSectionHeader expanded=false
+                - [113] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [114] AXStaticText expanded=false = "SSY-LLR-099"
+                - [115] AXStaticText expanded=false = "代码未知引用"
+                - [116] AXGroup expanded=false "源码标注引用了当前 DOORS 快照中不存在的 ID；可能是笔误、错模块、快照未含该 LLR 或真实新增需求，平台不自动判定，等待人工逐条核实。"
+                  - [117] AXStaticText expanded=false = "源码标注引用了当前 DOORS 快照中不存在的 ID；可能是笔误、错模块、快照未含该 LLR 或真实新增需求，平台不自动判定，等待人工逐条核实。"
+                - [118] AXStaticText expanded=false = "待人工核实 · 不导出"
+              - [119] AXGroup expanded=false "SSY-LLR-099 的源码证据位置"
+                - [120] AXStaticText expanded=false = "证据"
+                - [121] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [122] AXStaticText expanded=false = "src/adm_health.c"
+                  - [123] AXStaticText expanded=false = ":"
+                  - [124] AXStaticText expanded=false = "42"
+                - [125] AXStaticText expanded=false = "→"
+                - [126] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [127] AXStaticText expanded=false = "adm_fault_count_clear"
+                - [128] AXStaticText expanded=false = "·"
+                - [129] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [130] AXStaticText expanded=false = "@satisfies SSY-LLR-099"
+                - [131] AXStaticText expanded=false = "函数锚点 L"
+                - [132] AXStaticText expanded=false = "44"
+                - [133] AXGroup expanded=false help="Clear the health counters without changing the latched fault state."
+                  - [134] AXStaticText expanded=false = "代码上下文提示 · 非规范"
+                  - [135] AXStaticText expanded=false = "“"
+                  - [136] AXStaticText expanded=false = "Clear the health counters without changing the latched fault state."
+                  - [137] AXStaticText expanded=false = "”"
+                  - [138] AXGroup expanded=false
+                    - [139] AXStaticText expanded=false = "Doxygen @brief"
+              - [140] AXGroup subrole=AXFieldset expanded=false "如何处置 SSY-LLR-099 本地演示，不写回 DOORS"
+                - [141] AXStaticText expanded=false = "如何处置 "
+                - [142] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [143] AXStaticText expanded=false = "SSY-LLR-099"
+                - [144] AXStaticText expanded=false = "本地演示，不写回 DOORS"
+                - [145] AXGroup expanded=false
+                  - [146] AXRadioButton expanded=false valueWritable=false "真新增候选（待回填 DOORS） 进入补录 人工核实后确认为真实新增需求（尚未在 DOORS 中存在）。" = "0"
+                  - [147] AXStaticText expanded=false = "真新增候选（待回填 DOORS）"
+                  - [148] AXGroup expanded=false
+                    - [149] AXStaticText expanded=false = "进入补录"
+                  - [150] AXStaticText expanded=false = "人工核实后确认为真实新增需求（尚未在 DOORS 中存在）。"
+                - [151] AXGroup expanded=false
+                  - [152] AXRadioButton expanded=false valueWritable=false "疑似笔误（改代码注释） 人工判断该引用很可能是写错的 ID（笔误或错模块）。" = "0"
+                  - [153] AXStaticText expanded=false = "疑似笔误（改代码注释）"
+                  - [154] AXStaticText expanded=false = "人工判断该引用很可能是写错的 ID（笔误或错模块）。"
+                - [155] AXGroup expanded=false
+                  - [156] AXRadioButton expanded=false valueWritable=false "快照未含该 LLR（仅补导快照） 人工判断该 LLR 很可能已存在，但当前导入的 DOORS 快照未包含它。" = "0"
+                  - [157] AXStaticText expanded=false = "快照未含该 LLR（仅补导快照）"
+                  - [158] AXStaticText expanded=false = "人工判断该 LLR 很可能已存在，但当前导入的 DOORS 快照未包含它。"
+          - [159] AXGroup subrole=AXLandmarkComplementary expanded=false "候选需求补录与处理指引"
+            - [160] AXGroup subrole=AXSectionHeader expanded=false
+              - [161] AXHeading expanded=false "候选需求补录清单" = "2"
+                - [162] AXStaticText expanded=false = "候选需求补录清单"
+              - [163] AXGroup expanded=false
+                - [164] AXStaticText expanded=false = "仅包含人工标为“真新增候选”的未知编号"
+              - [165] AXStaticText expanded=false = "Proposed"
+              - [166] AXStaticText expanded=false = "未批准"
+            - [167] AXStaticText expanded=false = "将进入补录清单"
+            - [168] AXGroup expanded=false
+              - [169] AXStaticText expanded=false = "1"
+            - [170] AXStaticText expanded=false = "真新增候选"
+            - [171] AXStaticText expanded=false = "未审查"
+            - [172] AXGroup expanded=false
+              - [173] AXStaticText expanded=false = "1"
+            - [174] AXStaticText expanded=false = "不会导出"
+            - [175] AXStaticText expanded=false = "其他本地处置"
+            - [176] AXGroup expanded=false
+              - [177] AXStaticText expanded=false = "0"
+            - [178] AXStaticText expanded=false = "不会导出"
+            - [179] AXGroup expanded=false
+              - [180] AXStaticText expanded=false = "清单预览"
+              - [181] AXStaticText expanded=false = "标题与正文不自动生成"
+              - [182] AXGroup subrole=AXDocumentArticle expanded=false
+                - [183] AXGroup subrole=AXCodeStyleGroup expanded=false
+                  - [184] AXStaticText expanded=false = "CAND-"
+                  - [185] AXStaticText expanded=false = "SSY-LLR-013"
+                - [186] AXStaticText expanded=false = "PROPOSED_NOT_APPROVED"
+                - [187] AXList subrole=AXDescriptionList expanded=false
+                  - [188] AXGroup subrole=AXTerm expanded=false
+                    - [189] AXStaticText expanded=false = "上下文提示"
+                  - [190] AXGroup subrole=AXDescription expanded=false
+                    - [191] AXStaticText expanded=false = "[code-context hint · Doxygen @brief; non-normative] Screen enabled extended diagnostic channels for stale sample ages."
+                    - [192] AXStaticText expanded=false = "非规范，不是需求标题"
+                  - [193] AXGroup subrole=AXTerm expanded=false
+                    - [194] AXStaticText expanded=false = "正式标题"
+                  - [195] AXGroup subrole=AXDescription expanded=false
+                    - [196] AXStaticText expanded=false = "待需求作者填写"
+                  - [197] AXGroup subrole=AXTerm expanded=false
+                    - [198] AXStaticText expanded=false = "需求正文"
+                  - [199] AXGroup subrole=AXDescription expanded=false
+                    - [200] AXStaticText expanded=false = "待需求作者填写 "
+                    - [201] AXStaticText expanded=false = "留空，不伪造正文"
+                  - [202] AXGroup subrole=AXTerm expanded=false
+                    - [203] AXStaticText expanded=false = "来源证据"
+                  - [204] AXGroup subrole=AXDescription expanded=false
+                    - [205] AXStaticText expanded=false = "src/adm_ext_diag.c:39 · adm_ext_diag_stale_channels"
+                  - [206] AXGroup subrole=AXTerm expanded=false
+                    - [207] AXStaticText expanded=false = "目标模块"
+                  - [208] AXGroup subrole=AXDescription expanded=false
+                    - [209] AXStaticText expanded=false = "SSY_LowLevelRequirements"
+            - [210] AXButton expanded=false "下载候选需求补录清单 CSV"
+            - [211] AXButton expanded=false "重置本地处置"
+            - [212] AXStaticText expanded=false = "本地处置只影响本次预览与下载；不会写回 DOORS，也不会改动生成器的交接快照。"
+            - [213] AXGroup subrole=AXSectionHeader expanded=false
+              - [214] AXHeading expanded=false "正规闭环：候选评审，不是自动导入" = "2"
+                - [215] AXStaticText expanded=false = "正规闭环：候选评审，不是自动导入"
+              - [216] AXGroup expanded=false
+                - [217] AXStaticText expanded=false = "平台不自动写回 DOORS。候选清单产出一份 "
+                - [218] AXStaticText expanded=false = "Proposed（未批准）"
+                - [219] AXStaticText expanded=false = " 输入，由需求作者在 DOORS 中完成创建与审批。"
+            - [220] AXGroup subrole=AXApplicationGroup expanded=false
+              - [221] AXGroup expanded=false
+                - [222] AXStaticText expanded=false = "1"
+                - [223] AXGroup expanded=false
+                  - [224] AXStaticText expanded=false = "候选评审"
+              - [225] AXGroup expanded=false
+                - [226] AXStaticText expanded=false = "2"
+                - [227] AXGroup expanded=false
+                  - [228] AXStaticText expanded=false = "DOORS 人工创建"
+              - [229] AXGroup expanded=false
+                - [230] AXStaticText expanded=false = "3"
+                - [231] AXGroup expanded=false
+                  - [232] AXStaticText expanded=false = "审批"
+              - [233] AXGroup expanded=false
+                - [234] AXStaticText expanded=false = "4"
+                - [235] AXGroup expanded=false
+                  - [236] AXStaticText expanded=false = "导出新快照"
+              - [237] AXGroup expanded=false
+                - [238] AXStaticText expanded=false = "5"
+                - [239] AXGroup expanded=false
+                  - [240] AXStaticText expanded=false = "重新对账"
+            - [241] AXButton expanded=false "查看 DOORS 处理指引"
+            - [242] AXButton expanded=false "下载处理指引"
+          - [243] AXGroup subrole=AXSectionFooter expanded=false
+            - [244] AXStaticText expanded=false = "Quiet Precision · 合成演示数据，非真实航电软件，不构成适航或认证证据。"
+            - [245] AXButton expanded=false "返回总览"
+        - [246] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [247] AXToolbar
+    - [248] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [249] AXButton "显示边栏"
+      - [250] AXMenuButton "标签页组选择器"
+    - [251] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [252] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [253] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [254] AXButton "页面菜单"
+      - [255] AXButton "将页面添加到阅读列表"
+      - [256] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [257] AXButton "翻译可用"
+      - [258] AXButton "重新载入此页面"
+    - [259] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [260] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [261] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [262] AXButton "添加" help="新建标签页"
+    - [263] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [264] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [265] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [266] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [267] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [268] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+- [269] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [270] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [271] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [272] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [273] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [274] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [275] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [276] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [277] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [278] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

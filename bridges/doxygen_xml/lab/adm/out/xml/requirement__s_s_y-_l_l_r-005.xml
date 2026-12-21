@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-005" kind="requirement">
+    <compoundname>SSY-LLR-005</compoundname>
+    <title>(高度超限告警迟滞锁存)</title>
+    <detaileddescription>
+<para>压力高度超限告警采用锁存迟滞。adm_alert_hysteresis_trigger(altitude_ft) 仅当 altitude_ft ≥ 12000 ft（ADM_ALTITUDE_TRIGGER_FT，含边界）时返回 true；adm_alert_hysteresis_release(altitude_ft) 仅当 altitude_ft ≤ 11800 ft（ADM_ALTITUDE_RELEASE_FT，含边界）时返回 true，两阈值之间的 200 ft 为回差带。adm_alert_update 在锁存未置位时仅当输入 ≥ 12000 ft 才将锁存置位，否则保持未置位并输出 ADM_ALERT_NONE；锁存已置位时，若输入 ≤ 11800 ft 则解除锁存并输出 ADM_ALERT_NONE，若输入 &gt; 11800 ft 则保持锁存。只要锁存在本周期更新后仍为置位，输出就不得为 ADM_ALERT_NONE：当基础等级映射的结果为 NONE 时抬升为 ADM_ALERT_CAUTION（即已置位且 11800 ft &lt; altitude_ft &lt; 12000 ft 时输出 CAUTION），其余情况按 SSY-LLR-011 的等级映射输出。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="23"/>
+  </compounddef>
+</doxygen>

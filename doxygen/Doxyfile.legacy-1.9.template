@@ -1,0 +1,34 @@
+# ============================================================================
+# SSY TraceWeave / legacy Doxygen 1.9.x profile using ALIASES + \xrefitem
+# Measured on Doxygen 1.9.8 (build c2fe5c3e4986974eb2a97608b24086683502f07f).
+#
+# Use this ONLY when the intranet toolchain cannot run Doxygen 1.18.0+.
+# Doxygen 1.9.8 does NOT understand native @requirement, and raw @satisfies is
+# an unknown command. The alias below captures the rest of an annotation line
+# as free text in <xrefsect>/<xrefdescription>; it creates no requirement
+# entities, no structured IDs, and no satisfiedby gaps.
+# ============================================================================
+
+PROJECT_NAME           = "<PROJECT_NAME>"
+OUTPUT_DIRECTORY       = "<BUILD_ARTIFACT_DIR>/doxygen-legacy"
+INPUT                  = "<CODE_ROOT>"
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.c *.h
+RECURSIVE              = YES
+EXCLUDE                = "<BUILD_ARTIFACT_DIR>" "<VCS_DIR>"
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_LOGFILE           = "<BUILD_ARTIFACT_DIR>/doxygen-warnings.log"
+WARN_AS_ERROR          = YES
+
+# Verified exact form. It expands both @satisfies and \satisfies.
+ALIASES               += "satisfies=\xrefitem satisfies \"Satisfies\" \"Requirement References\""

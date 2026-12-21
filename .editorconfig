@@ -1,0 +1,32 @@
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+[Makefile]
+indent_style = tab
+indent_size = 4
+
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+# Markdown hard line breaks use two trailing spaces; keep them.
+
+[*.{yml,yaml,json,jsonc,ts,tsx,js,mjs,cjs,css,scss,html}]
+indent_size = 2
+
+[*.{c,h}]
+indent_size = 4
+
+[{*.csv,*.png,*.jpg,*.jpeg,*.webp,*.pdf,*.zip,*.vsix,*.sqlite3}]
+# Byte-frozen evidence/fixtures and binary assets: do not auto-format.
+insert_final_newline = unset
+trim_trailing_whitespace = unset

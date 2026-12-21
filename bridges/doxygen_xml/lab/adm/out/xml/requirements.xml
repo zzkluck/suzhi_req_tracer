@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirements" kind="requirements">
+    <compoundname>requirements</compoundname>
+    <requirementslist>
+      <requirement refid="SSY-LLR-001">
+        <title>(采样时间戳新鲜度判定)</title>
+        <location file="generated/requirements.dox" line="5"/>
+        <satisfiedby refid="adm__input_8c_1a399414e7ca4a74ed77a6387613985454">adm_timestamp_is_fresh</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-002">
+        <title>(压力 ADC 原始码值范围校验)</title>
+        <location file="generated/requirements.dox" line="9"/>
+        <satisfiedby refid="adm__input_8c_1af0530055a4428da908f45b31987921da">adm_pressure_raw_in_range</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-003">
+        <title>(压力高度 ISA 解算与四舍五入)</title>
+        <location file="generated/requirements.dox" line="13"/>
+        <satisfiedby refid="adm__altitude_8c_1abbb79938d108f2a904dd1e8c3afe77e6">adm_altitude_step</satisfiedby>
+        <satisfiedby refid="adm__altitude_8c_1a9faefd00d0faeb1ee642ce1c35ceba92">adm_pressure_to_altitude_ft</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-004">
+        <title></title>
+        <location file="generated/requirements.dox" line="17"/>
+        <satisfiedby refid="adm__altitude_8c_1a5155990e30cbe7c70060e9c7ab7a6d03">adm_altitude_rate_limit</satisfiedby>
+        <satisfiedby refid="adm__altitude_8c_1abbb79938d108f2a904dd1e8c3afe77e6">adm_altitude_step</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-005">
+        <title>(高度超限告警迟滞锁存)</title>
+        <location file="generated/requirements.dox" line="23"/>
+        <satisfiedby refid="adm__alert_8c_1a3be42e754a263a0bbdb0dda9fb860adc">adm_alert_hysteresis_trigger</satisfiedby>
+        <satisfiedby refid="adm__alert_8c_1a355fd60aa90d568870b13fee52411444">adm_alert_update</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-006">
+        <title>(故障计数器饱和递增)</title>
+        <location file="generated/requirements.dox" line="27"/>
+        <satisfiedby refid="adm__health_8c_1a2bb8e3d07256d8b6a811bbbf7e606f59">adm_fault_count_step</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-007">
+        <title>(故障计数达到阈值置故障锁存)</title>
+        <location file="generated/requirements.dox" line="31"/>
+        <satisfiedby refid="adm__health_8c_1a65f9ca4c295d554a9bd40e520c56bf07">adm_health_update</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-008">
+        <title>(看门狗服务窗口与喂狗要求)</title>
+        <location file="generated/requirements.dox" line="35"/>
+      </requirement>
+      <requirement refid="SSY-LLR-009">
+        <title>(配置表 CRC-16/CCITT 校验)</title>
+        <location file="generated/requirements.dox" line="39"/>
+      </requirement>
+      <requirement refid="SSY-LLR-010">
+        <title>(上电与故障失效安全默认输出)</title>
+        <location file="generated/requirements.dox" line="43"/>
+        <satisfiedby refid="adm__output_8c_1a34376da25d9eb6f4a7448e778b326a75">adm_output_set_safe</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-011">
+        <title>(压力高度告警等级映射)</title>
+        <location file="generated/requirements.dox" line="47"/>
+        <satisfiedby refid="adm__alert_8c_1ae7e35c42899f06d8dd51fe6544bac09c">adm_alert_level</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-012">
+        <title>(故障锁存连续 5 个有效周期恢复)</title>
+        <location file="generated/requirements.dox" line="51"/>
+        <satisfiedby refid="adm__health_8c_1ad15247e1071989db146d3d52e2f0f268">adm_health_recover</satisfiedby>
+      </requirement>
+    </requirementslist>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,157 @@
+{
+  "schema": "tw.gtest-run/0.1",
+  "importer": {
+    "name": "tw_gtest.prototype",
+    "version": "0.1.0"
+  },
+  "integrity": {
+    "accepted": true
+  },
+  "run": {
+    "runId": "research-fixture-basic_run-20261217",
+    "repoKey": "ADM-RESEARCH-FIXTURE",
+    "commit": "0000000000000000000000000000000000000000",
+    "startedAt": "2026-12-17T02:18:57.577Z",
+    "finishedAt": "2026-12-17T02:18:58.577Z",
+    "binarySha256": "4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+    "framework": {
+      "name": "GoogleTest",
+      "version": "1.18.0"
+    },
+    "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+    "exitCode": 1,
+    "filter": null,
+    "command": [
+      ".build/sample_tests",
+      "--gtest_output=xml:research/gtest/real_output/basic_run.xml"
+    ],
+    "environment": {
+      "os": "macOS arm64 host",
+      "description": "Real GTest 1.18.0 execution from local synthetic fixture; administrative fields are prototype scaffolding, not CI attestation"
+    },
+    "provenance": "research-fixture-manifest-not-ci-attestation",
+    "logRef": {
+      "path": "real_output/basic_run.stdout.txt",
+      "sha256": "sha256:f23d5955817ad8ff975ca684aae4a9fe0b926b839bf5304eb908fa63b3c07705"
+    },
+    "xmlSha256": "sha256:84a18f058d38970e07c72f1378175dc443803e196cfe7a8c80ffd9948db06b0e",
+    "outputRef": "sha256:84a18f058d38970e07c72f1378175dc443803e196cfe7a8c80ffd9948db06b0e"
+  },
+  "results": [
+    {
+      "fullName": "AltitudeTest.StepWithinRange",
+      "suite": "AltitudeTest",
+      "name": "StepWithinRange",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "AltitudeTest.BoundaryAndRobustness",
+      "suite": "AltitudeTest",
+      "name": "BoundaryAndRobustness",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "AlertTest.RaisesAtThreshold",
+      "suite": "AlertTest",
+      "name": "RaisesAtThreshold",
+      "outcome": "failed",
+      "durationSeconds": 0.0,
+      "failureCount": 1,
+      "failureMessageDigests": [
+        "sha256:a40ac64f8e53c49dc1065b73a55df75096086975edc337a2627e51d79667bb47"
+      ],
+      "compatibility": []
+    },
+    {
+      "fullName": "AlertTest.SkippedCase",
+      "suite": "AlertTest",
+      "name": "SkippedCase",
+      "outcome": "skipped",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "AlertTest.DISABLED_DisabledCase",
+      "suite": "AlertTest",
+      "name": "DISABLED_DisabledCase",
+      "outcome": "disabled",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+      "suite": "AlertFixture",
+      "name": "DoesNotRaiseBelowThreshold",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+      "suite": "UnannotatedTest",
+      "name": "PassesButHasNoVerificationAnnotation",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0",
+      "suite": "BoundaryValues/ParamAltitude",
+      "name": "ClampHonorsBoundaries/Bound0",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000",
+      "suite": "BoundaryValues/ParamAltitude",
+      "name": "ClampHonorsBoundaries/Bound50000",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    }
+  ],
+  "summary": {
+    "testcaseEntriesInXml": 9,
+    "outcomeCounts": {
+      "passed": 6,
+      "failed": 1,
+      "skipped": 1,
+      "disabled": 1,
+      "notrun": 0,
+      "error": 0
+    },
+    "executedNonSkipped": 7,
+    "compatibilityWarnings": [],
+    "declaredCounts": {
+      "tests": 9,
+      "failures": 1,
+      "disabled": 1,
+      "errors": 0,
+      "time": "0.",
+      "timestamp": "2026-12-17T10:18:57.577",
+      "name": "AllTests"
+    }
+  },
+  "issues": []
+}

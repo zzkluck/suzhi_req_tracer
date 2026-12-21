@@ -1,0 +1,64 @@
+TraceWeave CMake project import — real synthetic-demo run
+generatedAt (fixed for reproducible artifacts): 2026-11-18T00:00:00Z
+source root (repo-relative): examples/cmake-adm
+engine (repo-relative, read-only): engine
+
+=== preset adm-core ===
+scan: real CMake configure + File API codemodel-v2 query (equivalent CLI: PYTHONPATH=project_import python3 -m traceweave_import --source examples/cmake-adm --preset adm-core --build-dir project_import/build/cmake-work/adm-core --out project_import/build/demo/scan-adm-core.json --generated-at 2026-11-18T00:00:00Z)
+scan summary: targets 1/1 included; translationUnits=8 headers=1 generated=0 excluded=0 uniqueSourceFiles=9 includedSourceFiles=9 llrIdsObserved=11 annotationsObserved=15
+cmake: version=4.3.3 generator=Ninja preset=adm-core buildType=Release system=Darwin-arm64
+config defines: ADM_ENABLE_EXT_DIAG=OFF, ADM_BUILD_TESTS=OFF; compiler=AppleClang 17.0.0.17000603
+included sources: include/adm.h, src/adm_alert.c, src/adm_altitude.c, src/adm_config.c, src/adm_health.c, src/adm_input.c, src/adm_monitor.c, src/adm_output.c, src/adm_watchdog.c
+excluded sources: (none)
+target adm_core: type=STATIC_LIBRARY scope=production included=true reason=included:production-target artifacts=['libadm_core.a']
+evidence: isolated staging of only included human files + requirements; PYTHONPATH=engine python3 -m traceweave_engine build --workspace <stage> --config engine/demo/adm.traceweave.json --demo --generated-at 2026-11-18T00:00:00Z --out project_import/build/demo/evidence-adm-core.traceweave.json
+staged files: include/adm.h, src/adm_alert.c, src/adm_altitude.c, src/adm_config.c, src/adm_health.c, src/adm_input.c, src/adm_monitor.c, src/adm_output.c, src/adm_watchdog.c
+staged requirement inputs: requirements/LLR_Snapshot.doors.csv
+evidence stats: {"coveragePct": 83.3, "covered": 10, "gaps": 2, "issues": 1, "orphanReferences": 1, "requirements": 12, "totalAnnotations": 15, "validLocations": 14}
+orphans: SSY-LLR-099; gaps: SSY-LLR-008, SSY-LLR-009
+engine verify: exit 0 — OK: /Users/zzkluck/Projects/agent_workspace/vscode_ext/project_import/build/demo/evidence-adm-core.traceweave.json is a consistent traceweave/v1 model (12 requirements, 10 covered, 2 gaps, 14 valid locations, 1 orphan references, 1 issues).
+
+=== preset adm-ext-diag ===
+scan: real CMake configure + File API codemodel-v2 query (equivalent CLI: PYTHONPATH=project_import python3 -m traceweave_import --source examples/cmake-adm --preset adm-ext-diag --build-dir project_import/build/cmake-work/adm-ext-diag --out project_import/build/demo/scan-adm-ext-diag.json --generated-at 2026-11-18T00:00:00Z)
+scan summary: targets 1/1 included; translationUnits=9 headers=2 generated=0 excluded=0 uniqueSourceFiles=11 includedSourceFiles=11 llrIdsObserved=12 annotationsObserved=16
+cmake: version=4.3.3 generator=Ninja preset=adm-ext-diag buildType=Release system=Darwin-arm64
+config defines: ADM_ENABLE_EXT_DIAG=ON, ADM_BUILD_TESTS=OFF; compiler=AppleClang 17.0.0.17000603
+included sources: include/adm.h, include/adm_ext_diag.h, src/adm_alert.c, src/adm_altitude.c, src/adm_config.c, src/adm_ext_diag.c, src/adm_health.c, src/adm_input.c, src/adm_monitor.c, src/adm_output.c, src/adm_watchdog.c
+excluded sources: (none)
+target adm_core: type=STATIC_LIBRARY scope=production included=true reason=included:production-target artifacts=['libadm_core.a']
+evidence: isolated staging of only included human files + requirements; PYTHONPATH=engine python3 -m traceweave_engine build --workspace <stage> --config engine/demo/adm.traceweave.json --demo --generated-at 2026-11-18T00:00:00Z --out project_import/build/demo/evidence-adm-ext-diag.traceweave.json
+staged files: include/adm.h, include/adm_ext_diag.h, src/adm_alert.c, src/adm_altitude.c, src/adm_config.c, src/adm_ext_diag.c, src/adm_health.c, src/adm_input.c, src/adm_monitor.c, src/adm_output.c, src/adm_watchdog.c
+staged requirement inputs: requirements/LLR_Snapshot.doors.csv
+evidence stats: {"coveragePct": 83.3, "covered": 10, "gaps": 2, "issues": 2, "orphanReferences": 2, "requirements": 12, "totalAnnotations": 16, "validLocations": 14}
+orphans: SSY-LLR-013, SSY-LLR-099; gaps: SSY-LLR-008, SSY-LLR-009
+engine verify: exit 0 — OK: /Users/zzkluck/Projects/agent_workspace/vscode_ext/project_import/build/demo/evidence-adm-ext-diag.traceweave.json is a consistent traceweave/v1 model (12 requirements, 10 covered, 2 gaps, 14 valid locations, 2 orphan references, 2 issues).
+
+=== preset adm-with-tests ===
+scan: real CMake configure + File API codemodel-v2 query (equivalent CLI: PYTHONPATH=project_import python3 -m traceweave_import --source examples/cmake-adm --preset adm-with-tests --build-dir project_import/build/cmake-work/adm-with-tests --out project_import/build/demo/scan-adm-with-tests.json --generated-at 2026-11-18T00:00:00Z)
+scan summary: targets 1/2 included; translationUnits=8 headers=1 generated=0 excluded=1 uniqueSourceFiles=10 includedSourceFiles=9 llrIdsObserved=11 annotationsObserved=15
+cmake: version=4.3.3 generator=Ninja preset=adm-with-tests buildType=Debug system=Darwin-arm64
+config defines: ADM_ENABLE_EXT_DIAG=OFF, ADM_BUILD_TESTS=ON; compiler=AppleClang 17.0.0.17000603
+included sources: include/adm.h, src/adm_alert.c, src/adm_altitude.c, src/adm_config.c, src/adm_health.c, src/adm_input.c, src/adm_monitor.c, src/adm_output.c, src/adm_watchdog.c
+excluded sources: tests/adm_cmake_smoke_test.c (excluded:test-target)
+target adm_core: type=STATIC_LIBRARY scope=production included=true reason=included:production-target artifacts=['libadm_core.a']
+target adm_tests: type=EXECUTABLE scope=test included=false reason=excluded:test-target artifacts=['adm_tests']
+evidence: isolated staging of only included human files + requirements; PYTHONPATH=engine python3 -m traceweave_engine build --workspace <stage> --config engine/demo/adm.traceweave.json --demo --generated-at 2026-11-18T00:00:00Z --out project_import/build/demo/evidence-adm-with-tests.traceweave.json
+staged files: include/adm.h, src/adm_alert.c, src/adm_altitude.c, src/adm_config.c, src/adm_health.c, src/adm_input.c, src/adm_monitor.c, src/adm_output.c, src/adm_watchdog.c
+staged requirement inputs: requirements/LLR_Snapshot.doors.csv
+evidence stats: {"coveragePct": 83.3, "covered": 10, "gaps": 2, "issues": 1, "orphanReferences": 1, "requirements": 12, "totalAnnotations": 15, "validLocations": 14}
+orphans: SSY-LLR-099; gaps: SSY-LLR-008, SSY-LLR-009
+engine verify: exit 0 — OK: /Users/zzkluck/Projects/agent_workspace/vscode_ext/project_import/build/demo/evidence-adm-with-tests.traceweave.json is a consistent traceweave/v1 model (12 requirements, 10 covered, 2 gaps, 14 valid locations, 1 orphan references, 1 issues).
+
+=== aggregate ===
+onboarding aggregate: project_import/build/demo/onboarding-demo.json
+sha256:
+  41367bc7c1c3553508141c27b39ede0fab3d46ad98661485fc1b4adb334f2091  project_import/build/demo/scan-adm-core.json  (21655 bytes)
+  7d94d6cb44a56499ff112e8213c0f3a3738a0397dbccef6ff5d4a2e757fcb09a  project_import/build/demo/evidence-adm-core.traceweave.json  (80986 bytes)
+  6d3100d10b6a2baf5b89f39a1a0026369dc0a0b89599661f128634687ba09dd1  project_import/build/demo/scan-adm-ext-diag.json  (25028 bytes)
+  3c21e6d67fe8cf248264a6735e846ad5c27271b2d6cf4858494ed847829b53ba  project_import/build/demo/evidence-adm-ext-diag.traceweave.json  (87545 bytes)
+  166f31496973472e1f7551850d06f0d5bb0a09cce4e735bba833eef7f3b01e30  project_import/build/demo/scan-adm-with-tests.json  (23770 bytes)
+  7d94d6cb44a56499ff112e8213c0f3a3738a0397dbccef6ff5d4a2e757fcb09a  project_import/build/demo/evidence-adm-with-tests.traceweave.json  (80986 bytes)
+  7d4dad5f43a9b900105bf448a8f5a44bc670278b194b346eb9a3d8d5ef25a173  project_import/build/demo/onboarding-demo.json  (98152 bytes)
+
+raw local File API replies (audit evidence, contains machine paths): project_import/verification/file-api-raw/<preset>/
+configure cache directories were removed after reading the replies.

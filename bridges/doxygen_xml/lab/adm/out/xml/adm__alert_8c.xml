@@ -1,0 +1,254 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__alert_8c" kind="file" language="C++">
+    <compoundname>adm_alert.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c</label>
+        <link refid="adm__alert_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__alert_8c_1ae7e35c42899f06d8dd51fe6544bac09c" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref></type>
+        <definition>adm_alert_level_t adm_alert_level</definition>
+        <argsstring>(int32_t altitude_ft)</argsstring>
+        <name>adm_alert_level</name>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-011"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Map a pressure altitude to a synthetic advisory level. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Pure total mapping over int32_t altitude values:<itemizedlist>
+<listitem><para>altitude_ft &lt; 12000 ft -&gt; ADM_ALERT_NONE;</para>
+</listitem><listitem><para>12000 ft &lt;= altitude_ft &lt; 15000 ft -&gt; ADM_ALERT_CAUTION;</para>
+</listitem><listitem><para>altitude_ft &gt;= 15000 ft -&gt; ADM_ALERT_WARNING. The function keeps no state and does not modify its argument. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>ADM_ALERT_NONE, ADM_ALERT_CAUTION or ADM_ALERT_WARNING according to the bands above. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" line="23" column="19" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="23" bodyend="34"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__alert_8c_1a3be42e754a263a0bbdb0dda9fb860adc" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_alert_hysteresis_trigger</definition>
+        <argsstring>(int32_t altitude_ft)</argsstring>
+        <name>adm_alert_hysteresis_trigger</name>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-005"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Upper trigger predicate of the altitude-exceedance hysteresis. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Returns true when altitude_ft is greater than or equal to the upper trigger threshold ADM_ALTITUDE_TRIGGER_FT (12000 ft), inclusive. It is a pure predicate used by <ref refid="adm__alert_8c_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update()</ref>; it neither changes state nor outputs an advisory level. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when altitude_ft &gt;= 12000 ft; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" line="46" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="46" bodyend="49"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__alert_8c_1abf52305c74ab63a1a4b747b0c85f8861" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_alert_hysteresis_release</definition>
+        <argsstring>(int32_t altitude_ft)</argsstring>
+        <name>adm_alert_hysteresis_release</name>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <briefdescription>
+<para>Lower release predicate of the altitude-exceedance hysteresis. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Returns true when altitude_ft is less than or equal to the lower release threshold ADM_ALTITUDE_RELEASE_FT (11800 ft), inclusive. This 200 ft band width (12000 - 11800 ft) is the synthetic hysteresis. This is a pure predicate; <ref refid="adm__alert_8c_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update()</ref> owns the latch state. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when altitude_ft &lt;= 11800 ft; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" line="60" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="60" bodyend="63"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__alert_8c_1a355fd60aa90d568870b13fee52411444" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref></type>
+        <definition>adm_alert_level_t adm_alert_update</definition>
+        <argsstring>(adm_alert_state_t *state, int32_t altitude_ft)</argsstring>
+        <name>adm_alert_update</name>
+        <param>
+          <type><ref refid="structadm__alert__state__t" kindref="compound">adm_alert_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <param>
+          <type>int32_t</type>
+          <declname>altitude_ft</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-005">, SSY-LLR-011</requirement>
+        </satisfies>
+        <briefdescription>
+<para>Update the latched exceedance state and publish the resulting advisory level. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Applies the latched hysteresis state machine and maps severity:<itemizedlist>
+<listitem><para>If the latch is clear, it becomes true when altitude_ft &gt;= 12000 ft (<ref refid="adm__alert_8c_1a3be42e754a263a0bbdb0dda9fb860adc" kindref="member">adm_alert_hysteresis_trigger()</ref>). Otherwise the latch stays clear.</para>
+</listitem><listitem><para>If the latch is true, it is cleared only when altitude_ft &lt;= 11800 ft (<ref refid="adm__alert_8c_1abf52305c74ab63a1a4b747b0c85f8861" kindref="member">adm_alert_hysteresis_release()</ref>). Strictly between 11800 ft and 12000 ft an already latched alert therefore remains latched; at 11800 ft or below the release condition clears it.</para>
+</listitem><listitem><para>When the latch is clear after this update, the function returns ADM_ALERT_NONE.</para>
+</listitem><listitem><para>When the latch is true after this update, the function returns adm_alert_level(altitude_ft), except that a current mapping of ADM_ALERT_NONE is lifted to ADM_ALERT_CAUTION. This holds the advisory at CAUTION for a still-latched input strictly between 11800 ft and 12000 ft; at input &lt;= 11800 ft the release condition has already cleared the latch and the function returns NONE. For a still-latched input at 12000..14999 ft it returns CAUTION and at 15000 ft or above it returns WARNING. A NULL state is rejected by returning ADM_ALERT_WARNING without any memory access (fail-safe advisory only). The function is deterministic and total for every int32_t altitude_ft and every bool latch value. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Hysteresis latch state; updated in place when non-NULL. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>altitude_ft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Pressure altitude in whole feet for this update. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>The post-update advisory level: ADM_ALERT_NONE when clear, otherwise at least ADM_ALERT_CAUTION as mapped above. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" line="93" column="19" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c" bodystart="93" bodyend="122"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Altitude advisory level mapping and the latched exceedance hysteresis. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>The alerting model is intentionally small and integer-only: a threshold map converts pressure altitude to NONE, CAUTION or WARNING, and a separate latched state machine prevents chatter around the caution band boundary. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight></codeline>
+<codeline lineno="23"><highlight class="normal"><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref><sp/><ref refid="adm_8h_1ae7e35c42899f06d8dd51fe6544bac09c" kindref="member">adm_alert_level</ref>(int32_t<sp/>altitude_ft)</highlight></codeline>
+<codeline lineno="24"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(altitude_ft<sp/>&gt;=<sp/><ref refid="adm_8h_1a62cd8333603140cb985409a3861d1848" kindref="member">ADM_ALTITUDE_WARNING_FT</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="26"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadc00f1ed8224b3659e25f12bd69e3af9" kindref="member">ADM_ALERT_WARNING</ref>;</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"></highlight></codeline>
+<codeline lineno="29"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(altitude_ft<sp/>&gt;=<sp/><ref refid="adm_8h_1ac292b3b81bc0dbb1b409125668ba63dd" kindref="member">ADM_ALTITUDE_CAUTION_FT</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadf31f597d558cd62ce63bdbb75b59784" kindref="member">ADM_ALERT_CAUTION</ref>;</highlight></codeline>
+<codeline lineno="31"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight></codeline>
+<codeline lineno="33"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdab0f2cbf15cf93e686ffa58714cc953bc" kindref="member">ADM_ALERT_NONE</ref>;</highlight></codeline>
+<codeline lineno="34"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"></highlight></codeline>
+<codeline lineno="46"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a3be42e754a263a0bbdb0dda9fb860adc" kindref="member">adm_alert_hysteresis_trigger</ref>(int32_t<sp/>altitude_ft)</highlight></codeline>
+<codeline lineno="47"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="48"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>altitude_ft<sp/>&gt;=<sp/><ref refid="adm_8h_1a570468435334f420fb6a2d8d2603817e" kindref="member">ADM_ALTITUDE_TRIGGER_FT</ref>;</highlight></codeline>
+<codeline lineno="49"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="50"><highlight class="normal"></highlight></codeline>
+<codeline lineno="60"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1abf52305c74ab63a1a4b747b0c85f8861" kindref="member">adm_alert_hysteresis_release</ref>(int32_t<sp/>altitude_ft)</highlight></codeline>
+<codeline lineno="61"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="62"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>altitude_ft<sp/>&lt;=<sp/><ref refid="adm_8h_1a9887b8da5d89802e5a8b13bba33c6d51" kindref="member">ADM_ALTITUDE_RELEASE_FT</ref>;</highlight></codeline>
+<codeline lineno="63"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="64"><highlight class="normal"></highlight></codeline>
+<codeline lineno="93"><highlight class="normal"><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref><sp/><ref refid="adm_8h_1a355fd60aa90d568870b13fee52411444" kindref="member">adm_alert_update</ref>(<ref refid="structadm__alert__state__t" kindref="compound">adm_alert_state_t</ref><sp/>*state,<sp/>int32_t<sp/>altitude_ft)</highlight></codeline>
+<codeline lineno="94"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="95"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="96"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadc00f1ed8224b3659e25f12bd69e3af9" kindref="member">ADM_ALERT_WARNING</ref>;</highlight></codeline>
+<codeline lineno="97"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="98"><highlight class="normal"></highlight></codeline>
+<codeline lineno="99"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!state-&gt;<ref refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kindref="member">exceedance_latched</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="100"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(<ref refid="adm_8h_1a3be42e754a263a0bbdb0dda9fb860adc" kindref="member">adm_alert_hysteresis_trigger</ref>(altitude_ft))<sp/>{</highlight></codeline>
+<codeline lineno="101"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kindref="member">exceedance_latched</ref><sp/>=<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="102"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="103"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>Still<sp/>below<sp/>the<sp/>trigger<sp/>threshold:<sp/>remain<sp/>clear.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="104"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="105"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(<ref refid="adm_8h_1abf52305c74ab63a1a4b747b0c85f8861" kindref="member">adm_alert_hysteresis_release</ref>(altitude_ft))<sp/>{</highlight></codeline>
+<codeline lineno="106"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kindref="member">exceedance_latched</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="107"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>Latched<sp/>inside<sp/>the<sp/>release<sp/>band:<sp/>stay<sp/>latched.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="109"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"></highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!state-&gt;<ref refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kindref="member">exceedance_latched</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdab0f2cbf15cf93e686ffa58714cc953bc" kindref="member">ADM_ALERT_NONE</ref>;</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="114"><highlight class="normal"></highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kindref="member">adm_alert_level_t</ref><sp/>mapped_level<sp/>=<sp/><ref refid="adm_8h_1ae7e35c42899f06d8dd51fe6544bac09c" kindref="member">adm_alert_level</ref>(altitude_ft);</highlight></codeline>
+<codeline lineno="116"><highlight class="normal"></highlight></codeline>
+<codeline lineno="117"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(mapped_level<sp/>==<sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdab0f2cbf15cf93e686ffa58714cc953bc" kindref="member">ADM_ALERT_NONE</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="118"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadf31f597d558cd62ce63bdbb75b59784" kindref="member">ADM_ALERT_CAUTION</ref>;</highlight></codeline>
+<codeline lineno="119"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"></highlight></codeline>
+<codeline lineno="121"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>mapped_level;</highlight></codeline>
+<codeline lineno="122"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_alert.c"/>
+  </compounddef>
+</doxygen>

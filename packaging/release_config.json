@@ -1,0 +1,408 @@
+{
+  "schema": "ssy-traceweave-release-config/v1",
+  "version": "0.1.0-rc2",
+  "packageName": "ssy-traceweave-0.1.0-rc2",
+  "channel": "intranet-trial-candidate",
+  "label": "内部试用候选（rc2）· 非认证正式版",
+  "sourceDateEpoch": "2026-12-17T00:00:00Z",
+  "templates": {
+    "START-HERE.md": "packaging/templates/START-HERE.md",
+    "README.md": "packaging/templates/README.md",
+    "RELEASE-NOTES.md": "packaging/templates/RELEASE-NOTES.md",
+    "INTRANET-TRIAL-GUIDE.md": "packaging/templates/INTRANET-TRIAL-GUIDE.md",
+    "VERIFY.md": "packaging/templates/VERIFY.md",
+    "THIRD-PARTY-NOTICES.md": "packaging/templates/THIRD-PARTY-NOTICES.md",
+    "docs/README.md": "packaging/templates/docs-README.md"
+  },
+  "tools": {
+    "tools/verify_release.py": "packaging/tools/verify_release.py",
+    "tools/start-studio.sh": "packaging/tools/start-studio.sh",
+    "tools/Start-Studio.cmd": "packaging/tools/Start-Studio.cmd",
+    "tools/Start-Studio.command": "packaging/tools/Start-Studio.command"
+  },
+  "licenseSource": "vscode-extension/LICENSE",
+  "licenseDest": "LICENSE",
+  "expectedSourceHashes": {
+    "studio/dist/index.html": "bea3892d5ad3aa6b9e337a0427d4c5622c8477796026d6f7a110411e6ed07172",
+    "studio/dist/trace-model.json": "524f4012dea44ddfb15f29303382b0e8031c830174eea862dd10cd57fb716e39",
+    "studio/dist/trace-model.extended.json": "e1b7970832949830c8f87dab408fb7d2a5510690a3ba8ce9293ac7df8cd736f7",
+    "studio/dist/hierarchy-model.json": "338bcc5c74516a3c9cbf4336586cbe43187ca4c4a40989684f551f1f66083061",
+    "studio/dist/hierarchy-demo.json": "327050691751606250a1f6d8aae3d944ccaf9587787f18d349281bf5a0166dce",
+    "vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix": "720e1a78d78ad722a500ceebdde56109d05916751e447d333912b6304772cee1",
+    "delivery-report.html": "614a6b0be794cb8e08a1c4eb0dba31ab3b23bb0cf6021bd6b5b73735bfe9e0b9",
+    "web/dist/index.html": "7d7d382b39df25ab8fa2ca585e5094418a9d1c0f4dfeda76e6a98b3dad69f557",
+    "studio/README.md": "cf8fabaa8485876e881916563d85a9152a20e01c42ec925ad15fc166552cb85d",
+    "docs/design/scalable-trace-navigation.md": "3d86ecac92793b98c1fb0e6bf10d826d46365ea218899a59c03dcd272521e896",
+    "scale_lab/README.md": "8041f58472dd719190215b9d1fc3f6ee02b512b1f13ebbc4636f7739dab1a86d",
+    "studio/qa-artifacts/qa-report.json": "f353e4b7d61a153652b1fd995486e7c2d83bf8abb71d1735bba0b2de49d22314",
+    "studio/qa-artifacts/qa-summary.json": "c8a668302af6ec2f03799975de10fa0e9ce3585cfee0d952bbd0ad73db2b5758"
+  },
+  "guards": {
+    "studio/qa-artifacts/qa-report.json": {
+      "total": 276,
+      "passed": 276,
+      "failed": 0,
+      "consoleErrors": 0
+    },
+    "studio/qa-artifacts/qa-summary.json": {
+      "total": 276,
+      "passed": 276,
+      "failed": 0,
+      "consoleErrors": 0
+    }
+  },
+  "copy": [
+    {
+      "source": "studio/dist",
+      "dest": "studio/dist"
+    },
+    {
+      "source": "studio/README.md",
+      "dest": "studio/README.md"
+    },
+    {
+      "source": "studio/qa-artifacts",
+      "dest": "studio/qa-artifacts"
+    },
+    {
+      "source": "web/dist",
+      "dest": "web/dist"
+    },
+    {
+      "source": "web/README.md",
+      "dest": "web/README.md"
+    },
+    {
+      "source": "engine",
+      "dest": "engine"
+    },
+    {
+      "source": "hierarchy",
+      "dest": "hierarchy"
+    },
+    {
+      "source": "onboarding",
+      "dest": "onboarding"
+    },
+    {
+      "source": "project_import",
+      "dest": "project_import",
+      "exclude": [
+        "verification/file-api-raw",
+        "verification/file-api-raw/**"
+      ]
+    },
+    {
+      "source": "packaging/placeholders/file-api-raw/README.md",
+      "dest": "project_import/verification/file-api-raw/adm-core/README.md"
+    },
+    {
+      "source": "packaging/placeholders/file-api-raw/README.md",
+      "dest": "project_import/verification/file-api-raw/adm-ext-diag/README.md"
+    },
+    {
+      "source": "packaging/placeholders/file-api-raw/README.md",
+      "dest": "project_import/verification/file-api-raw/adm-with-tests/README.md"
+    },
+    {
+      "source": "doors",
+      "dest": "doors"
+    },
+    {
+      "source": "doxygen",
+      "dest": "doxygen"
+    },
+    {
+      "source": "doors_sync",
+      "dest": "doors_sync"
+    },
+    {
+      "source": "bridges/doxygen_xml",
+      "dest": "bridges/doxygen_xml",
+      "exclude": [
+        "lab/adm/out",
+        "lab/adm/out/**",
+        "lab/adm/warnings.log"
+      ]
+    },
+    {
+      "source": "research/gtest",
+      "dest": "research/gtest"
+    },
+    {
+      "source": "scale_lab/README.md",
+      "dest": "scale_lab/README.md"
+    },
+    {
+      "source": "scale_lab/build/benchmark-report.json",
+      "dest": "scale_lab/build/benchmark-report.json"
+    },
+    {
+      "source": "scale_lab/build/fixture-summary.json",
+      "dest": "scale_lab/build/fixture-summary.json"
+    },
+    {
+      "source": "scale_lab/build/index-manifest.json",
+      "dest": "scale_lab/build/index-manifest.json"
+    },
+    {
+      "source": "scale_lab/build/ui-probe-report.json",
+      "dest": "scale_lab/build/ui-probe-report.json"
+    },
+    {
+      "source": "scale_lab/build/legacy-full-dom-report.json",
+      "dest": "scale_lab/build/legacy-full-dom-report.json"
+    },
+    {
+      "source": "scale_lab/scale_data",
+      "dest": "scale_lab/scale_data"
+    },
+    {
+      "source": "scale_lab/scale_index",
+      "dest": "scale_lab/scale_index"
+    },
+    {
+      "source": "scale_lab/tests",
+      "dest": "scale_lab/tests"
+    },
+    {
+      "source": "scale_lab/tools",
+      "dest": "scale_lab/tools"
+    },
+    {
+      "source": "scale_lab/prototype",
+      "dest": "scale_lab/prototype"
+    },
+    {
+      "source": "examples/multi-level-adm",
+      "dest": "examples/multi-level-adm"
+    },
+    {
+      "source": "examples/cmake-adm",
+      "dest": "examples/cmake-adm"
+    },
+    {
+      "source": "examples/air-data-monitor",
+      "dest": "examples/air-data-monitor"
+    },
+    {
+      "source": "docs/design",
+      "dest": "docs/design"
+    },
+    {
+      "source": "docs/operations",
+      "dest": "docs/operations"
+    },
+    {
+      "source": "docs/proposal",
+      "dest": "docs/proposal"
+    },
+    {
+      "source": "docs/qualification",
+      "dest": "docs/qualification"
+    },
+    {
+      "source": "docs/verification",
+      "dest": "docs/verification"
+    },
+    {
+      "source": "docs/usability/user-trial-report.md",
+      "dest": "docs/usability/user-trial-report.md"
+    },
+    {
+      "source": "docs/usability/screenshots",
+      "dest": "docs/usability/screenshots"
+    },
+    {
+      "source": "docs/screenshots",
+      "dest": "docs/screenshots",
+      "exclude": [
+        "tmp",
+        "tmp/**"
+      ]
+    },
+    {
+      "source": "vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix",
+      "dest": "vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix"
+    },
+    {
+      "source": "vscode-extension/dist/extension.js",
+      "dest": "vscode-extension/dist/extension.js"
+    },
+    {
+      "source": "vscode-extension/src",
+      "dest": "vscode-extension/src"
+    },
+    {
+      "source": "vscode-extension/test",
+      "dest": "vscode-extension/test"
+    },
+    {
+      "source": "vscode-extension/scripts",
+      "dest": "vscode-extension/scripts"
+    },
+    {
+      "source": "vscode-extension/screenshots",
+      "dest": "vscode-extension/screenshots"
+    },
+    {
+      "source": "vscode-extension/demo-workspace",
+      "dest": "vscode-extension/demo-workspace"
+    },
+    {
+      "source": "vscode-extension/verification",
+      "dest": "vscode-extension/verification"
+    },
+    {
+      "source": "vscode-extension/README.md",
+      "dest": "vscode-extension/README.md"
+    },
+    {
+      "source": "vscode-extension/LICENSE",
+      "dest": "vscode-extension/LICENSE"
+    },
+    {
+      "source": "vscode-extension/package.json",
+      "dest": "vscode-extension/package.json"
+    },
+    {
+      "source": "vscode-extension/package-lock.json",
+      "dest": "vscode-extension/package-lock.json"
+    },
+    {
+      "source": "delivery-report.html",
+      "dest": "delivery-report.html"
+    },
+    {
+      "source": "delivery-report/README.md",
+      "dest": "delivery-report/README.md"
+    },
+    {
+      "source": "delivery-report/preview-print.pdf",
+      "dest": "delivery-report/preview-print.pdf"
+    }
+  ],
+  "excludeDirNames": [
+    "node_modules",
+    ".vscode-test",
+    "__pycache__",
+    ".build",
+    ".sources",
+    ".work",
+    ".git",
+    ".tools",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".vite",
+    ".cache"
+  ],
+  "excludeFileNames": [
+    ".DS_Store",
+    "Thumbs.db",
+    "desktop.ini",
+    ".build-gtest-build.log",
+    ".build-gtest-configure.log"
+  ],
+  "excludeFileSuffixes": [
+    ".pyc",
+    ".pyo",
+    ".tmp",
+    ".swp"
+  ],
+  "executableSuffixes": [
+    ".sh",
+    ".command"
+  ],
+  "executableNames": [
+    "tw-onboarding"
+  ],
+  "textSuffixes": [
+    ".md",
+    ".markdown",
+    ".txt",
+    ".log",
+    ".json",
+    ".jsonl",
+    ".csv",
+    ".tsv",
+    ".html",
+    ".htm",
+    ".xml",
+    ".dox",
+    ".dxl",
+    ".py",
+    ".sh",
+    ".cmd",
+    ".bat",
+    ".command",
+    ".ps1",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".css",
+    ".cfg",
+    ".ini",
+    ".yml",
+    ".yaml",
+    ".c",
+    ".h",
+    ".cpp",
+    ".hpp",
+    ".cmake",
+    ".jsonc",
+    ".template",
+    ".txt"
+  ],
+  "sanitize": [
+    {
+      "from": "/Users/zzkluck/Projects/agent_workspace/vscode_ext",
+      "to": "."
+    },
+    {
+      "from": "/Users/zzkluck",
+      "to": "~"
+    }
+  ],
+  "forbiddenTextPatterns": [
+    "/Users/zzkluck",
+    "zzkluck",
+    "BEGIN PRIVATE KEY",
+    "BEGIN RSA PRIVATE KEY",
+    "BEGIN OPENSSH PRIVATE KEY",
+    "BEGIN EC PRIVATE KEY",
+    "github_pat_",
+    "ghp_",
+    "xoxb-",
+    "AKIAIOSFODNN7",
+    "Trust Tokens"
+  ],
+  "immutableFiles": [
+    "studio/dist/index.html",
+    "studio/dist/trace-model.json",
+    "studio/dist/trace-model.extended.json",
+    "studio/dist/hierarchy-model.json",
+    "studio/dist/hierarchy-demo.json",
+    "vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix",
+    "delivery-report.html",
+    "delivery-report/preview-print.pdf",
+    "web/dist/index.html"
+  ],
+  "keyArtifacts": {
+    "studio/dist/index.html": "rc2 flagship single-file app (Quiet Precision, fifth nav = 聚焦追溯: search-first focused evidence chain; 6k QA-injected)",
+    "studio/dist/trace-model.json": "R4 base trace model (12 LLR / 10 covered / 2 gaps / 83.3% declared coverage)",
+    "studio/dist/trace-model.extended.json": "R4 + hierarchy extended model",
+    "studio/dist/hierarchy-model.json": "hierarchy overlay consumed by studio",
+    "studio/dist/hierarchy-demo.json": "hierarchy demo view data",
+    "vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix": "VS Code read-only shell extension package",
+    "delivery-report.html": "offline delivery review report (14:27 snapshot)",
+    "engine/build/demo/trace-model.json": "engine demo trace model (byte-identical to studio/dist/trace-model.json)",
+    "web/dist/index.html": "alternative light web baseline"
+  },
+  "guideSource": "deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc2.html",
+  "guideDest": "DEPLOYMENT-AND-USAGE-GUIDE.html",
+  "excludeFilePrefixes": [
+    ".raw-"
+  ]
+}

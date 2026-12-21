@@ -1,0 +1,7 @@
+/// @requirement
+///
+/// This block attempts to declare a requirement without an ID.
+
+/// @requirement SSY-LLR-778 (Valid neighbour)
+///
+/// A normal declaration next to the malformed one.

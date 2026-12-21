@@ -1,0 +1,1 @@
+720e1a78d78ad722a500ceebdde56109d05916751e447d333912b6304772cee1  /Users/zzkluck/Projects/agent_workspace/vscode_ext/vscode-extension/dist/ssy-traceweave-shell-0.1.0.vsix

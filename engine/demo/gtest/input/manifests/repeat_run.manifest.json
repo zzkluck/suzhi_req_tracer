@@ -1,0 +1,36 @@
+{
+  "runId": "research-fixture-repeat_run-20261217",
+  "repoKey": "ADM-RESEARCH-FIXTURE",
+  "commit": "0000000000000000000000000000000000000000",
+  "commitNote": "Placeholder for synthetic research fixture; NOT a real repository commit.",
+  "startedAt": "2026-12-17T02:19:11.784Z",
+  "finishedAt": "2026-12-17T02:19:12.784Z",
+  "timeSource": "startedAt derived from GTest XML local timestamp interpreted in host local time; fixture wrapper only",
+  "binarySha256": "4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+  "binaryBuiltFromFixture": "fixtures/gtest_real/sample_tests.cpp",
+  "framework": {
+    "name": "GoogleTest",
+    "version": "1.18.0"
+  },
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "command": [
+    ".build/sample_tests",
+    "--gtest_filter=AltitudeTest.StepWithinRange",
+    "--gtest_repeat=2",
+    "--gtest_output=xml:research/gtest/real_output/repeat_run.xml"
+  ],
+  "filter": "AltitudeTest.StepWithinRange",
+  "exitCode": 0,
+  "xmlPath": "real_output/repeat_run.xml",
+  "xmlSha256": "90bc193f976e3a6222a66ef96a6971e706a9fa399d01418451b38037ce4321ea",
+  "logRef": {
+    "path": "real_output/repeat_run.stdout.txt",
+    "sha256": "sha256:706672214437bd4f0950d11e03f887c85b307abef19c1cef447208a59d7e6354"
+  },
+  "environment": {
+    "os": "macOS arm64 host",
+    "description": "Real GTest 1.18.0 execution from local synthetic fixture; administrative fields are prototype scaffolding, not CI attestation"
+  },
+  "provenance": "research-fixture-manifest-not-ci-attestation",
+  "notes": "single selected test with --gtest_repeat=2; console shows two iterations but XML has one testcase"
+}

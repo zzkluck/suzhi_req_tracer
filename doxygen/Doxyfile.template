@@ -1,0 +1,57 @@
+# ============================================================================
+# SSY TraceWeave / Doxygen >= 1.18.0 native requirements profile
+# Verified with Doxygen 1.18.0 (build 8e760943e5d9581a444cf327f43a0b4d20d29482).
+#
+# This profile works with UNCHANGED source that contains only @satisfies tags.
+# First generate the requirements sidecar from the controlled DOORS CSV into a
+# path that is NOT excluded and is not inside DOXYGEN_OUTPUT_DIR, for example:
+#   python3 tools/doors_csv_to_requirement_catalog.py \
+#       doors_snapshot.doors.csv -o /ci/work/generated/requirements.dox
+# Then copy this file to the build workspace, replace every <...> placeholder
+# (GENERATED_REQUIREMENT_DOX is the full path to that generated .dox file),
+# and run: doxygen Doxyfile
+#
+# IMPORTANT: do not define an ALIASES entry for `satisfies` in this profile.
+# Doxygen 1.18.0 lets such an alias override the native command and silently
+# switches the XML shape back to the legacy xrefitem format.
+# ============================================================================
+
+PROJECT_NAME           = "<PROJECT_NAME>"
+OUTPUT_DIRECTORY       = "<DOXYGEN_OUTPUT_DIR>"
+INPUT                  = "<CODE_ROOT>" "<GENERATED_REQUIREMENT_DOX>"
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.c *.h *.dox
+RECURSIVE              = YES
+
+# Keep build products, VCS metadata and third-party trees out of the facts.
+# Adapt these to the project; do not exclude the source or the generated catalog.
+EXCLUDE                = "<DOXYGEN_OUTPUT_DIR>" "<VCS_DIR>"
+EXCLUDE_PATTERNS       = */third_party/* */vendor/*
+
+# Complete code-side inventory, including static functions in C translation units.
+# EXTRACT_ALL=YES means Doxygen no longer warns about undocumented symbols, so
+# missing @satisfies annotations must be found by the traceability adapter.
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+
+# Machine-readable output. XML_PROGRAMLISTING also retains source listings with
+# codeline numbers; no HTML/LaTeX is needed for the CI facts.
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+
+# Native requirements traceability (1.18.0 defaults shown explicitly).
+GENERATE_REQUIREMENTS  = YES
+REQ_TRACEABILITY_INFO  = YES
+ALIASES                =
+
+# Gate broken references and documentation errors. With WARN_AS_ERROR=YES a
+# warning becomes an error and Doxygen exits nonzero (measured 1.18.0: rc=1).
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_LOGFILE           = "<DOXYGEN_OUTPUT_DIR>/doxygen-warnings.log"
+WARN_AS_ERROR          = YES

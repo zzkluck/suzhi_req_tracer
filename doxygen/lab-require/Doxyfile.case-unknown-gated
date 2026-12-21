@@ -1,0 +1,17 @@
+# Same unresolved reference, but CI gates on warnings.
+PROJECT_NAME           = "unknown-only gated warnings"
+OUTPUT_DIRECTORY       = cases/out-unknown-gated
+INPUT                  = cases/unknown_only.c
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.c *.h *.dox
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+QUIET                  = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+GENERATE_REQUIREMENTS  = YES
+WARN_LOGFILE           = cases/warnings-unknown-gated.log
+WARN_AS_ERROR          = YES

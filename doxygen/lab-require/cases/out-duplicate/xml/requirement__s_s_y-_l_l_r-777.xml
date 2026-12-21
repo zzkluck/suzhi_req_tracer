@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-777" kind="requirement">
+    <compoundname>SSY-LLR-777</compoundname>
+    <title>(First declaration)</title>
+    <detaileddescription>
+<para>The first declaration as written by hand. </para>
+    </detaileddescription>
+    <location file="cases/duplicate_catalog.dox" line="1"/>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>TraceWeave · 聚焦追溯（6,000 条规模压测原型）</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#search-input">跳到需求检索</a>
+
+  <header class="topbar">
+    <div class="brand" aria-label="SSY TraceWeave">
+      <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M6.5 8h9M6.5 11h6M6.5 14h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">SSY TraceWeave</span>
+    </div>
+    <span class="top-divider" aria-hidden="true"></span>
+    <span class="top-context">规模压测原型 · 聚焦追溯</span>
+    <div class="top-right">
+      <span class="data-chip" id="data-chip">合成压测数据 · 6,000 条需求</span>
+      <button type="button" class="ghost-btn" id="btn-about">范围与说明</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="search-pane" aria-label="需求与代码检索">
+      <div class="pane-head">
+        <h1>查找</h1>
+        <span class="shortcut" id="search-shortcut" aria-hidden="true">⌘ K</span>
+      </div>
+
+      <div class="search-box" id="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.6" cy="8.6" r="5.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M12.7 12.7 17 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <input id="search-input" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list"
+               aria-controls="results-listbox" aria-label="跨层级检索需求与代码位置" autocomplete="off" autocapitalize="off"
+               spellcheck="false" maxlength="200" placeholder="编号、中文关键字、代码符号或文件名">
+        <button type="button" id="search-clear" class="clear-btn" aria-label="清空搜索" hidden>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="filter-block" aria-label="筛选">
+        <div class="filter-row" id="level-filters" role="group" aria-label="按层级筛选"></div>
+        <div class="filter-row" id="status-filters" role="group" aria-label="按完整性筛选"></div>
+      </div>
+
+      <div class="result-meta">
+        <span id="result-summary" role="status" aria-live="polite">正在读取本地索引…</span>
+        <span id="result-render" class="result-render" title="实际存在于 DOM 中的结果行数 / 已载入的结果数"></span>
+      </div>
+
+      <div id="results-viewport" class="results-viewport" aria-label="搜索结果">
+        <div id="results-inner" class="results-inner" role="listbox" aria-label="需求与代码搜索结果"></div>
+        <div id="results-empty" class="results-empty" hidden></div>
+      </div>
+
+      <div class="results-foot">
+        <span id="result-foot-text"></span>
+        <span class="keyhints" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>Enter</kbd> 聚焦</span>
+      </div>
+      <div id="search-error" class="inline-error" role="alert" hidden></div>
+    </aside>
+
+    <section class="workspace" id="workspace" aria-label="聚焦证据链" aria-busy="false">
+      <div id="focus-loading" class="focus-state" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="focus-loading-text">正在载入证据链…</span>
+      </div>
+
+      <div id="focus-empty" class="focus-empty">
+        <div class="empty-eyebrow">检索优先 · 聚焦证据链</div>
+        <h2>先定位一条需求，<br>再看它的证据。</h2>
+        <p class="empty-lead">在左侧输入需求编号、中文关键字，或代码符号 / 文件名。平台只载入命中的一页结果和当前焦点的直接邻域——不把 6,000 个节点和上万条连线一次铺在屏上。</p>
+        <div class="empty-tries" aria-label="示例检索">
+          <span class="tries-label">试试</span>
+          <button type="button" class="try-chip" data-try="看门狗">看门狗</button>
+          <button type="button" class="try-chip" data-try="SSY-HLR-0007">SSY-HLR-0007</button>
+          <button type="button" class="try-chip" data-try="adm_scale_01234">adm_scale_01234</button>
+        </div>
+        <div class="empty-steps" aria-label="工作方式">
+          <div class="empty-step"><span class="step-no">1</span><div><strong>检索</strong><span>跨 TOP / HLR / LLR / 代码位置即时查找，先看相关的一页。</span></div></div>
+          <div class="empty-step"><span class="step-no">2</span><div><strong>聚焦</strong><span>查看这条需求的身份、正文、状态与直接上下游；点击任何节点即可换焦点。</span></div></div>
+          <div class="empty-step"><span class="step-no">3</span><div><strong>核对证据</strong><span>路径只给计数与少量示例，大列表分页，代码位置直达。</span></div></div>
+        </div>
+        <button type="button" class="text-link" id="btn-open-example">直接打开示例需求 SSY-LLR-0121 →</button>
+      </div>
+
+      <div id="focus-content" hidden>
+        <header class="focus-head">
+          <div class="eyebrow-row">
+            <span class="eyebrow">聚焦证据链</span>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span id="crumb-level" class="crumb-level"></span>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span id="crumb-id" class="mono crumb-id"></span>
+          </div>
+          <div class="focus-title-row">
+            <div class="focus-title-main">
+              <div class="id-line"><span id="focus-level-badge" class="level-badge"></span><span id="focus-id" class="mono focus-id"></span></div>
+              <h2 id="focus-title"></h2>
+            </div>
+            <div class="focus-actions">
+              <button type="button" class="secondary-btn" id="btn-detail">完整正文与来源</button>
+              <button type="button" class="ghost-btn" id="btn-copy-id">复制编号</button>
+            </div>
+          </div>
+          <div id="focus-status-row" class="status-row"></div>
+          <p id="focus-text" class="focus-text"></p>
+          <div class="stat-strip" aria-label="关联计数">
+            <div class="stat"><span class="stat-num" id="stat-up">—</span><span class="stat-label">直接上游</span></div>
+            <div class="stat"><span class="stat-num" id="stat-down">—</span><span class="stat-label">直接下游</span></div>
+            <div class="stat"><span class="stat-num" id="stat-code">—</span><span class="stat-label">代码锚点</span></div>
+            <div class="stat stat-note"><span class="stat-note-title" id="stat-note-title">局部视图</span><span class="stat-note-text" id="stat-note-text">仅当前焦点与其直接邻域；完整计数见下方各表。</span></div>
+          </div>
+        </header>
+
+        <section class="card path-card" id="path-card" aria-labelledby="path-heading">
+          <div class="card-head">
+            <div>
+              <h3 id="path-heading">完整链示例</h3>
+              <p class="hint" id="path-hint">先用精确计数回答“有多少”，只展示少量真实路径；完整路径集合从不展开。</p>
+            </div>
+            <div class="seg" role="group" aria-label="路径方向">
+              <button type="button" class="seg-btn" id="path-tab-up" data-path-dir="up">向上到顶层</button>
+              <button type="button" class="seg-btn" id="path-tab-down" data-path-dir="down">向下到叶节点</button>
+            </div>
+          </div>
+          <div id="path-summary" class="path-summary"></div>
+          <ol id="path-list" class="path-list"></ol>
+          <div id="path-empty" class="section-empty" hidden></div>
+        </section>
+
+        <section class="card table-card" id="upstream-card" aria-labelledby="upstream-heading">
+          <div class="card-head">
+            <div><h3 id="upstream-heading">直接上游 <span class="count-badge" id="up-count-badge">—</span></h3><p class="hint">只有一步之遥的父需求。大列表分页载入，不在 DOM 中堆积全部行。</p></div>
+          </div>
+          <div id="up-body"></div>
+        </section>
+
+        <section class="card table-card" id="downstream-card" aria-labelledby="downstream-heading">
+          <div class="card-head">
+            <div><h3 id="downstream-heading">直接下游 <span class="count-badge" id="down-count-badge">—</span></h3><p class="hint">点击任意行即可把它设为新焦点；需要“全部后代”时看精确计数，不递归铺开。</p></div>
+            <button type="button" class="ghost-btn compact" id="btn-desc-count" hidden>计算全部后代计数</button>
+          </div>
+          <div id="desc-count-line" class="reach-line" hidden></div>
+          <div id="down-body"></div>
+        </section>
+
+        <section class="card code-card" id="code-card" aria-labelledby="code-heading">
+          <div class="card-head">
+            <div><h3 id="code-heading">关联代码位置 <span class="count-badge" id="code-count-badge">—</span></h3><p class="hint">来自冻结模型的有效 <code>@satisfies</code> 标注元数据；本压测夹具不嵌入源码正文。</p></div>
+          </div>
+          <div id="code-body"></div>
+        </section>
+
+        <details class="card local-graph-card" id="local-graph-card">
+          <summary>
+            <span class="summary-main"><span class="summary-title">局部关系图</span><span class="summary-sub">辅助视图 · 默认收起 · 只画一跳，最多 24 个节点；超出部分留在上方列表</span></span>
+            <span class="summary-action">展开示意</span>
+          </summary>
+          <div id="local-graph-banner" class="graph-banner"></div>
+          <div id="local-graph-body" class="local-graph-body"></div>
+          <p class="graph-note">图为焦点及一跳邻居的辅助示意，不是全局拓扑，也不参与计数；所有数据仍以列表与计数为准。</p>
+        </details>
+
+        <footer class="workspace-foot">
+          <span id="foot-fingerprint">本地只读索引 · 派生数据可由 canonical JSON 重建</span>
+        </footer>
+      </div>
+
+      <div id="focus-error" class="focus-error" role="alert" hidden></div>
+    </section>
+  </main>
+
+  <dialog id="detail-dialog" class="dialog" aria-labelledby="detail-dialog-title">
+    <div class="dialog-head">
+      <h2 id="detail-dialog-title">完整正文与来源</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="detail-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="about-dialog" class="dialog" aria-labelledby="about-dialog-title">
+    <div class="dialog-head">
+      <h2 id="about-dialog-title">范围与说明</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="about-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

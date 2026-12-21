@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirements" kind="requirements">
+    <compoundname>requirements</compoundname>
+    <requirementslist>
+      <requirement refid="SSY-LLR-001">
+        <title>(Low fuel caution)</title>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox" line="5"/>
+      </requirement>
+      <requirement refid="SSY-LLR-002">
+        <title>(Fuel sensor validity)</title>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox" line="9"/>
+      </requirement>
+      <requirement refid="SSY-LLR-003">
+        <title>(Low fuel caution implementation)</title>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox" line="13"/>
+        <satisfiedby refid="fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a">fuel_monitor_update</satisfiedby>
+      </requirement>
+      <requirement refid="SSY-LLR-004">
+        <title>(Fuel quantity display gap)</title>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox" line="17"/>
+      </requirement>
+      <requirement refid="SSY-LLR-005">
+        <title></title>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require/generated/requirements.dox" line="21"/>
+      </requirement>
+    </requirementslist>
+  </compounddef>
+</doxygen>

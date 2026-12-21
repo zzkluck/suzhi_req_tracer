@@ -1,0 +1,32 @@
+Real Doxygen re-run for tw-doxygen-bridge — observed on 2026-12-17 (Asia/Shanghai)
+==============================================================================
+Official binary: doxygen-1.18.0-mac-arm.zip from GitHub release Release_1_18_0,
+downloaded via https://www.doxygen.nl/files/doxygen-1.18.0-mac-arm.zip to
+/tmp/tw-doxygen-1.18.0 (NOT committed; no binary in this bridge).
+Zip SHA-256 (matches docs/proposal/02-doxygen-integration.md and GitHub asset digest):
+31d1c74467a9f6f456b4e6a4eff0c03e93d1ffa92da5fdf2d53a2f14ebaabbd7
+Extracted executable SHA-256 (arm64 Mach-O):
+e3ac617dbecfe770492cd5d55d0334560bde39de9895f8c7713b88f037a23692
+Version output: 1.18.0 (8e760943e5d9581a444cf327f43a0b4d20d29482)
+Host: macOS arm64; Python used by bridge: $(python3 --version 2>&1) (stdlib only).
+
+Commands executed from repository root:
+  (cd bridges/doxygen_xml/lab/fuel_monitor && <binary> Doxyfile)
+    rc=0; warnings.log=0 bytes; stdout/stderr empty.
+  python3 doxygen/tools/doors_csv_to_requirement_catalog.py \
+    examples/air-data-monitor/requirements/LLR_Snapshot.doors.csv \
+    -o bridges/doxygen_xml/lab/adm/generated/requirements.dox
+    rc=0; "generated 12 requirement declarations".
+  (cd bridges/doxygen_xml/lab/adm && <binary> Doxyfile)
+    rc=0; warnings.log=1106 bytes, 6 warning lines:
+      - 1 × Reference to unknown requirement 'SSY-LLR-099' found (adm_health.c:42)
+      - 5 × pre-existing "documented return type ... does not return anything"
+        warnings in the synthetic ADM sources (WARN_IF_DOC_ERROR=YES).
+ADM run uses WARN_AS_ERROR=NO specifically so Doxygen still emits XML with the
+dangling structured edge; with WARN_AS_ERROR=YES this run would abort rc=1.
+The fuel_monitor lab uses WARN_AS_ERROR=YES and passed rc=0 with zero warnings.
+
+Fresh lab outputs: fuel_monitor/out/xml (14 *.xml parsed by bridge; Doxygen
+also writes combine.xslt/compound.xsd/doxyfile.xsd/index.xsd/xml.xsd) and
+adm/out/xml (43 entries on disk, 38 *.xml parsed by bridge).
+Archived reference XML remains untouched at doxygen/lab-require/out/xml (12 *.xml).

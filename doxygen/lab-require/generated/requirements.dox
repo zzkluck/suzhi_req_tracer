@@ -1,0 +1,25 @@
+// SSY TraceWeave generated requirement catalog - DO NOT HAND EDIT.
+// Requirements: 5. Regenerate from the controlled DOORS CSV snapshot.
+// File extension is .dox. Doxygen 1.18+ must parse this as documentation input.
+
+/// @requirement SSY-LLR-001 (Low fuel caution)
+///
+/// When fuel quantity falls below the caution threshold, the crew shall receive a caution.
+
+/// @requirement SSY-LLR-002 (Fuel sensor validity)
+///
+/// Invalid fuel sensor data shall be detected and annunciated.
+
+/// @requirement SSY-LLR-003 (Low fuel caution implementation)
+///
+/// When fuel quantity falls below the caution threshold, the crew shall receive a caution.
+
+/// @requirement SSY-LLR-004 (Fuel quantity display gap)
+///
+/// The flight deck shall display the validated fuel quantity.
+
+/// @requirement SSY-LLR-005
+///
+/// Title: Fuel &amp; valve "check" (@@satisfies SSY-LLR-999) */ &lt;script&gt;alert(1)&lt;/script&gt;
+///
+/// If @@requirement SSY-LLR-666 or \\satisfies SSY-LLR-999 appears in exported prose, it remains prose. */ &lt;script&gt;alert('x')&lt;/script&gt; AT&amp;T path C:\\work\\fuel\\file.c email ops@@example.invalid.

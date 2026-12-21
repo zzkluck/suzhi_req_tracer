@@ -1,0 +1,57 @@
+ERROR: codeLocations[0].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[0].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[0].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[0].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[1].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[1].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[1].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[1].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[2].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[2].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[2].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[2].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[3].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[3].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[3].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[3].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[4].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[4].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[4].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[4].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[5].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[5].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[5].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[5].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[6].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[6].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[6].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[6].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[7].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[7].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[7].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[7].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[8].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[8].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[8].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[8].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[9].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[9].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[9].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[9].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[10].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[10].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[10].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[10].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[11].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[11].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[11].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[11].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[12].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[12].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[12].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[12].tagLine: expected a positive 1-based integer line number
+ERROR: codeLocations[13].tag: expected one of ['@satisfies', '\\satisfies', 'at satisfies'], got 'doxygen:satisfies'
+ERROR: codeLocations[13].commentStartLine: expected a positive 1-based integer line number
+ERROR: codeLocations[13].commentEndLine: expected a positive 1-based integer line number
+ERROR: codeLocations[13].tagLine: expected a positive 1-based integer line number
+FAILED: bridges/doxygen_xml/models/adm-native.traceweave.json is not a consistent traceweave/v1 model (56 problem(s))

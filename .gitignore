@@ -1,0 +1,106 @@
+# SSY TraceWeave — repository ignore policy (whitelist-oriented)
+# Track only formal source, tests, documentation, reproducible configuration
+# and the small frozen demo/evidence inputs that those depend on.
+# Everything below stays on the developer machine (or in GitHub Releases).
+
+# ---------------------------------------------------------------------------
+# 1. Frozen deliverables, release archives, local audit originals
+# ---------------------------------------------------------------------------
+# rc1/rc2 archives, unpacked copies, self-check evidence, release history.
+# These are distributed as GitHub Releases assets, never committed.
+/release/
+# Raw multi-round red-team snapshots/logs. Final public report lives in
+# docs/verification/evidence-redteam-report.md.
+/verification/
+
+# ---------------------------------------------------------------------------
+# 2. Local build caches / generated large fixtures
+# ---------------------------------------------------------------------------
+/scale_lab/build/
+/research/gtest/.build/
+/research/gtest/.sources/
+/research/gtest/.build-gtest-*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ---------------------------------------------------------------------------
+# 3. JavaScript dependencies and generated front-end / extension output
+# ---------------------------------------------------------------------------
+node_modules/
+/studio/dist/
+/studio/qa-artifacts/
+/web/dist/
+/web/qa-report.txt
+/vscode-extension/dist/
+/vscode-extension/.vscode-test/
+/vscode-extension/.vscode-test-cli/
+*.vsix
+# npm / Vite / TypeScript incremental caches
+.vite/
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# 4. Generated report / guide previews and QA screenshots
+#    (sources and embedded assets are tracked; delivery-report keeps its
+#     small preview-overview.png hero)
+# ---------------------------------------------------------------------------
+/delivery-report/preview-*.png
+!/delivery-report/preview-overview.png
+/delivery-report/preview-*.pdf
+/delivery-report/qa-shots/
+/delivery-report/qa-results.json
+/delivery-report/qa-run.log
+/delivery-report/build-manifest.json
+
+/deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc1.html
+/deployment-guide/DEPLOYMENT-AND-USAGE-GUIDE-rc2.html
+/deployment-guide/preview-*.png
+/deployment-guide/preview-*.pdf
+/deployment-guide/qa/print-pages/
+/deployment-guide/qa/scroll-*.png
+/deployment-guide/qa/rc2-probe-*.png
+/deployment-guide/qa/build-result.json
+/deployment-guide/qa/qa-results.json
+/deployment-guide/rc2/preview-*.png
+/deployment-guide/rc2/preview-*.pdf
+/deployment-guide/rc2/qa/print-pages/
+/deployment-guide/rc2/qa/scroll-*.png
+/deployment-guide/rc2/build-result.json
+/deployment-guide/rc2/qa/qa-results.json
+
+# ---------------------------------------------------------------------------
+# 5. Raw lab responses / unreferenced working screenshots
+#    Raw CMake File API replies embed machine paths and are local audit only.
+#    The three README placeholders keep the delivered-directory contract that
+#    project_import/tests checks, without committing the raw replies.
+# ---------------------------------------------------------------------------
+/project_import/verification/file-api-raw/*/*
+!/project_import/verification/file-api-raw/*/README.md
+/docs/usability/screenshots/.raw-rc2-*.webp
+/docs/screenshots/tmp/
+
+# ---------------------------------------------------------------------------
+# 6. Local scratch, secrets and OS/editor noise
+# ---------------------------------------------------------------------------
+/.local/
+*.local
+*.tmp
+*.partial
+*.swp
+*~
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.kdbx

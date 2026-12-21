@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="dir_d28a4824dc47e487b107a5db32ef43c4" kind="dir">
+    <compoundname>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples</compoundname>
+    <innerdir refid="dir_f6ecb2a83b55176c0d248227e2d2dc36">/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor</innerdir>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/"/>
+  </compounddef>
+</doxygen>

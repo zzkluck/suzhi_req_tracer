@@ -1,0 +1,6 @@
+﻿ID,Title,Text,Module,Module Version,Absolute Number,Object ID,Status,Modified
+"HLR-001","飞行阶段判定","高级需求：依据空地信号与高度状态判定飞行阶段；阶段切换不得出现未定义状态。","/Demo/SSY/HLR","1.2","1","DEMO-HLR-0001","Approved","1765000037"
+"HLR-002","模式切换与显示同步","高级需求：飞行模式切换后，应在规定周期内同步飞行模式显示。","/Demo/SSY/HLR","1.2","2","DEMO-HLR-0002","Approved","1765000074"
+"HLR-003","进近引导计算","高级需求：按批准的引导律计算横向与垂直偏差。","/Demo/SSY/HLR","1.2","3","DEMO-HLR-0003","Approved","1765000111"
+"HLR-004","着陆拉平提示","高级需求：低于拉平高度时，应产生拉平提示。","/Demo/SSY/HLR","1.2","4","DEMO-HLR-0004","Approved","1765000148"
+"HLR-005","完整性告警","高级需求：引导数据超出完整性限制时，应降级显示并告警。","/Demo/SSY/HLR","1.2","5","DEMO-HLR-0005","Approved","1765000185"

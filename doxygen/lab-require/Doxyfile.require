@@ -1,0 +1,23 @@
+# Doxygen 1.18.0 native requirements + generated DOORS snapshot catalog.
+# Run this file from doxygen/lab-require/ so relative paths resolve there.
+PROJECT_NAME           = "SSY TraceWeave requirement catalog lab"
+OUTPUT_DIRECTORY       = out
+INPUT                  = src generated/requirements.dox
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.c *.h *.dox
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_LOGFILE           = warnings.log
+WARN_AS_ERROR          = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = YES
+GENERATE_REQUIREMENTS  = YES
+REQ_TRACEABILITY_INFO  = YES

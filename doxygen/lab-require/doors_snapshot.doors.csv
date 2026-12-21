@@ -1,0 +1,6 @@
+ID,Title,Text,Module,Module Version,Absolute Number,Object ID,Status,Modified
+SSY-LLR-003,Low fuel caution implementation,"When fuel quantity falls below the caution threshold, the crew shall receive a caution.",Fuel Management,1.0,3,103,Approved,2026-12-01 09:00:00
+SSY-LLR-001,Low fuel caution,"When fuel quantity falls below the caution threshold, the crew shall receive a caution.",Fuel Management,1.0,1,101,Approved,2026-12-01 09:00:00
+SSY-LLR-005,Fuel & valve "check" (@satisfies SSY-LLR-999) */ <script>alert(1)</script>,"If @requirement SSY-LLR-666 or \satisfies SSY-LLR-999 appears in exported prose, it remains prose. */ <script>alert('x')</script> AT&T path C:\work\fuel\file.c email ops@example.invalid.",Fuel Management,1.0,5,105,Approved,2026-12-01 09:00:00
+SSY-LLR-002,Fuel sensor validity,"Invalid fuel sensor data shall be detected and annunciated.",Fuel Indication,1.0,2,102,Approved,2026-12-01 09:00:00
+SSY-LLR-004,Fuel quantity display gap,"The flight deck shall display the validated fuel quantity.",Fuel Indication,1.0,4,104,Approved,2026-12-01 09:00:00

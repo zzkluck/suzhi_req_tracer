@@ -1,0 +1,1141 @@
+{
+  "schemaVersion": "traceweave/v1",
+  "project": {
+    "name": "SSY TraceWeave GTest 合成演示（非适航证据）",
+    "description": "Synthetic GTest traceability demo; not aviation evidence, not CI attestation.",
+    "baseline": "GTEST-SYNTHETIC-1.0"
+  },
+  "generatedAt": "2026-12-17T00:00:00Z",
+  "tool": {
+    "name": "TraceWeave Engine",
+    "version": "0.1.0"
+  },
+  "sources": {
+    "doorsSnapshots": [
+      {
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "sha256": "99842d2394a48399588243ef042d74d82af18879a430f44ae54d0b80166778af",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0"
+      }
+    ],
+    "codeFiles": [
+      {
+        "file": "src/gtest_demo.c",
+        "sha256": "77ea2eb9ade40dec3cf70320ca2c7c31ac64c669ab50d0fbfee068639228edd4",
+        "language": "c"
+      },
+      {
+        "file": "tests/gtest/sample_tests.cpp",
+        "sha256": "7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "language": "cpp"
+      }
+    ],
+    "markdownDocuments": []
+  },
+  "requirements": [
+    {
+      "id": "SSY-LLR-003",
+      "title": "[synthetic demo] altitude step normal range",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0101",
+        "objectId": "7001",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 2
+      }
+    },
+    {
+      "id": "SSY-LLR-004",
+      "title": "[synthetic demo] altitude step boundary",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0102",
+        "objectId": "7002",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 3
+      }
+    },
+    {
+      "id": "SSY-LLR-005",
+      "title": "[synthetic demo] altitude alert threshold",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0103",
+        "objectId": "7003",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 4
+      }
+    },
+    {
+      "id": "SSY-LLR-006",
+      "title": "[synthetic demo] prerequisite missing / skipped coverage",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0104",
+        "objectId": "7004",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 5
+      }
+    },
+    {
+      "id": "SSY-LLR-007",
+      "title": "[synthetic demo] alert below threshold",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0105",
+        "objectId": "7005",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 6
+      }
+    },
+    {
+      "id": "SSY-LLR-008",
+      "title": "[synthetic demo] requirement with no test in this fixture",
+      "text": "Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",
+      "source": {
+        "kind": "doors",
+        "module": "SSY_LLR_GTEST_DEMO",
+        "moduleVersion": "SYNTHETIC-1.0",
+        "absoluteNumber": "0106",
+        "objectId": "7006",
+        "status": "Synthetic",
+        "modified": "2026-12-17",
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "row": 7
+      }
+    }
+  ],
+  "codeLocations": [
+    {
+      "uid": "loc-0001",
+      "requirementId": "SSY-LLR-003",
+      "file": "src/gtest_demo.c",
+      "symbol": "demo_clamp_altitude",
+      "signature": "int demo_clamp_altitude(int value)",
+      "anchorLine": 3,
+      "commentStartLine": 2,
+      "commentEndLine": 2,
+      "endLine": 3,
+      "tag": "@satisfies",
+      "tagLine": 2,
+      "rawValue": "SSY-LLR-003",
+      "evidence": "@satisfies SSY-LLR-003",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0002",
+      "requirementId": "SSY-LLR-004",
+      "file": "src/gtest_demo.c",
+      "symbol": "demo_altitude_lower_bound",
+      "signature": "int demo_altitude_lower_bound(void)",
+      "anchorLine": 6,
+      "commentStartLine": 5,
+      "commentEndLine": 5,
+      "endLine": 6,
+      "tag": "@satisfies",
+      "tagLine": 5,
+      "rawValue": "SSY-LLR-004",
+      "evidence": "@satisfies SSY-LLR-004",
+      "status": "linked"
+    },
+    {
+      "uid": "loc-0003",
+      "requirementId": "SSY-LLR-005",
+      "file": "src/gtest_demo.c",
+      "symbol": "demo_raise_alert",
+      "signature": "int demo_raise_alert(int altitude)",
+      "anchorLine": 9,
+      "commentStartLine": 8,
+      "commentEndLine": 8,
+      "endLine": 9,
+      "tag": "@satisfies",
+      "tagLine": 8,
+      "rawValue": "SSY-LLR-005",
+      "evidence": "@satisfies SSY-LLR-005",
+      "status": "linked"
+    }
+  ],
+  "issues": [],
+  "gaps": [
+    {
+      "requirementId": "SSY-LLR-006",
+      "title": "[synthetic demo] prerequisite missing / skipped coverage",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-007",
+      "title": "[synthetic demo] alert below threshold",
+      "reason": "no-code-anchor"
+    },
+    {
+      "requirementId": "SSY-LLR-008",
+      "title": "[synthetic demo] requirement with no test in this fixture",
+      "reason": "no-code-anchor"
+    }
+  ],
+  "orphans": [],
+  "stats": {
+    "requirements": 6,
+    "covered": 3,
+    "gaps": 3,
+    "coveragePct": 50.0,
+    "validLocations": 3,
+    "orphanReferences": 0,
+    "totalAnnotations": 3,
+    "issues": 0,
+    "tests": {
+      "collectionStatus": "complete",
+      "templates": 8,
+      "annotatedTemplates": 7,
+      "unmappedTemplates": 1,
+      "registeredInstances": 9,
+      "mappedInstances": 9,
+      "runs": 4,
+      "acceptedRuns": 4,
+      "rejectedRuns": 0,
+      "orphanVerificationLinks": 0,
+      "requirementStates": {
+        "all_passed": 3,
+        "failed": 1,
+        "error": 0,
+        "incomplete": 1,
+        "notrun": 0,
+        "no_tests": 1,
+        "stale": 0
+      },
+      "issues": 1
+    }
+  },
+  "codeContents": {
+    "src/gtest_demo.c": "/* SSY TraceWeave synthetic GTest traceability demo. NOT aviation evidence. */\n/** @satisfies SSY-LLR-003 */\nint demo_clamp_altitude(int value) { return value < 0 ? 0 : (value > 50000 ? 50000 : value); }\n\n/** @satisfies SSY-LLR-004 */\nint demo_altitude_lower_bound(void) { return 0; }\n\n/** @satisfies SSY-LLR-005 */\nint demo_raise_alert(int altitude) { return altitude >= 40000; }\n",
+    "tests/gtest/sample_tests.cpp": "// Synthetic ADM fixture for TraceWeave GoogleTest research. NOT aviation evidence.\n#include <gtest/gtest.h>\n\nnamespace adm_fixture {\n\nint ClampAltitude(int value) {\n  if (value < 0) return 0;\n  if (value > 50000) return 50000;\n  return value;\n}\n\nbool RaiseAlert(int altitude) { return altitude >= 40000; }\n\n// Fixture: human-reviewed verification annotation is placed BEFORE the macro.\n// Each @verifies carries exactly one requirement identifier.\n/// @verifies SSY-LLR-003\nTEST(AltitudeTest, StepWithinRange) {\n  EXPECT_EQ(ClampAltitude(12000), 12000);\n}\n\n/// @verifies SSY-LLR-003\n/// @verifies SSY-LLR-004\nTEST(AltitudeTest, BoundaryAndRobustness) {\n  EXPECT_EQ(ClampAltitude(-1), 0);\n  EXPECT_EQ(ClampAltitude(50000), 50000);\n}\n\n/// @verifies SSY-LLR-005\nTEST(AlertTest, RaisesAtThreshold) {\n  EXPECT_TRUE(RaiseAlert(40000));\n  // Deliberately failing synthetic assertion to exercise failure evidence.\n  EXPECT_EQ(ClampAltitude(52000), 52000);\n}\n\n/// @verifies SSY-LLR-006\nTEST(AlertTest, SkippedCase) {\n  GTEST_SKIP() << \"synthetic runtime skip: prerequisite data unavailable\";\n}\n\n// Disabled by GoogleTest naming convention: excluded from normal execution.\n/// @verifies SSY-LLR-006\nTEST(AlertTest, DISABLED_DisabledCase) {\n  EXPECT_TRUE(RaiseAlert(41000));\n}\n\nclass AlertFixture : public ::testing::Test {\n protected:\n  void SetUp() override { altitude_ = 39999; }\n  int altitude_{0};\n};\n\n/// @verifies SSY-LLR-005\n/// @verifies SSY-LLR-007\nTEST_F(AlertFixture, DoesNotRaiseBelowThreshold) {\n  EXPECT_FALSE(RaiseAlert(altitude_));\n  altitude_ = 40000;\n  EXPECT_TRUE(RaiseAlert(altitude_));\n}\n\nclass ParamAltitude : public ::testing::TestWithParam<int> {};\n\n/// @verifies SSY-LLR-003\nTEST_P(ParamAltitude, ClampHonorsBoundaries) {\n  const int value = GetParam();\n  EXPECT_EQ(ClampAltitude(value), value);\n}\n\nstd::string ParamName(const ::testing::TestParamInfo<int>& info) {\n  return \"Bound\" + std::to_string(info.param);\n}\n\nINSTANTIATE_TEST_SUITE_P(BoundaryValues, ParamAltitude,\n                         ::testing::Values(0, 50000), ParamName);\n\n// Intentionally unannotated: must surface as a test without verification mapping.\nTEST(UnannotatedTest, PassesButHasNoVerificationAnnotation) {\n  EXPECT_EQ(ClampAltitude(100), 100);\n}\n\n}  // namespace adm_fixture\n"
+  },
+  "tests": {
+    "collection": {
+      "status": "complete",
+      "snapshotId": "gtest-demo-20261217",
+      "repoKey": "ADM-RESEARCH-FIXTURE",
+      "commit": "0000000000000000000000000000000000000000",
+      "collectedAt": "2026-12-17T00:00:00Z",
+      "scope": "synthetic research fixture: 4 real local GTest 1.18.0 runs (basic/filtered/repeat=2/disabled+also_run_disabled), not CI attestation",
+      "verificationCases": "not_collected"
+    },
+    "sourceFiles": [
+      {
+        "file": "tests/gtest/sample_tests.cpp",
+        "sha256": "7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "bytes": 2269
+      }
+    ],
+    "sourceTemplates": [
+      {
+        "templateKey": "twtc_a0e588fe60c34e525fee1e9e",
+        "registration": "TEST",
+        "suite": "AltitudeTest",
+        "name": "StepWithinRange",
+        "gtestName": "AltitudeTest.StepWithinRange",
+        "parameterized": false,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 17,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [
+          {
+            "requirementId": "SSY-LLR-003",
+            "raw": "@verifies SSY-LLR-003",
+            "line": 16,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          }
+        ],
+        "requirementIds": [
+          "SSY-LLR-003"
+        ]
+      },
+      {
+        "templateKey": "twtc_0d7e6a91872eb5ed5ece78dd",
+        "registration": "TEST",
+        "suite": "AltitudeTest",
+        "name": "BoundaryAndRobustness",
+        "gtestName": "AltitudeTest.BoundaryAndRobustness",
+        "parameterized": false,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 23,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [
+          {
+            "requirementId": "SSY-LLR-003",
+            "raw": "@verifies SSY-LLR-003",
+            "line": 21,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          },
+          {
+            "requirementId": "SSY-LLR-004",
+            "raw": "@verifies SSY-LLR-004",
+            "line": 22,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          }
+        ],
+        "requirementIds": [
+          "SSY-LLR-003",
+          "SSY-LLR-004"
+        ]
+      },
+      {
+        "templateKey": "twtc_3d14dbbe0cdf9669ad2ef6b2",
+        "registration": "TEST",
+        "suite": "AlertTest",
+        "name": "RaisesAtThreshold",
+        "gtestName": "AlertTest.RaisesAtThreshold",
+        "parameterized": false,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 29,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [
+          {
+            "requirementId": "SSY-LLR-005",
+            "raw": "@verifies SSY-LLR-005",
+            "line": 28,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          }
+        ],
+        "requirementIds": [
+          "SSY-LLR-005"
+        ]
+      },
+      {
+        "templateKey": "twtc_964f786e0d4af6f206707ef9",
+        "registration": "TEST",
+        "suite": "AlertTest",
+        "name": "SkippedCase",
+        "gtestName": "AlertTest.SkippedCase",
+        "parameterized": false,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 36,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [
+          {
+            "requirementId": "SSY-LLR-006",
+            "raw": "@verifies SSY-LLR-006",
+            "line": 35,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          }
+        ],
+        "requirementIds": [
+          "SSY-LLR-006"
+        ]
+      },
+      {
+        "templateKey": "twtc_15ce68a47ffe3e88f578ac6d",
+        "registration": "TEST",
+        "suite": "AlertTest",
+        "name": "DISABLED_DisabledCase",
+        "gtestName": "AlertTest.DISABLED_DisabledCase",
+        "parameterized": false,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 42,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [
+          {
+            "requirementId": "SSY-LLR-006",
+            "raw": "@verifies SSY-LLR-006",
+            "line": 41,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          }
+        ],
+        "requirementIds": [
+          "SSY-LLR-006"
+        ]
+      },
+      {
+        "templateKey": "twtc_6e59f3ed40e9722263790a81",
+        "registration": "TEST_F",
+        "suite": "AlertFixture",
+        "name": "DoesNotRaiseBelowThreshold",
+        "gtestName": "AlertFixture.DoesNotRaiseBelowThreshold",
+        "parameterized": false,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 54,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [
+          {
+            "requirementId": "SSY-LLR-005",
+            "raw": "@verifies SSY-LLR-005",
+            "line": 52,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          },
+          {
+            "requirementId": "SSY-LLR-007",
+            "raw": "@verifies SSY-LLR-007",
+            "line": 53,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          }
+        ],
+        "requirementIds": [
+          "SSY-LLR-005",
+          "SSY-LLR-007"
+        ]
+      },
+      {
+        "templateKey": "twtc_dbe98240760d1f64a983a7f4",
+        "registration": "TEST_P",
+        "suite": "ParamAltitude",
+        "name": "ClampHonorsBoundaries",
+        "gtestName": null,
+        "parameterized": true,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 63,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [
+          {
+            "requirementId": "SSY-LLR-003",
+            "raw": "@verifies SSY-LLR-003",
+            "line": 62,
+            "tag": "@verifies",
+            "reviewStatus": "candidate",
+            "source": "sourceAnnotation",
+            "verificationCaseRefs": []
+          }
+        ],
+        "requirementIds": [
+          "SSY-LLR-003"
+        ]
+      },
+      {
+        "templateKey": "twtc_9385a8dc9b17f25bcfc6e876",
+        "registration": "TEST",
+        "suite": "UnannotatedTest",
+        "name": "PassesButHasNoVerificationAnnotation",
+        "gtestName": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+        "parameterized": false,
+        "kind": "unspecified",
+        "file": "tests/gtest/sample_tests.cpp",
+        "line": 76,
+        "sourceSha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+        "scanner": "traceweave_engine.gtest.scan/1.0.0",
+        "mappingStatus": "candidate-unapproved",
+        "verifies": [],
+        "requirementIds": []
+      }
+    ],
+    "verificationCases": [],
+    "unmappedTemplates": [
+      {
+        "templateKey": "twtc_9385a8dc9b17f25bcfc6e876",
+        "reason": "no_verifies_annotation"
+      }
+    ],
+    "orphanVerificationLinks": [],
+    "projection": {
+      "status": "available",
+      "selectedRunId": "research-fixture-basic_run-20261217",
+      "selectionRule": "explicit-primary-run",
+      "freshness": "current",
+      "meaning": "GTest execution facts only: all_passed means every expected registered instance passed in the selected run; it is not verification sufficiency, approval or certification."
+    },
+    "requirementStates": [
+      {
+        "requirementId": "SSY-LLR-003",
+        "executionState": "all_passed",
+        "expectedCount": 4,
+        "linkedTemplateKeys": [
+          "twtc_a0e588fe60c34e525fee1e9e",
+          "twtc_0d7e6a91872eb5ed5ece78dd",
+          "twtc_dbe98240760d1f64a983a7f4"
+        ],
+        "runId": "research-fixture-basic_run-20261217",
+        "freshness": "current",
+        "cases": [
+          {
+            "fullName": "AltitudeTest.BoundaryAndRobustness",
+            "templateKey": "twtc_0d7e6a91872eb5ed5ece78dd",
+            "outcome": "passed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          },
+          {
+            "fullName": "AltitudeTest.StepWithinRange",
+            "templateKey": "twtc_a0e588fe60c34e525fee1e9e",
+            "outcome": "passed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          },
+          {
+            "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0",
+            "templateKey": "twtc_dbe98240760d1f64a983a7f4",
+            "outcome": "passed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          },
+          {
+            "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000",
+            "templateKey": "twtc_dbe98240760d1f64a983a7f4",
+            "outcome": "passed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "requirementId": "SSY-LLR-004",
+        "executionState": "all_passed",
+        "expectedCount": 1,
+        "linkedTemplateKeys": [
+          "twtc_0d7e6a91872eb5ed5ece78dd"
+        ],
+        "runId": "research-fixture-basic_run-20261217",
+        "freshness": "current",
+        "cases": [
+          {
+            "fullName": "AltitudeTest.BoundaryAndRobustness",
+            "templateKey": "twtc_0d7e6a91872eb5ed5ece78dd",
+            "outcome": "passed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "requirementId": "SSY-LLR-005",
+        "executionState": "failed",
+        "expectedCount": 2,
+        "linkedTemplateKeys": [
+          "twtc_3d14dbbe0cdf9669ad2ef6b2",
+          "twtc_6e59f3ed40e9722263790a81"
+        ],
+        "runId": "research-fixture-basic_run-20261217",
+        "freshness": "current",
+        "cases": [
+          {
+            "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+            "templateKey": "twtc_6e59f3ed40e9722263790a81",
+            "outcome": "passed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          },
+          {
+            "fullName": "AlertTest.RaisesAtThreshold",
+            "templateKey": "twtc_3d14dbbe0cdf9669ad2ef6b2",
+            "outcome": "failed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "requirementId": "SSY-LLR-006",
+        "executionState": "incomplete",
+        "expectedCount": 2,
+        "linkedTemplateKeys": [
+          "twtc_964f786e0d4af6f206707ef9",
+          "twtc_15ce68a47ffe3e88f578ac6d"
+        ],
+        "runId": "research-fixture-basic_run-20261217",
+        "freshness": "current",
+        "cases": [
+          {
+            "fullName": "AlertTest.DISABLED_DisabledCase",
+            "templateKey": "twtc_15ce68a47ffe3e88f578ac6d",
+            "outcome": "disabled",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          },
+          {
+            "fullName": "AlertTest.SkippedCase",
+            "templateKey": "twtc_964f786e0d4af6f206707ef9",
+            "outcome": "skipped",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "requirementId": "SSY-LLR-007",
+        "executionState": "all_passed",
+        "expectedCount": 1,
+        "linkedTemplateKeys": [
+          "twtc_6e59f3ed40e9722263790a81"
+        ],
+        "runId": "research-fixture-basic_run-20261217",
+        "freshness": "current",
+        "cases": [
+          {
+            "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+            "templateKey": "twtc_6e59f3ed40e9722263790a81",
+            "outcome": "passed",
+            "observedInXml": true,
+            "durationSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "requirementId": "SSY-LLR-008",
+        "executionState": "no_tests",
+        "expectedCount": 0,
+        "linkedTemplateKeys": [],
+        "runId": "research-fixture-basic_run-20261217",
+        "freshness": "current",
+        "cases": []
+      }
+    ],
+    "issues": [
+      {
+        "code": "TW-TEST-UNMAPPED",
+        "severity": "warning",
+        "message": "registered/executed test has no usable @verifies relation to a known LLR; kept as an unmapped test, not assumed to be verification evidence",
+        "subject": {
+          "test": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+          "file": "tests/gtest/sample_tests.cpp",
+          "line": 76,
+          "templateKey": "twtc_9385a8dc9b17f25bcfc6e876"
+        }
+      }
+    ]
+  },
+  "testCases": [
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+      "suite": "AlertFixture",
+      "name": "DoesNotRaiseBelowThreshold",
+      "valueParam": null,
+      "templateKey": "twtc_6e59f3ed40e9722263790a81",
+      "registration": "TEST_F",
+      "listComment": null
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "AlertTest.DISABLED_DisabledCase",
+      "suite": "AlertTest",
+      "name": "DISABLED_DisabledCase",
+      "valueParam": null,
+      "templateKey": "twtc_15ce68a47ffe3e88f578ac6d",
+      "registration": "TEST",
+      "listComment": null
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "AlertTest.RaisesAtThreshold",
+      "suite": "AlertTest",
+      "name": "RaisesAtThreshold",
+      "valueParam": null,
+      "templateKey": "twtc_3d14dbbe0cdf9669ad2ef6b2",
+      "registration": "TEST",
+      "listComment": null
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "AlertTest.SkippedCase",
+      "suite": "AlertTest",
+      "name": "SkippedCase",
+      "valueParam": null,
+      "templateKey": "twtc_964f786e0d4af6f206707ef9",
+      "registration": "TEST",
+      "listComment": null
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "AltitudeTest.BoundaryAndRobustness",
+      "suite": "AltitudeTest",
+      "name": "BoundaryAndRobustness",
+      "valueParam": null,
+      "templateKey": "twtc_0d7e6a91872eb5ed5ece78dd",
+      "registration": "TEST",
+      "listComment": null
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "AltitudeTest.StepWithinRange",
+      "suite": "AltitudeTest",
+      "name": "StepWithinRange",
+      "valueParam": null,
+      "templateKey": "twtc_a0e588fe60c34e525fee1e9e",
+      "registration": "TEST",
+      "listComment": null
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0",
+      "suite": "BoundaryValues/ParamAltitude",
+      "name": "ClampHonorsBoundaries/Bound0",
+      "valueParam": "0",
+      "templateKey": "twtc_dbe98240760d1f64a983a7f4",
+      "registration": "TEST_P",
+      "listComment": "GetParam() = 0"
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000",
+      "suite": "BoundaryValues/ParamAltitude",
+      "name": "ClampHonorsBoundaries/Bound50000",
+      "valueParam": "50000",
+      "templateKey": "twtc_dbe98240760d1f64a983a7f4",
+      "registration": "TEST_P",
+      "listComment": "GetParam() = 50000"
+    },
+    {
+      "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+      "fullName": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+      "suite": "UnannotatedTest",
+      "name": "PassesButHasNoVerificationAnnotation",
+      "valueParam": null,
+      "templateKey": "twtc_9385a8dc9b17f25bcfc6e876",
+      "registration": "TEST",
+      "listComment": null
+    }
+  ],
+  "testRuns": [
+    {
+      "runId": "research-fixture-basic_run-20261217",
+      "accepted": true,
+      "binding": {
+        "repoKey": "ADM-RESEARCH-FIXTURE",
+        "commit": "0000000000000000000000000000000000000000",
+        "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+        "sourceSnapshotId": "gtest-demo-20261217",
+        "freshness": "current"
+      },
+      "framework": {
+        "name": "GoogleTest",
+        "version": "1.18.0"
+      },
+      "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+      "command": [
+        ".build/sample_tests",
+        "--gtest_output=xml:research/gtest/real_output/basic_run.xml"
+      ],
+      "filter": null,
+      "repeat": 1,
+      "exitCode": 1,
+      "startedAt": "2026-12-17T02:18:57.577Z",
+      "finishedAt": "2026-12-17T02:18:58.577Z",
+      "rawEvidence": {
+        "xmlPath": "real_output/basic_run.xml",
+        "xmlSha256": "sha256:84a18f058d38970e07c72f1378175dc443803e196cfe7a8c80ffd9948db06b0e",
+        "stdoutSha256": "sha256:f23d5955817ad8ff975ca684aae4a9fe0b926b839bf5304eb908fa63b3c07705",
+        "sizeBytes": 3674
+      },
+      "results": [
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AltitudeTest.StepWithinRange",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AltitudeTest.BoundaryAndRobustness",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertTest.RaisesAtThreshold",
+          "outcome": "failed",
+          "durationSeconds": 0.0,
+          "failureCount": 1,
+          "failureMessageDigests": [
+            "sha256:a40ac64f8e53c49dc1065b73a55df75096086975edc337a2627e51d79667bb47"
+          ],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertTest.SkippedCase",
+          "outcome": "skipped",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertTest.DISABLED_DisabledCase",
+          "outcome": "disabled",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 1,
+        "skipped": 1,
+        "disabled": 1,
+        "notrun": 0,
+        "error": 0,
+        "testcaseEntriesInXml": 9,
+        "compatibilityWarnings": []
+      },
+      "issues": []
+    },
+    {
+      "runId": "research-fixture-disabled_enabled_run-20261217",
+      "accepted": true,
+      "binding": {
+        "repoKey": "ADM-RESEARCH-FIXTURE",
+        "commit": "0000000000000000000000000000000000000000",
+        "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+        "sourceSnapshotId": "gtest-demo-20261217",
+        "freshness": "current"
+      },
+      "framework": {
+        "name": "GoogleTest",
+        "version": "1.18.0"
+      },
+      "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+      "command": [
+        ".build/sample_tests",
+        "--gtest_also_run_disabled_tests",
+        "--gtest_output=xml:research/gtest/real_output/disabled_enabled_run.xml"
+      ],
+      "filter": null,
+      "repeat": 1,
+      "exitCode": 1,
+      "startedAt": "2026-12-17T02:19:11.775Z",
+      "finishedAt": "2026-12-17T02:19:12.775Z",
+      "rawEvidence": {
+        "xmlPath": "real_output/disabled_enabled_run.xml",
+        "xmlSha256": "sha256:2ffaefc80a53baccde0f6762580a161ba5d1da6d741de4cd43f000c64fec3728",
+        "stdoutSha256": "sha256:874776d4450654930da16d0dbad0bbcd712076b1c3c9254683b28e9f6393c514",
+        "sizeBytes": 3670
+      },
+      "results": [
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AltitudeTest.StepWithinRange",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AltitudeTest.BoundaryAndRobustness",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertTest.RaisesAtThreshold",
+          "outcome": "failed",
+          "durationSeconds": 0.0,
+          "failureCount": 1,
+          "failureMessageDigests": [
+            "sha256:a40ac64f8e53c49dc1065b73a55df75096086975edc337a2627e51d79667bb47"
+          ],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertTest.SkippedCase",
+          "outcome": "skipped",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertTest.DISABLED_DisabledCase",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AlertFixture.DoesNotRaiseBelowThreshold",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound50000",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        }
+      ],
+      "summary": {
+        "passed": 7,
+        "failed": 1,
+        "skipped": 1,
+        "disabled": 0,
+        "notrun": 0,
+        "error": 0,
+        "testcaseEntriesInXml": 9,
+        "compatibilityWarnings": []
+      },
+      "issues": []
+    },
+    {
+      "runId": "research-fixture-filtered_run-20261217",
+      "accepted": true,
+      "binding": {
+        "repoKey": "ADM-RESEARCH-FIXTURE",
+        "commit": "0000000000000000000000000000000000000000",
+        "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+        "sourceSnapshotId": "gtest-demo-20261217",
+        "freshness": "current"
+      },
+      "framework": {
+        "name": "GoogleTest",
+        "version": "1.18.0"
+      },
+      "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+      "command": [
+        ".build/sample_tests",
+        "--gtest_filter=AltitudeTest.*",
+        "--gtest_output=xml:research/gtest/real_output/filtered_run.xml"
+      ],
+      "filter": "AltitudeTest.*",
+      "repeat": 1,
+      "exitCode": 0,
+      "startedAt": "2026-12-17T02:19:11.780Z",
+      "finishedAt": "2026-12-17T02:19:12.780Z",
+      "rawEvidence": {
+        "xmlPath": "real_output/filtered_run.xml",
+        "xmlSha256": "sha256:5589749d8fbff1abd3f84201a1844da6f17d09a756f3b0633789023ee59519c8",
+        "stdoutSha256": "sha256:ebb4530e99ecfa12099037e96c82c6bb1c6aacad12f4d4269027e3a53279cc8a",
+        "sizeBytes": 759
+      },
+      "results": [
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AltitudeTest.StepWithinRange",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        },
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AltitudeTest.BoundaryAndRobustness",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "disabled": 0,
+        "notrun": 0,
+        "error": 0,
+        "testcaseEntriesInXml": 2,
+        "compatibilityWarnings": []
+      },
+      "issues": []
+    },
+    {
+      "runId": "research-fixture-repeat_run-20261217",
+      "accepted": true,
+      "binding": {
+        "repoKey": "ADM-RESEARCH-FIXTURE",
+        "commit": "0000000000000000000000000000000000000000",
+        "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+        "sourceSnapshotId": "gtest-demo-20261217",
+        "freshness": "current"
+      },
+      "framework": {
+        "name": "GoogleTest",
+        "version": "1.18.0"
+      },
+      "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+      "command": [
+        ".build/sample_tests",
+        "--gtest_filter=AltitudeTest.StepWithinRange",
+        "--gtest_repeat=2",
+        "--gtest_output=xml:research/gtest/real_output/repeat_run.xml"
+      ],
+      "filter": "AltitudeTest.StepWithinRange",
+      "repeat": 2,
+      "exitCode": 0,
+      "startedAt": "2026-12-17T02:19:11.784Z",
+      "finishedAt": "2026-12-17T02:19:12.784Z",
+      "rawEvidence": {
+        "xmlPath": "real_output/repeat_run.xml",
+        "xmlSha256": "sha256:90bc193f976e3a6222a66ef96a6971e706a9fa399d01418451b38037ce4321ea",
+        "stdoutSha256": "sha256:706672214437bd4f0950d11e03f887c85b307abef19c1cef447208a59d7e6354",
+        "sizeBytes": 541
+      },
+      "results": [
+        {
+          "binarySha256": "sha256:4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+          "fullName": "AltitudeTest.StepWithinRange",
+          "outcome": "passed",
+          "durationSeconds": 0.0,
+          "failureCount": 0,
+          "failureMessageDigests": [],
+          "compatibilityWarnings": []
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "disabled": 0,
+        "notrun": 0,
+        "error": 0,
+        "testcaseEntriesInXml": 1,
+        "compatibilityWarnings": []
+      },
+      "issues": [
+        {
+          "code": "TW-RUN-REPEAT-GT1",
+          "severity": "warning",
+          "message": "command used --gtest_repeat > 1; the XML holds one testcase per test and does not prove every iteration, so results are single-round outcomes only (no retry aggregation)",
+          "subject": {
+            "repeat": 2
+          }
+        }
+      ]
+    }
+  ],
+  "demo": true
+}

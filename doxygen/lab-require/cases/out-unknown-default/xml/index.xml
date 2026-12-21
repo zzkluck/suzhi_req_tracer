@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.18.0" xml:lang="en-US">
+  <compound refid="unknown__only_8c" kind="file"><name>unknown_only.c</name>
+    <member refid="unknown__only_8c_1a6e87beeca7735b55f8236fd77e70f50c" kind="function"><name>orphan_update</name></member>
+  </compound>
+  <compound refid="dir_1f5e483ee442e7f3ed9f91cd547d5045" kind="dir"><name>cases</name>
+  </compound>
+</doxygenindex>

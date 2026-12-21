@@ -1,0 +1,86 @@
+{
+  "schema": "tw.gtest-run/0.1",
+  "importer": {
+    "name": "tw_gtest.prototype",
+    "version": "0.1.0"
+  },
+  "integrity": {
+    "accepted": true
+  },
+  "run": {
+    "runId": "research-fixture-filtered_run-20261217",
+    "repoKey": "ADM-RESEARCH-FIXTURE",
+    "commit": "0000000000000000000000000000000000000000",
+    "startedAt": "2026-12-17T02:19:11.780Z",
+    "finishedAt": "2026-12-17T02:19:12.780Z",
+    "binarySha256": "4ce2ddfc3b0f9986da462e9aaf7a1ef5e1c4faeef2a69d7cc2ce121691bf233b",
+    "framework": {
+      "name": "GoogleTest",
+      "version": "1.18.0"
+    },
+    "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+    "exitCode": 0,
+    "filter": "AltitudeTest.*",
+    "command": [
+      ".build/sample_tests",
+      "--gtest_filter=AltitudeTest.*",
+      "--gtest_output=xml:research/gtest/real_output/filtered_run.xml"
+    ],
+    "environment": {
+      "os": "macOS arm64 host",
+      "description": "Real GTest 1.18.0 execution from local synthetic fixture; administrative fields are prototype scaffolding, not CI attestation"
+    },
+    "provenance": "research-fixture-manifest-not-ci-attestation",
+    "logRef": {
+      "path": "real_output/filtered_run.stdout.txt",
+      "sha256": "sha256:ebb4530e99ecfa12099037e96c82c6bb1c6aacad12f4d4269027e3a53279cc8a"
+    },
+    "xmlSha256": "sha256:5589749d8fbff1abd3f84201a1844da6f17d09a756f3b0633789023ee59519c8",
+    "outputRef": "sha256:5589749d8fbff1abd3f84201a1844da6f17d09a756f3b0633789023ee59519c8"
+  },
+  "results": [
+    {
+      "fullName": "AltitudeTest.StepWithinRange",
+      "suite": "AltitudeTest",
+      "name": "StepWithinRange",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    },
+    {
+      "fullName": "AltitudeTest.BoundaryAndRobustness",
+      "suite": "AltitudeTest",
+      "name": "BoundaryAndRobustness",
+      "outcome": "passed",
+      "durationSeconds": 0.0,
+      "failureCount": 0,
+      "failureMessageDigests": [],
+      "compatibility": []
+    }
+  ],
+  "summary": {
+    "testcaseEntriesInXml": 2,
+    "outcomeCounts": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "disabled": 0,
+      "notrun": 0,
+      "error": 0
+    },
+    "executedNonSkipped": 2,
+    "compatibilityWarnings": [],
+    "declaredCounts": {
+      "tests": 2,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "time": "0.",
+      "timestamp": "2026-12-17T10:19:11.780",
+      "name": "AllTests"
+    }
+  },
+  "issues": []
+}

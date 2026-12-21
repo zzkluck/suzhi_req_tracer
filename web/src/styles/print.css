@@ -1,0 +1,49 @@
+/* ========================================================================== PRINT-FRIENDLY REPORT */
+@media print {
+  @page { size: A4; margin: 14mm 12mm 14mm 12mm; }
+  html, body, #root { height: auto !important; overflow: visible !important; background: #ffffff !important; }
+  body { color: #111827 !important; font-size: 9.5pt !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-shell { display: block !important; height: auto !important; overflow: visible !important; background: #ffffff !important; }
+  .app-shell::before, .app-shell::after { display: none !important; }
+  .sidebar, .topbar, .toast-stack, .palette-overlay, .model-notice, .skip-link, .no-print { display: none !important; }
+  .main { display: block !important; height: auto !important; overflow: visible !important; }
+  .content { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; }
+  .view-stage { display: block !important; height: auto !important; animation: none !important; }
+  .view { display: block !important; width: 100% !important; max-width: none !important; height: auto !important; min-height: 0 !important; padding: 0 !important; overflow: visible !important; }
+  .panel, .boundary-hero, .radar-summary-card, .kpi-card, .hero-panel, .export-card, .evidence-col-left, .evidence-col-right {
+    background: #ffffff !important; color: #111827 !important; border: 1px solid #c7d0dd !important; box-shadow: none !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important; break-inside: avoid;
+  }
+  .hero-panel, .boundary-hero, .kpi-grid, .radar-summary, .exports-grid, .evidence-head-actions, .topbar-export { display: none !important; }
+  .view { color: #111827 !important; }
+  .evidence-view { display: flex !important; flex-direction: column !important; gap: 10px !important; }
+  .evidence-head { display: block !important; margin-bottom: 4px !important; }
+  .evidence-head-actions { display: none !important; }
+  .evidence-main-grid { display: block !important; }
+  .evidence-col-left { border: none !important; gap: 10px !important; display: block !important; }
+  .evidence-col-right { border: none !important; display: block !important; margin-top: 10px !important; }
+  .rules-panel, .manual-panel, .provenance-panel, .engine-summary-panel { margin-bottom: 10px !important; break-inside: avoid; }
+  .boundary-equation { display: none !important; }
+  .exports-section { break-inside: avoid; margin-top: 8px !important; }
+  .exports-grid { display: none !important; }
+  .exports-footnote { display: flex !important; color: #475569 !important; border-top: 1px solid #c7d0dd; padding-top: 5px; }
+  /* force readable ink colours across every nested element of the visible report */
+  .evidence-view *, .evidence-view *::before, .evidence-view *::after { color: #1f2937 !important; text-shadow: none !important; border-color: #cbd5e1 !important; background-image: none !important; box-shadow: none !important; }
+  .evidence-view .eyebrow, .evidence-view .eyebrow-amber, .evidence-view .eyebrow-rose { color: #0e5c76 !important; }
+  .evidence-view code, .evidence-view pre, .evidence-view .mono { color: #0f172a !important; }
+  .evidence-view .panel, .evidence-view .rule-row, .evidence-view .manual-item, .evidence-view .ev-source-card, .evidence-view .ev-file-row, .evidence-view .ev-meta-cell, .evidence-view .engine-summary-grid > div, .evidence-view .rd-triage, .evidence-view .rules-foot { background: #ffffff !important; }
+  .evidence-view .rule-code, .evidence-view .ev-demo-tag, .evidence-view .manual-num, .evidence-view .manual-tag, .evidence-view .hash-tag { background: #f1f5f9 !important; color: #1e293b !important; border-color: #cbd5e1 !important; }
+  .evidence-view .ev-hash, .evidence-view .ev-file-hash { color: #0f172a !important; word-break: break-all !important; }
+  .evidence-view .rule-row, .evidence-view .manual-item, .evidence-view .ev-meta-cell { break-inside: avoid; }
+  .evidence-view .rules-list, .evidence-view .manual-list { padding-left: 12px !important; padding-right: 12px !important; }
+  .evidence-view .ev-meta-grid { grid-template-columns: 1fr 1fr !important; }
+  .evidence-view .engine-summary-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  .evidence-view .ev-demo-note { border: 1px solid #cbd5e1 !important; background: #f8fafc !important; }
+  .copy-btn { display: none !important; }
+  .evidence-view a { color: #0f172a !important; text-decoration: none !important; }
+  /* If the user prints from another view, keep it legible in ink-friendly tones. */
+  .overview-view *, .studio-view *, .graph-view *, .radar-view * { text-shadow: none !important; }
+  .overview-view .hero-title, .studio-title, .panel-title, .req-title, .req-id-big, .rd-id, .rd-title { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; background: none !important; }
+  .overview-view .panel, .overview-view .kpi-card, .studio-view .panel, .graph-view .panel, .graph-stage, .radar-view .panel, .radar-summary-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+  .overview-view * { color: #1f2937 !important; }
+}

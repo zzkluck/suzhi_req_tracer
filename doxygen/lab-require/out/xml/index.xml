@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.18.0" xml:lang="en-US">
+  <compound refid="requirements_8dox" kind="file"><name>requirements.dox</name>
+  </compound>
+  <compound refid="fuel__monitor_8c" kind="file"><name>fuel_monitor.c</name>
+    <member refid="fuel__monitor_8c_1acbe21e5d42f1c060642e2afb94b0102a" kind="function"><name>fuel_monitor_update</name></member>
+  </compound>
+  <compound refid="requirements" kind="requirements"><name>requirements</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-001" kind="requirement"><name>SSY-LLR-001</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-002" kind="requirement"><name>SSY-LLR-002</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-003" kind="requirement"><name>SSY-LLR-003</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-004" kind="requirement"><name>SSY-LLR-004</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-005" kind="requirement"><name>SSY-LLR-005</name>
+  </compound>
+  <compound refid="dir_84fc5dba3506812825191c0c043e3c97" kind="dir"><name>generated</name>
+  </compound>
+  <compound refid="dir_68267d1309a1af8e8297ef4c3efbcdba" kind="dir"><name>src</name>
+  </compound>
+</doxygenindex>

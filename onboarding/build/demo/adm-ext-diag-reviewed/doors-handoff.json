@@ -1,0 +1,1123 @@
+{
+  "schema": "traceweave.doors-handoff/v1",
+  "generatedAt": "2026-12-17T06:00:00Z",
+  "generator": {
+    "name": "tw-onboarding",
+    "version": "0.1.0"
+  },
+  "demo": true,
+  "project": {
+    "id": "adm-air-data-monitor",
+    "name": "ADM 大气数据监控器（合成演示）",
+    "englishName": "Air Data Monitor — Synthetic Demo",
+    "description": "面向 SSY TraceWeave 需求追溯演示的合成航电工程：以 C11 实现 ADM 大气数据监控器的采样新鲜度与 ADC 范围校验、ISA 压力高度解算、垂直速度限幅、告警迟滞、故障健康管理与失效安全输出，并配套 DOORS 风格 LLR 导出快照。仅用于工具演示，非真实适航软件，不构成符合性、审定或认证证据。",
+    "baseline": "ADM-SYNTHETIC-1.0",
+    "snapshotDate": "2026-11-18",
+    "targetStandardProfile": "DO-178C Level C 风格（合成演示，不主张符合性或认证）"
+  },
+  "scope": {
+    "config": "adm-ext-diag",
+    "configDetail": {
+      "preset": "adm-ext-diag",
+      "configName": "Release",
+      "buildType": "Release",
+      "generator": "Ninja",
+      "compiler": "AppleClang 17.0.0.17000603",
+      "defines": [
+        "ADM_ENABLE_EXT_DIAG=ON",
+        "ADM_BUILD_TESTS=OFF"
+      ],
+      "binaryDir": "../../project_import/build/cmake-work/adm-ext-diag",
+      "cmakeVersion": "4.3.3",
+      "system": "Darwin-arm64"
+    },
+    "targets": [
+      "adm_core"
+    ],
+    "excludedTargets": [],
+    "includedSources": [
+      "include/adm.h",
+      "include/adm_ext_diag.h",
+      "src/adm_alert.c",
+      "src/adm_altitude.c",
+      "src/adm_config.c",
+      "src/adm_ext_diag.c",
+      "src/adm_health.c",
+      "src/adm_input.c",
+      "src/adm_monitor.c",
+      "src/adm_output.c",
+      "src/adm_watchdog.c"
+    ],
+    "excludedSources": [],
+    "includedSourceCount": 11,
+    "excludedSourceCount": 0,
+    "summary": "当前编译配置“adm-ext-diag”将 11 个源码文件纳入证据范围，排除 0 个源码文件；被排除源码中的标签不计入证据。",
+    "excludedNote": "被排除源码（测试、生成、工具链、非激活配置或未被当前编译目标引用等）中的 @satisfies 标签不计入证据、不参与对账、也不会被建议导入 DOORS。若排除不符合预期，请切换编译配置或修正 CMake 配置后重新扫描。",
+    "excludedImpact": {
+      "sourcesWithAnnotationHints": 0,
+      "llrIds": [],
+      "note": "以上仅是扫描器在“已排除源码”中看到的注释线索，不是有效证据，不计入任何匹配、缺口或未知引用，也不建议据此导入 DOORS。"
+    }
+  },
+  "doorsSnapshot": {
+    "modules": [
+      "SSY_LowLevelRequirements"
+    ],
+    "snapshots": [
+      {
+        "file": "requirements/LLR_Snapshot.doors.csv",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "sha256": "d35269af685fce1cca621961abe9a93038356a34fd22467949d940bea75fe990"
+      }
+    ],
+    "targetModuleForCandidates": "SSY_LowLevelRequirements",
+    "targetModuleRule": "single-module-in-current-snapshot",
+    "note": "对账基准是平台当前已导入的 DOORS 快照（只读）；候选的目标模块仅在当前快照模块名唯一时给出，否则留空由需求管理员在 DOORS 中确认。"
+  },
+  "counts": {
+    "includedSources": 11,
+    "excludedSources": 0,
+    "includedTargets": 1,
+    "excludedTargets": 0,
+    "requirementsInSnapshot": 12,
+    "annotations": 16,
+    "validAnnotations": 14,
+    "orphanAnnotations": 2,
+    "matchedRequirements": 10,
+    "doorsGaps": 2,
+    "unknownReferences": 2,
+    "unknownSites": 2,
+    "unknownUnreviewed": 0,
+    "unknownNewRequirementCandidates": 1,
+    "unknownSuspectTypo": 1,
+    "unknownSnapshotToRefresh": 0,
+    "unannotatedSources": 0,
+    "candidateRows": 1,
+    "reviewDecisionsProvided": true,
+    "reviewDecisionsApplied": 2,
+    "reviewDecisionsIgnored": 0,
+    "sitesDeduplicated": 0,
+    "unknownByDisposition": {
+      "unreviewed": 0,
+      "new_requirement_candidate": 1,
+      "suspect_typo": 1,
+      "snapshot_to_refresh": 0
+    }
+  },
+  "itemOrder": [
+    "unknown_reference",
+    "doors_gap",
+    "already_matched",
+    "unannotated_source"
+  ],
+  "items": [
+    {
+      "id": "SSY-LLR-013",
+      "requirementId": "SSY-LLR-013",
+      "kind": "unknown_reference",
+      "kindLabel": "代码未知引用",
+      "title": null,
+      "summary": "已由人工标为“真新增候选”：仅进入候选补录建议清单，待需求管理员在 DOORS 正规流程中核实、撰写正文、评审与审批。",
+      "reason": "当前 DOORS 快照中没有该 LLR ID，但纳入当前编译配置证据的源码标注引用了它（orphan / ORPHAN_REFERENCE）。",
+      "recommendedAction": "已进入“待回填 DOORS 候选补录建议清单”（Status=PROPOSED_NOT_APPROVED）：交需求管理员按 doors-intake-instructions.md 核实证据、在 DOORS 正规流程中人工撰写正文并评审审批；审批后从 DOORS 导出新快照回平台重扫对账。平台不写入 DOORS。",
+      "priority": "review",
+      "status": "new_requirement_candidate",
+      "statusLabel": "真新增候选 · 待回填 DOORS",
+      "suggestedAction": "route_to_doors_candidate_intake",
+      "suggestedActionLabel": "进入候选补录建议清单",
+      "classification": "unknown_reference",
+      "titleHint": "Screen enabled extended diagnostic channels for stale sample ages.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0009",
+          "uid": "loc-0009",
+          "file": "src/adm_ext_diag.c",
+          "symbol": "adm_ext_diag_stale_channels",
+          "line": 39,
+          "anchorLine": 41,
+          "evidence": "@satisfies SSY-LLR-013",
+          "rawValue": "SSY-LLR-013",
+          "tag": "@satisfies",
+          "titleHint": "Screen enabled extended diagnostic channels for stale sample ages.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": null,
+      "sourceFile": null,
+      "review": {
+        "disposition": "new_requirement_candidate",
+        "dispositionLabel": "真新增候选（待回填 DOORS）",
+        "reviewed": true,
+        "exportable": true,
+        "note": "Synthetic demo: reviewer confirmed SSY-LLR-013 is a real new requirement candidate, not a typo and not missing from the current snapshot.",
+        "reviewer": "demo-reviewer (synthetic)",
+        "source": "review_decisions"
+      },
+      "exportableToCandidateCsv": true
+    },
+    {
+      "id": "SSY-LLR-099",
+      "requirementId": "SSY-LLR-099",
+      "kind": "unknown_reference",
+      "kindLabel": "代码未知引用",
+      "title": null,
+      "summary": "已由人工标为“疑似笔误”：应修正源码注释并重新评审，不向 DOORS 导入。",
+      "reason": "当前 DOORS 快照中没有该 LLR ID，但纳入当前编译配置证据的源码标注引用了它（orphan / ORPHAN_REFERENCE）。",
+      "recommendedAction": "在源码中修正 @satisfies 引用并重新评审、重新扫描；不向 DOORS 导入任何内容，不进入候选清单。",
+      "priority": "action",
+      "status": "suspect_typo",
+      "statusLabel": "疑似笔误 · 改代码注释并重新评审",
+      "suggestedAction": "fix_code_annotation",
+      "suggestedActionLabel": "改代码注释并重新评审",
+      "classification": "unknown_reference",
+      "titleHint": "Clear the health counters without changing the latched fault state.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0011",
+          "uid": "loc-0011",
+          "file": "src/adm_health.c",
+          "symbol": "adm_fault_count_clear",
+          "line": 42,
+          "anchorLine": 44,
+          "evidence": "@satisfies SSY-LLR-099",
+          "rawValue": "SSY-LLR-099",
+          "tag": "@satisfies",
+          "titleHint": "Clear the health counters without changing the latched fault state.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": null,
+      "sourceFile": null,
+      "review": {
+        "disposition": "suspect_typo",
+        "dispositionLabel": "疑似笔误（改代码注释）",
+        "reviewed": true,
+        "exportable": false,
+        "note": "Synthetic demo: reviewer judged SSY-LLR-099 a suspected typo; fix the code annotation and re-review, do not import to DOORS.",
+        "reviewer": "demo-reviewer (synthetic)",
+        "source": "review_decisions"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-008",
+      "requirementId": "SSY-LLR-008",
+      "kind": "doors_gap",
+      "kindLabel": "DOORS 需求缺口",
+      "title": "看门狗服务窗口与喂狗要求",
+      "summary": "该 LLR 在当前 DOORS 快照中存在，但在纳入当前编译配置证据的源码中没有有效 @satisfies 代码锚点。",
+      "reason": "DOORS 快照有需求、当前配置证据无锚点（no-code-anchor）。",
+      "recommendedAction": "去代码侧处理：为它补充有效 @satisfies 标注并重新评审、扫描；或确认它由当前编译配置未编译/未纳入的代码实现，并在评审中记录结论。不是往 DOORS 导入，绝不进入候选清单。",
+      "priority": "action",
+      "status": "gap_no_code_anchor",
+      "statusLabel": "待代码侧补证据",
+      "suggestedAction": "supplement_code_evidence_or_confirm_not_built",
+      "suggestedActionLabel": "去代码侧补证据或确认未编译",
+      "classification": "doors_gap",
+      "titleHint": null,
+      "titleHintOrigin": "none",
+      "titleHintIsNormative": false,
+      "sites": [],
+      "siteCount": 0,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1028",
+        "objectId": "482108",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 9
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-009",
+      "requirementId": "SSY-LLR-009",
+      "kind": "doors_gap",
+      "kindLabel": "DOORS 需求缺口",
+      "title": "配置表 CRC-16/CCITT 校验",
+      "summary": "该 LLR 在当前 DOORS 快照中存在，但在纳入当前编译配置证据的源码中没有有效 @satisfies 代码锚点。",
+      "reason": "DOORS 快照有需求、当前配置证据无锚点（no-code-anchor）。",
+      "recommendedAction": "去代码侧处理：为它补充有效 @satisfies 标注并重新评审、扫描；或确认它由当前编译配置未编译/未纳入的代码实现，并在评审中记录结论。不是往 DOORS 导入，绝不进入候选清单。",
+      "priority": "action",
+      "status": "gap_no_code_anchor",
+      "statusLabel": "待代码侧补证据",
+      "suggestedAction": "supplement_code_evidence_or_confirm_not_built",
+      "suggestedActionLabel": "去代码侧补证据或确认未编译",
+      "classification": "doors_gap",
+      "titleHint": null,
+      "titleHintOrigin": "none",
+      "titleHintIsNormative": false,
+      "sites": [],
+      "siteCount": 0,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1029",
+        "objectId": "482109",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 10
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-001",
+      "requirementId": "SSY-LLR-001",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "采样时间戳新鲜度判定",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Decide whether a sample timestamp is fresh enough to process.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0014",
+          "uid": "loc-0014",
+          "file": "src/adm_input.c",
+          "symbol": "adm_timestamp_is_fresh",
+          "line": 24,
+          "anchorLine": 26,
+          "evidence": "@satisfies SSY-LLR-001",
+          "rawValue": "SSY-LLR-001",
+          "tag": "@satisfies",
+          "titleHint": "Decide whether a sample timestamp is fresh enough to process.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1021",
+        "objectId": "482101",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 2
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-002",
+      "requirementId": "SSY-LLR-002",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "压力 ADC 原始码值范围校验",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Check that a raw pressure ADC code lies in the plausible closed range.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0015",
+          "uid": "loc-0015",
+          "file": "src/adm_input.c",
+          "symbol": "adm_pressure_raw_in_range",
+          "line": 42,
+          "anchorLine": 44,
+          "evidence": "@satisfies SSY-LLR-002",
+          "rawValue": "SSY-LLR-002",
+          "tag": "@satisfies",
+          "titleHint": "Check that a raw pressure ADC code lies in the plausible closed range.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1022",
+        "objectId": "482102",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 3
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-003",
+      "requirementId": "SSY-LLR-003",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "压力高度 ISA 解算与四舍五入",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Convert static pressure in pascals to pressure altitude in feet.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0005",
+          "uid": "loc-0005",
+          "file": "src/adm_altitude.c",
+          "symbol": "adm_pressure_to_altitude_ft",
+          "line": 63,
+          "anchorLine": 65,
+          "evidence": "@satisfies SSY-LLR-003",
+          "rawValue": "SSY-LLR-003",
+          "tag": "@satisfies",
+          "titleHint": "Convert static pressure in pascals to pressure altitude in feet.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        },
+        {
+          "id": "loc-0007",
+          "uid": "loc-0007",
+          "file": "src/adm_altitude.c",
+          "symbol": "adm_altitude_step",
+          "line": 159,
+          "anchorLine": 162,
+          "evidence": "@satisfies SSY-LLR-003",
+          "rawValue": "SSY-LLR-003",
+          "tag": "@satisfies",
+          "titleHint": "Process one raw pressure sample into a rate-limited altitude and vertical speed.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 2,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1023",
+        "objectId": "482103",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 4
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-004",
+      "requirementId": "SSY-LLR-004",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "垂直速度 ±6000 ft/min 限幅",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Saturate a requested vertical speed to the symmetric operating limit.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0006",
+          "uid": "loc-0006",
+          "file": "src/adm_altitude.c",
+          "symbol": "adm_altitude_rate_limit",
+          "line": 106,
+          "anchorLine": 108,
+          "evidence": "@satisfies SSY-LLR-004",
+          "rawValue": "SSY-LLR-004",
+          "tag": "@satisfies",
+          "titleHint": "Saturate a requested vertical speed to the symmetric operating limit.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        },
+        {
+          "id": "loc-0008",
+          "uid": "loc-0008",
+          "file": "src/adm_altitude.c",
+          "symbol": "adm_altitude_step",
+          "line": 160,
+          "anchorLine": 162,
+          "evidence": "@satisfies SSY-LLR-004",
+          "rawValue": "SSY-LLR-004",
+          "tag": "@satisfies",
+          "titleHint": "Process one raw pressure sample into a rate-limited altitude and vertical speed.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 2,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1024",
+        "objectId": "482104",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 5
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-005",
+      "requirementId": "SSY-LLR-005",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "高度超限告警迟滞锁存",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Upper trigger predicate of the altitude-exceedance hysteresis.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0002",
+          "uid": "loc-0002",
+          "file": "src/adm_alert.c",
+          "symbol": "adm_alert_hysteresis_trigger",
+          "line": 44,
+          "anchorLine": 46,
+          "evidence": "@satisfies SSY-LLR-005",
+          "rawValue": "SSY-LLR-005",
+          "tag": "@satisfies",
+          "titleHint": "Upper trigger predicate of the altitude-exceedance hysteresis.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        },
+        {
+          "id": "loc-0003",
+          "uid": "loc-0003",
+          "file": "src/adm_alert.c",
+          "symbol": "adm_alert_update",
+          "line": 91,
+          "anchorLine": 93,
+          "evidence": "@satisfies SSY-LLR-005",
+          "rawValue": "SSY-LLR-005",
+          "tag": "@satisfies",
+          "titleHint": "Update the latched exceedance state and publish the resulting advisory level.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 2,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1025",
+        "objectId": "482105",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 6
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-006",
+      "requirementId": "SSY-LLR-006",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "故障计数器饱和递增",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Advance the 8-bit fault counter by one with saturation at 255.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0010",
+          "uid": "loc-0010",
+          "file": "src/adm_health.c",
+          "symbol": "adm_fault_count_step",
+          "line": 22,
+          "anchorLine": 24,
+          "evidence": "@satisfies SSY-LLR-006",
+          "rawValue": "SSY-LLR-006",
+          "tag": "@satisfies",
+          "titleHint": "Advance the 8-bit fault counter by one with saturation at 255.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1026",
+        "objectId": "482106",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 7
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-007",
+      "requirementId": "SSY-LLR-007",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "故障计数达到阈值置故障锁存",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Update health state for one processing cycle and report whether it is healthy.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0012",
+          "uid": "loc-0012",
+          "file": "src/adm_health.c",
+          "symbol": "adm_health_update",
+          "line": 95,
+          "anchorLine": 97,
+          "evidence": "@satisfies SSY-LLR-007",
+          "rawValue": "SSY-LLR-007",
+          "tag": "@satisfies",
+          "titleHint": "Update health state for one processing cycle and report whether it is healthy.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1027",
+        "objectId": "482107",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 8
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-010",
+      "requirementId": "SSY-LLR-010",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "上电与故障失效安全默认输出",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Force the published ADM output to its fixed fail-safe default.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0016",
+          "uid": "loc-0016",
+          "file": "src/adm_output.c",
+          "symbol": "adm_output_set_safe",
+          "line": 28,
+          "anchorLine": 30,
+          "evidence": "@satisfies SSY-LLR-010",
+          "rawValue": "SSY-LLR-010",
+          "tag": "@satisfies",
+          "titleHint": "Force the published ADM output to its fixed fail-safe default.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1030",
+        "objectId": "482110",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 11
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-011",
+      "requirementId": "SSY-LLR-011",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "压力高度告警等级映射",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Map a pressure altitude to a synthetic advisory level.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0001",
+          "uid": "loc-0001",
+          "file": "src/adm_alert.c",
+          "symbol": "adm_alert_level",
+          "line": 21,
+          "anchorLine": 23,
+          "evidence": "@satisfies SSY-LLR-011",
+          "rawValue": "SSY-LLR-011",
+          "tag": "@satisfies",
+          "titleHint": "Map a pressure altitude to a synthetic advisory level.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        },
+        {
+          "id": "loc-0004",
+          "uid": "loc-0004",
+          "file": "src/adm_alert.c",
+          "symbol": "adm_alert_update",
+          "line": 91,
+          "anchorLine": 93,
+          "evidence": "@satisfies SSY-LLR-011",
+          "rawValue": "SSY-LLR-011",
+          "tag": "@satisfies",
+          "titleHint": "Update the latched exceedance state and publish the resulting advisory level.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 2,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1031",
+        "objectId": "482111",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 12
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    },
+    {
+      "id": "SSY-LLR-012",
+      "requirementId": "SSY-LLR-012",
+      "kind": "already_matched",
+      "kindLabel": "已匹配 · 无需导入",
+      "title": "故障锁存连续 5 个有效周期恢复",
+      "summary": "当前 DOORS 快照中已有该 LLR，且纳入当前编译配置证据的源码中有有效 @satisfies 代码锚点。",
+      "reason": "代码锚点与当前 DOORS 快照匹配（linked）。",
+      "recommendedAction": "无需导入。保持 DOORS 为权威；若 DOORS 中的需求发生变更，按正规流程审批后重新导出快照回平台对账。",
+      "priority": "info",
+      "status": "matched",
+      "statusLabel": "无需导入 DOORS",
+      "suggestedAction": "no_import_needed",
+      "suggestedActionLabel": "无需导入",
+      "classification": "already_matched",
+      "titleHint": "Advance the consecutive-valid recovery sequence of a latched fault.",
+      "titleHintOrigin": "doxygen_brief",
+      "titleHintIsNormative": false,
+      "sites": [
+        {
+          "id": "loc-0013",
+          "uid": "loc-0013",
+          "file": "src/adm_health.c",
+          "symbol": "adm_health_recover",
+          "line": 139,
+          "anchorLine": 141,
+          "evidence": "@satisfies SSY-LLR-012",
+          "rawValue": "SSY-LLR-012",
+          "tag": "@satisfies",
+          "titleHint": "Advance the consecutive-valid recovery sequence of a latched fault.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ],
+      "siteCount": 1,
+      "doors": {
+        "status": "Approved",
+        "module": "SSY_LowLevelRequirements",
+        "moduleVersion": "C.3",
+        "absoluteNumber": "1032",
+        "objectId": "482112",
+        "sourceKind": "doors",
+        "sourceFile": "requirements/LLR_Snapshot.doors.csv",
+        "sourceRow": 13
+      },
+      "sourceFile": null,
+      "review": {
+        "disposition": "not_applicable",
+        "dispositionLabel": "不适用（仅代码未知引用需要人工处置）",
+        "reviewed": false,
+        "exportable": false,
+        "note": "",
+        "reviewer": "",
+        "source": "not_applicable"
+      },
+      "exportableToCandidateCsv": false
+    }
+  ],
+  "candidates": [
+    {
+      "candidateId": "CAND-SSY-LLR-013",
+      "observedLLRID": "SSY-LLR-013",
+      "suggestedTitleHint": "Screen enabled extended diagnostic channels for stale sample ages.",
+      "suggestedTitleHintOrigin": "doxygen_brief",
+      "suggestedTitleHintIsNormative": false,
+      "suggestedTitleHintDisplay": "[code-context hint · Doxygen @brief; non-normative] Screen enabled extended diagnostic channels for stale sample ages.",
+      "proposedRequirementText": "",
+      "proposedRequirementTextState": "AWAITING_REQUIREMENT_AUTHOR",
+      "doorsTargetModule": "SSY_LowLevelRequirements",
+      "doorsTargetModuleRule": "single-module-in-current-snapshot",
+      "evidenceFile": "src/adm_ext_diag.c",
+      "evidenceSymbol": "adm_ext_diag_stale_channels",
+      "evidenceLine": "39",
+      "annotationEvidence": "@satisfies SSY-LLR-013",
+      "status": "PROPOSED_NOT_APPROVED",
+      "reviewDisposition": "new_requirement_candidate",
+      "sourceConfig": "adm-ext-diag",
+      "generatedAt": "2026-12-17T06:00:00Z",
+      "reviewer": "demo-reviewer (synthetic)",
+      "reviewNote": "Synthetic demo: reviewer confirmed SSY-LLR-013 is a real new requirement candidate, not a typo and not missing from the current snapshot.",
+      "notes": "SuggestedTitleHint 仅为代码上下文提示，不是需求标题；ProposedRequirementText 留空，须由需求作者在 DOORS 正规流程中撰写；Status=PROPOSED_NOT_APPROVED 仅表示候选建议未审批，不代表 DOORS 中已存在或已批准。 评审人：demo-reviewer (synthetic) 评审备注：Synthetic demo: reviewer confirmed SSY-LLR-013 is a real new requirement candidate, not a typo and not missing from the current snapshot.",
+      "sites": [
+        {
+          "id": "loc-0009",
+          "uid": "loc-0009",
+          "file": "src/adm_ext_diag.c",
+          "symbol": "adm_ext_diag_stale_channels",
+          "line": 39,
+          "anchorLine": 41,
+          "evidence": "@satisfies SSY-LLR-013",
+          "rawValue": "SSY-LLR-013",
+          "tag": "@satisfies",
+          "titleHint": "Screen enabled extended diagnostic channels for stale sample ages.",
+          "titleHintOrigin": "doxygen_brief",
+          "titleHintIsNormative": false
+        }
+      ]
+    }
+  ],
+  "review": {
+    "dispositions": [
+      {
+        "value": "new_requirement_candidate",
+        "label": "真新增候选（待回填 DOORS）",
+        "exportable": true,
+        "exportableToCandidateCsv": true,
+        "meaning": "人工核实后确认为真实新增需求（尚未在 DOORS 中存在）。",
+        "codeSideAction": "一般无需改注释；最终 ID 由 DOORS 命名规则与需求管理员确认。",
+        "doorsAction": "进入候选补录建议清单；由需求管理员在 DOORS 正规流程中核实、人工撰写正文、评审并创建/审批。"
+      },
+      {
+        "value": "suspect_typo",
+        "label": "疑似笔误（改代码注释）",
+        "exportable": false,
+        "exportableToCandidateCsv": false,
+        "meaning": "人工判断该引用很可能是写错的 ID（笔误或错模块）。",
+        "codeSideAction": "在源码中修正 @satisfies 引用，重新评审并重新扫描/对账。",
+        "doorsAction": "不创建需求、不导出任何清单。"
+      },
+      {
+        "value": "snapshot_to_refresh",
+        "label": "快照未含该 LLR（仅补导快照）",
+        "exportable": false,
+        "exportableToCandidateCsv": false,
+        "meaning": "人工判断该 LLR 很可能已存在，但当前导入的 DOORS 快照未包含它。",
+        "codeSideAction": "暂不改代码注释。",
+        "doorsAction": "不新建 LLR；由需求管理员从 DOORS 重新导出包含该 LLR 的正确模块/基线的受控快照，导入平台后重新扫描对账。"
+      }
+    ],
+    "defaultDisposition": "unreviewed",
+    "defaultDispositionLabel": "待人工核实",
+    "exportableValues": [
+      "new_requirement_candidate"
+    ],
+    "exportRule": "仅 kind=unknown_reference 且 review.disposition=new_requirement_candidate（review.exportable=true）的项进入 candidates 与 candidate-requirements.csv；其余项一律不导出。",
+    "decisionsProvided": true,
+    "decisionsSha256": "eaeb8f9f0457ea52c7ece9c06a19e60db463bb92ab8cde28a009ed127124fc86",
+    "applied": [
+      {
+        "requirementId": "SSY-LLR-013",
+        "disposition": "new_requirement_candidate",
+        "dispositionLabel": "真新增候选（待回填 DOORS）",
+        "note": "Synthetic demo: reviewer confirmed SSY-LLR-013 is a real new requirement candidate, not a typo and not missing from the current snapshot.",
+        "reviewer": "demo-reviewer (synthetic)"
+      },
+      {
+        "requirementId": "SSY-LLR-099",
+        "disposition": "suspect_typo",
+        "dispositionLabel": "疑似笔误（改代码注释）",
+        "note": "Synthetic demo: reviewer judged SSY-LLR-099 a suspected typo; fix the code annotation and re-review, do not import to DOORS.",
+        "reviewer": "demo-reviewer (synthetic)"
+      }
+    ],
+    "ignored": [],
+    "localUiNote": "在界面上点击处置只会改本地 UI 状态，不写回本文件或 DOORS。要生成候选，请把处置写入评审决策文件并交给生成器重新运行。"
+  },
+  "candidatePackage": {
+    "csvFilename": "candidate-requirements.csv",
+    "rowCount": 1,
+    "statusValue": "PROPOSED_NOT_APPROVED",
+    "proposedRequirementTextPolicy": "留空（空字符串）；必须由需求作者在 DOORS 正规流程中撰写，生成器不从代码注释自动生成需求正文。",
+    "suggestedTitleHintPolicy": "仅代码上下文提示（Doxygen @brief 或符号名派生），不是需求标题；CSV 中以 “[code-context hint · <来源>; non-normative]” 前缀标明。",
+    "notApprovedNote": "候选清单是待评审建议，不是已批准需求，也不是可导入 DOORS 的文件；Status=PROPOSED_NOT_APPROVED 不是 DOORS 的 Status 值。"
+  },
+  "instructions": {
+    "title": "DOORS 交接中心",
+    "readOnly": true,
+    "writesBackToDoors": false,
+    "autoCreatesRequirements": false,
+    "steps": [
+      {
+        "id": "confirm-scope",
+        "title": "确认扫描范围",
+        "body": "核对当前编译配置、纳入证据的 targets 与源码，以及被排除的源码和原因。被排除源码中的标签不计入证据，也不会被建议导入 DOORS；若排除不符合预期，切换配置或修正 CMake 后重新扫描。"
+      },
+      {
+        "id": "reconcile",
+        "title": "与当前 DOORS 快照对账",
+        "body": "平台只把纳入证据的源码与已导入的 DOORS 快照对账：已匹配 = 无需导入；DOORS 需求缺口 = 去代码侧补证据或确认未被本配置编译；代码未知引用 = 先人工核实；未标注源码为可选检查。"
+      },
+      {
+        "id": "review",
+        "title": "逐条人工判定代码未知引用",
+        "body": "对每条未知引用明确选择：疑似笔误 / 快照未含该 LLR（仅补导快照）/ 真新增候选。未处置一律不导出。前端本地点击处置只改界面状态，不写回 artifact 或 DOORS；须把处置写入评审决策文件并重新运行生成器才会产生候选。"
+      },
+      {
+        "id": "export",
+        "title": "生成待回填 DOORS 的候选补录建议清单",
+        "body": "只有已标为真新增候选的项进入 candidate-requirements.csv（PROPOSED_NOT_APPROVED）。SuggestedTitleHint 仅为代码上下文提示，ProposedRequirementText 留空、须由需求作者在 DOORS 正规流程中撰写；这不是可导入 DOORS 的已批准需求。"
+      },
+      {
+        "id": "return",
+        "title": "在 DOORS 正规流程处理后，重新导出快照回平台",
+        "body": "需求管理员在 DOORS 正规流程中人工核实、创建 Draft/Proposed LLR、撰写正文、评审与审批（平台不写回、不自动创建）。审批后从 DOORS 用既有受控只读 DXL 模板导出新快照，校验后重新导入平台并重扫对账，新 ID 应显示为已匹配。"
+      }
+    ],
+    "boundaries": [
+      "DOORS 是 LLR 的唯一权威；平台只读快照、只做发现与编排。",
+      "方向术语：从 DOORS 到平台 = 受控 DXL 导出快照 → 导入平台（只读，权威）；平台到 DOORS = 仅评审后候选需求补录建议清单（不是自动写入，也不是可导入 DOORS 的文件）。",
+      "平台不连接 DOORS 写入、不自动写回、不创建或修改需求/基线/状态、不自动审批。若诉求是把代码标签或追溯链接直接导入 DOORS：当前设计不直接写；未来可审慎输出供需求管理员核对的只读反馈单，绝不自动落库。",
+      "@satisfies 是开发声明线索，不是需求陈述、验证证明或批准依据；代码注释不会自动变成已批准需求，平台不伪造 LLR 标题、正文或批准状态。",
+      "代码未知引用不等于“要新建的需求”：可能是笔误、错模块、快照未含该 LLR 或真实新增；未经人工逐条判定不会进入候选清单。",
+      "DOORS 需求缺口不是往 DOORS 导入：去代码侧补 @satisfies 证据，或确认该 LLR 由当前编译配置未编译/未纳入的代码实现并记录评审结论。",
+      "被当前配置排除的源码（测试、生成、工具链、非激活配置等）中的标签不计入证据、不参与对账，也不会被建议导入 DOORS；若排除不符合预期，应先修正配置并重新扫描。",
+      "候选 CSV 的 Status=PROPOSED_NOT_APPROVED 只表示“候选建议、未审批”，不是 DOORS 的 Status 属性值，也不代表 DOORS 中已存在或已批准；ProposedRequirementText 由需求作者在 DOORS 正规流程中撰写，生成器留空。",
+      "SuggestedTitleHint 只是从 Doxygen @brief 或符号名派生的代码上下文提示（code-context hint），不是需求标题，更不是批准需求。"
+    ],
+    "directionTerminology": [
+      {
+        "direction": "DOORS → 平台",
+        "name": "受控 DXL 导出快照 → 导入平台",
+        "authority": "权威需求来源的只读快照",
+        "description": "只有从 DOORS 正规导出的 doors-csv-v1 快照才是 LLR 的权威输入；审批后导出新快照回平台重新对账。"
+      },
+      {
+        "direction": "平台 → DOORS",
+        "name": "候选需求补录建议清单（仅评审后；不是自动写入）",
+        "authority": "待评审建议（Proposed / Not approved）",
+        "description": "只有人工标为真新增候选的代码未知引用才进入候选清单，交需求管理员在 DOORS 正规流程中人工处理；平台不写回 DOORS。"
+      }
+    ],
+    "intakeInstructions": "doors-intake-instructions.md",
+    "reviewChecklist": "handoff-review-checklist.md"
+  },
+  "documents": {
+    "files": [
+      {
+        "path": "doors-intake-instructions.md",
+        "sha256": "85f6df8ab43ed465f22af29ee0a0956ee7fca15cd2cba8443253f011a41eb574",
+        "bytes": 16085
+      },
+      {
+        "path": "handoff-review-checklist.md",
+        "sha256": "0df9c454be9129226cdc2be975f54b620399932ba17b966178b780305745676d",
+        "bytes": 5132
+      }
+    ],
+    "intakeInstructions": "doors-intake-instructions.md",
+    "reviewChecklist": "handoff-review-checklist.md"
+  },
+  "inputs": {
+    "scan": {
+      "sha256": "6d3100d10b6a2baf5b89f39a1a0026369dc0a0b89599661f128634687ba09dd1"
+    },
+    "evidenceModel": {
+      "sha256": "3c21e6d67fe8cf248264a6735e846ad5c27271b2d6cf4858494ed847829b53ba"
+    },
+    "reviewDecisions": {
+      "provided": true,
+      "sha256": "eaeb8f9f0457ea52c7ece9c06a19e60db463bb92ab8cde28a009ed127124fc86"
+    }
+  },
+  "candidateCsv": {
+    "filename": "candidate-requirements.csv",
+    "sha256": "d8069d4d38c21085ca2aeede549f0ffd83af2fee0ffa010343fd37f7b9e53ec8",
+    "bytes": 1047,
+    "rowCount": 1,
+    "statusValue": "PROPOSED_NOT_APPROVED"
+  }
+}

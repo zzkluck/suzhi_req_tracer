@@ -1,0 +1,197 @@
+pragma encoding, "UTF-8"
+pragma runLim, 0
+
+/*******************************************************************************
+ * SSY TraceWeave - DOORS Classic LLR snapshot exporter
+ * Template version: doors-csv-v1 / 1.0.0
+ *
+ * STATUS: UNVERIFIED REFERENCE TEMPLATE. It has NOT been executed inside a
+ * real Rational DOORS 8.3 or 9.2 client. Run the acceptance tests in
+ * docs/proposal/01-doors-integration.md before operational use.
+ *
+ * Design intent:
+ *   - Read-only: opens a module (or one explicit baseline) for reading only.
+ *   - Never edits objects, attributes, baselines, links, or module history.
+ *   - Writes one UTF-8-with-BOM CSV file with the doors-csv-v1 header.
+ *   - Writes a sibling .partial file and renames it only after a clean close.
+ *   - Uses only the DOORS DXL runtime and local file I/O; no database or
+ *     network access is implemented here.
+ *
+ * API basis: IBM DXL Reference Manual 9.7.2 (see proposal). Older-version
+ * availability is a required on-target test, not an assumption.
+ ******************************************************************************/
+
+
+/* =========================== SITE CONFIGURATION =========================== */
+
+// Absolute formal-module path inside the DOORS project. One module per run.
+// This is a placeholder: replace it with the reviewed production path.
+string modulePath = "/YourProject/YourFolder/LLR"
+
+// The final file must not already exist. Prefer a fresh, per-run directory.
+// Backslashes in a DXL string literal are doubled. Use forward slashes if
+// your site's DXL/file-system policy prefers them.
+string outputPath = "C:\\TraceWeave\\outbox\\run-placeholder\\llr.doors.csv"
+
+// DOORS attribute names. The identifier attribute is the CUSTOM attribute
+// that contains values such as SSY-LLR-001; it is not "Object ID".
+string idAttr = "ID"
+string titleAttr = "Object Heading"
+string textAttr = "Object Text"
+string statusAttr = "Status"
+
+// false: export the current, mutable working version; Module Version=CURRENT.
+// true : load one explicit, already-created DOORS baseline for reading.
+// Production evidence snapshots should use true with approved baseline
+// coordinates. baselineSuffix must be null when there is no suffix.
+bool useBaseline = false
+int baselineMajor = 1
+int baselineMinor = 0
+string baselineSuffix = null
+
+/* ========================================================================== */
+
+
+string csvField(string value) {
+    string out = "\""
+    int i
+    char ch
+    for (i = 0; i < length(value); i++) {
+        ch = value[i]
+        if (ch == '"') {
+            out = out "\"\""
+        } else {
+            out = out ch
+        }
+    }
+    return out "\""
+}
+
+
+void fail(string message) {
+    // Deliberately no ack/errorBox/confirm: do not wait for a GUI click.
+    print "TraceWeave DOORS export FAILED: " message "\n"
+    halt
+}
+
+
+if (length(modulePath) == 0)
+    fail("modulePath is empty")
+if (length(outputPath) == 0)
+    fail("outputPath is empty")
+if (length(idAttr) == 0 || length(titleAttr) == 0 || length(textAttr) == 0 || length(statusAttr) == 0)
+    fail("an attribute name in the configuration is empty")
+if (baselineMajor < 0 || baselineMinor < 0)
+    fail("baselineMajor and baselineMinor must be non-negative")
+
+
+/* --------------------------- open, read-only ----------------------------- */
+
+Module m = null
+if (useBaseline) {
+    ModName_ modRef = module(modulePath)
+    if (null modRef)
+        fail("formal module not found or not readable: " modulePath)
+
+    Baseline b = baseline(baselineMajor, baselineMinor, baselineSuffix)
+    ModuleVersion mv = moduleVersion(modRef, b)
+    if (null mv)
+        fail("could not resolve the requested baseline for module: " modulePath)
+
+    m = load(mv, false)
+    if (null m)
+        fail("could not load the requested baseline; verify coordinates, existence, and read access")
+} else {
+    m = read(modulePath, false)
+    if (null m)
+        fail("could not open the formal module read-only: " modulePath)
+}
+
+
+/* ----------------------- validate the row schema ------------------------- */
+
+if (length(idAttr) > 0 && null find(m, idAttr))
+    fail("identifier attribute does not exist in this module/version: " idAttr)
+if (null find(m, titleAttr))
+    fail("title attribute does not exist in this module/version: " titleAttr)
+if (null find(m, textAttr))
+    fail("text attribute does not exist in this module/version: " textAttr)
+if (null find(m, statusAttr))
+    fail("status attribute does not exist in this module/version: " statusAttr)
+
+
+/* ------------------------ module/version metadata ------------------------ */
+
+string moduleLabel = fullName(m)
+if (null moduleLabel || length(moduleLabel) == 0)
+    fail("could not obtain the module's full path")
+
+string versionLabel = versionString(moduleVersion(m))
+if (null versionLabel) {
+    if (useBaseline)
+        fail("baseline was loaded but DOORS returned no baseline version string")
+    versionLabel = "CURRENT"
+}
+
+
+/* ---------------------- create private staging file ---------------------- */
+
+// DXL text streams do not add a UTF-8 BOM. Open a binary stream for exactly
+// the three BOM bytes, close it, then append text encoded as UTF-8.
+// Community-validated recipe; still an on-target acceptance item.
+string partialPath = outputPath ".partial"
+Stream bomOut = write binary partialPath
+if (null bomOut)
+    fail("cannot create staging file (check path and export-account permissions): " partialPath)
+bomOut << (charOf 0xEF) (charOf 0xBB) (charOf 0xBF) ""
+close(bomOut)
+
+Stream out = append(partialPath, CP_UTF8)
+if (null out)
+    fail("cannot reopen staging file for UTF-8 append: " partialPath)
+
+out << "ID,Title,Text,Module,Module Version,Absolute Number,Object ID,Status,Modified\r\n"
+
+
+/* ---------------------------- export objects ----------------------------- */
+
+int rowsWritten = 0
+int skippedWithoutId = 0
+Object o
+for o in m do {
+    // The configured ID attribute is a string-like custom DOORS attribute.
+    // Non-requirement headings/containers without this ID are intentionally
+    // skipped, counted, and reported. Duplicate IDs are left for the strict
+    // downstream validator to reject, so an ambiguous snapshot is never
+    // silently "repaired" here.
+    string reqId = "" (o.(idAttr))
+    if (length(reqId) == 0) {
+        skippedWithoutId++
+    } else {
+        // unicodeString(attrRef) gives plain text rather than RTF markup.
+        string title = unicodeString(o.(titleAttr))
+        string body = unicodeString(o.(textAttr))
+        string status = "" (o.(statusAttr))
+        int absNo = o."Absolute Number"
+        string objectId = identifier(o)
+        // Unix seconds UTC; -1 means DOORS could not represent the date as
+        // an int (manual: before 1970 or on/after 2037). Keep -1 visible.
+        int modifiedEpoch = intOf(lastModifiedTime(o))
+
+        string line = csvField(reqId) "," csvField(title) "," csvField(body) "," csvField(moduleLabel) "," csvField(versionLabel) "," csvField("" absNo) "," csvField(objectId) "," csvField(status) "," csvField("" modifiedEpoch)
+        out << line "\r\n"
+        rowsWritten++
+    }
+}
+
+close(m)
+close(out)
+
+
+/* -------------------------- publish atomically --------------------------- */
+
+string renameMessage = renameFile(partialPath, outputPath)
+if (!null renameMessage)
+    fail("could not publish finished snapshot (does outputPath already exist?): " renameMessage)
+
+print "TraceWeave DOORS export OK schema=doors-csv-v1 rows=" rowsWritten " skippedWithoutId=" skippedWithoutId " moduleVersion=" versionLabel " output=" outputPath "\n"

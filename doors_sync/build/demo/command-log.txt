@@ -1,0 +1,3035 @@
+### 1. init exchange (simulation config)
+$ python3 -m tw_doors_sync --root <exchange> init --now 2026-12-17T02:00:00Z --json
+[exit 0]
+{
+  "exchange_root": "/Users/zzkluck/Projects/agent_workspace/vscode_ext/doors_sync/build/demo/exchange",
+  "now": "2026-12-17T02:00:00Z",
+  "ok": true,
+  "state_schema": "traceweave.doors.sync.state.v1"
+}
+
+### status -> status-00-initial.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:00:00Z
+[exit 0]
+{
+  "active": null,
+  "audit_seq": 1,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": null,
+    "age_seconds": null,
+    "based_on_snapshot_id": null,
+    "code": "NO_ACTIVE_EVIDENCE",
+    "evaluated_at_utc": "2026-12-17T02:00:00Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "no_active"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:00:00Z",
+  "last_failure": null,
+  "last_successful_sync": null,
+  "last_sync": null,
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 0
+    },
+    "recent": [],
+    "total": 0
+  },
+  "snapshots_total": 0,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}
+
+### 2. user clicks 立即同步: pinned approved baseline 1.2
+$ python3 -m tw_doors_sync --root <exchange> request --mode pinned-baseline --baseline 1.2 --requested-by alice --note M1 证据基线：已批准的 1.2 --request-id req-demo-0001 --now 2026-12-17T02:00:01Z --json
+[exit 0]
+{
+  "agent_id": null,
+  "baseline": {
+    "label": "1.2",
+    "mode": "pinned-baseline"
+  },
+  "created_at_utc": "2026-12-17T02:00:01Z",
+  "error": null,
+  "exported_at_utc": null,
+  "levels": [
+    "TOP",
+    "HLR",
+    "LLR",
+    "LINKS"
+  ],
+  "note": "M1 证据基线：已批准的 1.2",
+  "request_id": "req-demo-0001",
+  "requested_by": "alice",
+  "snapshot_id": null,
+  "source_system_id": "doors-demo-01",
+  "status": "queued",
+  "status_history": [
+    {
+      "at_utc": "2026-12-17T02:00:01Z",
+      "status": "queued"
+    }
+  ],
+  "updated_at_utc": "2026-12-17T02:00:01Z",
+  "verified_at_utc": null
+}
+
+### status -> status-01-queued.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:00:02Z
+[exit 0]
+{
+  "active": null,
+  "audit_seq": 2,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": null,
+    "age_seconds": null,
+    "based_on_snapshot_id": null,
+    "code": "NO_ACTIVE_EVIDENCE",
+    "evaluated_at_utc": "2026-12-17T02:00:02Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "no_active"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:00:02Z",
+  "last_failure": null,
+  "last_successful_sync": null,
+  "last_sync": null,
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 1,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 0
+    },
+    "recent": [
+      {
+        "age_seconds": 1,
+        "agent_id": null,
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": null,
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "WAIT_FOR_WINDOWS_EXPORT_AGENT",
+        "next_step": "等待 Windows 导出代理（处于隔离网络）领取请求；平台不直连 DOORS，也不是实时同步。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": null,
+        "status": "queued",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:01Z",
+        "verified_at_utc": null
+      }
+    ],
+    "total": 1
+  },
+  "snapshots_total": 0,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}
+
+### 3. SYNTHETIC Windows export agent picks queued request (simulated DOORS export)
+$ python3 -m tw_doors_sync --root <exchange> agent --once --now 2026-12-17T02:00:05Z --json
+[exit 0]
+{
+  "agent_id": "demo-win-export-01",
+  "at_utc": "2026-12-17T02:00:05Z",
+  "exported": [
+    {
+      "request_id": "req-demo-0001",
+      "snapshot_id": "snap-demo-0001"
+    }
+  ],
+  "failed": [],
+  "ok": true,
+  "simulated": true,
+  "skipped": []
+}
+
+### 4. platform watcher verifies bundle and stages snapshot
+$ python3 -m tw_doors_sync --root <exchange> sync --once --now 2026-12-17T02:00:06Z --json
+[exit 0]
+{
+  "adopted_existing": false,
+  "at_utc": "2026-12-17T02:00:06Z",
+  "duplicates": [],
+  "ignored_incomplete": 0,
+  "ignored_partial": 1,
+  "invalid_outbox": 0,
+  "ok": true,
+  "rejected": [],
+  "results_ingested": 2,
+  "timed_out": [],
+  "verified": [
+    {
+      "request_id": "req-demo-0001",
+      "snapshot_id": "snap-demo-0001"
+    }
+  ]
+}
+
+### status -> status-02-staged-1.2.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:00:07Z
+[exit 0]
+{
+  "active": null,
+  "audit_seq": 5,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": null,
+    "age_seconds": null,
+    "based_on_snapshot_id": null,
+    "code": "NO_ACTIVE_EVIDENCE",
+    "evaluated_at_utc": "2026-12-17T02:00:07Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "no_active"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:00:07Z",
+  "last_failure": null,
+  "last_successful_sync": {
+    "at_utc": "2026-12-17T02:00:06Z",
+    "request_id": "req-demo-0001",
+    "snapshot_id": "snap-demo-0001"
+  },
+  "last_sync": {
+    "at_utc": "2026-12-17T02:00:06Z",
+    "duplicate_count": 0,
+    "rejected_count": 0,
+    "timed_out_count": 0,
+    "verified_count": 1
+  },
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 1
+    },
+    "recent": [
+      {
+        "age_seconds": 6,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:00:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "AWAITING_REVIEWER_ACTIVATION",
+        "next_step": "已验收并 staged，等待有权限的审阅人/审批流程执行 activate；在此之前 active 不变。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": "snap-demo-0001",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:06Z",
+        "verified_at_utc": "2026-12-17T02:00:06Z"
+      }
+    ],
+    "total": 1
+  },
+  "snapshots_total": 1,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [
+    {
+      "age_hours": 0.001,
+      "age_seconds": 2,
+      "approval": null,
+      "artifact_count": 4,
+      "artifact_hashes": [
+        {
+          "bytes": 700,
+          "data_rows": 3,
+          "filename": "TOP.doors.csv",
+          "role": "TOP",
+          "schema": "doors-csv-v1",
+          "sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6",
+          "skips": {
+            "skipped_without_id": 1
+          }
+        },
+        {
+          "bytes": 1001,
+          "data_rows": 5,
+          "filename": "HLR.doors.csv",
+          "role": "HLR",
+          "schema": "doors-csv-v1",
+          "sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d",
+          "skips": {
+            "skipped_without_id": 1
+          }
+        },
+        {
+          "bytes": 1610,
+          "data_rows": 7,
+          "filename": "LLR.doors.csv",
+          "role": "LLR",
+          "schema": "doors-csv-v1",
+          "sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3",
+          "skips": {
+            "skipped_without_id": 2
+          }
+        },
+        {
+          "bytes": 1567,
+          "data_rows": 12,
+          "filename": "TRACE_LINKS.doors.csv",
+          "role": "LINKS",
+          "schema": "doors-trace-links-v1",
+          "sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73",
+          "skips": {
+            "skipped_missing_endpoint_id": 0,
+            "skipped_unresolved_target": 0
+          }
+        }
+      ],
+      "awaiting_activation": true,
+      "baseline": {
+        "approved": true,
+        "generation": 1,
+        "kind": "approved-baseline",
+        "requested": "1.2",
+        "resolved": "1.2"
+      },
+      "captured_at_utc": "2026-12-17T02:00:05Z",
+      "content_fingerprint": "df05feba31a9940f0c85a009dac2e58577a7a3f233fa7d8417dfbf2fc686707a",
+      "diff": {
+        "added_artifacts": [
+          {
+            "filename": "HLR.doors.csv",
+            "role": "HLR",
+            "rows": 5,
+            "sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d"
+          },
+          {
+            "filename": "TRACE_LINKS.doors.csv",
+            "role": "LINKS",
+            "rows": 12,
+            "sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73"
+          },
+          {
+            "filename": "LLR.doors.csv",
+            "role": "LLR",
+            "rows": 7,
+            "sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3"
+          },
+          {
+            "filename": "TOP.doors.csv",
+            "role": "TOP",
+            "rows": 3,
+            "sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6"
+          }
+        ],
+        "against_baseline": null,
+        "against_snapshot_id": null,
+        "baseline_generation_from": null,
+        "baseline_generation_to": 1,
+        "candidate_baseline": "1.2",
+        "changed_artifacts": [],
+        "note_code": "NO_ACTIVE_BASELINE",
+        "removed_artifacts": [],
+        "summary": {
+          "added": 4,
+          "changed": 0,
+          "removed": 0,
+          "unchanged": 0
+        },
+        "unchanged_artifacts": []
+      },
+      "export_agent": {
+        "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+        "export_host": "DEMO-WIN-EXPORT-STATION",
+        "name": "tw-doors-sync-simulator",
+        "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+        "simulated": true,
+        "version": "0.1.0-simulator"
+      },
+      "freshness": "fresh",
+      "freshness_code": "FRESH",
+      "is_evidence_eligible": true,
+      "is_working_preview": false,
+      "lifecycle": "staged",
+      "manifest_sha256": "ff07096193d506186034f0e51bac2992034b6ecc56ee5231c3d5144f3ed77736",
+      "modules": [
+        {
+          "artifacts": [
+            {
+              "bytes": 700,
+              "data_rows": 3,
+              "filename": "TOP.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6",
+              "skips": {
+                "skipped_without_id": 1
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/TOP",
+          "module_version": "1.2",
+          "role": "TOP"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1001,
+              "data_rows": 5,
+              "filename": "HLR.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d",
+              "skips": {
+                "skipped_without_id": 1
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/HLR",
+          "module_version": "1.2",
+          "role": "HLR"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1610,
+              "data_rows": 7,
+              "filename": "LLR.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3",
+              "skips": {
+                "skipped_without_id": 2
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/LLR",
+          "module_version": "1.2",
+          "role": "LLR"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1567,
+              "data_rows": 12,
+              "filename": "TRACE_LINKS.doors.csv",
+              "schema": "doors-trace-links-v1",
+              "sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73",
+              "skips": {
+                "skipped_missing_endpoint_id": 0,
+                "skipped_unresolved_target": 0
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/TRACE_LINKS",
+          "module_version": "1.2",
+          "role": "LINKS"
+        }
+      ],
+      "rejection": null,
+      "request_id": "req-demo-0001",
+      "requested_by": "alice",
+      "row_counts": {
+        "HLR": 5,
+        "LINKS": 12,
+        "LLR": 7,
+        "TOP": 3
+      },
+      "snapshot_id": "snap-demo-0001",
+      "stale": false,
+      "total_bytes": 4878,
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-17T02:00:06Z",
+      "warning_count": 3,
+      "warnings": [
+        "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+        "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+        "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+      ]
+    }
+  ],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}
+
+### 5. reviewer activates staged baseline 1.2 as active evidence
+$ python3 -m tw_doors_sync --root <exchange> activate --snapshot snap-demo-0001 --actor quality-reviewer --note CCB 评审记录 demo-approval-001（合成） --now 2026-12-17T02:05:00Z --json
+[exit 0]
+{
+  "active_snapshot_id": "snap-demo-0001",
+  "allow_downgrade": false,
+  "approved_at_utc": "2026-12-17T02:05:00Z",
+  "approved_by": "quality-reviewer",
+  "ok": true,
+  "previous_snapshot_id": null,
+  "snapshot_id": "snap-demo-0001",
+  "status": "activated"
+}
+
+### status -> status-03-active-1.2.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:05:01Z
+[exit 0]
+{
+  "active": {
+    "age_hours": 0.082,
+    "age_seconds": 296,
+    "approval": {
+      "allow_downgrade": false,
+      "approved_at_utc": "2026-12-17T02:05:00Z",
+      "approved_by": "quality-reviewer",
+      "note": "CCB 评审记录 demo-approval-001（合成）",
+      "status": "approved"
+    },
+    "artifact_count": 4,
+    "artifact_hashes": [
+      {
+        "bytes": 700,
+        "data_rows": 3,
+        "filename": "TOP.doors.csv",
+        "role": "TOP",
+        "schema": "doors-csv-v1",
+        "sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1001,
+        "data_rows": 5,
+        "filename": "HLR.doors.csv",
+        "role": "HLR",
+        "schema": "doors-csv-v1",
+        "sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1610,
+        "data_rows": 7,
+        "filename": "LLR.doors.csv",
+        "role": "LLR",
+        "schema": "doors-csv-v1",
+        "sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3",
+        "skips": {
+          "skipped_without_id": 2
+        }
+      },
+      {
+        "bytes": 1567,
+        "data_rows": 12,
+        "filename": "TRACE_LINKS.doors.csv",
+        "role": "LINKS",
+        "schema": "doors-trace-links-v1",
+        "sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73",
+        "skips": {
+          "skipped_missing_endpoint_id": 0,
+          "skipped_unresolved_target": 0
+        }
+      }
+    ],
+    "awaiting_activation": false,
+    "baseline": {
+      "approved": true,
+      "generation": 1,
+      "kind": "approved-baseline",
+      "requested": "1.2",
+      "resolved": "1.2"
+    },
+    "captured_at_utc": "2026-12-17T02:00:05Z",
+    "content_fingerprint": "df05feba31a9940f0c85a009dac2e58577a7a3f233fa7d8417dfbf2fc686707a",
+    "export_agent": {
+      "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+      "export_host": "DEMO-WIN-EXPORT-STATION",
+      "name": "tw-doors-sync-simulator",
+      "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+      "simulated": true,
+      "version": "0.1.0-simulator"
+    },
+    "freshness": "fresh",
+    "freshness_code": "FRESH",
+    "is_evidence_eligible": true,
+    "is_working_preview": false,
+    "lifecycle": "active",
+    "manifest_sha256": "ff07096193d506186034f0e51bac2992034b6ecc56ee5231c3d5144f3ed77736",
+    "modules": [
+      {
+        "artifacts": [
+          {
+            "bytes": 700,
+            "data_rows": 3,
+            "filename": "TOP.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TOP",
+        "module_version": "1.2",
+        "role": "TOP"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1001,
+            "data_rows": 5,
+            "filename": "HLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/HLR",
+        "module_version": "1.2",
+        "role": "HLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1610,
+            "data_rows": 7,
+            "filename": "LLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3",
+            "skips": {
+              "skipped_without_id": 2
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/LLR",
+        "module_version": "1.2",
+        "role": "LLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1567,
+            "data_rows": 12,
+            "filename": "TRACE_LINKS.doors.csv",
+            "schema": "doors-trace-links-v1",
+            "sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73",
+            "skips": {
+              "skipped_missing_endpoint_id": 0,
+              "skipped_unresolved_target": 0
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TRACE_LINKS",
+        "module_version": "1.2",
+        "role": "LINKS"
+      }
+    ],
+    "rejection": null,
+    "request_id": "req-demo-0001",
+    "requested_by": "alice",
+    "row_counts": {
+      "HLR": 5,
+      "LINKS": 12,
+      "LLR": 7,
+      "TOP": 3
+    },
+    "snapshot_id": "snap-demo-0001",
+    "stale": false,
+    "total_bytes": 4878,
+    "verification_status": "verified",
+    "verified_at_utc": "2026-12-17T02:00:06Z",
+    "warning_count": 3,
+    "warnings": [
+      "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+    ]
+  },
+  "audit_seq": 6,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": 0.082,
+    "age_seconds": 296,
+    "based_on_snapshot_id": "snap-demo-0001",
+    "code": "FRESH",
+    "evaluated_at_utc": "2026-12-17T02:05:01Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "fresh"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:05:01Z",
+  "last_failure": null,
+  "last_successful_sync": {
+    "at_utc": "2026-12-17T02:00:06Z",
+    "request_id": "req-demo-0001",
+    "snapshot_id": "snap-demo-0001"
+  },
+  "last_sync": {
+    "at_utc": "2026-12-17T02:00:06Z",
+    "duplicate_count": 0,
+    "rejected_count": 0,
+    "timed_out_count": 0,
+    "verified_count": 1
+  },
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 1
+    },
+    "recent": [
+      {
+        "age_seconds": 300,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:00:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "ACTIVATED_AS_ACTIVE",
+        "next_step": "已由审阅人激活为当前证据基线。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": "snap-demo-0001",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:06Z",
+        "verified_at_utc": "2026-12-17T02:00:06Z"
+      }
+    ],
+    "total": 1
+  },
+  "snapshots_total": 1,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}
+
+### 6. scheduled request: latest-approved baseline
+$ python3 -m tw_doors_sync --root <exchange> request --mode latest-approved --requested-by bob --note 日构建定时同步（演示）：只拉取最新已批准基线 --request-id req-demo-0002 --now 2026-12-17T02:06:00Z --json
+[exit 0]
+{
+  "agent_id": null,
+  "baseline": {
+    "mode": "latest-approved"
+  },
+  "created_at_utc": "2026-12-17T02:06:00Z",
+  "error": null,
+  "exported_at_utc": null,
+  "levels": [
+    "TOP",
+    "HLR",
+    "LLR",
+    "LINKS"
+  ],
+  "note": "日构建定时同步（演示）：只拉取最新已批准基线",
+  "request_id": "req-demo-0002",
+  "requested_by": "bob",
+  "snapshot_id": null,
+  "source_system_id": "doors-demo-01",
+  "status": "queued",
+  "status_history": [
+    {
+      "at_utc": "2026-12-17T02:06:00Z",
+      "status": "queued"
+    }
+  ],
+  "updated_at_utc": "2026-12-17T02:06:00Z",
+  "verified_at_utc": null
+}
+
+### 7. SYNTHETIC export agent resolves latest-approved to 1.3 and exports
+$ python3 -m tw_doors_sync --root <exchange> agent --once --now 2026-12-17T02:06:05Z --json
+[exit 0]
+{
+  "agent_id": "demo-win-export-01",
+  "at_utc": "2026-12-17T02:06:05Z",
+  "exported": [
+    {
+      "request_id": "req-demo-0002",
+      "snapshot_id": "snap-demo-0002"
+    }
+  ],
+  "failed": [],
+  "ok": true,
+  "simulated": true,
+  "skipped": []
+}
+
+### 8. platform watcher verifies and stages 1.3; active still 1.2
+$ python3 -m tw_doors_sync --root <exchange> sync --once --now 2026-12-17T02:06:06Z --json
+[exit 0]
+{
+  "adopted_existing": false,
+  "at_utc": "2026-12-17T02:06:06Z",
+  "duplicates": [],
+  "ignored_incomplete": 0,
+  "ignored_partial": 1,
+  "invalid_outbox": 0,
+  "ok": true,
+  "rejected": [],
+  "results_ingested": 2,
+  "timed_out": [],
+  "verified": [
+    {
+      "request_id": "req-demo-0002",
+      "snapshot_id": "snap-demo-0002"
+    }
+  ]
+}
+
+### status -> status-04-staged-1.3.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:06:07Z
+[exit 0]
+{
+  "active": {
+    "age_hours": 0.101,
+    "age_seconds": 362,
+    "approval": {
+      "allow_downgrade": false,
+      "approved_at_utc": "2026-12-17T02:05:00Z",
+      "approved_by": "quality-reviewer",
+      "note": "CCB 评审记录 demo-approval-001（合成）",
+      "status": "approved"
+    },
+    "artifact_count": 4,
+    "artifact_hashes": [
+      {
+        "bytes": 700,
+        "data_rows": 3,
+        "filename": "TOP.doors.csv",
+        "role": "TOP",
+        "schema": "doors-csv-v1",
+        "sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1001,
+        "data_rows": 5,
+        "filename": "HLR.doors.csv",
+        "role": "HLR",
+        "schema": "doors-csv-v1",
+        "sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1610,
+        "data_rows": 7,
+        "filename": "LLR.doors.csv",
+        "role": "LLR",
+        "schema": "doors-csv-v1",
+        "sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3",
+        "skips": {
+          "skipped_without_id": 2
+        }
+      },
+      {
+        "bytes": 1567,
+        "data_rows": 12,
+        "filename": "TRACE_LINKS.doors.csv",
+        "role": "LINKS",
+        "schema": "doors-trace-links-v1",
+        "sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73",
+        "skips": {
+          "skipped_missing_endpoint_id": 0,
+          "skipped_unresolved_target": 0
+        }
+      }
+    ],
+    "awaiting_activation": false,
+    "baseline": {
+      "approved": true,
+      "generation": 1,
+      "kind": "approved-baseline",
+      "requested": "1.2",
+      "resolved": "1.2"
+    },
+    "captured_at_utc": "2026-12-17T02:00:05Z",
+    "content_fingerprint": "df05feba31a9940f0c85a009dac2e58577a7a3f233fa7d8417dfbf2fc686707a",
+    "export_agent": {
+      "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+      "export_host": "DEMO-WIN-EXPORT-STATION",
+      "name": "tw-doors-sync-simulator",
+      "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+      "simulated": true,
+      "version": "0.1.0-simulator"
+    },
+    "freshness": "fresh",
+    "freshness_code": "FRESH",
+    "is_evidence_eligible": true,
+    "is_working_preview": false,
+    "lifecycle": "active",
+    "manifest_sha256": "ff07096193d506186034f0e51bac2992034b6ecc56ee5231c3d5144f3ed77736",
+    "modules": [
+      {
+        "artifacts": [
+          {
+            "bytes": 700,
+            "data_rows": 3,
+            "filename": "TOP.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TOP",
+        "module_version": "1.2",
+        "role": "TOP"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1001,
+            "data_rows": 5,
+            "filename": "HLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/HLR",
+        "module_version": "1.2",
+        "role": "HLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1610,
+            "data_rows": 7,
+            "filename": "LLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3",
+            "skips": {
+              "skipped_without_id": 2
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/LLR",
+        "module_version": "1.2",
+        "role": "LLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1567,
+            "data_rows": 12,
+            "filename": "TRACE_LINKS.doors.csv",
+            "schema": "doors-trace-links-v1",
+            "sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73",
+            "skips": {
+              "skipped_missing_endpoint_id": 0,
+              "skipped_unresolved_target": 0
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TRACE_LINKS",
+        "module_version": "1.2",
+        "role": "LINKS"
+      }
+    ],
+    "rejection": null,
+    "request_id": "req-demo-0001",
+    "requested_by": "alice",
+    "row_counts": {
+      "HLR": 5,
+      "LINKS": 12,
+      "LLR": 7,
+      "TOP": 3
+    },
+    "snapshot_id": "snap-demo-0001",
+    "stale": false,
+    "total_bytes": 4878,
+    "verification_status": "verified",
+    "verified_at_utc": "2026-12-17T02:00:06Z",
+    "warning_count": 3,
+    "warnings": [
+      "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+    ]
+  },
+  "audit_seq": 10,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": 0.101,
+    "age_seconds": 362,
+    "based_on_snapshot_id": "snap-demo-0001",
+    "code": "FRESH",
+    "evaluated_at_utc": "2026-12-17T02:06:07Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "fresh"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:06:07Z",
+  "last_failure": null,
+  "last_successful_sync": {
+    "at_utc": "2026-12-17T02:06:06Z",
+    "request_id": "req-demo-0002",
+    "snapshot_id": "snap-demo-0002"
+  },
+  "last_sync": {
+    "at_utc": "2026-12-17T02:06:06Z",
+    "duplicate_count": 0,
+    "rejected_count": 0,
+    "timed_out_count": 0,
+    "verified_count": 1
+  },
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 2
+    },
+    "recent": [
+      {
+        "age_seconds": 7,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "mode": "latest-approved"
+        },
+        "created_at_utc": "2026-12-17T02:06:00Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:06:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "AWAITING_REVIEWER_ACTIVATION",
+        "next_step": "已验收并 staged，等待有权限的审阅人/审批流程执行 activate；在此之前 active 不变。",
+        "note": "日构建定时同步（演示）：只拉取最新已批准基线",
+        "request_id": "req-demo-0002",
+        "requested_by": "bob",
+        "snapshot_id": "snap-demo-0002",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:06:00Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:06:06Z",
+        "verified_at_utc": "2026-12-17T02:06:06Z"
+      },
+      {
+        "age_seconds": 366,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:00:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "ACTIVATED_AS_ACTIVE",
+        "next_step": "已由审阅人激活为当前证据基线。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": "snap-demo-0001",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:06Z",
+        "verified_at_utc": "2026-12-17T02:00:06Z"
+      }
+    ],
+    "total": 2
+  },
+  "snapshots_total": 2,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [
+    {
+      "age_hours": 0.001,
+      "age_seconds": 2,
+      "approval": null,
+      "artifact_count": 4,
+      "artifact_hashes": [
+        {
+          "bytes": 700,
+          "data_rows": 3,
+          "filename": "TOP.doors.csv",
+          "role": "TOP",
+          "schema": "doors-csv-v1",
+          "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+          "skips": {
+            "skipped_without_id": 1
+          }
+        },
+        {
+          "bytes": 1221,
+          "data_rows": 6,
+          "filename": "HLR.doors.csv",
+          "role": "HLR",
+          "schema": "doors-csv-v1",
+          "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+          "skips": {
+            "skipped_without_id": 1
+          }
+        },
+        {
+          "bytes": 1867,
+          "data_rows": 8,
+          "filename": "LLR.doors.csv",
+          "role": "LLR",
+          "schema": "doors-csv-v1",
+          "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+          "skips": {
+            "skipped_without_id": 2
+          }
+        },
+        {
+          "bytes": 1813,
+          "data_rows": 14,
+          "filename": "TRACE_LINKS.doors.csv",
+          "role": "LINKS",
+          "schema": "doors-trace-links-v1",
+          "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+          "skips": {
+            "skipped_missing_endpoint_id": 0,
+            "skipped_unresolved_target": 0
+          }
+        }
+      ],
+      "awaiting_activation": true,
+      "baseline": {
+        "approved": true,
+        "generation": 2,
+        "kind": "approved-baseline",
+        "requested": "latest-approved",
+        "resolved": "1.3"
+      },
+      "captured_at_utc": "2026-12-17T02:06:05Z",
+      "content_fingerprint": "edd28298353f50a002b3fa0fe9409f1ad71827439209010d0720dcdd8dab3f95",
+      "diff": {
+        "added_artifacts": [],
+        "against_baseline": "1.2",
+        "against_snapshot_id": "snap-demo-0001",
+        "baseline_generation_from": 1,
+        "baseline_generation_to": 2,
+        "candidate_baseline": "1.3",
+        "changed_artifacts": [
+          {
+            "filename": "HLR.doors.csv",
+            "from_rows": 5,
+            "from_sha256": "d5d2ec520a503baaa59265c89c58f47501a935421ecfa07b0a601ac46f46d54d",
+            "role": "HLR",
+            "to_rows": 6,
+            "to_sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78"
+          },
+          {
+            "filename": "TRACE_LINKS.doors.csv",
+            "from_rows": 12,
+            "from_sha256": "ce3514581dae35525f342bff9d50480ac42f2a57f74680d09795051d3f43aa73",
+            "role": "LINKS",
+            "to_rows": 14,
+            "to_sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74"
+          },
+          {
+            "filename": "LLR.doors.csv",
+            "from_rows": 7,
+            "from_sha256": "8e073436b732fd8cda0735c63e612f1166b37ed3a471c31bda4554b8e59a0ca3",
+            "role": "LLR",
+            "to_rows": 8,
+            "to_sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c"
+          },
+          {
+            "filename": "TOP.doors.csv",
+            "from_rows": 3,
+            "from_sha256": "d8fd4114469f95ad3baedd2606cbd0cdeee229c1f325dc45551b35b7a138edf6",
+            "role": "TOP",
+            "to_rows": 3,
+            "to_sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb"
+          }
+        ],
+        "note_code": "COMPARED_WITH_ACTIVE",
+        "removed_artifacts": [],
+        "summary": {
+          "added": 0,
+          "changed": 4,
+          "removed": 0,
+          "unchanged": 0
+        },
+        "unchanged_artifacts": []
+      },
+      "export_agent": {
+        "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+        "export_host": "DEMO-WIN-EXPORT-STATION",
+        "name": "tw-doors-sync-simulator",
+        "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+        "simulated": true,
+        "version": "0.1.0-simulator"
+      },
+      "freshness": "fresh",
+      "freshness_code": "FRESH",
+      "is_evidence_eligible": true,
+      "is_working_preview": false,
+      "lifecycle": "staged",
+      "manifest_sha256": "b624a0f3e44e8dbf31a0c3f33476c455d7c80bc95538e2c4aa58a8183733bc17",
+      "modules": [
+        {
+          "artifacts": [
+            {
+              "bytes": 700,
+              "data_rows": 3,
+              "filename": "TOP.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+              "skips": {
+                "skipped_without_id": 1
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/TOP",
+          "module_version": "1.3",
+          "role": "TOP"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1221,
+              "data_rows": 6,
+              "filename": "HLR.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+              "skips": {
+                "skipped_without_id": 1
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/HLR",
+          "module_version": "1.3",
+          "role": "HLR"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1867,
+              "data_rows": 8,
+              "filename": "LLR.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+              "skips": {
+                "skipped_without_id": 2
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/LLR",
+          "module_version": "1.3",
+          "role": "LLR"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1813,
+              "data_rows": 14,
+              "filename": "TRACE_LINKS.doors.csv",
+              "schema": "doors-trace-links-v1",
+              "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+              "skips": {
+                "skipped_missing_endpoint_id": 0,
+                "skipped_unresolved_target": 0
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/TRACE_LINKS",
+          "module_version": "1.3",
+          "role": "LINKS"
+        }
+      ],
+      "rejection": null,
+      "request_id": "req-demo-0002",
+      "requested_by": "bob",
+      "row_counts": {
+        "HLR": 6,
+        "LINKS": 14,
+        "LLR": 8,
+        "TOP": 3
+      },
+      "snapshot_id": "snap-demo-0002",
+      "stale": false,
+      "total_bytes": 5601,
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-17T02:06:06Z",
+      "warning_count": 3,
+      "warnings": [
+        "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+        "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+        "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+      ]
+    }
+  ],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}
+
+### 9. reviewer activates 1.3; old active becomes superseded archive
+$ python3 -m tw_doors_sync --root <exchange> activate --snapshot snap-demo-0002 --actor quality-reviewer --note 批准 1.3 成为新证据基线（合成评审） --now 2026-12-17T02:10:00Z --json
+[exit 0]
+{
+  "active_snapshot_id": "snap-demo-0002",
+  "allow_downgrade": false,
+  "approved_at_utc": "2026-12-17T02:10:00Z",
+  "approved_by": "quality-reviewer",
+  "ok": true,
+  "previous_snapshot_id": "snap-demo-0001",
+  "snapshot_id": "snap-demo-0002",
+  "status": "activated"
+}
+
+### status -> status-05-active-1.3.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:10:01Z
+[exit 0]
+{
+  "active": {
+    "age_hours": 0.066,
+    "age_seconds": 236,
+    "approval": {
+      "allow_downgrade": false,
+      "approved_at_utc": "2026-12-17T02:10:00Z",
+      "approved_by": "quality-reviewer",
+      "note": "批准 1.3 成为新证据基线（合成评审）",
+      "status": "approved"
+    },
+    "artifact_count": 4,
+    "artifact_hashes": [
+      {
+        "bytes": 700,
+        "data_rows": 3,
+        "filename": "TOP.doors.csv",
+        "role": "TOP",
+        "schema": "doors-csv-v1",
+        "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1221,
+        "data_rows": 6,
+        "filename": "HLR.doors.csv",
+        "role": "HLR",
+        "schema": "doors-csv-v1",
+        "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1867,
+        "data_rows": 8,
+        "filename": "LLR.doors.csv",
+        "role": "LLR",
+        "schema": "doors-csv-v1",
+        "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+        "skips": {
+          "skipped_without_id": 2
+        }
+      },
+      {
+        "bytes": 1813,
+        "data_rows": 14,
+        "filename": "TRACE_LINKS.doors.csv",
+        "role": "LINKS",
+        "schema": "doors-trace-links-v1",
+        "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+        "skips": {
+          "skipped_missing_endpoint_id": 0,
+          "skipped_unresolved_target": 0
+        }
+      }
+    ],
+    "awaiting_activation": false,
+    "baseline": {
+      "approved": true,
+      "generation": 2,
+      "kind": "approved-baseline",
+      "requested": "latest-approved",
+      "resolved": "1.3"
+    },
+    "captured_at_utc": "2026-12-17T02:06:05Z",
+    "content_fingerprint": "edd28298353f50a002b3fa0fe9409f1ad71827439209010d0720dcdd8dab3f95",
+    "export_agent": {
+      "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+      "export_host": "DEMO-WIN-EXPORT-STATION",
+      "name": "tw-doors-sync-simulator",
+      "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+      "simulated": true,
+      "version": "0.1.0-simulator"
+    },
+    "freshness": "fresh",
+    "freshness_code": "FRESH",
+    "is_evidence_eligible": true,
+    "is_working_preview": false,
+    "lifecycle": "active",
+    "manifest_sha256": "b624a0f3e44e8dbf31a0c3f33476c455d7c80bc95538e2c4aa58a8183733bc17",
+    "modules": [
+      {
+        "artifacts": [
+          {
+            "bytes": 700,
+            "data_rows": 3,
+            "filename": "TOP.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TOP",
+        "module_version": "1.3",
+        "role": "TOP"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1221,
+            "data_rows": 6,
+            "filename": "HLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/HLR",
+        "module_version": "1.3",
+        "role": "HLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1867,
+            "data_rows": 8,
+            "filename": "LLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+            "skips": {
+              "skipped_without_id": 2
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/LLR",
+        "module_version": "1.3",
+        "role": "LLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1813,
+            "data_rows": 14,
+            "filename": "TRACE_LINKS.doors.csv",
+            "schema": "doors-trace-links-v1",
+            "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+            "skips": {
+              "skipped_missing_endpoint_id": 0,
+              "skipped_unresolved_target": 0
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TRACE_LINKS",
+        "module_version": "1.3",
+        "role": "LINKS"
+      }
+    ],
+    "rejection": null,
+    "request_id": "req-demo-0002",
+    "requested_by": "bob",
+    "row_counts": {
+      "HLR": 6,
+      "LINKS": 14,
+      "LLR": 8,
+      "TOP": 3
+    },
+    "snapshot_id": "snap-demo-0002",
+    "stale": false,
+    "total_bytes": 5601,
+    "verification_status": "verified",
+    "verified_at_utc": "2026-12-17T02:06:06Z",
+    "warning_count": 3,
+    "warnings": [
+      "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+    ]
+  },
+  "audit_seq": 11,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": 0.066,
+    "age_seconds": 236,
+    "based_on_snapshot_id": "snap-demo-0002",
+    "code": "FRESH",
+    "evaluated_at_utc": "2026-12-17T02:10:01Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "fresh"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:10:01Z",
+  "last_failure": null,
+  "last_successful_sync": {
+    "at_utc": "2026-12-17T02:06:06Z",
+    "request_id": "req-demo-0002",
+    "snapshot_id": "snap-demo-0002"
+  },
+  "last_sync": {
+    "at_utc": "2026-12-17T02:06:06Z",
+    "duplicate_count": 0,
+    "rejected_count": 0,
+    "timed_out_count": 0,
+    "verified_count": 1
+  },
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 2
+    },
+    "recent": [
+      {
+        "age_seconds": 241,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "mode": "latest-approved"
+        },
+        "created_at_utc": "2026-12-17T02:06:00Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:06:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "ACTIVATED_AS_ACTIVE",
+        "next_step": "已由审阅人激活为当前证据基线。",
+        "note": "日构建定时同步（演示）：只拉取最新已批准基线",
+        "request_id": "req-demo-0002",
+        "requested_by": "bob",
+        "snapshot_id": "snap-demo-0002",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:06:00Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:06:06Z",
+        "verified_at_utc": "2026-12-17T02:06:06Z"
+      },
+      {
+        "age_seconds": 600,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:00:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "SUPERSEDED_ARCHIVE",
+        "next_step": "该快照曾由审阅人激活为证据基线，现已被更新的已批准基线替代并保留为不可变历史存档；无需再次批准。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": "snap-demo-0001",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:06Z",
+        "verified_at_utc": "2026-12-17T02:00:06Z"
+      }
+    ],
+    "total": 2
+  },
+  "snapshots_total": 2,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}
+
+### 10. explicit working-preview request (CURRENT)
+$ python3 -m tw_doors_sync --root <exchange> request --mode working-preview --requested-by analyst --note 查看 CURRENT 工作版，仅预览 --request-id req-demo-0003 --now 2026-12-17T02:11:00Z --json
+[exit 0]
+{
+  "agent_id": null,
+  "baseline": {
+    "mode": "working-preview"
+  },
+  "created_at_utc": "2026-12-17T02:11:00Z",
+  "error": null,
+  "exported_at_utc": null,
+  "levels": [
+    "TOP",
+    "HLR",
+    "LLR",
+    "LINKS"
+  ],
+  "note": "查看 CURRENT 工作版，仅预览",
+  "request_id": "req-demo-0003",
+  "requested_by": "analyst",
+  "snapshot_id": null,
+  "source_system_id": "doors-demo-01",
+  "status": "queued",
+  "status_history": [
+    {
+      "at_utc": "2026-12-17T02:11:00Z",
+      "status": "queued"
+    }
+  ],
+  "updated_at_utc": "2026-12-17T02:11:00Z",
+  "verified_at_utc": null
+}
+
+### 11. SYNTHETIC export agent exports CURRENT as working-preview
+$ python3 -m tw_doors_sync --root <exchange> agent --once --now 2026-12-17T02:11:04Z --json
+[exit 0]
+{
+  "agent_id": "demo-win-export-01",
+  "at_utc": "2026-12-17T02:11:04Z",
+  "exported": [
+    {
+      "request_id": "req-demo-0003",
+      "snapshot_id": "snap-demo-0003"
+    }
+  ],
+  "failed": [],
+  "ok": true,
+  "simulated": true,
+  "skipped": []
+}
+
+### 12. platform watcher stages working preview as unapproved
+$ python3 -m tw_doors_sync --root <exchange> sync --once --now 2026-12-17T02:11:05Z --json
+[exit 0]
+{
+  "adopted_existing": false,
+  "at_utc": "2026-12-17T02:11:05Z",
+  "duplicates": [],
+  "ignored_incomplete": 0,
+  "ignored_partial": 1,
+  "invalid_outbox": 0,
+  "ok": true,
+  "rejected": [],
+  "results_ingested": 2,
+  "timed_out": [],
+  "verified": [
+    {
+      "request_id": "req-demo-0003",
+      "snapshot_id": "snap-demo-0003"
+    }
+  ]
+}
+
+### status -> status-06-preview-staged.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:11:06Z
+[exit 0]
+{
+  "active": {
+    "age_hours": 0.084,
+    "age_seconds": 301,
+    "approval": {
+      "allow_downgrade": false,
+      "approved_at_utc": "2026-12-17T02:10:00Z",
+      "approved_by": "quality-reviewer",
+      "note": "批准 1.3 成为新证据基线（合成评审）",
+      "status": "approved"
+    },
+    "artifact_count": 4,
+    "artifact_hashes": [
+      {
+        "bytes": 700,
+        "data_rows": 3,
+        "filename": "TOP.doors.csv",
+        "role": "TOP",
+        "schema": "doors-csv-v1",
+        "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1221,
+        "data_rows": 6,
+        "filename": "HLR.doors.csv",
+        "role": "HLR",
+        "schema": "doors-csv-v1",
+        "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1867,
+        "data_rows": 8,
+        "filename": "LLR.doors.csv",
+        "role": "LLR",
+        "schema": "doors-csv-v1",
+        "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+        "skips": {
+          "skipped_without_id": 2
+        }
+      },
+      {
+        "bytes": 1813,
+        "data_rows": 14,
+        "filename": "TRACE_LINKS.doors.csv",
+        "role": "LINKS",
+        "schema": "doors-trace-links-v1",
+        "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+        "skips": {
+          "skipped_missing_endpoint_id": 0,
+          "skipped_unresolved_target": 0
+        }
+      }
+    ],
+    "awaiting_activation": false,
+    "baseline": {
+      "approved": true,
+      "generation": 2,
+      "kind": "approved-baseline",
+      "requested": "latest-approved",
+      "resolved": "1.3"
+    },
+    "captured_at_utc": "2026-12-17T02:06:05Z",
+    "content_fingerprint": "edd28298353f50a002b3fa0fe9409f1ad71827439209010d0720dcdd8dab3f95",
+    "export_agent": {
+      "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+      "export_host": "DEMO-WIN-EXPORT-STATION",
+      "name": "tw-doors-sync-simulator",
+      "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+      "simulated": true,
+      "version": "0.1.0-simulator"
+    },
+    "freshness": "fresh",
+    "freshness_code": "FRESH",
+    "is_evidence_eligible": true,
+    "is_working_preview": false,
+    "lifecycle": "active",
+    "manifest_sha256": "b624a0f3e44e8dbf31a0c3f33476c455d7c80bc95538e2c4aa58a8183733bc17",
+    "modules": [
+      {
+        "artifacts": [
+          {
+            "bytes": 700,
+            "data_rows": 3,
+            "filename": "TOP.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TOP",
+        "module_version": "1.3",
+        "role": "TOP"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1221,
+            "data_rows": 6,
+            "filename": "HLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/HLR",
+        "module_version": "1.3",
+        "role": "HLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1867,
+            "data_rows": 8,
+            "filename": "LLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+            "skips": {
+              "skipped_without_id": 2
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/LLR",
+        "module_version": "1.3",
+        "role": "LLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1813,
+            "data_rows": 14,
+            "filename": "TRACE_LINKS.doors.csv",
+            "schema": "doors-trace-links-v1",
+            "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+            "skips": {
+              "skipped_missing_endpoint_id": 0,
+              "skipped_unresolved_target": 0
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TRACE_LINKS",
+        "module_version": "1.3",
+        "role": "LINKS"
+      }
+    ],
+    "rejection": null,
+    "request_id": "req-demo-0002",
+    "requested_by": "bob",
+    "row_counts": {
+      "HLR": 6,
+      "LINKS": 14,
+      "LLR": 8,
+      "TOP": 3
+    },
+    "snapshot_id": "snap-demo-0002",
+    "stale": false,
+    "total_bytes": 5601,
+    "verification_status": "verified",
+    "verified_at_utc": "2026-12-17T02:06:06Z",
+    "warning_count": 3,
+    "warnings": [
+      "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+    ]
+  },
+  "audit_seq": 15,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": 0.084,
+    "age_seconds": 301,
+    "based_on_snapshot_id": "snap-demo-0002",
+    "code": "FRESH",
+    "evaluated_at_utc": "2026-12-17T02:11:06Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "fresh"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:11:06Z",
+  "last_failure": null,
+  "last_successful_sync": {
+    "at_utc": "2026-12-17T02:11:05Z",
+    "request_id": "req-demo-0003",
+    "snapshot_id": "snap-demo-0003"
+  },
+  "last_sync": {
+    "at_utc": "2026-12-17T02:11:05Z",
+    "duplicate_count": 0,
+    "rejected_count": 0,
+    "timed_out_count": 0,
+    "verified_count": 1
+  },
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 3
+    },
+    "recent": [
+      {
+        "age_seconds": 6,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "mode": "working-preview"
+        },
+        "created_at_utc": "2026-12-17T02:11:00Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:11:05Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "WORKING_PREVIEW_NOT_APPROVED",
+        "next_step": "工作预览已验收但未批准，仅可显式作为预览查看，不能作为证据基线或自动替换 active。",
+        "note": "查看 CURRENT 工作版，仅预览",
+        "request_id": "req-demo-0003",
+        "requested_by": "analyst",
+        "snapshot_id": "snap-demo-0003",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:11:00Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:11:05Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:11:05Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:11:05Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:11:05Z",
+        "verified_at_utc": "2026-12-17T02:11:05Z"
+      },
+      {
+        "age_seconds": 306,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "mode": "latest-approved"
+        },
+        "created_at_utc": "2026-12-17T02:06:00Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:06:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "ACTIVATED_AS_ACTIVE",
+        "next_step": "已由审阅人激活为当前证据基线。",
+        "note": "日构建定时同步（演示）：只拉取最新已批准基线",
+        "request_id": "req-demo-0002",
+        "requested_by": "bob",
+        "snapshot_id": "snap-demo-0002",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:06:00Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:06:06Z",
+        "verified_at_utc": "2026-12-17T02:06:06Z"
+      },
+      {
+        "age_seconds": 665,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:00:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "SUPERSEDED_ARCHIVE",
+        "next_step": "该快照曾由审阅人激活为证据基线，现已被更新的已批准基线替代并保留为不可变历史存档；无需再次批准。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": "snap-demo-0001",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:06Z",
+        "verified_at_utc": "2026-12-17T02:00:06Z"
+      }
+    ],
+    "total": 3
+  },
+  "snapshots_total": 3,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [
+    {
+      "age_hours": 0.001,
+      "age_seconds": 2,
+      "approval": null,
+      "artifact_count": 4,
+      "artifact_hashes": [
+        {
+          "bytes": 712,
+          "data_rows": 3,
+          "filename": "TOP.doors.csv",
+          "role": "TOP",
+          "schema": "doors-csv-v1",
+          "sha256": "3541a9b6afe40b1a5476d4bcae4ad0178c52824ab3c4684d05be8e0f32406e3d",
+          "skips": {
+            "skipped_without_id": 1
+          }
+        },
+        {
+          "bytes": 1292,
+          "data_rows": 6,
+          "filename": "HLR.doors.csv",
+          "role": "HLR",
+          "schema": "doors-csv-v1",
+          "sha256": "89b91eaf34177e24d251211671c6cc365c1c04ad0c8a2d88a282863c63a432f9",
+          "skips": {
+            "skipped_without_id": 1
+          }
+        },
+        {
+          "bytes": 2123,
+          "data_rows": 9,
+          "filename": "LLR.doors.csv",
+          "role": "LLR",
+          "schema": "doors-csv-v1",
+          "sha256": "395b28d22f10dbe25e3fec5e40273cf605069220fdd588f2f05778b22c241f06",
+          "skips": {
+            "skipped_without_id": 2
+          }
+        },
+        {
+          "bytes": 1934,
+          "data_rows": 15,
+          "filename": "TRACE_LINKS.doors.csv",
+          "role": "LINKS",
+          "schema": "doors-trace-links-v1",
+          "sha256": "2d81a0a4c725fe0084febffe84296c1ef40c6dab114939ed5d65893c7e606fe9",
+          "skips": {
+            "skipped_missing_endpoint_id": 0,
+            "skipped_unresolved_target": 0
+          }
+        }
+      ],
+      "awaiting_activation": false,
+      "baseline": {
+        "approved": false,
+        "generation": null,
+        "kind": "working-preview",
+        "requested": "CURRENT",
+        "resolved": "CURRENT"
+      },
+      "captured_at_utc": "2026-12-17T02:11:04Z",
+      "content_fingerprint": "307c62341a64dbe57bc1a7ad4203c25b5eaf419f0d80a3d439d2eb7023ac0ba9",
+      "diff": {
+        "added_artifacts": [],
+        "against_baseline": "1.3",
+        "against_snapshot_id": "snap-demo-0002",
+        "baseline_generation_from": 2,
+        "baseline_generation_to": null,
+        "candidate_baseline": "CURRENT",
+        "changed_artifacts": [
+          {
+            "filename": "HLR.doors.csv",
+            "from_rows": 6,
+            "from_sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+            "role": "HLR",
+            "to_rows": 6,
+            "to_sha256": "89b91eaf34177e24d251211671c6cc365c1c04ad0c8a2d88a282863c63a432f9"
+          },
+          {
+            "filename": "TRACE_LINKS.doors.csv",
+            "from_rows": 14,
+            "from_sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+            "role": "LINKS",
+            "to_rows": 15,
+            "to_sha256": "2d81a0a4c725fe0084febffe84296c1ef40c6dab114939ed5d65893c7e606fe9"
+          },
+          {
+            "filename": "LLR.doors.csv",
+            "from_rows": 8,
+            "from_sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+            "role": "LLR",
+            "to_rows": 9,
+            "to_sha256": "395b28d22f10dbe25e3fec5e40273cf605069220fdd588f2f05778b22c241f06"
+          },
+          {
+            "filename": "TOP.doors.csv",
+            "from_rows": 3,
+            "from_sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+            "role": "TOP",
+            "to_rows": 3,
+            "to_sha256": "3541a9b6afe40b1a5476d4bcae4ad0178c52824ab3c4684d05be8e0f32406e3d"
+          }
+        ],
+        "note_code": "COMPARED_WITH_ACTIVE",
+        "removed_artifacts": [],
+        "summary": {
+          "added": 0,
+          "changed": 4,
+          "removed": 0,
+          "unchanged": 0
+        },
+        "unchanged_artifacts": []
+      },
+      "export_agent": {
+        "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+        "export_host": "DEMO-WIN-EXPORT-STATION",
+        "name": "tw-doors-sync-simulator",
+        "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+        "simulated": true,
+        "version": "0.1.0-simulator"
+      },
+      "freshness": "fresh",
+      "freshness_code": "FRESH",
+      "is_evidence_eligible": false,
+      "is_working_preview": true,
+      "lifecycle": "staged",
+      "manifest_sha256": "cdc30e35115281b6c678a93028068f16e7b4f88b8d0872a4b57382f343bb903e",
+      "modules": [
+        {
+          "artifacts": [
+            {
+              "bytes": 712,
+              "data_rows": 3,
+              "filename": "TOP.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "3541a9b6afe40b1a5476d4bcae4ad0178c52824ab3c4684d05be8e0f32406e3d",
+              "skips": {
+                "skipped_without_id": 1
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/TOP",
+          "module_version": "CURRENT",
+          "role": "TOP"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1292,
+              "data_rows": 6,
+              "filename": "HLR.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "89b91eaf34177e24d251211671c6cc365c1c04ad0c8a2d88a282863c63a432f9",
+              "skips": {
+                "skipped_without_id": 1
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/HLR",
+          "module_version": "CURRENT",
+          "role": "HLR"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 2123,
+              "data_rows": 9,
+              "filename": "LLR.doors.csv",
+              "schema": "doors-csv-v1",
+              "sha256": "395b28d22f10dbe25e3fec5e40273cf605069220fdd588f2f05778b22c241f06",
+              "skips": {
+                "skipped_without_id": 2
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/LLR",
+          "module_version": "CURRENT",
+          "role": "LLR"
+        },
+        {
+          "artifacts": [
+            {
+              "bytes": 1934,
+              "data_rows": 15,
+              "filename": "TRACE_LINKS.doors.csv",
+              "schema": "doors-trace-links-v1",
+              "sha256": "2d81a0a4c725fe0084febffe84296c1ef40c6dab114939ed5d65893c7e606fe9",
+              "skips": {
+                "skipped_missing_endpoint_id": 0,
+                "skipped_unresolved_target": 0
+              }
+            }
+          ],
+          "module_path": "/Demo/SSY/TRACE_LINKS",
+          "module_version": "CURRENT",
+          "role": "LINKS"
+        }
+      ],
+      "rejection": null,
+      "request_id": "req-demo-0003",
+      "requested_by": "analyst",
+      "row_counts": {
+        "HLR": 6,
+        "LINKS": 15,
+        "LLR": 9,
+        "TOP": 3
+      },
+      "snapshot_id": "snap-demo-0003",
+      "stale": false,
+      "total_bytes": 6061,
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-17T02:11:05Z",
+      "warning_count": 3,
+      "warnings": [
+        "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+        "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+        "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+      ]
+    }
+  ],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": null
+}
+
+### 13. analyst explicitly selects working preview (separate pointer only; active unchanged)
+$ python3 -m tw_doors_sync --root <exchange> activate --snapshot snap-demo-0003 --actor analyst --note 显式选择查看工作预览，不改 active 证据基线 --allow-working-preview --now 2026-12-17T02:13:00Z --json
+[exit 0]
+{
+  "active_snapshot_id": "snap-demo-0002",
+  "ok": true,
+  "snapshot_id": "snap-demo-0003",
+  "status": "working_preview_activated",
+  "working_preview_snapshot_id": "snap-demo-0003"
+}
+
+### 14. safety check: activating old 1.2 is refused (expected exit 4, state unchanged)
+$ python3 -m tw_doors_sync --root <exchange> activate --snapshot snap-demo-0001 --actor quality-reviewer --note 试图无标志回退（演示应被拒绝） --now 2026-12-17T02:14:00Z --json
+[exit 4]
+{"details": {"active": {"baseline": "1.3", "captured_at_utc": "2026-12-17T02:06:05Z", "generation": 2, "snapshot_id": "snap-demo-0002"}, "candidate": {"baseline": "1.2", "captured_at_utc": "2026-12-17T02:00:05Z", "generation": 1, "snapshot_id": "snap-demo-0001"}, "reasons": ["BASELINE_GENERATION_OLDER", "CAPTURED_AT_OLDER"]}, "error": "DOWNGRADE_REFUSED", "message": "candidate is older than the current active baseline (BASELINE_GENERATION_OLDER, CAPTURED_AT_OLDER); refusing to downgrade automatically. Review and re-run with --allow-downgrade if intentional."}
+
+### status -> status-07-final.json
+$ python3 -m tw_doors_sync --root <exchange> status --json --now 2026-12-17T02:15:00Z
+[exit 0]
+{
+  "active": {
+    "age_hours": 0.149,
+    "age_seconds": 535,
+    "approval": {
+      "allow_downgrade": false,
+      "approved_at_utc": "2026-12-17T02:10:00Z",
+      "approved_by": "quality-reviewer",
+      "note": "批准 1.3 成为新证据基线（合成评审）",
+      "status": "approved"
+    },
+    "artifact_count": 4,
+    "artifact_hashes": [
+      {
+        "bytes": 700,
+        "data_rows": 3,
+        "filename": "TOP.doors.csv",
+        "role": "TOP",
+        "schema": "doors-csv-v1",
+        "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1221,
+        "data_rows": 6,
+        "filename": "HLR.doors.csv",
+        "role": "HLR",
+        "schema": "doors-csv-v1",
+        "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1867,
+        "data_rows": 8,
+        "filename": "LLR.doors.csv",
+        "role": "LLR",
+        "schema": "doors-csv-v1",
+        "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+        "skips": {
+          "skipped_without_id": 2
+        }
+      },
+      {
+        "bytes": 1813,
+        "data_rows": 14,
+        "filename": "TRACE_LINKS.doors.csv",
+        "role": "LINKS",
+        "schema": "doors-trace-links-v1",
+        "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+        "skips": {
+          "skipped_missing_endpoint_id": 0,
+          "skipped_unresolved_target": 0
+        }
+      }
+    ],
+    "awaiting_activation": false,
+    "baseline": {
+      "approved": true,
+      "generation": 2,
+      "kind": "approved-baseline",
+      "requested": "latest-approved",
+      "resolved": "1.3"
+    },
+    "captured_at_utc": "2026-12-17T02:06:05Z",
+    "content_fingerprint": "edd28298353f50a002b3fa0fe9409f1ad71827439209010d0720dcdd8dab3f95",
+    "export_agent": {
+      "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+      "export_host": "DEMO-WIN-EXPORT-STATION",
+      "name": "tw-doors-sync-simulator",
+      "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+      "simulated": true,
+      "version": "0.1.0-simulator"
+    },
+    "freshness": "fresh",
+    "freshness_code": "FRESH",
+    "is_evidence_eligible": true,
+    "is_working_preview": false,
+    "lifecycle": "active",
+    "manifest_sha256": "b624a0f3e44e8dbf31a0c3f33476c455d7c80bc95538e2c4aa58a8183733bc17",
+    "modules": [
+      {
+        "artifacts": [
+          {
+            "bytes": 700,
+            "data_rows": 3,
+            "filename": "TOP.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "7afbf7bf6a09068617f39ebf4fb7de1c5c05876c92ad38d9c88422fdc041feeb",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TOP",
+        "module_version": "1.3",
+        "role": "TOP"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1221,
+            "data_rows": 6,
+            "filename": "HLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "bc09c6781143f3710f41e56bd939d11b99d8a950b5f08f9ad83d56f358f45f78",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/HLR",
+        "module_version": "1.3",
+        "role": "HLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1867,
+            "data_rows": 8,
+            "filename": "LLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "232db11d4f7a05106fe34a476105f4b04e7d52e5d989f51e600ceae92e24b56c",
+            "skips": {
+              "skipped_without_id": 2
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/LLR",
+        "module_version": "1.3",
+        "role": "LLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1813,
+            "data_rows": 14,
+            "filename": "TRACE_LINKS.doors.csv",
+            "schema": "doors-trace-links-v1",
+            "sha256": "273c424b76d53cec1ea8a5eb6a9e011fb81277c005084c851662c17d349f3f74",
+            "skips": {
+              "skipped_missing_endpoint_id": 0,
+              "skipped_unresolved_target": 0
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TRACE_LINKS",
+        "module_version": "1.3",
+        "role": "LINKS"
+      }
+    ],
+    "rejection": null,
+    "request_id": "req-demo-0002",
+    "requested_by": "bob",
+    "row_counts": {
+      "HLR": 6,
+      "LINKS": 14,
+      "LLR": 8,
+      "TOP": 3
+    },
+    "snapshot_id": "snap-demo-0002",
+    "stale": false,
+    "total_bytes": 5601,
+    "verification_status": "verified",
+    "verified_at_utc": "2026-12-17T02:06:06Z",
+    "warning_count": 3,
+    "warnings": [
+      "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+    ]
+  },
+  "audit_seq": 16,
+  "coordinator_version": "0.1.0",
+  "freshness": {
+    "age_hours": 0.149,
+    "age_seconds": 535,
+    "based_on_snapshot_id": "snap-demo-0002",
+    "code": "FRESH",
+    "evaluated_at_utc": "2026-12-17T02:15:00Z",
+    "note": "仅按当前 active 的捕获时间与策略阈值提示；不是实时状态，也不会伪造心跳。",
+    "stale": false,
+    "state": "fresh"
+  },
+  "freshness_policy": {
+    "stale_after_hours": 72,
+    "stale_after_seconds": 259200,
+    "warn_after_hours": 24,
+    "warn_after_seconds": 86400
+  },
+  "generated_at_utc": "2026-12-17T02:15:00Z",
+  "last_failure": null,
+  "last_successful_sync": {
+    "at_utc": "2026-12-17T02:11:05Z",
+    "request_id": "req-demo-0003",
+    "snapshot_id": "snap-demo-0003"
+  },
+  "last_sync": {
+    "at_utc": "2026-12-17T02:11:05Z",
+    "duplicate_count": 0,
+    "rejected_count": 0,
+    "timed_out_count": 0,
+    "verified_count": 1
+  },
+  "quarantine": {
+    "count_total": 0,
+    "recent": []
+  },
+  "realtime": false,
+  "rejected_snapshots": [],
+  "requests": {
+    "counts": {
+      "exported": 0,
+      "failed": 0,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0,
+      "timeout": 0,
+      "verified": 3
+    },
+    "recent": [
+      {
+        "age_seconds": 240,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "mode": "working-preview"
+        },
+        "created_at_utc": "2026-12-17T02:11:00Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:11:05Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "WORKING_PREVIEW_VIEW_ONLY",
+        "next_step": "这是显式选择的工作预览（CURRENT），未批准，不是证据基线；当前 active 证据基线未被替换。",
+        "note": "查看 CURRENT 工作版，仅预览",
+        "request_id": "req-demo-0003",
+        "requested_by": "analyst",
+        "snapshot_id": "snap-demo-0003",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:11:00Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:11:05Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:11:05Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:11:05Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:11:05Z",
+        "verified_at_utc": "2026-12-17T02:11:05Z"
+      },
+      {
+        "age_seconds": 540,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "mode": "latest-approved"
+        },
+        "created_at_utc": "2026-12-17T02:06:00Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:06:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "ACTIVATED_AS_ACTIVE",
+        "next_step": "已由审阅人激活为当前证据基线。",
+        "note": "日构建定时同步（演示）：只拉取最新已批准基线",
+        "request_id": "req-demo-0002",
+        "requested_by": "bob",
+        "snapshot_id": "snap-demo-0002",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:06:00Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:06:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:06:06Z",
+        "verified_at_utc": "2026-12-17T02:06:06Z"
+      },
+      {
+        "age_seconds": 899,
+        "agent_id": "demo-win-export-01",
+        "baseline": {
+          "label": "1.2",
+          "mode": "pinned-baseline"
+        },
+        "created_at_utc": "2026-12-17T02:00:01Z",
+        "error": null,
+        "exported_at_utc": "2026-12-17T02:00:06Z",
+        "levels": [
+          "TOP",
+          "HLR",
+          "LLR",
+          "LINKS"
+        ],
+        "next_action_code": "SUPERSEDED_ARCHIVE",
+        "next_step": "该快照曾由审阅人激活为证据基线，现已被更新的已批准基线替代并保留为不可变历史存档；无需再次批准。",
+        "note": "M1 证据基线：已批准的 1.2",
+        "request_id": "req-demo-0001",
+        "requested_by": "alice",
+        "snapshot_id": "snap-demo-0001",
+        "status": "verified",
+        "status_history": [
+          {
+            "at_utc": "2026-12-17T02:00:01Z",
+            "status": "queued"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "running"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "exported"
+          },
+          {
+            "at_utc": "2026-12-17T02:00:06Z",
+            "status": "verified"
+          }
+        ],
+        "updated_at_utc": "2026-12-17T02:00:06Z",
+        "verified_at_utc": "2026-12-17T02:00:06Z"
+      }
+    ],
+    "total": 3
+  },
+  "snapshots_total": 3,
+  "source": {
+    "exchange_mode": "simulation",
+    "kind": "DOORS Classic",
+    "source_system_id": "doors-demo-01"
+  },
+  "staged": [],
+  "status_schema": "traceweave.doors.sync.status.v1",
+  "working_preview": {
+    "age_hours": 0.066,
+    "age_seconds": 236,
+    "approval": null,
+    "artifact_count": 4,
+    "artifact_hashes": [
+      {
+        "bytes": 712,
+        "data_rows": 3,
+        "filename": "TOP.doors.csv",
+        "role": "TOP",
+        "schema": "doors-csv-v1",
+        "sha256": "3541a9b6afe40b1a5476d4bcae4ad0178c52824ab3c4684d05be8e0f32406e3d",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 1292,
+        "data_rows": 6,
+        "filename": "HLR.doors.csv",
+        "role": "HLR",
+        "schema": "doors-csv-v1",
+        "sha256": "89b91eaf34177e24d251211671c6cc365c1c04ad0c8a2d88a282863c63a432f9",
+        "skips": {
+          "skipped_without_id": 1
+        }
+      },
+      {
+        "bytes": 2123,
+        "data_rows": 9,
+        "filename": "LLR.doors.csv",
+        "role": "LLR",
+        "schema": "doors-csv-v1",
+        "sha256": "395b28d22f10dbe25e3fec5e40273cf605069220fdd588f2f05778b22c241f06",
+        "skips": {
+          "skipped_without_id": 2
+        }
+      },
+      {
+        "bytes": 1934,
+        "data_rows": 15,
+        "filename": "TRACE_LINKS.doors.csv",
+        "role": "LINKS",
+        "schema": "doors-trace-links-v1",
+        "sha256": "2d81a0a4c725fe0084febffe84296c1ef40c6dab114939ed5d65893c7e606fe9",
+        "skips": {
+          "skipped_missing_endpoint_id": 0,
+          "skipped_unresolved_target": 0
+        }
+      }
+    ],
+    "awaiting_activation": false,
+    "baseline": {
+      "approved": false,
+      "generation": null,
+      "kind": "working-preview",
+      "requested": "CURRENT",
+      "resolved": "CURRENT"
+    },
+    "captured_at_utc": "2026-12-17T02:11:04Z",
+    "content_fingerprint": "307c62341a64dbe57bc1a7ad4203c25b5eaf419f0d80a3d439d2eb7023ac0ba9",
+    "export_agent": {
+      "client_version": "9.2.0.0-demo-sim (not a real DOORS build)",
+      "export_host": "DEMO-WIN-EXPORT-STATION",
+      "name": "tw-doors-sync-simulator",
+      "product": "IBM Rational DOORS Classic - SYNTHETIC DEMO SIMULATOR (NOT real DOORS)",
+      "simulated": true,
+      "version": "0.1.0-simulator"
+    },
+    "freshness": "fresh",
+    "freshness_code": "FRESH",
+    "is_evidence_eligible": false,
+    "is_working_preview": true,
+    "lifecycle": "active-preview",
+    "manifest_sha256": "cdc30e35115281b6c678a93028068f16e7b4f88b8d0872a4b57382f343bb903e",
+    "modules": [
+      {
+        "artifacts": [
+          {
+            "bytes": 712,
+            "data_rows": 3,
+            "filename": "TOP.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "3541a9b6afe40b1a5476d4bcae4ad0178c52824ab3c4684d05be8e0f32406e3d",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TOP",
+        "module_version": "CURRENT",
+        "role": "TOP"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1292,
+            "data_rows": 6,
+            "filename": "HLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "89b91eaf34177e24d251211671c6cc365c1c04ad0c8a2d88a282863c63a432f9",
+            "skips": {
+              "skipped_without_id": 1
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/HLR",
+        "module_version": "CURRENT",
+        "role": "HLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 2123,
+            "data_rows": 9,
+            "filename": "LLR.doors.csv",
+            "schema": "doors-csv-v1",
+            "sha256": "395b28d22f10dbe25e3fec5e40273cf605069220fdd588f2f05778b22c241f06",
+            "skips": {
+              "skipped_without_id": 2
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/LLR",
+        "module_version": "CURRENT",
+        "role": "LLR"
+      },
+      {
+        "artifacts": [
+          {
+            "bytes": 1934,
+            "data_rows": 15,
+            "filename": "TRACE_LINKS.doors.csv",
+            "schema": "doors-trace-links-v1",
+            "sha256": "2d81a0a4c725fe0084febffe84296c1ef40c6dab114939ed5d65893c7e606fe9",
+            "skips": {
+              "skipped_missing_endpoint_id": 0,
+              "skipped_unresolved_target": 0
+            }
+          }
+        ],
+        "module_path": "/Demo/SSY/TRACE_LINKS",
+        "module_version": "CURRENT",
+        "role": "LINKS"
+      }
+    ],
+    "rejection": null,
+    "request_id": "req-demo-0003",
+    "requested_by": "analyst",
+    "row_counts": {
+      "HLR": 6,
+      "LINKS": 15,
+      "LLR": 9,
+      "TOP": 3
+    },
+    "snapshot_id": "snap-demo-0003",
+    "stale": false,
+    "total_bytes": 6061,
+    "verification_status": "verified",
+    "verified_at_utc": "2026-12-17T02:11:05Z",
+    "warning_count": 3,
+    "warnings": [
+      "W_SKIPPED_WITHOUT_ID: TOP/TOP.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: HLR/HLR.doors.csv: 1 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts",
+      "W_SKIPPED_WITHOUT_ID: LLR/LLR.doors.csv: 2 object(s) had no configured ID and were intentionally omitted by the DXL template; reconcile against expected object counts"
+    ]
+  }
+}
+

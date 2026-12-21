@@ -1,0 +1,15 @@
+# Doxygen 1.9.8; raw @satisfies/\satisfies with no ALIASES.
+PROJECT_NAME           = "unknown-probe-1.9.8-native-catalog"
+OUTPUT_DIRECTORY       = out/1.9.8-native-catalog
+INPUT                  = ../../lab-require/generated/requirements.dox
+FILE_PATTERNS          = *.dox
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+QUIET                  = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = YES
+WARN_LOGFILE           = logs/1.9.8-native-catalog.log

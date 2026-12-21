@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-012" kind="requirement">
+    <compoundname>SSY-LLR-012</compoundname>
+    <title>(故障锁存连续 5 个有效周期恢复)</title>
+    <detaileddescription>
+<para>故障恢复要求连续 5 个有效周期。adm_health_recover 仅在 fault_latched 为 true 时推进恢复：每次调用对应 1 个有效采样周期，将 recovery_count 加 1；当 recovery_count 达到 ADM_HEALTH_RECOVERY_CYCLES（5 counts）时，函数返回 true，并在同一次调用内将 fault_latched 清为 false、fault_count 与 recovery_count 均清零；recovery_count 为 1 至 4 counts 时返回 false 且保持锁存。任何无效周期必须使 recovery_count 清零（由 adm_health_update 执行），因此 5 个有效周期必须连续；期间每出现 1 个无效周期，之前累计的有效计数全部作废，下一次有效周期重新从 1 开始计数。fault_latched 为 false 或 state 为空时返回 false 且不改变状态。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="51"/>
+  </compounddef>
+</doxygen>

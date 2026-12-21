@@ -1,0 +1,98 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea focused expanded=false
+      - [2] AXWebArea focused expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXApplicationDialog expanded=false "搜索需求、文件或操作"
+          - [4] AXComboBox focused expanded=true valueWritable=true selectionWritable=true "搜索需求编号、标题或操作" value="" placeholder="搜索需求编号、标题或操作…" selection=[0,0]
+            - [5] AXGroup expanded=false
+              - [6] AXStaticText expanded=false = "搜索需求编号、标题或操作…"
+          - [7] AXButton expanded=false "关闭命令面板"
+          - [8] AXList expanded=false "命令与需求"
+            - [9] AXStaticText expanded=false = "前往"
+            - [10] AXStaticText expanded=false selected "总览 项目状态与覆盖摘要 ↵"
+            - [11] AXStaticText expanded=false "追溯工作台 需求、正文、来源与代码证据"
+            - [12] AXStaticText expanded=false "覆盖与缺口 2 条缺口 · 1 条孤立引用"
+            - [13] AXStaticText expanded=false "证据报告 审阅、打印与导出"
+            - [14] AXStaticText expanded=false "导入项目 CMake 配置扫描与 DOORS 交接"
+            - [15] AXStaticText expanded=false = "操作"
+            - [16] AXStaticText expanded=false "导出追溯矩阵 CSV 17 行记录 · 含缺口与孤立引用"
+            - [17] AXStaticText expanded=false "打印证据报告 白底打印版 · 含来源清单"
+            - [18] AXStaticText expanded=false = "需求"
+            - [19] AXStaticText expanded=false "SSY-LLR-001 采样时间戳新鲜度判定 1 个代码位置"
+            - [20] AXStaticText expanded=false "SSY-LLR-002 压力 ADC 原始码值范围校验 1 个代码位置"
+            - [21] AXStaticText expanded=false "SSY-LLR-003 压力高度 ISA 解算与四舍五入 2 个代码位置"
+            - [22] AXStaticText expanded=false "SSY-LLR-004 垂直速度 ±6000 ft/min 限幅 2 个代码位置"
+            - [23] AXStaticText expanded=false "SSY-LLR-005 高度超限告警迟滞锁存 2 个代码位置"
+            - [24] AXStaticText expanded=false "SSY-LLR-006 故障计数器饱和递增 1 个代码位置"
+            - [25] AXStaticText expanded=false "SSY-LLR-007 故障计数达到阈值置故障锁存 1 个代码位置"
+            - [26] AXStaticText expanded=false "SSY-LLR-008 看门狗服务窗口与喂狗要求 缺口 · 无有效标注"
+            - [27] AXStaticText expanded=false "SSY-LLR-009 配置表 CRC-16/CCITT 校验 缺口 · 无有效标注"
+            - [28] AXStaticText expanded=false "SSY-LLR-010 上电与故障失效安全默认输出 1 个代码位置"
+            - [29] AXStaticText expanded=false "SSY-LLR-011 压力高度告警等级映射 2 个代码位置"
+            - [30] AXStaticText expanded=false "SSY-LLR-012 故障锁存连续 5 个有效周期恢复 1 个代码位置"
+            - [31] AXStaticText expanded=false "SSY-LLR-099 未定义引用（快照外） @satisfies 指向不存在的编号"
+          - [32] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+            - [33] AXStaticText expanded=false = "↑"
+          - [34] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+            - [35] AXStaticText expanded=false = "↓"
+          - [36] AXStaticText expanded=false = " 选择"
+          - [37] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+            - [38] AXStaticText expanded=false = "↵"
+          - [39] AXStaticText expanded=false = " 打开"
+          - [40] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+            - [41] AXStaticText expanded=false = "Esc"
+          - [42] AXStaticText expanded=false = " 关闭"
+          - [43] AXStaticText expanded=false = "20"
+          - [44] AXStaticText expanded=false = " 个结果 · 本地离线索引"
+        - [45] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [46] AXToolbar
+    - [47] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [48] AXButton "显示边栏"
+      - [49] AXMenuButton "标签页组选择器"
+    - [50] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [51] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [52] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [53] AXButton "页面菜单"
+      - [54] AXButton "将页面添加到阅读列表"
+      - [55] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [56] AXButton "翻译可用"
+      - [57] AXButton "重新载入此页面"
+    - [58] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [59] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [60] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [61] AXButton "添加" help="新建标签页"
+    - [62] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [63] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [64] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [65] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [66] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [67] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+- [68] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [69] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [70] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [71] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [72] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [73] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [74] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [75] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [76] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [77] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

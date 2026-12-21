@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="structadm__health__state__t" kind="struct" language="C++" prot="public">
+    <compoundname>adm_health_state_t</compoundname>
+    <includes refid="adm_8h" local="no">adm.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" prot="public" static="no" mutable="no">
+        <type>uint8_t</type>
+        <definition>uint8_t adm_health_state_t::fault_count</definition>
+        <argsstring></argsstring>
+        <name>fault_count</name>
+        <qualifiedname>adm_health_state_t::fault_count</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Consecutive-invalid counter, saturating at 255. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="141" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="141" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" prot="public" static="no" mutable="no">
+        <type>uint8_t</type>
+        <definition>uint8_t adm_health_state_t::recovery_count</definition>
+        <argsstring></argsstring>
+        <name>recovery_count</name>
+        <qualifiedname>adm_health_state_t::recovery_count</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Consecutive-valid counter accumulated while fault-latched. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="142" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="142" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool adm_health_state_t::fault_latched</definition>
+        <argsstring></argsstring>
+        <name>fault_latched</name>
+        <qualifiedname>adm_health_state_t::fault_latched</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>True while the health monitor is in the latched fault state. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="143" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="143" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Persistent state of the fault health management function. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="140" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="140" bodyend="144"/>
+    <listofallmembers>
+      <member refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" prot="public" virt="non-virtual"><scope>adm_health_state_t</scope><name>fault_count</name></member>
+      <member refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" prot="public" virt="non-virtual"><scope>adm_health_state_t</scope><name>fault_latched</name></member>
+      <member refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" prot="public" virt="non-virtual"><scope>adm_health_state_t</scope><name>recovery_count</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

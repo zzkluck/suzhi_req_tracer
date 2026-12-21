@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="aliased__param_8c" kind="file" language="C++">
+    <compoundname>aliased_param.c</compoundname>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="aliased__param_8c_1a5f438802c10c503c3d67b528a7e05df8" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int param_braced_one</definition>
+        <argsstring>(void)</argsstring>
+        <name>param_braced_one</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Parameterized alias probe: braced single ID. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000001"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-001 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased_param.c" line="5" column="5" bodyfile="aliased_param.c" bodystart="5" bodyend="8"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased__param_8c_1a9ede7921d7d078d2bb3d45e6893f9a92" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int param_braced_comma</definition>
+        <argsstring>(void)</argsstring>
+        <name>param_braced_comma</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Parameterized alias probe: braces, comma, two tokens. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000002"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-002,SSY-LLR-003 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased_param.c" line="14" column="5" bodyfile="aliased_param.c" bodystart="14" bodyend="17"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased__param_8c_1aa4d6791c9718dc9ece72391b2fc3fda6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int param_braced_space</definition>
+        <argsstring>(void)</argsstring>
+        <name>param_braced_space</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Parameterized alias probe: braces, spaces, two tokens. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000003"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-004 SSY-LLR-005 </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased_param.c" line="23" column="5" bodyfile="aliased_param.c" bodystart="23" bodyend="26"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased__param_8c_1a2a35cc9e1f2e1df964a0eefb4141f4f4" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int param_unbraced</definition>
+        <argsstring>(void)</argsstring>
+        <name>param_unbraced</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Parameterized alias probe: unbraced form. @satisfies SSY-LLR-006 SSY-LLR-007. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased_param.c" line="32" column="5" bodyfile="aliased_param.c" bodystart="32" bodyend="35"/>
+      </memberdef>
+      <memberdef kind="function" id="aliased__param_8c_1af347a74187c6dd1f1d965fbdce7251df" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int param_trailing</definition>
+        <argsstring>(void)</argsstring>
+        <name>param_trailing</name>
+        <param>
+          <type>void</type>
+        </param>
+        <briefdescription>
+<para>Parameterized alias probe: braced form plus trailing prose. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><xrefsect id="satisfies_1_satisfies000004"><xreftitle>Satisfies</xreftitle><xrefdescription><para>SSY-LLR-008 explanatory text </para>
+</xrefdescription></xrefsect></para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="aliased_param.c" line="41" column="5" bodyfile="aliased_param.c" bodystart="41" bodyend="44"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased__param_8c_1a5f438802c10c503c3d67b528a7e05df8" kindref="member">param_braced_one</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="6"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="7"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="8"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="9"><highlight class="normal"></highlight></codeline>
+<codeline lineno="14"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased__param_8c_1a9ede7921d7d078d2bb3d45e6893f9a92" kindref="member">param_braced_comma</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="15"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="16"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="17"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="18"><highlight class="normal"></highlight></codeline>
+<codeline lineno="23"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased__param_8c_1aa4d6791c9718dc9ece72391b2fc3fda6" kindref="member">param_braced_space</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="24"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="26"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"></highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased__param_8c_1a2a35cc9e1f2e1df964a0eefb4141f4f4" kindref="member">param_unbraced</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="33"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="35"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="36"><highlight class="normal"></highlight></codeline>
+<codeline lineno="41"><highlight class="normal"></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="aliased__param_8c_1af347a74187c6dd1f1d965fbdce7251df" kindref="member">param_trailing</ref>(</highlight><highlight class="keywordtype">void</highlight><highlight class="normal">)</highlight></codeline>
+<codeline lineno="42"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="43"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0;</highlight></codeline>
+<codeline lineno="44"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="aliased_param.c"/>
+  </compounddef>
+</doxygen>

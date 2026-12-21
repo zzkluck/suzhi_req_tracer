@@ -1,0 +1,173 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.18.0" xml:lang="en-US">
+  <compound refid="structadm__alert__state__t" kind="struct"><name>adm_alert_state_t</name>
+    <member refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" kind="variable"><name>exceedance_latched</name></member>
+  </compound>
+  <compound refid="structadm__altitude__output__t" kind="struct"><name>adm_altitude_output_t</name>
+    <member refid="structadm__altitude__output__t_1a811149a54a783885cbfb23588a14d5e1" kind="variable"><name>altitude_ft</name></member>
+    <member refid="structadm__altitude__output__t_1af3f2d5ffc77276305e6b3317b61d315d" kind="variable"><name>vertical_speed_fpm</name></member>
+    <member refid="structadm__altitude__output__t_1a231b251f2944f20c97ef64095211acfe" kind="variable"><name>rate_limited</name></member>
+  </compound>
+  <compound refid="structadm__altitude__state__t" kind="struct"><name>adm_altitude_state_t</name>
+    <member refid="structadm__altitude__state__t_1a68ff3d48db2d65e14f9f23beb344c849" kind="variable"><name>initialized</name></member>
+    <member refid="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" kind="variable"><name>last_timestamp_ms</name></member>
+    <member refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" kind="variable"><name>altitude_ft</name></member>
+  </compound>
+  <compound refid="structadm__health__state__t" kind="struct"><name>adm_health_state_t</name>
+    <member refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kind="variable"><name>fault_count</name></member>
+    <member refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kind="variable"><name>recovery_count</name></member>
+    <member refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kind="variable"><name>fault_latched</name></member>
+  </compound>
+  <compound refid="structadm__monitor__t" kind="struct"><name>adm_monitor_t</name>
+    <member refid="structadm__monitor__t_1a5462036b6ebb2a388dd0b490c92c53cc" kind="variable"><name>altitude</name></member>
+    <member refid="structadm__monitor__t_1ada6b2c0eba1360883b490675f104c563" kind="variable"><name>alert</name></member>
+    <member refid="structadm__monitor__t_1ac2d08350ebb3475f2a7568a591fe702b" kind="variable"><name>health</name></member>
+    <member refid="structadm__monitor__t_1adc317af1d111cc0656d35f3eb9acf2d5" kind="variable"><name>output</name></member>
+    <member refid="structadm__monitor__t_1ab971c26023f61bb505b08a6eafe01853" kind="variable"><name>cycle_count</name></member>
+    <member refid="structadm__monitor__t_1a732aad7f65dc81c947c2f44afdd5ee2b" kind="variable"><name>rejected_cycles</name></member>
+    <member refid="structadm__monitor__t_1aef39f5444ec85a362ce336ce6d0214a5" kind="variable"><name>fault_cycles</name></member>
+  </compound>
+  <compound refid="structadm__output__t" kind="struct"><name>adm_output_t</name>
+    <member refid="structadm__output__t_1a366d8c2a53aab14240ca49eda0e2cea4" kind="variable"><name>valid</name></member>
+    <member refid="structadm__output__t_1aa75ff4a99e24bfc159ab8fcd32b9ef3d" kind="variable"><name>altitude_ft</name></member>
+    <member refid="structadm__output__t_1a99aefc2ef246ddf1eca60de513b9a640" kind="variable"><name>vertical_speed_fpm</name></member>
+    <member refid="structadm__output__t_1a6ab9a051d7b4e2a628fbe12a8bd00106" kind="variable"><name>alert_level</name></member>
+  </compound>
+  <compound refid="structadm__pressure__sample__t" kind="struct"><name>adm_pressure_sample_t</name>
+    <member refid="structadm__pressure__sample__t_1a2a43bb6e13070e4e1738c4b69bda52ec" kind="variable"><name>timestamp_ms</name></member>
+    <member refid="structadm__pressure__sample__t_1a77b24078bfb4eda1a40f0efe0a006723" kind="variable"><name>raw_counts</name></member>
+  </compound>
+  <compound refid="structadm__watchdog__state__t" kind="struct"><name>adm_watchdog_state_t</name>
+    <member refid="structadm__watchdog__state__t_1a67a896f6c06276a8fa7e99a8ed85870b" kind="variable"><name>window_start_ms</name></member>
+    <member refid="structadm__watchdog__state__t_1a82fe2d25c82e62f27b6ab9145e314140" kind="variable"><name>last_service_ms</name></member>
+    <member refid="structadm__watchdog__state__t_1a81c32abd9fd9812c316985af055a0464" kind="variable"><name>serviced</name></member>
+    <member refid="structadm__watchdog__state__t_1aaaabdbc92f565dc7d79004d02fa59315" kind="variable"><name>fault</name></member>
+  </compound>
+  <compound refid="requirements_8dox" kind="file"><name>requirements.dox</name>
+  </compound>
+  <compound refid="adm_8h" kind="file"><name>adm.h</name>
+    <member refid="adm_8h_1afe332fee80d63c823dc5f73f03098a39" kind="define"><name>ADM_SAMPLE_MAX_AGE_MS</name></member>
+    <member refid="adm_8h_1ad9cce7d0fc192220e945b02aafdcfee7" kind="define"><name>ADM_PRESSURE_RAW_MIN_COUNTS</name></member>
+    <member refid="adm_8h_1aebaaf5c5735002e2142dd1c5538a4325" kind="define"><name>ADM_PRESSURE_RAW_MAX_COUNTS</name></member>
+    <member refid="adm_8h_1aba3d50fc811618e75ab9b0c9326cc070" kind="define"><name>ADM_ADC_FULL_SCALE_COUNTS</name></member>
+    <member refid="adm_8h_1a45247912972b5498173bb0cd35ccd862" kind="define"><name>ADM_ADC_FULL_SCALE_PRESSURE_PA</name></member>
+    <member refid="adm_8h_1a1e6ee541b6754b1ad6ec8a8c12f5bf02" kind="define"><name>ADM_ISA_TABLE_MIN_ALT_FT</name></member>
+    <member refid="adm_8h_1a918649ebdd2b6b7adf5ec81dcea71229" kind="define"><name>ADM_ISA_TABLE_MAX_ALT_FT</name></member>
+    <member refid="adm_8h_1a42d158b55861a23bb78563d3fe52fd79" kind="define"><name>ADM_ISA_TABLE_STEP_FT</name></member>
+    <member refid="adm_8h_1a14798925502d5317113e6feec84254a6" kind="define"><name>ADM_ISA_TABLE_POINTS</name></member>
+    <member refid="adm_8h_1a5aa8579575640517bdef7db997c83b8b" kind="define"><name>ADM_MAX_VERTICAL_SPEED_FPM</name></member>
+    <member refid="adm_8h_1ac292b3b81bc0dbb1b409125668ba63dd" kind="define"><name>ADM_ALTITUDE_CAUTION_FT</name></member>
+    <member refid="adm_8h_1a62cd8333603140cb985409a3861d1848" kind="define"><name>ADM_ALTITUDE_WARNING_FT</name></member>
+    <member refid="adm_8h_1a570468435334f420fb6a2d8d2603817e" kind="define"><name>ADM_ALTITUDE_TRIGGER_FT</name></member>
+    <member refid="adm_8h_1a9887b8da5d89802e5a8b13bba33c6d51" kind="define"><name>ADM_ALTITUDE_RELEASE_FT</name></member>
+    <member refid="adm_8h_1a26beac755d6e5aad6e383a3b06587cd8" kind="define"><name>ADM_HEALTH_FAULT_THRESHOLD</name></member>
+    <member refid="adm_8h_1a73658207de910c30be0443dd8402bf0b" kind="define"><name>ADM_HEALTH_RECOVERY_CYCLES</name></member>
+    <member refid="adm_8h_1a357439303cc36a1776c9a3b47ecdf0fb" kind="define"><name>ADM_FAULT_COUNT_MAX</name></member>
+    <member refid="adm_8h_1acfadb655b6e696c3b179db981c87c505" kind="define"><name>ADM_WATCHDOG_WINDOW_MS</name></member>
+    <member refid="adm_8h_1a38612358f1ebcd1c642b941b52ff3d20" kind="define"><name>ADM_WATCHDOG_MIN_INTERVAL_MS</name></member>
+    <member refid="adm_8h_1a48ceb6c22f4dc11be17972e3a0029ae9" kind="define"><name>ADM_WATCHDOG_MAX_INTERVAL_MS</name></member>
+    <member refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbd" kind="enum"><name>adm_alert_level_t</name></member>
+    <member refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdab0f2cbf15cf93e686ffa58714cc953bc" kind="enumvalue"><name>ADM_ALERT_NONE</name></member>
+    <member refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadf31f597d558cd62ce63bdbb75b59784" kind="enumvalue"><name>ADM_ALERT_CAUTION</name></member>
+    <member refid="adm_8h_1a34694dbcc25c38a8a050d5093ca92bbdadc00f1ed8224b3659e25f12bd69e3af9" kind="enumvalue"><name>ADM_ALERT_WARNING</name></member>
+    <member refid="adm_8h_1a399414e7ca4a74ed77a6387613985454" kind="function"><name>adm_timestamp_is_fresh</name></member>
+    <member refid="adm_8h_1af0530055a4428da908f45b31987921da" kind="function"><name>adm_pressure_raw_in_range</name></member>
+    <member refid="adm_8h_1a39d00cce02aeef2a9a94176f3959e4dd" kind="function"><name>adm_raw_counts_to_pressure_pa</name></member>
+    <member refid="adm_8h_1a9faefd00d0faeb1ee642ce1c35ceba92" kind="function"><name>adm_pressure_to_altitude_ft</name></member>
+    <member refid="adm_8h_1a5155990e30cbe7c70060e9c7ab7a6d03" kind="function"><name>adm_altitude_rate_limit</name></member>
+    <member refid="adm_8h_1abbb79938d108f2a904dd1e8c3afe77e6" kind="function"><name>adm_altitude_step</name></member>
+    <member refid="adm_8h_1ae7e35c42899f06d8dd51fe6544bac09c" kind="function"><name>adm_alert_level</name></member>
+    <member refid="adm_8h_1a3be42e754a263a0bbdb0dda9fb860adc" kind="function"><name>adm_alert_hysteresis_trigger</name></member>
+    <member refid="adm_8h_1abf52305c74ab63a1a4b747b0c85f8861" kind="function"><name>adm_alert_hysteresis_release</name></member>
+    <member refid="adm_8h_1a355fd60aa90d568870b13fee52411444" kind="function"><name>adm_alert_update</name></member>
+    <member refid="adm_8h_1a2bb8e3d07256d8b6a811bbbf7e606f59" kind="function"><name>adm_fault_count_step</name></member>
+    <member refid="adm_8h_1aa32462539729d624a930f9bbe88c2b0e" kind="function"><name>adm_fault_count_clear</name></member>
+    <member refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kind="function"><name>adm_health_update</name></member>
+    <member refid="adm_8h_1ad15247e1071989db146d3d52e2f0f268" kind="function"><name>adm_health_recover</name></member>
+    <member refid="adm_8h_1a7834b0b575a3ac133ac518c688b62d9a" kind="function"><name>adm_health_init</name></member>
+    <member refid="adm_8h_1a34376da25d9eb6f4a7448e778b326a75" kind="function"><name>adm_output_set_safe</name></member>
+    <member refid="adm_8h_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kind="function"><name>adm_watchdog_init</name></member>
+    <member refid="adm_8h_1a2ece4a91c0e231aa3e1012a4272d0d3a" kind="function"><name>adm_watchdog_service</name></member>
+    <member refid="adm_8h_1a61e8a253f17ddbca1be5abec2dc44fba" kind="function"><name>adm_crc16_ccitt_false</name></member>
+    <member refid="adm_8h_1a77e8146802eea86cc0f4173d335e2f26" kind="function"><name>adm_config_crc_valid</name></member>
+    <member refid="adm_8h_1a0bf79b686fb76d8f6bdf6114a8538222" kind="function"><name>adm_monitor_init</name></member>
+    <member refid="adm_8h_1ab3aadbd653d586f54c266f55eff32d54" kind="function"><name>adm_monitor_step</name></member>
+    <member refid="adm_8h_1a9b5297a2a54cbb14c66bf7046cc634a7" kind="function"><name>adm_monitor_output</name></member>
+  </compound>
+  <compound refid="adm__alert_8c" kind="file"><name>adm_alert.c</name>
+    <member refid="adm__alert_8c_1ae7e35c42899f06d8dd51fe6544bac09c" kind="function"><name>adm_alert_level</name></member>
+    <member refid="adm__alert_8c_1a3be42e754a263a0bbdb0dda9fb860adc" kind="function"><name>adm_alert_hysteresis_trigger</name></member>
+    <member refid="adm__alert_8c_1abf52305c74ab63a1a4b747b0c85f8861" kind="function"><name>adm_alert_hysteresis_release</name></member>
+    <member refid="adm__alert_8c_1a355fd60aa90d568870b13fee52411444" kind="function"><name>adm_alert_update</name></member>
+  </compound>
+  <compound refid="adm__altitude_8c" kind="file"><name>adm_altitude.c</name>
+    <member refid="adm__altitude_8c_1a1c622a6926d6e1abf37db00dac1399df" kind="variable"><name>k_isa_pressure_pa</name></member>
+    <member refid="adm__altitude_8c_1a9faefd00d0faeb1ee642ce1c35ceba92" kind="function"><name>adm_pressure_to_altitude_ft</name></member>
+    <member refid="adm__altitude_8c_1a5155990e30cbe7c70060e9c7ab7a6d03" kind="function"><name>adm_altitude_rate_limit</name></member>
+    <member refid="adm__altitude_8c_1abbb79938d108f2a904dd1e8c3afe77e6" kind="function"><name>adm_altitude_step</name></member>
+  </compound>
+  <compound refid="adm__config_8c" kind="file"><name>adm_config.c</name>
+    <member refid="adm__config_8c_1a61e8a253f17ddbca1be5abec2dc44fba" kind="function"><name>adm_crc16_ccitt_false</name></member>
+    <member refid="adm__config_8c_1a77e8146802eea86cc0f4173d335e2f26" kind="function"><name>adm_config_crc_valid</name></member>
+  </compound>
+  <compound refid="adm__health_8c" kind="file"><name>adm_health.c</name>
+    <member refid="adm__health_8c_1a2bb8e3d07256d8b6a811bbbf7e606f59" kind="function"><name>adm_fault_count_step</name></member>
+    <member refid="adm__health_8c_1aa32462539729d624a930f9bbe88c2b0e" kind="function"><name>adm_fault_count_clear</name></member>
+    <member refid="adm__health_8c_1a7834b0b575a3ac133ac518c688b62d9a" kind="function"><name>adm_health_init</name></member>
+    <member refid="adm__health_8c_1a65f9ca4c295d554a9bd40e520c56bf07" kind="function"><name>adm_health_update</name></member>
+    <member refid="adm__health_8c_1ad15247e1071989db146d3d52e2f0f268" kind="function"><name>adm_health_recover</name></member>
+  </compound>
+  <compound refid="adm__input_8c" kind="file"><name>adm_input.c</name>
+    <member refid="adm__input_8c_1a399414e7ca4a74ed77a6387613985454" kind="function"><name>adm_timestamp_is_fresh</name></member>
+    <member refid="adm__input_8c_1af0530055a4428da908f45b31987921da" kind="function"><name>adm_pressure_raw_in_range</name></member>
+    <member refid="adm__input_8c_1a39d00cce02aeef2a9a94176f3959e4dd" kind="function"><name>adm_raw_counts_to_pressure_pa</name></member>
+  </compound>
+  <compound refid="adm__monitor_8c" kind="file"><name>adm_monitor.c</name>
+    <member refid="adm__monitor_8c_1a0bf79b686fb76d8f6bdf6114a8538222" kind="function"><name>adm_monitor_init</name></member>
+    <member refid="adm__monitor_8c_1ab3aadbd653d586f54c266f55eff32d54" kind="function"><name>adm_monitor_step</name></member>
+    <member refid="adm__monitor_8c_1a9b5297a2a54cbb14c66bf7046cc634a7" kind="function"><name>adm_monitor_output</name></member>
+  </compound>
+  <compound refid="adm__output_8c" kind="file"><name>adm_output.c</name>
+    <member refid="adm__output_8c_1a34376da25d9eb6f4a7448e778b326a75" kind="function"><name>adm_output_set_safe</name></member>
+  </compound>
+  <compound refid="adm__watchdog_8c" kind="file"><name>adm_watchdog.c</name>
+    <member refid="adm__watchdog_8c_1a6bf31afdc52882fcb8ab6f751dd5d6f1" kind="function"><name>adm_watchdog_init</name></member>
+    <member refid="adm__watchdog_8c_1a2ece4a91c0e231aa3e1012a4272d0d3a" kind="function"><name>adm_watchdog_service</name></member>
+  </compound>
+  <compound refid="requirements" kind="requirements"><name>requirements</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-001" kind="requirement"><name>SSY-LLR-001</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-002" kind="requirement"><name>SSY-LLR-002</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-003" kind="requirement"><name>SSY-LLR-003</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-004" kind="requirement"><name>SSY-LLR-004</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-005" kind="requirement"><name>SSY-LLR-005</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-006" kind="requirement"><name>SSY-LLR-006</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-007" kind="requirement"><name>SSY-LLR-007</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-008" kind="requirement"><name>SSY-LLR-008</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-009" kind="requirement"><name>SSY-LLR-009</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-010" kind="requirement"><name>SSY-LLR-010</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-011" kind="requirement"><name>SSY-LLR-011</name>
+  </compound>
+  <compound refid="requirement__s_s_y-_l_l_r-012" kind="requirement"><name>SSY-LLR-012</name>
+  </compound>
+  <compound refid="dir_f6ecb2a83b55176c0d248227e2d2dc36" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor</name>
+  </compound>
+  <compound refid="dir_d28a4824dc47e487b107a5db32ef43c4" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples</name>
+  </compound>
+  <compound refid="dir_a7832ca394baaf2caac9df7265f8c326" kind="dir"><name>generated</name>
+  </compound>
+  <compound refid="dir_35860030f7362c7f8d52e1e69ed85ba9" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include</name>
+  </compound>
+  <compound refid="dir_76918f3a04e5c8ec7b8357b29bd1a8c6" kind="dir"><name>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src</name>
+  </compound>
+</doxygenindex>

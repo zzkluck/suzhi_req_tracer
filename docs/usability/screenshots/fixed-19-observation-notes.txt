@@ -1,0 +1,15 @@
+修复版定向复测 · 观察笔记（2026-12-17，macOS Safari Computer Use）
+本文件是试用者从当次 CUA 可访问性树读取的地址/状态摘录，不是原始完整 AX 转储，也不是源码；页面数据均为合成演示。
+
+[U-19 全景节点选中与地址栏不同步]
+1) 工作台 SSY-LLR-005，点「查看需求全景」后 AXWebArea url = http://127.0.0.1:4319/#/lineage/SSY-LLR-005；右侧详情为 SSY-LLR-005，对应 AXCheckBox SSY-LLR-005 ... = "1"。
+2) 在同一全景页激活 AXCheckBox "SSY-LLR-001 采样时间戳新鲜度判定"：右侧详情标题变为「采样时间戳新鲜度判定」、编号 SSY-LLR-001、AXCheckBox SSY-LLR-001 = "1"；等待 1.8s 后再读 AXWebArea url 仍是 http://127.0.0.1:4319/#/lineage/SSY-LLR-005。
+3) 从工作台 SSY-LLR-001 点「查看需求全景」进入：AXWebArea url = http://127.0.0.1:4319/#/lineage/SSY-LLR-001，右侧详情为 SSY-LLR-001。
+4) 在 #/lineage/SSY-LLR-001 页激活 AXCheckBox "SSY-LLR-011 压力高度告警等级映射"：右侧详情编号 SSY-LLR-011、标题「压力高度告警等级映射」、直接父需求2（HLR SSY-HLR-003 LNK-0016；HLR SSY-HLR-007 LNK-0024）；读 AXWebArea url 仍为 http://127.0.0.1:4319/#/lineage/SSY-LLR-001。
+5) 对照：从全景 SSY-LLR-001 激活按钮「在追溯工作台查看正文与源码」后 AXWebArea url = http://127.0.0.1:4319/#/studio/SSY-LLR-001/loc-0013，证明跳工作台时带的是最新选中。
+注：未记录到错误提示或功能崩溃；当场选中、图表高亮与右栏都更新正确，问题仅 URL hash 不随页内选择更新。未另外做刷新复现实测。
+
+[U-20 sessionStorage 仅本标签范围 · 仅观察无提示]
+- 原试验标签 #/import，adm-ext-diag DOORS 交接：SSY-LLR-013 本地已选·真新增候选（待回填 DOORS）；SSY-LLR-099 本地已选·疑似笔误（改代码注释）；右栏清单 CAND-SSY-LLR-013 / PROPOSED_NOT_APPROVED。切总览、证据报告再回导入及 ⌘R 后均保持。
+- 同一 Safari 窗口新开标签 ⌘T，直接访问 http://127.0.0.1:4319/#/import：AXWebArea url 同地址，但页面为「导入 CMake 项目」第1步，默认 adm-core 当前配置，没有本地已选，没有候选条目，也没有任何关于草稿仅本标签/不共享的提示。关闭新标签后原标签草稿仍在。
+- 原标签界面可见文字相关只有：「本地演示处置 · 不写回 DOORS」「本地处置只影响本次预览与下载；不会写回 DOORS，也不会改动生成器的交接快照。」「重置本地处置」；未检出“草稿已保存/仅本标签/保存范围”等字样。

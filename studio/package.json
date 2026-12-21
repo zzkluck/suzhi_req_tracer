@@ -1,0 +1,26 @@
+{
+  "name": "ssy-traceweave-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SSY TraceWeave 溯织 — 离线需求—代码双向追溯工作台（Quiet Precision 设计系统）",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4317 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4318 --strictPort",
+    "qa": "node scripts/qa.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

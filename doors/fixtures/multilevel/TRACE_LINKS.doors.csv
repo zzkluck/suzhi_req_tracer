@@ -1,0 +1,8 @@
+﻿LinkID,SourceID,TargetID,Relation,SourceModule,TargetModule,LinkModule,LinkType,Status
+"link-1","SSY-TOP-001","SSY-HLR-001","derives","/SSY演示/系统需求/TOP","/SSY演示/航电软件/HLR","/SSY演示/关联/TOP_derives_HLR","TOP derives HLR","已批准"
+"link-2","SSY-TOP-001","SSY-HLR-002","derives","/SSY演示/系统需求/TOP","/SSY演示/航电软件/HLR","/SSY演示/关联/TOP_derives_HLR","TOP derives HLR","已批准"
+"link-3","SSY-TOP-002","SSY-HLR-002","derives","/SSY演示/系统需求/TOP","/SSY演示/航电软件/HLR","/SSY演示/关联/TOP_derives_HLR","TOP derives HLR","已批准"
+"link-4","SSY-HLR-001","SSY-LLR-001","refines","/SSY演示/航电软件/HLR","/SSY演示/航电软件/LLR/显示控制","/SSY演示/关联/HLR_refines_LLR","HLR refines LLR","已批准"
+"link-5","SSY-HLR-001","SSY-LLR-010","refines","/SSY演示/航电软件/HLR","/SSY演示/航电软件/LLR/显示控制","/SSY演示/关联/HLR_refines_LLR","HLR refines LLR","已批准"
+"link-6","SSY-HLR-002","SSY-LLR-002","refines","/SSY演示/航电软件/HLR","/SSY演示/航电软件/LLR/显示控制","/SSY演示/关联/HLR_refines_LLR","HLR refines LLR","已批准"
+"link-7","SSY-HLR-002","SSY-LLR-010","refines","/SSY演示/航电软件/HLR","/SSY演示/航电软件/LLR/显示控制","/SSY演示/关联/HLR_refines_LLR","HLR refines LLR","已批准"

@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="structadm__alert__state__t" kind="struct" language="C++" prot="public">
+    <compoundname>adm_alert_state_t</compoundname>
+    <includes refid="adm_8h" local="no">adm.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool adm_alert_state_t::exceedance_latched</definition>
+        <argsstring></argsstring>
+        <name>exceedance_latched</name>
+        <qualifiedname>adm_alert_state_t::exceedance_latched</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>True while the high-altitude alert remains latched. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="134" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="134" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Persistent state of the altitude-exceedance alert hysteresis. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="133" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="133" bodyend="135"/>
+    <listofallmembers>
+      <member refid="structadm__alert__state__t_1a192baafedc192930a9ae416637425c0e" prot="public" virt="non-virtual"><scope>adm_alert_state_t</scope><name>exceedance_latched</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,13 @@
+.vscode-test/**
+.vscode-test-cli/**
+node_modules/**
+src/**
+test/**
+scripts/**
+verification/**
+dist/test/**
+.gitignore
+tsconfig.json
+package-lock.json
+**/*.map
+**/.DS_Store

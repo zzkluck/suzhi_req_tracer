@@ -1,0 +1,7 @@
+{
+  "agent_id": "demo-win-export-01",
+  "progress_schema": "traceweave.doors.sync.progress.v1",
+  "request_id": "req-demo-0001",
+  "started_at_utc": "2026-12-17T02:00:05Z",
+  "status": "running"
+}

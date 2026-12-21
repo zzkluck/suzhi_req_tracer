@@ -1,0 +1,6 @@
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c:42: warning: Reference to unknown requirement 'SSY-LLR-099' found
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c:35: warning: found documented return type for adm_fault_count_clear that does not return anything
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c:56: warning: found documented return type for adm_health_init that does not return anything
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_monitor.c:16: warning: found documented return type for adm_monitor_init that does not return anything
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_output.c:15: warning: found documented return type for adm_output_set_safe that does not return anything
+/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_watchdog.c:14: warning: found documented return type for adm_watchdog_init that does not return anything

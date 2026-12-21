@@ -1,0 +1,80 @@
+== run-summary ==
+1.18.0-unknown rc=0
+1.18.0-alias rc=0
+1.18.0-native-refs rc=0
+1.9.8-unknown rc=0
+1.9.8-unknown-gated rc=1
+1.9.8-alias rc=0
+1.9.8-alias-param rc=0
+
+== 1.9.8 unknown XML ==
+xml version attr 1.9.8
+unknown_at_form brief= 'Unknown-command probe. @satisfies SSY-LLR-003.' detailed_children= [] location= {'file': 'unknown.c', 'line': '5', 'column': '5', 'bodyfile': 'unknown.c', 'bodystart': '5', 'bodyend': '8'}
+unknown_backslash_form brief= 'Unknown-command probe using a backslash. \\satisfies SSY-LLR-004.' detailed_children= [] location= {'file': 'unknown.c', 'line': '14', 'column': '5', 'bodyfile': 'unknown.c', 'bodystart': '14', 'bodyend': '17'}
+
+== 1.18.0 unknown XML ==
+xml version attr 1.18.0
+unknown_at_form satisfies= <satisfies>           <requirement refid="requirement__s_s_y-_l_l_r-003" />         </satisfies> detail_text= ''
+unknown_backslash_form satisfies= <satisfies>           <requirement refid="requirement__s_s_y-_l_l_r-004" />         </satisfies> detail_text= ''
+
+== 1.9.8 alias ==
+alias_one xrefsects= 1 ids= ['satisfies_1_satisfies000001'] titles= ['Satisfies'] desc= [['SSY-LLR-001']] detail_direct_children= ['para']
+alias_space xrefsects= 1 ids= ['satisfies_1_satisfies000002'] titles= ['Satisfies'] desc= [['SSY-LLR-002 SSY-LLR-003']] detail_direct_children= ['para']
+alias_comma_space xrefsects= 1 ids= ['satisfies_1_satisfies000003'] titles= ['Satisfies'] desc= [['SSY-LLR-004, SSY-LLR-005']] detail_direct_children= ['para']
+alias_tight_comma xrefsects= 1 ids= ['satisfies_1_satisfies000004'] titles= ['Satisfies'] desc= [['SSY-LLR-006,SSY-LLR-007']] detail_direct_children= ['para']
+alias_two_directives xrefsects= 1 ids= ['satisfies_1_satisfies000005'] titles= ['Satisfies'] desc= [['SSY-LLR-008', 'SSY-LLR-009']] detail_direct_children= ['para']
+alias_same_line xrefsects= 1 ids= ['satisfies_1_satisfies000006'] titles= ['Satisfies'] desc= [['SSY-LLR-010', 'SSY-LLR-011']] detail_direct_children= ['para']
+alias_continuation xrefsects= 1 ids= ['satisfies_1_satisfies000007'] titles= ['Satisfies'] desc= [['SSY-LLR-012 SSY-LLR-013']] detail_direct_children= ['para']
+alias_backslash xrefsects= 1 ids= ['satisfies_1_satisfies000008'] titles= ['Satisfies'] desc= [['SSY-LLR-014']] detail_direct_children= ['para']
+alias_bad xrefsects= 1 ids= ['satisfies_1_satisfies000009'] titles= ['Satisfies'] desc= [['@satisfys SSY-LLR-090']] detail_direct_children= ['para']
+page satisfies.xml exists True
+
+== 1.18.0 alias ==
+first member satisfies children ['para', 'xrefsect', 'xreftitle', 'xrefdescription', 'para'] has native satisfies False
+requirements.xml exists False satisfies.xml exists True
+
+== 1.9.8 alias param ==
+param_braced_one xreftexts= ['SSY-LLR-001'] detail_text= 'Satisfies SSY-LLR-001'
+param_braced_comma xreftexts= ['SSY-LLR-002,SSY-LLR-003'] detail_text= 'Satisfies SSY-LLR-002,SSY-LLR-003'
+param_braced_space xreftexts= ['SSY-LLR-004 SSY-LLR-005'] detail_text= 'Satisfies SSY-LLR-004 SSY-LLR-005'
+param_unbraced xreftexts= [] detail_text= ''
+param_trailing xreftexts= ['SSY-LLR-008 explanatory text'] detail_text= 'Satisfies SSY-LLR-008 explanatory text'
+
+== 1.18.0 native refs ==
+native_two_lines satisfies= [('requirement__s_s_y-_l_l_r-001', '(monitoring implementation)'), ('requirement__s_s_y-_l_l_r-002', None)]
+native_comma satisfies= [('requirement__s_s_y-_l_l_r-003', ', SSY-LLR-004')]
+native_space satisfies= [('requirement__s_s_y-_l_l_r-005', 'SSY-LLR-006')]
+native_backslash satisfies= [('requirement__s_s_y-_l_l_r-007', None)]
+native_unknown_ref satisfies= [('requirement__s_s_y-_l_l_r-008', None), ('requirement__s_s_y-_l_l_r-999', None)]
+LIST SSY-LLR-001 title= '(Low fuel caution)' satisfiedby= [('native__impl_8c_1a221ca8f3e267a3e129662a09dea7a825', 'native_two_lines')] children= ['title', 'location', 'satisfiedby']
+LIST SSY-LLR-002 title= '(Fuel sensor validity)' satisfiedby= [('native__impl_8c_1a221ca8f3e267a3e129662a09dea7a825', 'native_two_lines')] children= ['title', 'location', 'satisfiedby']
+LIST SSY-LLR-003 title= '' satisfiedby= [('native__impl_8c_1a99172c30ce57e723db4b8ea3eb20e4c7', 'native_comma')] children= ['title', 'location', 'satisfiedby']
+LIST SSY-LLR-004 title= '' satisfiedby= [] children= ['title', 'location']
+LIST SSY-LLR-005 title= '' satisfiedby= [('native__impl_8c_1a26aaa6d195520efdd0eb692c02d88903', 'native_space')] children= ['title', 'location', 'satisfiedby']
+LIST SSY-LLR-006 title= '' satisfiedby= [] children= ['title', 'location']
+LIST SSY-LLR-007 title= '' satisfiedby= [('native__impl_8c_1a8276731f34eabf76b09a18ceec9834bc', 'native_backslash')] children= ['title', 'location', 'satisfiedby']
+LIST SSY-LLR-008 title= '' satisfiedby= [('native__impl_8c_1aade940416471f1adae680f1b0547c035', 'native_unknown_ref')] children= ['title', 'location', 'satisfiedby']
+
+== warnings ==
+1.18.0-alias.log 2 lines
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/aliased.c:78: warning: Found unknown command '@satisfys'
+   satisfies:5: warning: Found unknown command '@satisfys'
+1.18.0-native-refs.log 1 lines
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/native_impl.c:45: warning: Reference to unknown requirement 'SSY-LLR-999' found
+1.18.0-unknown.log 2 lines
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/unknown.c:3: warning: Reference to unknown requirement 'SSY-LLR-003' found
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/unknown.c:12: warning: Reference to unknown requirement 'SSY-LLR-004' found
+1.9.8-alias-param.log 3 lines
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/aliased_param.c:30: warning: Found unexpanded alias '@satisfies'. Check if number of arguments passed is correct.
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/aliased_param.c:30: warning: Found unexpanded alias '@satisfies'. Check if number of arguments passed is correct.
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/aliased_param.c:30: warning: Found unexpanded alias '@satisfies'. Check if number of arguments passed is correct.
+1.9.8-alias.log 2 lines
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/aliased.c:78: warning: Found unknown command '@satisfys'
+   satisfies:5: warning: Found unknown command '@satisfys'
+1.9.8-unknown-gated.log 1 lines
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/unknown.c:12: error: Found unknown command '\satisfies' (warning treated as error, aborting now)
+1.9.8-unknown.log 6 lines
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/unknown.c:12: warning: Found unknown command '\satisfies'
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/unknown.c:3: warning: Found unknown command '@satisfies'
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/unknown.c:3: warning: Found unknown command '@satisfies'
+   /Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab/probes/unknown.c:12: warning: Found unknown command '\satisfies'

@@ -1,0 +1,231 @@
+{
+  "schema": "tw.gtest-tests/0.1",
+  "extractor": {
+    "name": "tw_gtest.prototype",
+    "version": "0.1.0",
+    "method": "utf8-source-scan"
+  },
+  "repoKey": "ADM-RESEARCH",
+  "files": [
+    {
+      "file": "sample_tests.cpp",
+      "sha256": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b",
+      "bytes": 2269
+    }
+  ],
+  "tests": [
+    {
+      "uid": "twtc_6f360746638c0f22c4b4c6bf",
+      "caseId": "twtc_6f360746638c0f22c4b4c6bf",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "AltitudeTest",
+      "name": "StepWithinRange",
+      "registration": "TEST",
+      "parameterized": false,
+      "gtestName": "AltitudeTest.StepWithinRange",
+      "file": "sample_tests.cpp",
+      "line": 17,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [
+        {
+          "requirementId": "SSY-LLR-003",
+          "line": 16,
+          "raw": "@verifies SSY-LLR-003"
+        }
+      ],
+      "requirementIds": [
+        "SSY-LLR-003"
+      ],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    },
+    {
+      "uid": "twtc_a7ab8a3343a74e83160b8239",
+      "caseId": "twtc_a7ab8a3343a74e83160b8239",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "AltitudeTest",
+      "name": "BoundaryAndRobustness",
+      "registration": "TEST",
+      "parameterized": false,
+      "gtestName": "AltitudeTest.BoundaryAndRobustness",
+      "file": "sample_tests.cpp",
+      "line": 23,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [
+        {
+          "requirementId": "SSY-LLR-003",
+          "line": 21,
+          "raw": "@verifies SSY-LLR-003"
+        },
+        {
+          "requirementId": "SSY-LLR-004",
+          "line": 22,
+          "raw": "@verifies SSY-LLR-004"
+        }
+      ],
+      "requirementIds": [
+        "SSY-LLR-003",
+        "SSY-LLR-004"
+      ],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    },
+    {
+      "uid": "twtc_6366d86694c744c817a7efc0",
+      "caseId": "twtc_6366d86694c744c817a7efc0",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "AlertTest",
+      "name": "RaisesAtThreshold",
+      "registration": "TEST",
+      "parameterized": false,
+      "gtestName": "AlertTest.RaisesAtThreshold",
+      "file": "sample_tests.cpp",
+      "line": 29,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [
+        {
+          "requirementId": "SSY-LLR-005",
+          "line": 28,
+          "raw": "@verifies SSY-LLR-005"
+        }
+      ],
+      "requirementIds": [
+        "SSY-LLR-005"
+      ],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    },
+    {
+      "uid": "twtc_2fd464c126056b69ddb3e833",
+      "caseId": "twtc_2fd464c126056b69ddb3e833",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "AlertTest",
+      "name": "SkippedCase",
+      "registration": "TEST",
+      "parameterized": false,
+      "gtestName": "AlertTest.SkippedCase",
+      "file": "sample_tests.cpp",
+      "line": 36,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [
+        {
+          "requirementId": "SSY-LLR-006",
+          "line": 35,
+          "raw": "@verifies SSY-LLR-006"
+        }
+      ],
+      "requirementIds": [
+        "SSY-LLR-006"
+      ],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    },
+    {
+      "uid": "twtc_36b646e9361d5ff775660b5a",
+      "caseId": "twtc_36b646e9361d5ff775660b5a",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "AlertTest",
+      "name": "DISABLED_DisabledCase",
+      "registration": "TEST",
+      "parameterized": false,
+      "gtestName": "AlertTest.DISABLED_DisabledCase",
+      "file": "sample_tests.cpp",
+      "line": 42,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [
+        {
+          "requirementId": "SSY-LLR-006",
+          "line": 41,
+          "raw": "@verifies SSY-LLR-006"
+        }
+      ],
+      "requirementIds": [
+        "SSY-LLR-006"
+      ],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    },
+    {
+      "uid": "twtc_3da1b23a7acec3dfdbcf6e7d",
+      "caseId": "twtc_3da1b23a7acec3dfdbcf6e7d",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "AlertFixture",
+      "name": "DoesNotRaiseBelowThreshold",
+      "registration": "TEST_F",
+      "parameterized": false,
+      "gtestName": "AlertFixture.DoesNotRaiseBelowThreshold",
+      "file": "sample_tests.cpp",
+      "line": 54,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [
+        {
+          "requirementId": "SSY-LLR-005",
+          "line": 52,
+          "raw": "@verifies SSY-LLR-005"
+        },
+        {
+          "requirementId": "SSY-LLR-007",
+          "line": 53,
+          "raw": "@verifies SSY-LLR-007"
+        }
+      ],
+      "requirementIds": [
+        "SSY-LLR-005",
+        "SSY-LLR-007"
+      ],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    },
+    {
+      "uid": "twtc_fa1438c6873e98e007e8ca89",
+      "caseId": "twtc_fa1438c6873e98e007e8ca89",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "ParamAltitude",
+      "name": "ClampHonorsBoundaries",
+      "registration": "TEST_P",
+      "parameterized": true,
+      "gtestName": null,
+      "file": "sample_tests.cpp",
+      "line": 63,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [
+        {
+          "requirementId": "SSY-LLR-003",
+          "line": 62,
+          "raw": "@verifies SSY-LLR-003"
+        }
+      ],
+      "requirementIds": [
+        "SSY-LLR-003"
+      ],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    },
+    {
+      "uid": "twtc_7d967cf24d5adec5be5f60e5",
+      "caseId": "twtc_7d967cf24d5adec5be5f60e5",
+      "caseIdAuthority": "platform-surrogate-not-approved",
+      "suite": "UnannotatedTest",
+      "name": "PassesButHasNoVerificationAnnotation",
+      "registration": "TEST",
+      "parameterized": false,
+      "gtestName": "UnannotatedTest.PassesButHasNoVerificationAnnotation",
+      "file": "sample_tests.cpp",
+      "line": 76,
+      "symbol": null,
+      "kind": "unspecified",
+      "verifies": [],
+      "requirementIds": [],
+      "mappingStatus": "candidate-unapproved-research-prototype",
+      "sourceHash": "sha256:7339ce075e05a437988deb7008b3e3bc6fdffb66512678860a809fb9d70b472b"
+    }
+  ],
+  "issues": []
+}

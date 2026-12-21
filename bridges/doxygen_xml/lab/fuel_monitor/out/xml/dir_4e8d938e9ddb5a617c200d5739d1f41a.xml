@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="dir_4e8d938e9ddb5a617c200d5739d1f41a" kind="dir">
+    <compoundname>/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen</compoundname>
+    <innerdir refid="dir_8989cf514125ebe09c4264c461d263f4">/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/lab-require</innerdir>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/doxygen/"/>
+  </compounddef>
+</doxygen>

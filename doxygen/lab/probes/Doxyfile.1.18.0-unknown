@@ -1,0 +1,15 @@
+# Doxygen 1.18.0; raw unknown-tag control fixture (no ALIASES).
+PROJECT_NAME           = "unknown-probe-1.18.0"
+OUTPUT_DIRECTORY       = out/1.18.0-unknown
+INPUT                  = unknown.c
+FILE_PATTERNS          = *.c
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+QUIET                  = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = YES
+WARN_LOGFILE           = logs/1.18.0-unknown.log

@@ -1,0 +1,305 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="adm__health_8c" kind="file" language="C++">
+    <compoundname>adm_health.c</compoundname>
+    <includes refid="adm_8h" local="yes">adm.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>adm.h</label>
+        <link refid="adm_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c</label>
+        <link refid="adm__health_8c"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>stdbool.h</label>
+      </node>
+      <node id="4">
+        <label>stddef.h</label>
+      </node>
+      <node id="5">
+        <label>stdint.h</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="adm__health_8c_1a2bb8e3d07256d8b6a811bbbf7e606f59" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint8_t</type>
+        <definition>uint8_t adm_fault_count_step</definition>
+        <argsstring>(uint8_t fault_count)</argsstring>
+        <name>adm_fault_count_step</name>
+        <param>
+          <type>uint8_t</type>
+          <declname>fault_count</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-006"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Advance the 8-bit fault counter by one with saturation at 255. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>For any input c in 0..254 counts the function returns c + 1. For c == ADM_FAULT_COUNT_MAX (255 counts) it returns 255 unchanged, so repeated fault cycles can never wrap the uint8_t counter back to 0. The function is pure and total over uint8_t, with no state. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>fault_count</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Current unsigned 8-bit fault counter value, in counts. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Saturated next counter value: min(fault_count + 1, 255). </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" line="24" column="9" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="24" bodyend="31"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__health_8c_1aa32462539729d624a930f9bbe88c2b0e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_fault_count_clear</definition>
+        <argsstring>(adm_health_state_t *state)</argsstring>
+        <name>adm_fault_count_clear</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-099"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Clear the health counters without changing the latched fault state. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Resets both fault_count and recovery_count to 0 counts. It is used by <ref refid="adm__health_8c_1a7834b0b575a3ac133ac518c688b62d9a" kindref="member">adm_health_init()</ref> and is also available to a ground-maintenance or diagnostic reset. It intentionally does not clear fault_latched: only the recovery sequence or re-initialisation may clear a latched fault. A NULL state is ignored. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Health-monitor state whose counters are cleared; may be NULL. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" line="44" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="44" bodyend="52"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__health_8c_1a7834b0b575a3ac133ac518c688b62d9a" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void adm_health_init</definition>
+        <argsstring>(adm_health_state_t *state)</argsstring>
+        <name>adm_health_init</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <briefdescription>
+<para>Initialise a health-manager state to the healthy, unfaulted condition. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Clears the latched-fault flag and then clears both counters through <ref refid="adm__health_8c_1aa32462539729d624a930f9bbe88c2b0e" kindref="member">adm_fault_count_clear()</ref>. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="out">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Caller-owned health state to initialise; NULL is ignored. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>None. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" line="61" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="61" bodyend="69"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__health_8c_1a65f9ca4c295d554a9bd40e520c56bf07" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_health_update</definition>
+        <argsstring>(adm_health_state_t *state, bool sample_valid)</argsstring>
+        <name>adm_health_update</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>sample_valid</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-007"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Update health state for one processing cycle and report whether it is healthy. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Behaviour by input and current state:<itemizedlist>
+<listitem><para>Invalid cycle (sample_valid == false): reset recovery_count to 0, advance fault_count through <ref refid="adm__health_8c_1a2bb8e3d07256d8b6a811bbbf7e606f59" kindref="member">adm_fault_count_step()</ref> (saturating at 255), and if the resulting fault_count is greater than or equal to ADM_HEALTH_FAULT_THRESHOLD (3 counts) set fault_latched to true. The latch, once set, is never cleared on an invalid cycle. Returns true only if no fault is latched after the update.</para>
+</listitem><listitem><para>Valid cycle while a fault is latched: call <ref refid="adm__health_8c_1ad15247e1071989db146d3d52e2f0f268" kindref="member">adm_health_recover()</ref> to advance the consecutive-valid recovery sequence; the latch clears only when that function reports completion. Returns true only when the latch is clear after the update.</para>
+</listitem><listitem><para>Valid cycle while no fault is latched: clear fault_count and recovery_count and return true. Thus fault_count counts consecutive invalid cycles before a latch, and a latched fault requires the recovery sequence in <ref refid="adm__health_8c_1ad15247e1071989db146d3d52e2f0f268" kindref="member">adm_health_recover()</ref>. A NULL state returns false (treated as unhealthy) without any access. The return value is true exactly when the health state is unfaulted after this update. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Health state to update in place. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>sample_valid</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>true when this cycle&apos;s sample passed validation; false otherwise. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true when the resulting health state has no latched fault; false when the state is NULL or a fault is latched after the update. </para>
+</simplesect>
+</para>
+</listitem></itemizedlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" line="97" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="97" bodyend="122"/>
+      </memberdef>
+      <memberdef kind="function" id="adm__health_8c_1ad15247e1071989db146d3d52e2f0f268" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool adm_health_recover</definition>
+        <argsstring>(adm_health_state_t *state)</argsstring>
+        <name>adm_health_recover</name>
+        <param>
+          <type><ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref> *</type>
+          <declname>state</declname>
+        </param>
+        <satisfies>
+          <requirement refid="requirement__s_s_y-_l_l_r-012"></requirement>
+        </satisfies>
+        <briefdescription>
+<para>Advance the consecutive-valid recovery sequence of a latched fault. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Recovery is deliberately slower than fault detection. Each call on a latched state represents one valid processing cycle: recovery_count is incremented by 1 count, up to ADM_HEALTH_RECOVERY_CYCLES (5 counts). On the call that reaches 5 consecutive valid counts, the function returns true and atomically clears fault_latched, fault_count and recovery_count. Before that count is reached it returns false and keeps the latch set. An invalid cycle is handled by <ref refid="adm__health_8c_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update()</ref>, which resets recovery_count to 0 so that the five valid cycles must be consecutive. If state is NULL or no fault is latched, the function returns false and changes nothing. <parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername direction="inout">state</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Health state whose recovery counter/latch may be updated. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>true only when this call completed the 5th consecutive valid cycle and cleared the fault latch; false otherwise. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" line="141" column="6" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c" bodystart="141" bodyend="161"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Fault-counter saturation, fault latching and five-cycle health recovery. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件</para>
+<para>The synthetic health manager is a small debounce/hysteresis state machine: consecutive invalid cycles increment an 8-bit saturating fault counter, the fault latches once a threshold is reached, and clearing that latch requires a run of consecutive valid cycles. All state is held in the caller-owned <ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref>; no hidden global state is used. </para>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="adm_8h" kindref="compound">adm.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="13"><highlight class="normal"></highlight></codeline>
+<codeline lineno="24"><highlight class="normal">uint8_t<sp/><ref refid="adm_8h_1a2bb8e3d07256d8b6a811bbbf7e606f59" kindref="member">adm_fault_count_step</ref>(uint8_t<sp/>fault_count)</highlight></codeline>
+<codeline lineno="25"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="26"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(fault_count<sp/>&gt;=<sp/><ref refid="adm_8h_1a357439303cc36a1776c9a3b47ecdf0fb" kindref="member">ADM_FAULT_COUNT_MAX</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a357439303cc36a1776c9a3b47ecdf0fb" kindref="member">ADM_FAULT_COUNT_MAX</ref>;</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"></highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(uint8_t)(fault_count<sp/>+<sp/>UINT8_C(1));</highlight></codeline>
+<codeline lineno="31"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight></codeline>
+<codeline lineno="44"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1aa32462539729d624a930f9bbe88c2b0e" kindref="member">adm_fault_count_clear</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state)</highlight></codeline>
+<codeline lineno="45"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="46"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="47"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="48"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="49"><highlight class="normal"></highlight></codeline>
+<codeline lineno="50"><highlight class="normal"><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kindref="member">fault_count</ref><sp/>=<sp/>UINT8_C(0);</highlight></codeline>
+<codeline lineno="51"><highlight class="normal"><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>=<sp/>UINT8_C(0);</highlight></codeline>
+<codeline lineno="52"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="53"><highlight class="normal"></highlight></codeline>
+<codeline lineno="61"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a7834b0b575a3ac133ac518c688b62d9a" kindref="member">adm_health_init</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state)</highlight></codeline>
+<codeline lineno="62"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="64"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="65"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="66"><highlight class="normal"></highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="68"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="adm_8h_1aa32462539729d624a930f9bbe88c2b0e" kindref="member">adm_fault_count_clear</ref>(state);</highlight></codeline>
+<codeline lineno="69"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"></highlight></codeline>
+<codeline lineno="97"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1a65f9ca4c295d554a9bd40e520c56bf07" kindref="member">adm_health_update</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state,<sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>sample_valid)</highlight></codeline>
+<codeline lineno="98"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="99"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state<sp/>==<sp/>NULL)<sp/>{</highlight></codeline>
+<codeline lineno="100"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="101"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="102"><highlight class="normal"></highlight></codeline>
+<codeline lineno="103"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!sample_valid)<sp/>{</highlight></codeline>
+<codeline lineno="104"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>=<sp/>UINT8_C(0);</highlight></codeline>
+<codeline lineno="105"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kindref="member">fault_count</ref><sp/>=<sp/><ref refid="adm_8h_1a2bb8e3d07256d8b6a811bbbf7e606f59" kindref="member">adm_fault_count_step</ref>(state-&gt;<ref refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kindref="member">fault_count</ref>);</highlight></codeline>
+<codeline lineno="106"><highlight class="normal"></highlight></codeline>
+<codeline lineno="107"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state-&gt;<ref refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kindref="member">fault_count</ref><sp/>&gt;=<sp/><ref refid="adm_8h_1a26beac755d6e5aad6e383a3b06587cd8" kindref="member">ADM_HEALTH_FAULT_THRESHOLD</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref><sp/>=<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="109"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"></highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>!state-&gt;<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref>;</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"></highlight></codeline>
+<codeline lineno="114"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state-&gt;<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(void)<ref refid="adm_8h_1ad15247e1071989db146d3d52e2f0f268" kindref="member">adm_health_recover</ref>(state);</highlight></codeline>
+<codeline lineno="116"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>!state-&gt;<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref>;</highlight></codeline>
+<codeline lineno="117"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="118"><highlight class="normal"></highlight></codeline>
+<codeline lineno="119"><highlight class="normal"><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kindref="member">fault_count</ref><sp/>=<sp/>UINT8_C(0);</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>=<sp/>UINT8_C(0);</highlight></codeline>
+<codeline lineno="121"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="122"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="123"><highlight class="normal"></highlight></codeline>
+<codeline lineno="141"><highlight class="normal"></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="adm_8h_1ad15247e1071989db146d3d52e2f0f268" kindref="member">adm_health_recover</ref>(<ref refid="structadm__health__state__t" kindref="compound">adm_health_state_t</ref><sp/>*state)</highlight></codeline>
+<codeline lineno="142"><highlight class="normal">{</highlight></codeline>
+<codeline lineno="143"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>((state<sp/>==<sp/>NULL)<sp/>||<sp/>!state-&gt;<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="144"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="145"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="146"><highlight class="normal"></highlight></codeline>
+<codeline lineno="147"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>&lt;<sp/><ref refid="adm_8h_1a73658207de910c30be0443dd8402bf0b" kindref="member">ADM_HEALTH_RECOVERY_CYCLES</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="148"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>=<sp/>(uint8_t)(state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>+<sp/>UINT8_C(1));</highlight></codeline>
+<codeline lineno="149"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="150"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="comment">/*<sp/>Defensive<sp/>only:<sp/>normal<sp/>operation<sp/>clears<sp/>the<sp/>counter<sp/>on<sp/>recovery.<sp/>*/</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="151"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="152"><highlight class="normal"></highlight></codeline>
+<codeline lineno="153"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>&gt;=<sp/><ref refid="adm_8h_1a73658207de910c30be0443dd8402bf0b" kindref="member">ADM_HEALTH_RECOVERY_CYCLES</ref>)<sp/>{</highlight></codeline>
+<codeline lineno="154"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a1e4152cb4df622c18966220ec73b7e2c" kindref="member">fault_latched</ref><sp/>=<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="155"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a25cd346fed72699fa4bdc6a7c952c9b2" kindref="member">fault_count</ref><sp/>=<sp/>UINT8_C(0);</highlight></codeline>
+<codeline lineno="156"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>state-&gt;<ref refid="structadm__health__state__t_1a01d94803659abeec3aa9e63a7731ffb2" kindref="member">recovery_count</ref><sp/>=<sp/>UINT8_C(0);</highlight></codeline>
+<codeline lineno="157"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="158"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="159"><highlight class="normal"></highlight></codeline>
+<codeline lineno="160"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="161"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/src/adm_health.c"/>
+  </compounddef>
+</doxygen>

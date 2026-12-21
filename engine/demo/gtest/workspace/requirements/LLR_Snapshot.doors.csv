@@ -1,0 +1,7 @@
+ID,Title,Text,Module,Module Version,Absolute Number,Object ID,Status,Modified
+SSY-LLR-003,"[synthetic demo] altitude step normal range","Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",SSY_LLR_GTEST_DEMO,SYNTHETIC-1.0,0101,7001,Synthetic,2026-12-17
+SSY-LLR-004,"[synthetic demo] altitude step boundary","Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",SSY_LLR_GTEST_DEMO,SYNTHETIC-1.0,0102,7002,Synthetic,2026-12-17
+SSY-LLR-005,"[synthetic demo] altitude alert threshold","Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",SSY_LLR_GTEST_DEMO,SYNTHETIC-1.0,0103,7003,Synthetic,2026-12-17
+SSY-LLR-006,"[synthetic demo] prerequisite missing / skipped coverage","Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",SSY_LLR_GTEST_DEMO,SYNTHETIC-1.0,0104,7004,Synthetic,2026-12-17
+SSY-LLR-007,"[synthetic demo] alert below threshold","Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",SSY_LLR_GTEST_DEMO,SYNTHETIC-1.0,0105,7005,Synthetic,2026-12-17
+SSY-LLR-008,"[synthetic demo] requirement with no test in this fixture","Synthetic demo requirement for GTest traceability; not a DOORS export and not aviation evidence.",SSY_LLR_GTEST_DEMO,SYNTHETIC-1.0,0106,7006,Synthetic,2026-12-17

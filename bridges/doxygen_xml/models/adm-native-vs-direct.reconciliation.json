@@ -1,0 +1,371 @@
+{
+  "schemaVersion": "traceweave.doxygen-reconciliation/v1",
+  "purpose": "Differential reconciliation: native Doxygen 1.18 XML bridge vs direct annotation scanner traceweave/v1 model",
+  "inputs": {
+    "nativeModelSha256": "6ba8793402a92bcc889506fbb818ea37466f97724b4258bf44713a51e618ccc5",
+    "directModelSha256": "2edd708a7bc4b7aea0aecd1a55ba74f431a3bd6403d3f30fe546deb593c1db65",
+    "nativeDoxygenVersion": "1.18.0",
+    "nativeExtractorMode": "doxygen-native-xml",
+    "directExtractorMode": "direct-annotation-scanner"
+  },
+  "summary": {
+    "requirementsCompared": 12,
+    "matchedRequirements": 11,
+    "mismatchedRequirements": 1,
+    "nativeFewerThanDirect": 1,
+    "warnings": 1,
+    "nativeValidLocations": 13,
+    "directValidLocations": 14,
+    "deltaValidLocations": -1,
+    "nativeOrphanReferences": 1,
+    "directOrphanReferences": 1,
+    "orphanReferencesMatchBySymbolAndFile": true
+  },
+  "stats": {
+    "native": {
+      "requirements": 12,
+      "covered": 10,
+      "gaps": 2,
+      "coveragePct": 83.3,
+      "validLocations": 13,
+      "orphanReferences": 1,
+      "totalAnnotations": 14,
+      "issues": 1
+    },
+    "direct": {
+      "requirements": 12,
+      "covered": 10,
+      "gaps": 2,
+      "coveragePct": 83.3,
+      "validLocations": 14,
+      "orphanReferences": 1,
+      "totalAnnotations": 15,
+      "issues": 1
+    },
+    "deltaNativeMinusDirect": {
+      "requirements": 0,
+      "covered": 0,
+      "gaps": 0,
+      "coveragePct": 0.0,
+      "validLocations": -1,
+      "orphanReferences": 0,
+      "totalAnnotations": -1,
+      "issues": 0
+    }
+  },
+  "requirements": [
+    {
+      "requirementId": "SSY-LLR-001",
+      "title": "采样时间戳新鲜度判定",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 1,
+      "directValidLocations": 1,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_timestamp_is_fresh"
+      ],
+      "directSymbols": [
+        "adm_timestamp_is_fresh"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-002",
+      "title": "压力 ADC 原始码值范围校验",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 1,
+      "directValidLocations": 1,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_pressure_raw_in_range"
+      ],
+      "directSymbols": [
+        "adm_pressure_raw_in_range"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-003",
+      "title": "压力高度 ISA 解算与四舍五入",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 2,
+      "directValidLocations": 2,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_altitude_step",
+        "adm_pressure_to_altitude_ft"
+      ],
+      "directSymbols": [
+        "adm_altitude_step",
+        "adm_pressure_to_altitude_ft"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-004",
+      "title": "垂直速度 ±6000 ft/min 限幅",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 2,
+      "directValidLocations": 2,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_altitude_rate_limit",
+        "adm_altitude_step"
+      ],
+      "directSymbols": [
+        "adm_altitude_rate_limit",
+        "adm_altitude_step"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-005",
+      "title": "高度超限告警迟滞锁存",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 2,
+      "directValidLocations": 2,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_alert_hysteresis_trigger",
+        "adm_alert_update"
+      ],
+      "directSymbols": [
+        "adm_alert_hysteresis_trigger",
+        "adm_alert_update"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-006",
+      "title": "故障计数器饱和递增",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 1,
+      "directValidLocations": 1,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_fault_count_step"
+      ],
+      "directSymbols": [
+        "adm_fault_count_step"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-007",
+      "title": "故障计数达到阈值置故障锁存",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 1,
+      "directValidLocations": 1,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_health_update"
+      ],
+      "directSymbols": [
+        "adm_health_update"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-008",
+      "title": "看门狗服务窗口与喂狗要求",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 0,
+      "directValidLocations": 0,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [],
+      "directSymbols": [],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": true,
+      "directIsGap": true,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-009",
+      "title": "配置表 CRC-16/CCITT 校验",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 0,
+      "directValidLocations": 0,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [],
+      "directSymbols": [],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": true,
+      "directIsGap": true,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-010",
+      "title": "上电与故障失效安全默认输出",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 1,
+      "directValidLocations": 1,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_output_set_safe"
+      ],
+      "directSymbols": [
+        "adm_output_set_safe"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    },
+    {
+      "requirementId": "SSY-LLR-011",
+      "title": "压力高度告警等级映射",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 1,
+      "directValidLocations": 2,
+      "deltaValidLocations": -1,
+      "nativeSymbols": [
+        "adm_alert_level"
+      ],
+      "directSymbols": [
+        "adm_alert_level",
+        "adm_alert_update"
+      ],
+      "missingInNative": [
+        {
+          "symbol": "adm_alert_update",
+          "file": "src/adm_alert.c"
+        }
+      ],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "mismatch",
+      "classification": "native_fewer_than_direct",
+      "warning": "Doxygen native reports 1 implementation location(s) for SSY-LLR-011 vs 2 by direct scanner; missing in native: adm_alert_update (src/adm_alert.c). Check for unsupported multi-ID tags (Doxygen 1.18 native keeps only the first ID per @satisfies line) or native/toolchain differences."
+    },
+    {
+      "requirementId": "SSY-LLR-012",
+      "title": "故障锁存连续 5 个有效周期恢复",
+      "nativeFound": true,
+      "directFound": true,
+      "nativeValidLocations": 1,
+      "directValidLocations": 1,
+      "deltaValidLocations": 0,
+      "nativeSymbols": [
+        "adm_health_recover"
+      ],
+      "directSymbols": [
+        "adm_health_recover"
+      ],
+      "missingInNative": [],
+      "extraInNative": [],
+      "nativeIsGap": false,
+      "directIsGap": false,
+      "status": "match",
+      "classification": "match",
+      "warning": null
+    }
+  ],
+  "orphanReferences": {
+    "native": [
+      {
+        "requirementId": "requirement__s_s_y-_l_l_r-099",
+        "symbol": "adm_fault_count_clear",
+        "file": "src/adm_health.c",
+        "uid": "loc-0001"
+      }
+    ],
+    "direct": [
+      {
+        "requirementId": "SSY-LLR-099",
+        "symbol": "adm_fault_count_clear",
+        "file": "src/adm_health.c",
+        "uid": "loc-0010"
+      }
+    ],
+    "matchedBySymbolAndFile": [
+      [
+        "adm_fault_count_clear",
+        "src/adm_health.c"
+      ]
+    ],
+    "nativeOnlyBySymbolAndFile": [],
+    "directOnlyBySymbolAndFile": [],
+    "note": "An undeclared requirement has no Doxygen requirement compound, so native orphan requirementId is the raw derived refid from member XML (e.g. requirement__...); it is not decoded. The optional Doxygen warning log may name the original ID."
+  },
+  "missingInNativeSummary": [
+    {
+      "requirementId": "SSY-LLR-011",
+      "missing": [
+        {
+          "symbol": "adm_alert_update",
+          "file": "src/adm_alert.c"
+        }
+      ],
+      "warning": "Doxygen native reports 1 implementation location(s) for SSY-LLR-011 vs 2 by direct scanner; missing in native: adm_alert_update (src/adm_alert.c). Check for unsupported multi-ID tags (Doxygen 1.18 native keeps only the first ID per @satisfies line) or native/toolchain differences."
+    }
+  ],
+  "knownNativeSemantics": [
+    "Doxygen 1.18 native @satisfies accepts one requirement ID per command; a comma/space separated second ID is treated as link description text and produces no second structured edge.",
+    "Doxygen XML lacks exact @satisfies tag line and comment span; native model emits null for tagLine/commentStartLine/commentEndLine.",
+    "Doxygen warns 'Reference to unknown requirement ... found' but default WARN_AS_ERROR=NO keeps rc=0; native XML still stores the dangling <requirement refid> in the member."
+  ],
+  "informationalOnly": true
+}

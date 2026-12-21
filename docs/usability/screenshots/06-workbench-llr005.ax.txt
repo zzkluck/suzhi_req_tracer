@@ -1,0 +1,578 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea expanded=false
+      - [2] AXWebArea expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXLandmarkBanner expanded=false
+          - [4] AXButton expanded=false "SSY TraceWeave 溯织 — 返回总览"
+          - [5] AXGroup subrole=AXLandmarkNavigation expanded=false "主导航"
+            - [6] AXButton expanded=false "总览"
+            - [7] AXButton expanded=false "追溯工作台"
+            - [8] AXButton expanded=false "覆盖与缺口"
+            - [9] AXButton expanded=false "证据报告"
+          - [10] AXButton expanded=false "导入项目 · CMake 项目与 DOORS 交接"
+          - [11] AXButton expanded=false "打开命令面板，搜索需求、文件或操作"
+          - [12] AXStaticText expanded=false = "本地离线"
+          - [13] AXStaticText expanded=false = "合成演示"
+        - [14] AXGroup subrole=AXLandmarkMain expanded=false
+          - [15] AXGroup subrole=AXSectionHeader expanded=false
+            - [16] AXHeading expanded=false "追溯工作台" = "1"
+              - [17] AXStaticText expanded=false = "追溯工作台"
+            - [18] AXStaticText expanded=false = "需求、源码与标注，一屏对照"
+            - [19] AXGroup expanded=false
+              - [20] AXStaticText expanded=false = "当前证据"
+              - [21] AXGroup expanded=false
+                - [22] AXStaticText expanded=false = "SSY-LLR-005"
+              - [23] AXStaticText expanded=false = "src/adm_alert.c:44"
+              - [24] AXStaticText expanded=false = "已锚定"
+          - [25] AXGroup subrole=AXLandmarkComplementary expanded=false "LLR 需求索引"
+            - [26] AXStaticText expanded=false = "需求列表"
+            - [27] AXStaticText expanded=false = "LLR"
+            - [28] AXStaticText expanded=false = "共 "
+            - [29] AXStaticText expanded=false = "13"
+            - [30] AXStaticText expanded=false = " 条"
+            - [31] AXTextField subrole=AXSearchField expanded=false valueWritable=true selectionWritable=true "搜索需求 ID 或标题" value="" placeholder="搜索编号或标题" selection=[0,0]
+              - [32] AXGroup expanded=false
+                - [33] AXStaticText expanded=false = "搜索编号或标题"
+            - [34] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+              - [35] AXStaticText expanded=false = "/"
+            - [36] AXGroup subrole=AXApplicationGroup expanded=false "按锚定状态筛选"
+              - [37] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "全部 13" = "1"
+              - [38] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "已锚定 10" = "0"
+              - [39] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "缺口 2" = "0"
+              - [40] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "孤立 1" = "0"
+            - [41] AXList subrole=AXContentList expanded=false "需求列表"
+              - [42] AXGroup expanded=false
+                - [43] AXButton expanded=false "001 采样时间戳新鲜度判定" help="SSY-LLR-001 · 采样时间戳新鲜度判定"
+              - [44] AXGroup expanded=false
+                - [45] AXButton expanded=false "002 压力 ADC 原始码值范围校验" help="SSY-LLR-002 · 压力 ADC 原始码值范围校验"
+              - [46] AXGroup expanded=false
+                - [47] AXButton expanded=false "003 压力高度 ISA 解算与四舍五入 2 个代码锚点" help="SSY-LLR-003 · 压力高度 ISA 解算与四舍五入"
+              - [48] AXGroup expanded=false
+                - [49] AXButton expanded=false "004 垂直速度 ±6000 ft/min 限幅 2 个代码锚点" help="SSY-LLR-004 · 垂直速度 ±6000 ft/min 限幅"
+              - [50] AXGroup expanded=false
+                - [51] AXButton expanded=false "005 高度超限告警迟滞锁存 2 个代码锚点" help="SSY-LLR-005 · 高度超限告警迟滞锁存"
+              - [52] AXGroup expanded=false
+                - [53] AXButton expanded=false "006 故障计数器饱和递增" help="SSY-LLR-006 · 故障计数器饱和递增"
+              - [54] AXGroup expanded=false
+                - [55] AXButton expanded=false "007 故障计数达到阈值置故障锁存" help="SSY-LLR-007 · 故障计数达到阈值置故障锁存"
+              - [56] AXGroup expanded=false
+                - [57] AXButton expanded=false "008 看门狗服务窗口与喂狗要求 无有效代码标注" help="SSY-LLR-008 · 看门狗服务窗口与喂狗要求"
+              - [58] AXGroup expanded=false
+                - [59] AXButton expanded=false "009 配置表 CRC-16/CCITT 校验 无有效代码标注" help="SSY-LLR-009 · 配置表 CRC-16/CCITT 校验"
+              - [60] AXGroup expanded=false
+                - [61] AXButton expanded=false "010 上电与故障失效安全默认输出" help="SSY-LLR-010 · 上电与故障失效安全默认输出"
+              - [62] AXGroup expanded=false
+                - [63] AXButton expanded=false "011 压力高度告警等级映射 2 个代码锚点" help="SSY-LLR-011 · 压力高度告警等级映射"
+              - [64] AXGroup expanded=false
+                - [65] AXButton expanded=false "012 故障锁存连续 5 个有效周期恢复" help="SSY-LLR-012 · 故障锁存连续 5 个有效周期恢复"
+              - [66] AXGroup expanded=false
+                - [67] AXButton expanded=false "099 未定义引用（快照外） 孤立引用" help="SSY-LLR-099 · 未定义引用（快照外）"
+            - [68] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+              - [69] AXStaticText expanded=false = "/"
+            - [70] AXStaticText expanded=false = "搜索"
+            - [71] AXStaticText expanded=false = "已锚定"
+            - [72] AXStaticText expanded=false = "缺口"
+            - [73] AXStaticText expanded=false = "孤立"
+          - [74] AXGroup subrole=AXDocumentArticle expanded=false "需求证据卡"
+            - [75] AXGroup subrole=AXSectionHeader expanded=false
+              - [76] AXStaticText expanded=false = "需求证据"
+              - [77] AXStaticText expanded=false = "已锚定"
+              - [78] AXGroup expanded=false "需求标识 SSY-LLR-005"
+                - [79] AXStaticText expanded=false = "SSY-LLR-"
+                - [80] AXStaticText expanded=false = "005"
+              - [81] AXHeading expanded=false "高度超限告警迟滞锁存" = "2"
+                - [82] AXStaticText expanded=false = "高度超限告警迟滞锁存"
+            - [83] AXGroup subrole=AXLandmarkRegion expanded=false "需求正文"
+              - [84] AXStaticText expanded=false = "需求原文"
+              - [85] AXStaticText expanded=false = "完整正文 · "
+              - [86] AXStaticText expanded=false = "568"
+              - [87] AXStaticText expanded=false = " 字符"
+              - [88] AXGroup expanded=false
+                - [89] AXStaticText expanded=false = "压力高度超限告警采用锁存迟滞。adm_alert_hysteresis_trigger(altitude_ft) 仅当 altitude_ft ≥ 12000 ft（ADM_ALTITUDE_TRIGGER_FT，含边界）时返回 true；adm_alert_hysteresis_release(altitude_ft) 仅当 altitude_ft ≤ 11800 ft（ADM_ALTITUDE_RELEASE_FT，含边界）时返回 true，两阈值之间的 200 ft 为回差带。adm_alert_update 在锁存未置位时仅当输入 ≥ 12000 ft 才将锁存置位，否则保持未置位并输出 ADM_ALERT_NONE；锁存已置位时，若输入 ≤ 11800 ft 则解除锁存并输出 ADM_ALERT_NONE，若输入 > 11800 ft 则保持锁存。只要锁存在本周期更新后仍为置位，输出就不得为 ADM_ALERT_NONE：当基础等级映射的结果为 NONE 时抬升为 ADM_ALERT_CAUTION（即已置位且 11800 ft < altitude_ft < 12000 ft 时输出 CAUTION），其余情况按 SSY-LLR-011 的等级映射输出。（合成演示需求，仅用于工具验证，非真实适航软件需求。）"
+            - [90] AXGroup subrole=AXLandmarkRegion expanded=false "DOORS 来源元数据"
+              - [91] AXStaticText expanded=false = "来源信息"
+              - [92] AXStaticText expanded=false = "DOORS 快照 · 第 "
+              - [93] AXStaticText expanded=false = "6"
+              - [94] AXStaticText expanded=false = " 行"
+              - [95] AXList subrole=AXDescriptionList expanded=false
+                - [96] AXGroup subrole=AXTerm expanded=false
+                  - [97] AXStaticText expanded=false = "模块"
+                - [98] AXGroup subrole=AXDescription expanded=false
+                  - [99] AXStaticText expanded=false = "SSY_LowLevelRequirements"
+                - [100] AXGroup subrole=AXTerm expanded=false
+                  - [101] AXStaticText expanded=false = "版本"
+                - [102] AXGroup subrole=AXDescription expanded=false
+                  - [103] AXStaticText expanded=false = "C.3"
+                - [104] AXGroup subrole=AXTerm expanded=false
+                  - [105] AXStaticText expanded=false = "Absolute No."
+                - [106] AXGroup subrole=AXDescription expanded=false
+                  - [107] AXStaticText expanded=false = "1025"
+                - [108] AXGroup subrole=AXTerm expanded=false
+                  - [109] AXStaticText expanded=false = "Object ID"
+                - [110] AXGroup subrole=AXDescription expanded=false
+                  - [111] AXStaticText expanded=false = "482105"
+                - [112] AXGroup subrole=AXTerm expanded=false
+                  - [113] AXStaticText expanded=false = "状态"
+                - [114] AXGroup subrole=AXDescription expanded=false
+                  - [115] AXStaticText expanded=false = "Approved"
+                - [116] AXGroup subrole=AXTerm expanded=false
+                  - [117] AXStaticText expanded=false = "修改时间"
+                - [118] AXGroup subrole=AXDescription expanded=false
+                  - [119] AXStaticText expanded=false = "2026-11-16 11:25:00"
+            - [120] AXGroup subrole=AXLandmarkRegion expanded=false "实现代码位置"
+              - [121] AXStaticText expanded=false = "实现锚点"
+              - [122] AXStaticText expanded=false = "2"
+              - [123] AXStaticText expanded=false = " 个代码位置"
+              - [124] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "01adm_alert_hysteresis_trigger src/adm_alert.c:44· @@satisfies · L36–L49当前" = "1" help="定位 src/adm_alert.c:44 的 @satisfies 标注"
+              - [125] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "02adm_alert_update src/adm_alert.c:91· @@satisfies · L65–L122定位" = "0" help="定位 src/adm_alert.c:91 的 @satisfies 标注"
+            - [126] AXStaticText expanded=false = "锚定仅表示存在源码标注，"
+            - [127] AXStaticText expanded=false = "不等于验证充分或适航批准"
+            - [128] AXStaticText expanded=false = "。合成演示，非认证证据。"
+          - [129] AXGroup subrole=AXLandmarkRegion expanded=false "src/adm_alert.c 源码证据"
+            - [130] AXGroup subrole=AXSectionHeader expanded=false
+              - [131] AXStaticText expanded=false = "源码证据"
+              - [132] AXStaticText expanded=false = "src/"
+              - [133] AXGroup expanded=false
+                - [134] AXStaticText expanded=false = "adm_alert.c"
+              - [135] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "专注代码，展开源码区域" = "0" help="专注代码（仅显示源码证据）"
+              - [136] AXButton expanded=false "复制证据坐标 src/adm_alert.c:44" help="复制证据坐标 file:line"
+              - [137] AXButton expanded=false "定位标注 L44" help="重新定位到当前 @satisfies 标注行"
+            - [138] AXGroup expanded=false help="bool adm_alert_hysteresis_trigger(int32_t altitude_ft)"
+              - [139] AXStaticText expanded=false = "函数"
+              - [140] AXStaticText expanded=false = "adm_alert_hysteresis_trigger"
+              - [141] AXStaticText expanded=false = "bool (int32_t altitude_ft)"
+            - [142] AXGroup expanded=false "当前需求的代码锚点"
+              - [143] AXButton expanded=false "上一个实现锚点"
+              - [144] AXGroup expanded=false
+                - [145] AXStaticText expanded=false = "01"
+              - [146] AXStaticText expanded=false = "/"
+              - [147] AXStaticText expanded=false = "02"
+              - [148] AXButton expanded=false "下一个实现锚点"
+              - [149] AXStaticText expanded=false = "只读 · C11"
+            - [150] AXGroup subrole=AXLandmarkRegion expanded=false "src/adm_alert.c 只读源码，第 36 至 49 行为当前锚点"
+              - [151] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [152] AXStaticText expanded=false = "/**"
+              - [153] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [154] AXStaticText expanded=false = " * "
+                - [155] AXStaticText expanded=false = "@file"
+                - [156] AXStaticText expanded=false = " adm_alert.c"
+              - [157] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [158] AXStaticText expanded=false = " * "
+                - [159] AXStaticText expanded=false = "@brief"
+                - [160] AXStaticText expanded=false = " Altitude advisory level mapping and the latched exceedance hysteresis."
+              - [161] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [162] AXStaticText expanded=false = " * "
+                - [163] AXStaticText expanded=false = "@details"
+                - [164] AXStaticText expanded=false = " SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件"
+              - [165] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [166] AXStaticText expanded=false = " *"
+              - [167] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [168] AXStaticText expanded=false = " * The alerting model is intentionally small and integer-only: a threshold map"
+              - [169] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [170] AXStaticText expanded=false = " * converts pressure altitude to NONE, CAUTION or WARNING, and a separate latched"
+              - [171] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [172] AXStaticText expanded=false = " * state machine prevents chatter around the caution band boundary."
+              - [173] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [174] AXStaticText expanded=false = " */"
+              - [175] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [176] AXStaticText expanded=false = "#include "
+                - [177] AXStaticText expanded=false = "\"adm.h\""
+              - [178] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [179] AXStaticText expanded=false = " "
+              - [180] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [181] AXStaticText expanded=false = "/**"
+              - [182] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [183] AXStaticText expanded=false = " * "
+                - [184] AXStaticText expanded=false = "@brief"
+                - [185] AXStaticText expanded=false = " Map a pressure altitude to a synthetic advisory level."
+              - [186] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [187] AXStaticText expanded=false = " * "
+                - [188] AXStaticText expanded=false = "@details"
+                - [189] AXStaticText expanded=false = " Pure total mapping over int32_t altitude values:"
+              - [190] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [191] AXStaticText expanded=false = " *          - altitude_ft < 12000 ft                         -> ADM_ALERT_NONE;"
+              - [192] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [193] AXStaticText expanded=false = " *          - 12000 ft <= altitude_ft < 15000 ft              -> ADM_ALERT_CAUTION;"
+              - [194] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [195] AXStaticText expanded=false = " *          - altitude_ft >= 15000 ft                         -> ADM_ALERT_WARNING."
+              - [196] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [197] AXStaticText expanded=false = " *          The function keeps no state and does not modify its argument."
+              - [198] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [199] AXStaticText expanded=false = " * "
+                - [200] AXStaticText expanded=false = "@param"
+                - [201] AXStaticText expanded=false = " altitude_ft Pressure altitude in whole feet."
+              - [202] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [203] AXStaticText expanded=false = " * "
+                - [204] AXStaticText expanded=false = "@return"
+                - [205] AXStaticText expanded=false = " ADM_ALERT_NONE, ADM_ALERT_CAUTION or ADM_ALERT_WARNING according to the bands above."
+              - [206] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [207] AXStaticText expanded=false = " * "
+                - [208] AXStaticText expanded=false = "@satisfies"
+                - [209] AXButton expanded=false "需求引用 SSY-LLR-011，点击跳转到对应需求证据" help="跳转到 SSY-LLR-011 的需求证据"
+              - [210] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [211] AXStaticText expanded=false = " */"
+              - [212] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [213] AXStaticText expanded=false = "adm_alert_level_t"
+                - [214] AXStaticText expanded=false = "adm_alert_level"
+                - [215] AXStaticText expanded=false = "("
+                - [216] AXStaticText expanded=false = "int32_t"
+                - [217] AXStaticText expanded=false = " altitude_ft)"
+              - [218] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [219] AXStaticText expanded=false = "{"
+              - [220] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [221] AXStaticText expanded=false = "if"
+                - [222] AXStaticText expanded=false = " (altitude_ft >= "
+                - [223] AXStaticText expanded=false = "ADM_ALTITUDE_WARNING_FT"
+                - [224] AXStaticText expanded=false = ") {"
+              - [225] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [226] AXStaticText expanded=false = "return"
+                - [227] AXStaticText expanded=false = "ADM_ALERT_WARNING"
+                - [228] AXStaticText expanded=false = ";"
+              - [229] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [230] AXStaticText expanded=false = "    }"
+              - [231] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [232] AXStaticText expanded=false = " "
+              - [233] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [234] AXStaticText expanded=false = "if"
+                - [235] AXStaticText expanded=false = " (altitude_ft >= "
+                - [236] AXStaticText expanded=false = "ADM_ALTITUDE_CAUTION_FT"
+                - [237] AXStaticText expanded=false = ") {"
+              - [238] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [239] AXStaticText expanded=false = "return"
+                - [240] AXStaticText expanded=false = "ADM_ALERT_CAUTION"
+                - [241] AXStaticText expanded=false = ";"
+              - [242] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [243] AXStaticText expanded=false = "    }"
+              - [244] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [245] AXStaticText expanded=false = " "
+              - [246] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [247] AXStaticText expanded=false = "return"
+                - [248] AXStaticText expanded=false = "ADM_ALERT_NONE"
+                - [249] AXStaticText expanded=false = ";"
+              - [250] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [251] AXStaticText expanded=false = "}"
+              - [252] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [253] AXStaticText expanded=false = " "
+              - [254] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [255] AXStaticText expanded=false = "/**"
+              - [256] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [257] AXStaticText expanded=false = " * "
+                - [258] AXStaticText expanded=false = "@brief"
+                - [259] AXStaticText expanded=false = " Upper trigger predicate of the altitude-exceedance hysteresis."
+              - [260] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [261] AXStaticText expanded=false = " * "
+                - [262] AXStaticText expanded=false = "@details"
+                - [263] AXStaticText expanded=false = " Returns true when altitude_ft is greater than or equal to the upper"
+              - [264] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [265] AXStaticText expanded=false = " *          trigger threshold ADM_ALTITUDE_TRIGGER_FT (12000 ft), inclusive. It is"
+              - [266] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [267] AXStaticText expanded=false = " *          a pure predicate used by adm_alert_update(); it neither changes state"
+              - [268] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [269] AXStaticText expanded=false = " *          nor outputs an advisory level."
+              - [270] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [271] AXStaticText expanded=false = " * "
+                - [272] AXStaticText expanded=false = "@param"
+                - [273] AXStaticText expanded=false = " altitude_ft Pressure altitude in whole feet."
+              - [274] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [275] AXStaticText expanded=false = " * "
+                - [276] AXStaticText expanded=false = "@return"
+                - [277] AXStaticText expanded=false = " true when altitude_ft >= 12000 ft; false otherwise."
+              - [278] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [279] AXStaticText expanded=false = " * "
+                - [280] AXStaticText expanded=false = "@satisfies"
+                - [281] AXButton expanded=false "需求引用 SSY-LLR-005，点击跳转到对应需求证据" help="跳转到 SSY-LLR-005 的需求证据"
+              - [282] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [283] AXStaticText expanded=false = " */"
+              - [284] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [285] AXStaticText expanded=false = "bool"
+                - [286] AXStaticText expanded=false = "adm_alert_hysteresis_trigger"
+                - [287] AXStaticText expanded=false = "("
+                - [288] AXStaticText expanded=false = "int32_t"
+                - [289] AXStaticText expanded=false = " altitude_ft)"
+              - [290] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [291] AXStaticText expanded=false = "{"
+              - [292] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [293] AXStaticText expanded=false = "return"
+                - [294] AXStaticText expanded=false = " altitude_ft >= "
+                - [295] AXStaticText expanded=false = "ADM_ALTITUDE_TRIGGER_FT"
+                - [296] AXStaticText expanded=false = ";"
+              - [297] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [298] AXStaticText expanded=false = "}"
+              - [299] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [300] AXStaticText expanded=false = " "
+              - [301] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [302] AXStaticText expanded=false = "/**"
+              - [303] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [304] AXStaticText expanded=false = " * "
+                - [305] AXStaticText expanded=false = "@brief"
+                - [306] AXStaticText expanded=false = " Lower release predicate of the altitude-exceedance hysteresis."
+              - [307] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [308] AXStaticText expanded=false = " * "
+                - [309] AXStaticText expanded=false = "@details"
+                - [310] AXStaticText expanded=false = " Returns true when altitude_ft is less than or equal to the lower"
+              - [311] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [312] AXStaticText expanded=false = " *          release threshold ADM_ALTITUDE_RELEASE_FT (11800 ft), inclusive. This"
+              - [313] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [314] AXStaticText expanded=false = " *          200 ft band width (12000 - 11800 ft) is the synthetic hysteresis."
+              - [315] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [316] AXStaticText expanded=false = " *          This is a pure predicate; adm_alert_update() owns the latch state."
+              - [317] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [318] AXStaticText expanded=false = " * "
+                - [319] AXStaticText expanded=false = "@param"
+                - [320] AXStaticText expanded=false = " altitude_ft Pressure altitude in whole feet."
+              - [321] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [322] AXStaticText expanded=false = " * "
+                - [323] AXStaticText expanded=false = "@return"
+                - [324] AXStaticText expanded=false = " true when altitude_ft <= 11800 ft; false otherwise."
+              - [325] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [326] AXStaticText expanded=false = " */"
+              - [327] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [328] AXStaticText expanded=false = "bool"
+                - [329] AXStaticText expanded=false = "adm_alert_hysteresis_release"
+                - [330] AXStaticText expanded=false = "("
+                - [331] AXStaticText expanded=false = "int32_t"
+                - [332] AXStaticText expanded=false = " altitude_ft)"
+              - [333] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [334] AXStaticText expanded=false = "{"
+              - [335] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [336] AXStaticText expanded=false = "return"
+                - [337] AXStaticText expanded=false = " altitude_ft <= "
+                - [338] AXStaticText expanded=false = "ADM_ALTITUDE_RELEASE_FT"
+                - [339] AXStaticText expanded=false = ";"
+              - [340] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [341] AXStaticText expanded=false = "}"
+              - [342] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [343] AXStaticText expanded=false = " "
+              - [344] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [345] AXStaticText expanded=false = "/**"
+              - [346] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [347] AXStaticText expanded=false = " * "
+                - [348] AXStaticText expanded=false = "@brief"
+                - [349] AXStaticText expanded=false = " Update the latched exceedance state and publish the resulting advisory level."
+              - [350] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [351] AXStaticText expanded=false = " * "
+                - [352] AXStaticText expanded=false = "@details"
+                - [353] AXStaticText expanded=false = " Applies the latched hysteresis state machine and maps severity:"
+              - [354] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [355] AXStaticText expanded=false = " *          - If the latch is clear, it becomes true when altitude_ft >= 12000 ft"
+              - [356] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [357] AXStaticText expanded=false = " *            (adm_alert_hysteresis_trigger()). Otherwise the latch stays clear."
+              - [358] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [359] AXStaticText expanded=false = " *          - If the latch is true, it is cleared only when altitude_ft <= 11800 ft"
+              - [360] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [361] AXStaticText expanded=false = " *            (adm_alert_hysteresis_release()). Strictly between 11800 ft and"
+              - [362] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [363] AXStaticText expanded=false = " *            12000 ft an already latched alert therefore remains latched; at"
+              - [364] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [365] AXStaticText expanded=false = " *            11800 ft or below the release condition clears it."
+              - [366] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [367] AXStaticText expanded=false = " *          - When the latch is clear after this update, the function returns"
+              - [368] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [369] AXStaticText expanded=false = " *            ADM_ALERT_NONE."
+              - [370] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [371] AXStaticText expanded=false = " *          - When the latch is true after this update, the function returns"
+              - [372] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [373] AXStaticText expanded=false = " *            adm_alert_level(altitude_ft), except that a current mapping of"
+              - [374] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [375] AXStaticText expanded=false = " *            ADM_ALERT_NONE is lifted to ADM_ALERT_CAUTION. This holds the"
+              - [376] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [377] AXStaticText expanded=false = " *            advisory at CAUTION for a still-latched input strictly between"
+              - [378] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [379] AXStaticText expanded=false = " *            11800 ft and 12000 ft; at input <= 11800 ft the release condition"
+              - [380] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [381] AXStaticText expanded=false = " *            has already cleared the latch and the function returns NONE. For a"
+              - [382] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [383] AXStaticText expanded=false = " *            still-latched input at 12000..14999 ft it returns CAUTION and at"
+              - [384] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [385] AXStaticText expanded=false = " *            15000 ft or above it returns WARNING."
+              - [386] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [387] AXStaticText expanded=false = " *          A NULL state is rejected by returning ADM_ALERT_WARNING without any"
+              - [388] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [389] AXStaticText expanded=false = " *          memory access (fail-safe advisory only). The function is deterministic"
+              - [390] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [391] AXStaticText expanded=false = " *          and total for every int32_t altitude_ft and every bool latch value."
+              - [392] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [393] AXStaticText expanded=false = " * "
+                - [394] AXStaticText expanded=false = "@param[in,out]"
+                - [395] AXStaticText expanded=false = " state Hysteresis latch state; updated in place when non-NULL."
+              - [396] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [397] AXStaticText expanded=false = " * "
+                - [398] AXStaticText expanded=false = "@param"
+                - [399] AXStaticText expanded=false = " altitude_ft Pressure altitude in whole feet for this update."
+              - [400] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [401] AXStaticText expanded=false = " * "
+                - [402] AXStaticText expanded=false = "@return"
+                - [403] AXStaticText expanded=false = " The post-update advisory level: ADM_ALERT_NONE when clear, otherwise"
+              - [404] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [405] AXStaticText expanded=false = " *         at least ADM_ALERT_CAUTION as mapped above."
+              - [406] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [407] AXStaticText expanded=false = " * "
+                - [408] AXStaticText expanded=false = "@satisfies"
+                - [409] AXButton expanded=false "需求引用 SSY-LLR-005，点击跳转到对应需求证据" help="跳转到 SSY-LLR-005 的需求证据"
+                - [410] AXStaticText expanded=false = ", "
+                - [411] AXButton expanded=false "需求引用 SSY-LLR-011，点击跳转到对应需求证据" help="跳转到 SSY-LLR-011 的需求证据"
+              - [412] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [413] AXStaticText expanded=false = " */"
+              - [414] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [415] AXStaticText expanded=false = "adm_alert_level_t"
+                - [416] AXStaticText expanded=false = "adm_alert_update"
+                - [417] AXStaticText expanded=false = "("
+                - [418] AXStaticText expanded=false = "adm_alert_state_t"
+                - [419] AXStaticText expanded=false = " *state, "
+                - [420] AXStaticText expanded=false = "int32_t"
+                - [421] AXStaticText expanded=false = " altitude_ft)"
+              - [422] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [423] AXStaticText expanded=false = "{"
+              - [424] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [425] AXStaticText expanded=false = "if"
+                - [426] AXStaticText expanded=false = " (state == "
+                - [427] AXStaticText expanded=false = "NULL"
+                - [428] AXStaticText expanded=false = ") {"
+              - [429] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [430] AXStaticText expanded=false = "return"
+                - [431] AXStaticText expanded=false = "ADM_ALERT_WARNING"
+                - [432] AXStaticText expanded=false = ";"
+              - [433] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [434] AXStaticText expanded=false = "    }"
+              - [435] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [436] AXStaticText expanded=false = " "
+              - [437] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [438] AXStaticText expanded=false = "if"
+                - [439] AXStaticText expanded=false = " (!state->exceedance_latched) {"
+              - [440] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [441] AXStaticText expanded=false = "if"
+                - [442] AXStaticText expanded=false = " ("
+                - [443] AXStaticText expanded=false = "adm_alert_hysteresis_trigger"
+                - [444] AXStaticText expanded=false = "(altitude_ft)) {"
+              - [445] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [446] AXStaticText expanded=false = "            state->exceedance_latched = "
+                - [447] AXStaticText expanded=false = "true"
+                - [448] AXStaticText expanded=false = ";"
+              - [449] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [450] AXStaticText expanded=false = "        } "
+                - [451] AXStaticText expanded=false = "else"
+                - [452] AXStaticText expanded=false = " {"
+              - [453] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [454] AXStaticText expanded=false = "/* Still below the trigger threshold: remain clear. */"
+              - [455] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [456] AXStaticText expanded=false = "        }"
+              - [457] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [458] AXStaticText expanded=false = "    } "
+                - [459] AXStaticText expanded=false = "else"
+                - [460] AXStaticText expanded=false = "if"
+                - [461] AXStaticText expanded=false = " ("
+                - [462] AXStaticText expanded=false = "adm_alert_hysteresis_release"
+                - [463] AXStaticText expanded=false = "(altitude_ft)) {"
+              - [464] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [465] AXStaticText expanded=false = "        state->exceedance_latched = "
+                - [466] AXStaticText expanded=false = "false"
+                - [467] AXStaticText expanded=false = ";"
+              - [468] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [469] AXStaticText expanded=false = "    } "
+                - [470] AXStaticText expanded=false = "else"
+                - [471] AXStaticText expanded=false = " {"
+              - [472] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [473] AXStaticText expanded=false = "/* Latched inside the release band: stay latched. */"
+              - [474] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [475] AXStaticText expanded=false = "    }"
+              - [476] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [477] AXStaticText expanded=false = " "
+              - [478] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [479] AXStaticText expanded=false = "if"
+                - [480] AXStaticText expanded=false = " (!state->exceedance_latched) {"
+              - [481] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [482] AXStaticText expanded=false = "return"
+                - [483] AXStaticText expanded=false = "ADM_ALERT_NONE"
+                - [484] AXStaticText expanded=false = ";"
+              - [485] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [486] AXStaticText expanded=false = "    }"
+              - [487] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [488] AXStaticText expanded=false = " "
+              - [489] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [490] AXStaticText expanded=false = "const"
+                - [491] AXStaticText expanded=false = "adm_alert_level_t"
+                - [492] AXStaticText expanded=false = " mapped_level = "
+                - [493] AXStaticText expanded=false = "adm_alert_level"
+                - [494] AXStaticText expanded=false = "(altitude_ft);"
+              - [495] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [496] AXStaticText expanded=false = " "
+              - [497] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [498] AXStaticText expanded=false = "if"
+                - [499] AXStaticText expanded=false = " (mapped_level == "
+                - [500] AXStaticText expanded=false = "ADM_ALERT_NONE"
+                - [501] AXStaticText expanded=false = ") {"
+              - [502] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [503] AXStaticText expanded=false = "return"
+                - [504] AXStaticText expanded=false = "ADM_ALERT_CAUTION"
+                - [505] AXStaticText expanded=false = ";"
+              - [506] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [507] AXStaticText expanded=false = "    }"
+              - [508] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [509] AXStaticText expanded=false = " "
+              - [510] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [511] AXStaticText expanded=false = "return"
+                - [512] AXStaticText expanded=false = " mapped_level;"
+              - [513] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [514] AXStaticText expanded=false = "}"
+              - [515] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [516] AXStaticText expanded=false = " "
+            - [517] AXGroup subrole=AXSectionFooter expanded=false
+              - [518] AXStaticText expanded=false = "注释中的 "
+              - [519] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [520] AXStaticText expanded=false = "SSY-LLR"
+              - [521] AXStaticText expanded=false = " 标识可点击跳转"
+              - [522] AXStaticText expanded=false = "L36–L49"
+              - [523] AXStaticText expanded=false = "123"
+              - [524] AXStaticText expanded=false = " 行"
+        - [525] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [526] AXToolbar
+    - [527] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [528] AXButton "显示边栏"
+      - [529] AXMenuButton "标签页组选择器"
+    - [530] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [531] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [532] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [533] AXButton "页面菜单"
+      - [534] AXButton "将页面添加到阅读列表"
+      - [535] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [536] AXButton "翻译可用"
+      - [537] AXButton "重新载入此页面"
+    - [538] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [539] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [540] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [541] AXButton "添加" help="新建标签页"
+    - [542] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [543] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [544] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [545] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [546] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [547] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+- [548] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [549] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [550] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [551] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [552] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [553] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [554] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [555] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [556] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [557] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-009" kind="requirement">
+    <compoundname>SSY-LLR-009</compoundname>
+    <title>(配置表 CRC-16/CCITT 校验)</title>
+    <detaileddescription>
+<para>配置表完整性校验：配置镜像按“载荷字节… + CRC 低字节 + CRC 高字节”存放，末尾 2 字节为小端序 16 位校验字段。adm_crc16_ccitt_false 对给定字节序列计算 CRC-16/CCITT-FALSE：生成多项式 0x1021，初始值 0xFFFF，每个字节高位先处理，输入与输出均不反射，最终结果不异或（XOROUT = 0x0000）；标准校验向量 ASCII “123456789” 的 9 个字节计算结果必须为 0x29B1。adm_config_crc_valid 对完整镜像的前 length − 2 个载荷字节计算上述 CRC，并与末尾两字节按小端序组合出的存储值比较：仅当 length ≥ 2 且两值相等时返回 true；length &lt; 2、镜像指针为空或两值不相等时返回 false（校验失败）。校验失败时配置表不得被采用，系统须继续使用安全默认配置并在 10 ms 内禁止应用该表。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="39"/>
+  </compounddef>
+</doxygen>

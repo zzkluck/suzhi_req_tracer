@@ -1,0 +1,1146 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea expanded=false
+      - [2] AXWebArea expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXLandmarkBanner expanded=false
+          - [4] AXButton expanded=false "SSY TraceWeave 溯织 — 返回总览"
+          - [5] AXGroup subrole=AXLandmarkNavigation expanded=false "主导航"
+            - [6] AXButton expanded=false "总览"
+            - [7] AXButton expanded=false "追溯工作台"
+            - [8] AXButton expanded=false "覆盖与缺口"
+            - [9] AXButton expanded=false "证据报告"
+          - [10] AXButton expanded=false "导入项目 · CMake 项目与 DOORS 交接"
+          - [11] AXButton expanded=false "打开命令面板，搜索需求、文件或操作"
+          - [12] AXStaticText expanded=false = "本地离线"
+          - [13] AXStaticText expanded=false = "合成演示"
+        - [14] AXGroup subrole=AXLandmarkMain expanded=false
+          - [15] AXGroup subrole=AXSectionHeader expanded=false
+            - [16] AXHeading expanded=false "追溯工作台" = "1"
+              - [17] AXStaticText expanded=false = "追溯工作台"
+            - [18] AXStaticText expanded=false = "需求、源码与标注，一屏对照"
+            - [19] AXGroup expanded=false
+              - [20] AXStaticText expanded=false = "当前证据"
+              - [21] AXGroup expanded=false
+                - [22] AXStaticText expanded=false = "SSY-LLR-003"
+              - [23] AXStaticText expanded=false = "src/adm_altitude.c:63"
+              - [24] AXStaticText expanded=false = "已锚定"
+          - [25] AXGroup subrole=AXLandmarkComplementary expanded=false "LLR 需求索引"
+            - [26] AXStaticText expanded=false = "需求列表"
+            - [27] AXStaticText expanded=false = "LLR"
+            - [28] AXStaticText expanded=false = "共 "
+            - [29] AXStaticText expanded=false = "13"
+            - [30] AXStaticText expanded=false = " 条"
+            - [31] AXTextField subrole=AXSearchField expanded=false valueWritable=true selectionWritable=true "搜索需求 ID 或标题" value="" placeholder="搜索编号或标题" selection=[0,0]
+              - [32] AXGroup expanded=false
+                - [33] AXStaticText expanded=false = "搜索编号或标题"
+            - [34] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+              - [35] AXStaticText expanded=false = "/"
+            - [36] AXGroup subrole=AXApplicationGroup expanded=false "按锚定状态筛选"
+              - [37] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "全部 13" = "1"
+              - [38] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "已锚定 10" = "0"
+              - [39] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "缺口 2" = "0"
+              - [40] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "孤立 1" = "0"
+            - [41] AXList subrole=AXContentList expanded=false "需求列表"
+              - [42] AXGroup expanded=false
+                - [43] AXButton expanded=false "001 采样时间戳新鲜度判定" help="SSY-LLR-001 · 采样时间戳新鲜度判定"
+              - [44] AXGroup expanded=false
+                - [45] AXButton expanded=false "002 压力 ADC 原始码值范围校验" help="SSY-LLR-002 · 压力 ADC 原始码值范围校验"
+              - [46] AXGroup expanded=false
+                - [47] AXButton expanded=false "003 压力高度 ISA 解算与四舍五入 2 个代码锚点" help="SSY-LLR-003 · 压力高度 ISA 解算与四舍五入"
+              - [48] AXGroup expanded=false
+                - [49] AXButton expanded=false "004 垂直速度 ±6000 ft/min 限幅 2 个代码锚点" help="SSY-LLR-004 · 垂直速度 ±6000 ft/min 限幅"
+              - [50] AXGroup expanded=false
+                - [51] AXButton expanded=false "005 高度超限告警迟滞锁存 2 个代码锚点" help="SSY-LLR-005 · 高度超限告警迟滞锁存"
+              - [52] AXGroup expanded=false
+                - [53] AXButton expanded=false "006 故障计数器饱和递增" help="SSY-LLR-006 · 故障计数器饱和递增"
+              - [54] AXGroup expanded=false
+                - [55] AXButton expanded=false "007 故障计数达到阈值置故障锁存" help="SSY-LLR-007 · 故障计数达到阈值置故障锁存"
+              - [56] AXGroup expanded=false
+                - [57] AXButton expanded=false "008 看门狗服务窗口与喂狗要求 无有效代码标注" help="SSY-LLR-008 · 看门狗服务窗口与喂狗要求"
+              - [58] AXGroup expanded=false
+                - [59] AXButton expanded=false "009 配置表 CRC-16/CCITT 校验 无有效代码标注" help="SSY-LLR-009 · 配置表 CRC-16/CCITT 校验"
+              - [60] AXGroup expanded=false
+                - [61] AXButton expanded=false "010 上电与故障失效安全默认输出" help="SSY-LLR-010 · 上电与故障失效安全默认输出"
+              - [62] AXGroup expanded=false
+                - [63] AXButton expanded=false "011 压力高度告警等级映射 2 个代码锚点" help="SSY-LLR-011 · 压力高度告警等级映射"
+              - [64] AXGroup expanded=false
+                - [65] AXButton expanded=false "012 故障锁存连续 5 个有效周期恢复" help="SSY-LLR-012 · 故障锁存连续 5 个有效周期恢复"
+              - [66] AXGroup expanded=false
+                - [67] AXButton expanded=false "099 未定义引用（快照外） 孤立引用" help="SSY-LLR-099 · 未定义引用（快照外）"
+            - [68] AXGroup subrole=AXKeyboardInputStyleGroup expanded=false
+              - [69] AXStaticText expanded=false = "/"
+            - [70] AXStaticText expanded=false = "搜索"
+            - [71] AXStaticText expanded=false = "已锚定"
+            - [72] AXStaticText expanded=false = "缺口"
+            - [73] AXStaticText expanded=false = "孤立"
+          - [74] AXGroup subrole=AXDocumentArticle expanded=false "需求证据卡"
+            - [75] AXGroup subrole=AXSectionHeader expanded=false
+              - [76] AXStaticText expanded=false = "需求证据"
+              - [77] AXStaticText expanded=false = "已锚定"
+              - [78] AXGroup expanded=false "需求标识 SSY-LLR-003"
+                - [79] AXStaticText expanded=false = "SSY-LLR-"
+                - [80] AXStaticText expanded=false = "003"
+              - [81] AXHeading expanded=false "压力高度 ISA 解算与四舍五入" = "2"
+                - [82] AXStaticText expanded=false = "压力高度 ISA 解算与四舍五入"
+            - [83] AXGroup subrole=AXLandmarkRegion expanded=false "需求正文"
+              - [84] AXStaticText expanded=false = "需求原文"
+              - [85] AXStaticText expanded=false = "完整正文 · "
+              - [86] AXStaticText expanded=false = "796"
+              - [87] AXStaticText expanded=false = " 字符"
+              - [88] AXGroup expanded=false
+                - [89] AXStaticText expanded=false = "压力高度解算采用整数 ISA 查找表与线性插值。adm_pressure_to_altitude_ft 接受 uint32_t 压力 pressure_pa（Pa，整数），返回 int32_t 压力高度（ft）。查找表由 ISA 1976 标准大气参数（海平面压力 P0 = 101325 Pa、海平面温度 T0 = 288.15 K、温度递减率 L0 = 0.0065 K/m、重力加速度 g0 = 9.80665 m/s²、气体常数 R = 287.05287 J/(kg·K)、对流层顶 11 km、其上等温 216.65 K；位势高度 h = altitude_ft × 0.3048 m）计算的 −1000 ft 至 50000 ft 锚点组成，每 1000 ft 一个锚点共 52 个，锚点压力四舍五入到 1 Pa（−1000 ft 为 105041 Pa，0 ft 为 101325 Pa，50000 ft 为 11597 Pa）。当 pressure_pa ≥ 105041 Pa 时饱和输出 −1000 ft；当 pressure_pa ≤ 11597 Pa 时饱和输出 50000 ft；其余输入在相邻的两个表锚点间线性插值：设较低高度锚点高度为 alt_lo、压力为 P_lo，较高高度锚点压力为 P_hi，则结果为 alt_lo + (P_lo − pressure_pa) × 1000 ÷ (P_lo − P_hi) ft，并四舍五入到最近整数英尺（恰好 0.5 ft 向上入）。输入等于任一内部锚点压力时输出该锚点高度。adm_altitude_step 必须对每个被接受的样本通过上述换算得到目标压力高度，并据此输出压力高度（受 SSY-LLR-004 的垂直速度限幅约束）；首个有效样本直接输出目标高度。（合成演示需求，仅用于工具验证，非真实适航软件需求。）"
+            - [90] AXGroup subrole=AXLandmarkRegion expanded=false "DOORS 来源元数据"
+              - [91] AXStaticText expanded=false = "来源信息"
+              - [92] AXStaticText expanded=false = "DOORS 快照 · 第 "
+              - [93] AXStaticText expanded=false = "4"
+              - [94] AXStaticText expanded=false = " 行"
+              - [95] AXList subrole=AXDescriptionList expanded=false
+                - [96] AXGroup subrole=AXTerm expanded=false
+                  - [97] AXStaticText expanded=false = "模块"
+                - [98] AXGroup subrole=AXDescription expanded=false
+                  - [99] AXStaticText expanded=false = "SSY_LowLevelRequirements"
+                - [100] AXGroup subrole=AXTerm expanded=false
+                  - [101] AXStaticText expanded=false = "版本"
+                - [102] AXGroup subrole=AXDescription expanded=false
+                  - [103] AXStaticText expanded=false = "C.3"
+                - [104] AXGroup subrole=AXTerm expanded=false
+                  - [105] AXStaticText expanded=false = "Absolute No."
+                - [106] AXGroup subrole=AXDescription expanded=false
+                  - [107] AXStaticText expanded=false = "1023"
+                - [108] AXGroup subrole=AXTerm expanded=false
+                  - [109] AXStaticText expanded=false = "Object ID"
+                - [110] AXGroup subrole=AXDescription expanded=false
+                  - [111] AXStaticText expanded=false = "482103"
+                - [112] AXGroup subrole=AXTerm expanded=false
+                  - [113] AXStaticText expanded=false = "状态"
+                - [114] AXGroup subrole=AXDescription expanded=false
+                  - [115] AXStaticText expanded=false = "Approved"
+                - [116] AXGroup subrole=AXTerm expanded=false
+                  - [117] AXStaticText expanded=false = "修改时间"
+                - [118] AXGroup subrole=AXDescription expanded=false
+                  - [119] AXStaticText expanded=false = "2026-11-16 10:02:00"
+            - [120] AXGroup subrole=AXLandmarkRegion expanded=false "实现代码位置"
+              - [121] AXStaticText expanded=false = "实现锚点"
+              - [122] AXStaticText expanded=false = "2"
+              - [123] AXStaticText expanded=false = " 个代码位置"
+              - [124] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "01adm_pressure_to_altitude_ft src/adm_altitude.c:63· @@satisfies · L43–L95当前" = "1" help="定位 src/adm_altitude.c:63 的 @satisfies 标注"
+              - [125] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "02adm_altitude_step src/adm_altitude.c:159· @@satisfies · L121–L234定位" = "0" help="定位 src/adm_altitude.c:159 的 @satisfies 标注"
+            - [126] AXStaticText expanded=false = "锚定仅表示存在源码标注，"
+            - [127] AXStaticText expanded=false = "不等于验证充分或适航批准"
+            - [128] AXStaticText expanded=false = "。合成演示，非认证证据。"
+          - [129] AXGroup subrole=AXLandmarkRegion expanded=false "src/adm_altitude.c 源码证据"
+            - [130] AXGroup subrole=AXSectionHeader expanded=false
+              - [131] AXStaticText expanded=false = "源码证据"
+              - [132] AXStaticText expanded=false = "src/"
+              - [133] AXGroup expanded=false
+                - [134] AXStaticText expanded=false = "adm_altitude.c"
+              - [135] AXCheckBox subrole=AXToggle expanded=false valueWritable=false "专注代码，展开源码区域" = "0" help="专注代码（仅显示源码证据）"
+              - [136] AXButton expanded=false "复制证据坐标 src/adm_altitude.c:63" help="复制证据坐标 file:line"
+              - [137] AXButton expanded=false "定位标注 L63" help="重新定位到当前 @satisfies 标注行"
+            - [138] AXGroup expanded=false help="int32_t adm_pressure_to_altitude_ft(uint32_t pressure_pa)"
+              - [139] AXStaticText expanded=false = "函数"
+              - [140] AXStaticText expanded=false = "adm_pressure_to_altitude_ft"
+              - [141] AXStaticText expanded=false = "int32_t (uint32_t pressure_pa)"
+            - [142] AXGroup expanded=false "当前需求的代码锚点"
+              - [143] AXButton expanded=false "上一个实现锚点"
+              - [144] AXGroup expanded=false
+                - [145] AXStaticText expanded=false = "01"
+              - [146] AXStaticText expanded=false = "/"
+              - [147] AXStaticText expanded=false = "02"
+              - [148] AXButton expanded=false "下一个实现锚点"
+              - [149] AXStaticText expanded=false = "只读 · C11"
+            - [150] AXGroup subrole=AXLandmarkRegion expanded=false "src/adm_altitude.c 只读源码，第 43 至 95 行为当前锚点"
+              - [151] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [152] AXStaticText expanded=false = "/**"
+              - [153] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [154] AXStaticText expanded=false = " * "
+                - [155] AXStaticText expanded=false = "@file"
+                - [156] AXStaticText expanded=false = " adm_altitude.c"
+              - [157] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [158] AXStaticText expanded=false = " * "
+                - [159] AXStaticText expanded=false = "@brief"
+                - [160] AXStaticText expanded=false = " ISA pressure-altitude lookup, vertical-speed limiting and the altitude step."
+              - [161] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [162] AXStaticText expanded=false = " * "
+                - [163] AXStaticText expanded=false = "@details"
+                - [164] AXStaticText expanded=false = " SYNTHETIC DEMO — NOT CERTIFIED AVIONICS SOFTWARE / 仅用于工具演示，非真实适航软件"
+              - [165] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [166] AXStaticText expanded=false = " *"
+              - [167] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [168] AXStaticText expanded=false = " * The synthetic ADM demo maps static pressure to pressure altitude with a small"
+              - [169] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [170] AXStaticText expanded=false = " * integer interpolation table, then prevents the published altitude from moving"
+              - [171] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [172] AXStaticText expanded=false = " * faster than the vertical-speed limit. The table is an illustrative ISA-1976"
+              - [173] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [174] AXStaticText expanded=false = " * lower-atmosphere model, not a certified air-data algorithm."
+              - [175] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [176] AXStaticText expanded=false = " *"
+              - [177] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [178] AXStaticText expanded=false = " * Table construction (all values rounded to the nearest whole pascal):"
+              - [179] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [180] AXStaticText expanded=false = " *   - P0 = 101325 Pa, T0 = 288.15 K, L0 = 0.0065 K/m, g0 = 9.80665 m/s^2,"
+              - [181] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [182] AXStaticText expanded=false = " *     R = 287.05287 J/(kg*K), troposphere top 11000 m, T11 = 216.65 K."
+              - [183] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [184] AXStaticText expanded=false = " *   - Below 11000 m: P = P0 * (1 - L0*h/T0)^(g0/(R*L0))."
+              - [185] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [186] AXStaticText expanded=false = " *   - From 11000 m upward: P = P11 * exp(-g0*(h-11000)/(R*T11))."
+              - [187] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [188] AXStaticText expanded=false = " *   - Geopotential height h = altitude_ft * 0.3048 m."
+              - [189] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [190] AXStaticText expanded=false = " * The anchors run from -1000 ft to 50000 ft in 1000 ft steps (52 entries)."
+              - [191] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [192] AXStaticText expanded=false = " */"
+              - [193] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [194] AXStaticText expanded=false = "#include "
+                - [195] AXStaticText expanded=false = "\"adm.h\""
+              - [196] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [197] AXStaticText expanded=false = " "
+              - [198] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [199] AXStaticText expanded=false = "/**"
+              - [200] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [201] AXStaticText expanded=false = " * "
+                - [202] AXStaticText expanded=false = "@brief"
+                - [203] AXStaticText expanded=false = " ISA pressure anchors in pascals, indexed by ascending altitude."
+              - [204] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [205] AXStaticText expanded=false = " * "
+                - [206] AXStaticText expanded=false = "@details"
+                - [207] AXStaticText expanded=false = " Index i corresponds to altitude ADM_ISA_TABLE_MIN_ALT_FT + i * 1000 ft."
+              - [208] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [209] AXStaticText expanded=false = " *          The sequence is strictly decreasing; values are generated from the"
+              - [210] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [211] AXStaticText expanded=false = " *          ISA-1976 formulas recorded in the file header and rounded to 1 Pa."
+              - [212] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [213] AXStaticText expanded=false = " */"
+              - [214] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [215] AXStaticText expanded=false = "static"
+                - [216] AXStaticText expanded=false = "const"
+                - [217] AXStaticText expanded=false = "uint32_t"
+                - [218] AXStaticText expanded=false = " k_isa_pressure_pa["
+                - [219] AXStaticText expanded=false = "ADM_ISA_TABLE_POINTS"
+                - [220] AXStaticText expanded=false = "] = {"
+              - [221] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [222] AXStaticText expanded=false = "UINT32_C"
+                - [223] AXStaticText expanded=false = "("
+                - [224] AXStaticText expanded=false = "105041"
+                - [225] AXStaticText expanded=false = "), "
+                - [226] AXStaticText expanded=false = "UINT32_C"
+                - [227] AXStaticText expanded=false = "("
+                - [228] AXStaticText expanded=false = "101325"
+                - [229] AXStaticText expanded=false = "), "
+                - [230] AXStaticText expanded=false = "UINT32_C"
+                - [231] AXStaticText expanded=false = "("
+                - [232] AXStaticText expanded=false = "97717"
+                - [233] AXStaticText expanded=false = "), "
+                - [234] AXStaticText expanded=false = "UINT32_C"
+                - [235] AXStaticText expanded=false = "("
+                - [236] AXStaticText expanded=false = "94213"
+                - [237] AXStaticText expanded=false = "),"
+              - [238] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [239] AXStaticText expanded=false = "UINT32_C"
+                - [240] AXStaticText expanded=false = "("
+                - [241] AXStaticText expanded=false = "90812"
+                - [242] AXStaticText expanded=false = "),  "
+                - [243] AXStaticText expanded=false = "UINT32_C"
+                - [244] AXStaticText expanded=false = "("
+                - [245] AXStaticText expanded=false = "87511"
+                - [246] AXStaticText expanded=false = "),  "
+                - [247] AXStaticText expanded=false = "UINT32_C"
+                - [248] AXStaticText expanded=false = "("
+                - [249] AXStaticText expanded=false = "84307"
+                - [250] AXStaticText expanded=false = "), "
+                - [251] AXStaticText expanded=false = "UINT32_C"
+                - [252] AXStaticText expanded=false = "("
+                - [253] AXStaticText expanded=false = "81200"
+                - [254] AXStaticText expanded=false = "),"
+              - [255] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [256] AXStaticText expanded=false = "UINT32_C"
+                - [257] AXStaticText expanded=false = "("
+                - [258] AXStaticText expanded=false = "78185"
+                - [259] AXStaticText expanded=false = "),  "
+                - [260] AXStaticText expanded=false = "UINT32_C"
+                - [261] AXStaticText expanded=false = "("
+                - [262] AXStaticText expanded=false = "75262"
+                - [263] AXStaticText expanded=false = "),  "
+                - [264] AXStaticText expanded=false = "UINT32_C"
+                - [265] AXStaticText expanded=false = "("
+                - [266] AXStaticText expanded=false = "72428"
+                - [267] AXStaticText expanded=false = "), "
+                - [268] AXStaticText expanded=false = "UINT32_C"
+                - [269] AXStaticText expanded=false = "("
+                - [270] AXStaticText expanded=false = "69682"
+                - [271] AXStaticText expanded=false = "),"
+              - [272] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [273] AXStaticText expanded=false = "UINT32_C"
+                - [274] AXStaticText expanded=false = "("
+                - [275] AXStaticText expanded=false = "67020"
+                - [276] AXStaticText expanded=false = "),  "
+                - [277] AXStaticText expanded=false = "UINT32_C"
+                - [278] AXStaticText expanded=false = "("
+                - [279] AXStaticText expanded=false = "64441"
+                - [280] AXStaticText expanded=false = "),  "
+                - [281] AXStaticText expanded=false = "UINT32_C"
+                - [282] AXStaticText expanded=false = "("
+                - [283] AXStaticText expanded=false = "61943"
+                - [284] AXStaticText expanded=false = "), "
+                - [285] AXStaticText expanded=false = "UINT32_C"
+                - [286] AXStaticText expanded=false = "("
+                - [287] AXStaticText expanded=false = "59524"
+                - [288] AXStaticText expanded=false = "),"
+              - [289] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [290] AXStaticText expanded=false = "UINT32_C"
+                - [291] AXStaticText expanded=false = "("
+                - [292] AXStaticText expanded=false = "57182"
+                - [293] AXStaticText expanded=false = "),  "
+                - [294] AXStaticText expanded=false = "UINT32_C"
+                - [295] AXStaticText expanded=false = "("
+                - [296] AXStaticText expanded=false = "54915"
+                - [297] AXStaticText expanded=false = "),  "
+                - [298] AXStaticText expanded=false = "UINT32_C"
+                - [299] AXStaticText expanded=false = "("
+                - [300] AXStaticText expanded=false = "52722"
+                - [301] AXStaticText expanded=false = "), "
+                - [302] AXStaticText expanded=false = "UINT32_C"
+                - [303] AXStaticText expanded=false = "("
+                - [304] AXStaticText expanded=false = "50600"
+                - [305] AXStaticText expanded=false = "),"
+              - [306] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [307] AXStaticText expanded=false = "UINT32_C"
+                - [308] AXStaticText expanded=false = "("
+                - [309] AXStaticText expanded=false = "48548"
+                - [310] AXStaticText expanded=false = "),  "
+                - [311] AXStaticText expanded=false = "UINT32_C"
+                - [312] AXStaticText expanded=false = "("
+                - [313] AXStaticText expanded=false = "46563"
+                - [314] AXStaticText expanded=false = "),  "
+                - [315] AXStaticText expanded=false = "UINT32_C"
+                - [316] AXStaticText expanded=false = "("
+                - [317] AXStaticText expanded=false = "44645"
+                - [318] AXStaticText expanded=false = "), "
+                - [319] AXStaticText expanded=false = "UINT32_C"
+                - [320] AXStaticText expanded=false = "("
+                - [321] AXStaticText expanded=false = "42791"
+                - [322] AXStaticText expanded=false = "),"
+              - [323] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [324] AXStaticText expanded=false = "UINT32_C"
+                - [325] AXStaticText expanded=false = "("
+                - [326] AXStaticText expanded=false = "41001"
+                - [327] AXStaticText expanded=false = "),  "
+                - [328] AXStaticText expanded=false = "UINT32_C"
+                - [329] AXStaticText expanded=false = "("
+                - [330] AXStaticText expanded=false = "39271"
+                - [331] AXStaticText expanded=false = "),  "
+                - [332] AXStaticText expanded=false = "UINT32_C"
+                - [333] AXStaticText expanded=false = "("
+                - [334] AXStaticText expanded=false = "37601"
+                - [335] AXStaticText expanded=false = "), "
+                - [336] AXStaticText expanded=false = "UINT32_C"
+                - [337] AXStaticText expanded=false = "("
+                - [338] AXStaticText expanded=false = "35989"
+                - [339] AXStaticText expanded=false = "),"
+              - [340] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [341] AXStaticText expanded=false = "UINT32_C"
+                - [342] AXStaticText expanded=false = "("
+                - [343] AXStaticText expanded=false = "34433"
+                - [344] AXStaticText expanded=false = "),  "
+                - [345] AXStaticText expanded=false = "UINT32_C"
+                - [346] AXStaticText expanded=false = "("
+                - [347] AXStaticText expanded=false = "32932"
+                - [348] AXStaticText expanded=false = "),  "
+                - [349] AXStaticText expanded=false = "UINT32_C"
+                - [350] AXStaticText expanded=false = "("
+                - [351] AXStaticText expanded=false = "31485"
+                - [352] AXStaticText expanded=false = "), "
+                - [353] AXStaticText expanded=false = "UINT32_C"
+                - [354] AXStaticText expanded=false = "("
+                - [355] AXStaticText expanded=false = "30090"
+                - [356] AXStaticText expanded=false = "),"
+              - [357] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [358] AXStaticText expanded=false = "UINT32_C"
+                - [359] AXStaticText expanded=false = "("
+                - [360] AXStaticText expanded=false = "28745"
+                - [361] AXStaticText expanded=false = "),  "
+                - [362] AXStaticText expanded=false = "UINT32_C"
+                - [363] AXStaticText expanded=false = "("
+                - [364] AXStaticText expanded=false = "27449"
+                - [365] AXStaticText expanded=false = "),  "
+                - [366] AXStaticText expanded=false = "UINT32_C"
+                - [367] AXStaticText expanded=false = "("
+                - [368] AXStaticText expanded=false = "26201"
+                - [369] AXStaticText expanded=false = "), "
+                - [370] AXStaticText expanded=false = "UINT32_C"
+                - [371] AXStaticText expanded=false = "("
+                - [372] AXStaticText expanded=false = "24999"
+                - [373] AXStaticText expanded=false = "),"
+              - [374] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [375] AXStaticText expanded=false = "UINT32_C"
+                - [376] AXStaticText expanded=false = "("
+                - [377] AXStaticText expanded=false = "23842"
+                - [378] AXStaticText expanded=false = "),  "
+                - [379] AXStaticText expanded=false = "UINT32_C"
+                - [380] AXStaticText expanded=false = "("
+                - [381] AXStaticText expanded=false = "22729"
+                - [382] AXStaticText expanded=false = "),  "
+                - [383] AXStaticText expanded=false = "UINT32_C"
+                - [384] AXStaticText expanded=false = "("
+                - [385] AXStaticText expanded=false = "21663"
+                - [386] AXStaticText expanded=false = "), "
+                - [387] AXStaticText expanded=false = "UINT32_C"
+                - [388] AXStaticText expanded=false = "("
+                - [389] AXStaticText expanded=false = "20646"
+                - [390] AXStaticText expanded=false = "),"
+              - [391] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [392] AXStaticText expanded=false = "UINT32_C"
+                - [393] AXStaticText expanded=false = "("
+                - [394] AXStaticText expanded=false = "19677"
+                - [395] AXStaticText expanded=false = "),  "
+                - [396] AXStaticText expanded=false = "UINT32_C"
+                - [397] AXStaticText expanded=false = "("
+                - [398] AXStaticText expanded=false = "18754"
+                - [399] AXStaticText expanded=false = "),  "
+                - [400] AXStaticText expanded=false = "UINT32_C"
+                - [401] AXStaticText expanded=false = "("
+                - [402] AXStaticText expanded=false = "17874"
+                - [403] AXStaticText expanded=false = "), "
+                - [404] AXStaticText expanded=false = "UINT32_C"
+                - [405] AXStaticText expanded=false = "("
+                - [406] AXStaticText expanded=false = "17035"
+                - [407] AXStaticText expanded=false = "),"
+              - [408] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [409] AXStaticText expanded=false = "UINT32_C"
+                - [410] AXStaticText expanded=false = "("
+                - [411] AXStaticText expanded=false = "16236"
+                - [412] AXStaticText expanded=false = "),  "
+                - [413] AXStaticText expanded=false = "UINT32_C"
+                - [414] AXStaticText expanded=false = "("
+                - [415] AXStaticText expanded=false = "15474"
+                - [416] AXStaticText expanded=false = "),  "
+                - [417] AXStaticText expanded=false = "UINT32_C"
+                - [418] AXStaticText expanded=false = "("
+                - [419] AXStaticText expanded=false = "14748"
+                - [420] AXStaticText expanded=false = "), "
+                - [421] AXStaticText expanded=false = "UINT32_C"
+                - [422] AXStaticText expanded=false = "("
+                - [423] AXStaticText expanded=false = "14056"
+                - [424] AXStaticText expanded=false = "),"
+              - [425] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [426] AXStaticText expanded=false = "UINT32_C"
+                - [427] AXStaticText expanded=false = "("
+                - [428] AXStaticText expanded=false = "13396"
+                - [429] AXStaticText expanded=false = "),  "
+                - [430] AXStaticText expanded=false = "UINT32_C"
+                - [431] AXStaticText expanded=false = "("
+                - [432] AXStaticText expanded=false = "12767"
+                - [433] AXStaticText expanded=false = "),  "
+                - [434] AXStaticText expanded=false = "UINT32_C"
+                - [435] AXStaticText expanded=false = "("
+                - [436] AXStaticText expanded=false = "12168"
+                - [437] AXStaticText expanded=false = "), "
+                - [438] AXStaticText expanded=false = "UINT32_C"
+                - [439] AXStaticText expanded=false = "("
+                - [440] AXStaticText expanded=false = "11597"
+                - [441] AXStaticText expanded=false = ")"
+              - [442] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [443] AXStaticText expanded=false = "};"
+              - [444] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [445] AXStaticText expanded=false = " "
+              - [446] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [447] AXStaticText expanded=false = "/**"
+              - [448] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [449] AXStaticText expanded=false = " * "
+                - [450] AXStaticText expanded=false = "@brief"
+                - [451] AXStaticText expanded=false = " Convert static pressure in pascals to pressure altitude in feet."
+              - [452] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [453] AXStaticText expanded=false = " * "
+                - [454] AXStaticText expanded=false = "@details"
+                - [455] AXStaticText expanded=false = " The ISA-1976 lookup table in this file has one anchor every 1000 ft"
+              - [456] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [457] AXStaticText expanded=false = " *          from -1000 ft through 50000 ft (52 anchors, pressures rounded to 1 Pa)."
+              - [458] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [459] AXStaticText expanded=false = " *          The result is defined in three regions:"
+              - [460] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [461] AXStaticText expanded=false = " *          - pressure_pa >= table[0] (the -1000 ft anchor, 105041 Pa): the"
+              - [462] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [463] AXStaticText expanded=false = " *            result saturates to -1000 ft;"
+              - [464] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [465] AXStaticText expanded=false = " *          - pressure_pa <= table[51] (the 50000 ft anchor, 11597 Pa): the"
+              - [466] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [467] AXStaticText expanded=false = " *            result saturates to 50000 ft;"
+              - [468] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [469] AXStaticText expanded=false = " *          - otherwise: locate the adjacent anchors whose pressures bracket"
+              - [470] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [471] AXStaticText expanded=false = " *            pressure_pa and linearly interpolate in pressure,"
+              - [472] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [473] AXStaticText expanded=false = " *            altitude = lower_anchor_altitude +"
+              - [474] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [475] AXStaticText expanded=false = " *                       (P_lower_anchor - pressure_pa) * 1000 / (P_lower_anchor - P_upper_anchor),"
+              - [476] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [477] AXStaticText expanded=false = " *            rounding the fractional feet to the nearest whole foot with exact"
+              - [478] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [479] AXStaticText expanded=false = " *            halves rounded upward. The function is total over all uint32_t"
+              - [480] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [481] AXStaticText expanded=false = " *            inputs and never wraps or overflows: intermediates use 64 bits."
+              - [482] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [483] AXStaticText expanded=false = " *          Integer inputs equal to an interior anchor pressure return that"
+              - [484] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [485] AXStaticText expanded=false = " *          anchor\'s altitude exactly."
+              - [486] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [487] AXStaticText expanded=false = " * "
+                - [488] AXStaticText expanded=false = "@param"
+                - [489] AXStaticText expanded=false = " pressure_pa Static pressure input, whole pascals, any uint32_t value."
+              - [490] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [491] AXStaticText expanded=false = " * "
+                - [492] AXStaticText expanded=false = "@return"
+                - [493] AXStaticText expanded=false = " Pressure altitude in whole feet, in the closed range -1000..50000 ft."
+              - [494] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [495] AXStaticText expanded=false = " * "
+                - [496] AXStaticText expanded=false = "@satisfies"
+                - [497] AXButton expanded=false "需求引用 SSY-LLR-003，点击跳转到对应需求证据" help="跳转到 SSY-LLR-003 的需求证据"
+              - [498] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [499] AXStaticText expanded=false = " */"
+              - [500] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [501] AXStaticText expanded=false = "int32_t"
+                - [502] AXStaticText expanded=false = "adm_pressure_to_altitude_ft"
+                - [503] AXStaticText expanded=false = "("
+                - [504] AXStaticText expanded=false = "uint32_t"
+                - [505] AXStaticText expanded=false = " pressure_pa)"
+              - [506] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [507] AXStaticText expanded=false = "{"
+              - [508] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [509] AXStaticText expanded=false = "const"
+                - [510] AXStaticText expanded=false = "size_t"
+                - [511] AXStaticText expanded=false = " last = ("
+                - [512] AXStaticText expanded=false = "size_t"
+                - [513] AXStaticText expanded=false = ")"
+                - [514] AXStaticText expanded=false = "ADM_ISA_TABLE_POINTS"
+                - [515] AXStaticText expanded=false = " - ("
+                - [516] AXStaticText expanded=false = "size_t"
+                - [517] AXStaticText expanded=false = ")"
+                - [518] AXStaticText expanded=false = "1u"
+                - [519] AXStaticText expanded=false = ";"
+              - [520] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [521] AXStaticText expanded=false = " "
+              - [522] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [523] AXStaticText expanded=false = "if"
+                - [524] AXStaticText expanded=false = " (pressure_pa >= k_isa_pressure_pa["
+                - [525] AXStaticText expanded=false = "0"
+                - [526] AXStaticText expanded=false = "]) {"
+              - [527] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [528] AXStaticText expanded=false = "return"
+                - [529] AXStaticText expanded=false = "ADM_ISA_TABLE_MIN_ALT_FT"
+                - [530] AXStaticText expanded=false = ";"
+              - [531] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [532] AXStaticText expanded=false = "    }"
+              - [533] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [534] AXStaticText expanded=false = " "
+              - [535] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [536] AXStaticText expanded=false = "if"
+                - [537] AXStaticText expanded=false = " (pressure_pa <= k_isa_pressure_pa[last]) {"
+              - [538] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [539] AXStaticText expanded=false = "return"
+                - [540] AXStaticText expanded=false = "ADM_ISA_TABLE_MAX_ALT_FT"
+                - [541] AXStaticText expanded=false = ";"
+              - [542] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [543] AXStaticText expanded=false = "    }"
+              - [544] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [545] AXStaticText expanded=false = " "
+              - [546] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [547] AXStaticText expanded=false = "size_t"
+                - [548] AXStaticText expanded=false = " lower = "
+                - [549] AXStaticText expanded=false = "0u"
+                - [550] AXStaticText expanded=false = ";"
+              - [551] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [552] AXStaticText expanded=false = " "
+              - [553] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [554] AXStaticText expanded=false = "while"
+                - [555] AXStaticText expanded=false = " ((lower < last) && (pressure_pa < k_isa_pressure_pa[lower + "
+                - [556] AXStaticText expanded=false = "1u"
+                - [557] AXStaticText expanded=false = "])) {"
+              - [558] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [559] AXStaticText expanded=false = "        ++lower;"
+              - [560] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [561] AXStaticText expanded=false = "    }"
+              - [562] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [563] AXStaticText expanded=false = " "
+              - [564] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [565] AXStaticText expanded=false = "const"
+                - [566] AXStaticText expanded=false = "uint32_t"
+                - [567] AXStaticText expanded=false = " p_at_or_below = k_isa_pressure_pa[lower];"
+              - [568] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [569] AXStaticText expanded=false = "const"
+                - [570] AXStaticText expanded=false = "uint32_t"
+                - [571] AXStaticText expanded=false = " p_below = k_isa_pressure_pa[lower + "
+                - [572] AXStaticText expanded=false = "1u"
+                - [573] AXStaticText expanded=false = "];"
+              - [574] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [575] AXStaticText expanded=false = "const"
+                - [576] AXStaticText expanded=false = "uint32_t"
+                - [577] AXStaticText expanded=false = " delta_p = p_at_or_below - pressure_pa;"
+              - [578] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [579] AXStaticText expanded=false = "const"
+                - [580] AXStaticText expanded=false = "uint32_t"
+                - [581] AXStaticText expanded=false = " span_p = p_at_or_below - p_below;"
+              - [582] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [583] AXStaticText expanded=false = "const"
+                - [584] AXStaticText expanded=false = "uint64_t"
+                - [585] AXStaticText expanded=false = " rounded_numerator ="
+              - [586] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [587] AXStaticText expanded=false = "        (("
+                - [588] AXStaticText expanded=false = "uint64_t"
+                - [589] AXStaticText expanded=false = ")delta_p * ("
+                - [590] AXStaticText expanded=false = "uint64_t"
+                - [591] AXStaticText expanded=false = ")("
+                - [592] AXStaticText expanded=false = "uint32_t"
+                - [593] AXStaticText expanded=false = ")"
+                - [594] AXStaticText expanded=false = "ADM_ISA_TABLE_STEP_FT"
+                - [595] AXStaticText expanded=false = ") +"
+              - [596] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [597] AXStaticText expanded=false = "        (("
+                - [598] AXStaticText expanded=false = "uint64_t"
+                - [599] AXStaticText expanded=false = ")span_p / "
+                - [600] AXStaticText expanded=false = "UINT64_C"
+                - [601] AXStaticText expanded=false = "("
+                - [602] AXStaticText expanded=false = "2"
+                - [603] AXStaticText expanded=false = "));"
+              - [604] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [605] AXStaticText expanded=false = "const"
+                - [606] AXStaticText expanded=false = "uint32_t"
+                - [607] AXStaticText expanded=false = " offset_ft = ("
+                - [608] AXStaticText expanded=false = "uint32_t"
+                - [609] AXStaticText expanded=false = ")(rounded_numerator / ("
+                - [610] AXStaticText expanded=false = "uint64_t"
+                - [611] AXStaticText expanded=false = ")span_p);"
+              - [612] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [613] AXStaticText expanded=false = " "
+              - [614] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [615] AXStaticText expanded=false = "return"
+                - [616] AXStaticText expanded=false = "ADM_ISA_TABLE_MIN_ALT_FT"
+                - [617] AXStaticText expanded=false = " +"
+              - [618] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [619] AXStaticText expanded=false = "           ("
+                - [620] AXStaticText expanded=false = "int32_t"
+                - [621] AXStaticText expanded=false = ")(lower * ("
+                - [622] AXStaticText expanded=false = "size_t"
+                - [623] AXStaticText expanded=false = ")"
+                - [624] AXStaticText expanded=false = "ADM_ISA_TABLE_STEP_FT"
+                - [625] AXStaticText expanded=false = ") +"
+              - [626] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [627] AXStaticText expanded=false = "           ("
+                - [628] AXStaticText expanded=false = "int32_t"
+                - [629] AXStaticText expanded=false = ")offset_ft;"
+              - [630] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [631] AXStaticText expanded=false = "}"
+              - [632] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [633] AXStaticText expanded=false = " "
+              - [634] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [635] AXStaticText expanded=false = "/**"
+              - [636] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [637] AXStaticText expanded=false = " * "
+                - [638] AXStaticText expanded=false = "@brief"
+                - [639] AXStaticText expanded=false = " Saturate a requested vertical speed to the symmetric operating limit."
+              - [640] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [641] AXStaticText expanded=false = " * "
+                - [642] AXStaticText expanded=false = "@details"
+                - [643] AXStaticText expanded=false = " The synthetic limit is +/- ADM_MAX_VERTICAL_SPEED_FPM, i.e. +/- 6000"
+              - [644] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [645] AXStaticText expanded=false = " *          ft/min. Values inside the closed interval [-6000, +6000] ft/min are"
+              - [646] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [647] AXStaticText expanded=false = " *          returned unchanged; larger magnitudes are clipped to the matching"
+              - [648] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [649] AXStaticText expanded=false = " *          boundary. INT32_MIN and INT32_MAX are handled without negation, so"
+              - [650] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [651] AXStaticText expanded=false = " *          the function is total over int32_t."
+              - [652] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [653] AXStaticText expanded=false = " * "
+                - [654] AXStaticText expanded=false = "@param"
+                - [655] AXStaticText expanded=false = " requested_fpm Requested vertical speed in whole feet per minute."
+              - [656] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [657] AXStaticText expanded=false = " * "
+                - [658] AXStaticText expanded=false = "@return"
+                - [659] AXStaticText expanded=false = " The requested value limited to the closed interval [-6000, +6000] ft/min."
+              - [660] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [661] AXStaticText expanded=false = " * "
+                - [662] AXStaticText expanded=false = "@satisfies"
+                - [663] AXButton expanded=false "需求引用 SSY-LLR-004，点击跳转到对应需求证据" help="跳转到 SSY-LLR-004 的需求证据"
+              - [664] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [665] AXStaticText expanded=false = " */"
+              - [666] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [667] AXStaticText expanded=false = "int32_t"
+                - [668] AXStaticText expanded=false = "adm_altitude_rate_limit"
+                - [669] AXStaticText expanded=false = "("
+                - [670] AXStaticText expanded=false = "int32_t"
+                - [671] AXStaticText expanded=false = " requested_fpm)"
+              - [672] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [673] AXStaticText expanded=false = "{"
+              - [674] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [675] AXStaticText expanded=false = "if"
+                - [676] AXStaticText expanded=false = " (requested_fpm > "
+                - [677] AXStaticText expanded=false = "ADM_MAX_VERTICAL_SPEED_FPM"
+                - [678] AXStaticText expanded=false = ") {"
+              - [679] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [680] AXStaticText expanded=false = "return"
+                - [681] AXStaticText expanded=false = "ADM_MAX_VERTICAL_SPEED_FPM"
+                - [682] AXStaticText expanded=false = ";"
+              - [683] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [684] AXStaticText expanded=false = "    }"
+              - [685] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [686] AXStaticText expanded=false = " "
+              - [687] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [688] AXStaticText expanded=false = "if"
+                - [689] AXStaticText expanded=false = " (requested_fpm < -"
+                - [690] AXStaticText expanded=false = "ADM_MAX_VERTICAL_SPEED_FPM"
+                - [691] AXStaticText expanded=false = ") {"
+              - [692] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [693] AXStaticText expanded=false = "return"
+                - [694] AXStaticText expanded=false = " -"
+                - [695] AXStaticText expanded=false = "ADM_MAX_VERTICAL_SPEED_FPM"
+                - [696] AXStaticText expanded=false = ";"
+              - [697] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [698] AXStaticText expanded=false = "    }"
+              - [699] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [700] AXStaticText expanded=false = " "
+              - [701] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [702] AXStaticText expanded=false = "return"
+                - [703] AXStaticText expanded=false = " requested_fpm;"
+              - [704] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [705] AXStaticText expanded=false = "}"
+              - [706] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [707] AXStaticText expanded=false = " "
+              - [708] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [709] AXStaticText expanded=false = "/**"
+              - [710] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [711] AXStaticText expanded=false = " * "
+                - [712] AXStaticText expanded=false = "@brief"
+                - [713] AXStaticText expanded=false = " Process one raw pressure sample into a rate-limited altitude and vertical speed."
+              - [714] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [715] AXStaticText expanded=false = " * "
+                - [716] AXStaticText expanded=false = "@details"
+                - [717] AXStaticText expanded=false = " This is the integrating altitude step of the synthetic ADM monitor."
+              - [718] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [719] AXStaticText expanded=false = " *          It validates the raw code with adm_pressure_raw_in_range(), converts"
+              - [720] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [721] AXStaticText expanded=false = " *          it to pascals with adm_raw_counts_to_pressure_pa(), resolves the"
+              - [722] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [723] AXStaticText expanded=false = " *          target pressure altitude with adm_pressure_to_altitude_ft(), and then"
+              - [724] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [725] AXStaticText expanded=false = " *          limits how quickly the published altitude may approach that target:"
+              - [726] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [727] AXStaticText expanded=false = " *          - First accepted sample: load the target altitude directly, publish"
+              - [728] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [729] AXStaticText expanded=false = " *            vertical_speed_fpm = 0 and rate_limited = false, store the timestamp"
+              - [730] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [731] AXStaticText expanded=false = " *            and return true."
+              - [732] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [733] AXStaticText expanded=false = " *          - Later accepted samples: let dt_ms be the unsigned 32-bit difference"
+              - [734] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [735] AXStaticText expanded=false = " *            timestamp_ms - state->last_timestamp_ms (wrap-aware). Let"
+              - [736] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [737] AXStaticText expanded=false = " *            delta = target_altitude - state->altitude_ft. The largest change"
+              - [738] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [739] AXStaticText expanded=false = " *            allowed this cycle is floor(6000 * dt_ms / 60000) ft, i.e. the"
+              - [740] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [741] AXStaticText expanded=false = " *            equivalent of 6000 ft/min for dt_ms; for dt_ms == 0 it is 0 ft."
+              - [742] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [743] AXStaticText expanded=false = " *            If delta exceeds that magnitude, only the allowed boundary amount"
+              - [744] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [745] AXStaticText expanded=false = " *            is applied and rate_limited is true; otherwise the target is reached"
+              - [746] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [747] AXStaticText expanded=false = " *            exactly and rate_limited is false. The new output altitude is the"
+              - [748] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [749] AXStaticText expanded=false = " *            previous output altitude plus the applied change. For dt_ms > 0 the"
+              - [750] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [751] AXStaticText expanded=false = " *            published vertical_speed_fpm is the actual applied change converted"
+              - [752] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [753] AXStaticText expanded=false = " *            to ft/min, rounded to the nearest whole ft/min with exact halves"
+              - [754] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [755] AXStaticText expanded=false = " *            away from zero, and passed through adm_altitude_rate_limit(); for"
+              - [756] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [757] AXStaticText expanded=false = " *            dt_ms == 0 it is 0 ft/min. State timestamp and altitude are then"
+              - [758] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [759] AXStaticText expanded=false = " *            updated and true is returned."
+              - [760] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [761] AXStaticText expanded=false = " *          - Invalid inputs: if state or output is NULL, or the raw code is"
+              - [762] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [763] AXStaticText expanded=false = " *            outside 400..3800 counts, return false without modifying state or"
+              - [764] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [765] AXStaticText expanded=false = " *            output."
+              - [766] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [767] AXStaticText expanded=false = " *          All intermediates are 64-bit where needed, so wrap of dt_ms, large"
+              - [768] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [769] AXStaticText expanded=false = " *          timestamp gaps and extreme requested rates cannot overflow the"
+              - [770] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [771] AXStaticText expanded=false = " *          arithmetic or produce a published altitude change beyond the limit."
+              - [772] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [773] AXStaticText expanded=false = " * "
+                - [774] AXStaticText expanded=false = "@param[in,out]"
+                - [775] AXStaticText expanded=false = " state Persistent altitude state; initialized fields must be"
+              - [776] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [777] AXStaticText expanded=false = " *                      zero/false before the first sample."
+              - [778] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [779] AXStaticText expanded=false = " * "
+                - [780] AXStaticText expanded=false = "@param"
+                - [781] AXStaticText expanded=false = " timestamp_ms Capture timestamp of this sample on the wrapping counter, ms."
+              - [782] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [783] AXStaticText expanded=false = " * "
+                - [784] AXStaticText expanded=false = "@param"
+                - [785] AXStaticText expanded=false = " pressure_counts Raw pressure ADC code for this sample, in counts."
+              - [786] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [787] AXStaticText expanded=false = " * "
+                - [788] AXStaticText expanded=false = "@param[out]"
+                - [789] AXStaticText expanded=false = " output Receives the accepted step\'s altitude, vertical speed and"
+              - [790] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [791] AXStaticText expanded=false = " *                    rate-limited indication. Ignored when the function returns false."
+              - [792] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [793] AXStaticText expanded=false = " * "
+                - [794] AXStaticText expanded=false = "@return"
+                - [795] AXStaticText expanded=false = " true when the sample was accepted and output was produced; false on a"
+              - [796] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [797] AXStaticText expanded=false = " *         NULL pointer or out-of-range raw code."
+              - [798] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [799] AXStaticText expanded=false = " * "
+                - [800] AXStaticText expanded=false = "@satisfies"
+                - [801] AXButton expanded=false "需求引用 SSY-LLR-003，点击跳转到对应需求证据" help="跳转到 SSY-LLR-003 的需求证据"
+              - [802] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [803] AXStaticText expanded=false = " * "
+                - [804] AXStaticText expanded=false = "@satisfies"
+                - [805] AXButton expanded=false "需求引用 SSY-LLR-004，点击跳转到对应需求证据" help="跳转到 SSY-LLR-004 的需求证据"
+              - [806] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [807] AXStaticText expanded=false = " */"
+              - [808] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [809] AXStaticText expanded=false = "bool"
+                - [810] AXStaticText expanded=false = "adm_altitude_step"
+                - [811] AXStaticText expanded=false = "("
+                - [812] AXStaticText expanded=false = "adm_altitude_state_t"
+                - [813] AXStaticText expanded=false = " *state, "
+                - [814] AXStaticText expanded=false = "uint32_t"
+                - [815] AXStaticText expanded=false = " timestamp_ms,"
+              - [816] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [817] AXStaticText expanded=false = "int32_t"
+                - [818] AXStaticText expanded=false = " pressure_counts, "
+                - [819] AXStaticText expanded=false = "adm_altitude_output_t"
+                - [820] AXStaticText expanded=false = " *output)"
+              - [821] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [822] AXStaticText expanded=false = "{"
+              - [823] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [824] AXStaticText expanded=false = "if"
+                - [825] AXStaticText expanded=false = " ((state == "
+                - [826] AXStaticText expanded=false = "NULL"
+                - [827] AXStaticText expanded=false = ") || (output == "
+                - [828] AXStaticText expanded=false = "NULL"
+                - [829] AXStaticText expanded=false = ")) {"
+              - [830] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [831] AXStaticText expanded=false = "return"
+                - [832] AXStaticText expanded=false = "false"
+                - [833] AXStaticText expanded=false = ";"
+              - [834] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [835] AXStaticText expanded=false = "    }"
+              - [836] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [837] AXStaticText expanded=false = " "
+              - [838] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [839] AXStaticText expanded=false = "if"
+                - [840] AXStaticText expanded=false = " (!"
+                - [841] AXStaticText expanded=false = "adm_pressure_raw_in_range"
+                - [842] AXStaticText expanded=false = "(pressure_counts)) {"
+              - [843] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [844] AXStaticText expanded=false = "return"
+                - [845] AXStaticText expanded=false = "false"
+                - [846] AXStaticText expanded=false = ";"
+              - [847] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [848] AXStaticText expanded=false = "    }"
+              - [849] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [850] AXStaticText expanded=false = " "
+              - [851] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [852] AXStaticText expanded=false = "const"
+                - [853] AXStaticText expanded=false = "uint32_t"
+                - [854] AXStaticText expanded=false = " pressure_pa = "
+                - [855] AXStaticText expanded=false = "adm_raw_counts_to_pressure_pa"
+                - [856] AXStaticText expanded=false = "(pressure_counts);"
+              - [857] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [858] AXStaticText expanded=false = "const"
+                - [859] AXStaticText expanded=false = "int32_t"
+                - [860] AXStaticText expanded=false = " target_altitude_ft = "
+                - [861] AXStaticText expanded=false = "adm_pressure_to_altitude_ft"
+                - [862] AXStaticText expanded=false = "(pressure_pa);"
+              - [863] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [864] AXStaticText expanded=false = " "
+              - [865] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [866] AXStaticText expanded=false = "if"
+                - [867] AXStaticText expanded=false = " (!state->initialized) {"
+              - [868] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [869] AXStaticText expanded=false = "        state->initialized = "
+                - [870] AXStaticText expanded=false = "true"
+                - [871] AXStaticText expanded=false = ";"
+              - [872] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [873] AXStaticText expanded=false = "        state->last_timestamp_ms = timestamp_ms;"
+              - [874] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [875] AXStaticText expanded=false = "        state->altitude_ft = target_altitude_ft;"
+              - [876] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [877] AXStaticText expanded=false = "        output->altitude_ft = target_altitude_ft;"
+              - [878] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [879] AXStaticText expanded=false = "        output->vertical_speed_fpm = "
+                - [880] AXStaticText expanded=false = "INT32_C"
+                - [881] AXStaticText expanded=false = "("
+                - [882] AXStaticText expanded=false = "0"
+                - [883] AXStaticText expanded=false = ");"
+              - [884] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [885] AXStaticText expanded=false = "        output->rate_limited = "
+                - [886] AXStaticText expanded=false = "false"
+                - [887] AXStaticText expanded=false = ";"
+              - [888] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [889] AXStaticText expanded=false = "return"
+                - [890] AXStaticText expanded=false = "true"
+                - [891] AXStaticText expanded=false = ";"
+              - [892] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [893] AXStaticText expanded=false = "    }"
+              - [894] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [895] AXStaticText expanded=false = " "
+              - [896] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [897] AXStaticText expanded=false = "const"
+                - [898] AXStaticText expanded=false = "uint32_t"
+                - [899] AXStaticText expanded=false = " dt_ms = timestamp_ms - state->last_timestamp_ms;"
+              - [900] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [901] AXStaticText expanded=false = "const"
+                - [902] AXStaticText expanded=false = "int64_t"
+                - [903] AXStaticText expanded=false = " delta_ft = ("
+                - [904] AXStaticText expanded=false = "int64_t"
+                - [905] AXStaticText expanded=false = ")target_altitude_ft - ("
+                - [906] AXStaticText expanded=false = "int64_t"
+                - [907] AXStaticText expanded=false = ")state->altitude_ft;"
+              - [908] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [909] AXStaticText expanded=false = "int64_t"
+                - [910] AXStaticText expanded=false = " allowed_ft = "
+                - [911] AXStaticText expanded=false = "INT64_C"
+                - [912] AXStaticText expanded=false = "("
+                - [913] AXStaticText expanded=false = "0"
+                - [914] AXStaticText expanded=false = ");"
+              - [915] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [916] AXStaticText expanded=false = " "
+              - [917] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [918] AXStaticText expanded=false = "if"
+                - [919] AXStaticText expanded=false = " (dt_ms > "
+                - [920] AXStaticText expanded=false = "UINT32_C"
+                - [921] AXStaticText expanded=false = "("
+                - [922] AXStaticText expanded=false = "0"
+                - [923] AXStaticText expanded=false = ")) {"
+              - [924] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [925] AXStaticText expanded=false = "        allowed_ft = (("
+                - [926] AXStaticText expanded=false = "int64_t"
+                - [927] AXStaticText expanded=false = ")"
+                - [928] AXStaticText expanded=false = "ADM_MAX_VERTICAL_SPEED_FPM"
+                - [929] AXStaticText expanded=false = " * ("
+                - [930] AXStaticText expanded=false = "int64_t"
+                - [931] AXStaticText expanded=false = ")dt_ms) / "
+                - [932] AXStaticText expanded=false = "INT64_C"
+                - [933] AXStaticText expanded=false = "("
+                - [934] AXStaticText expanded=false = "60000"
+                - [935] AXStaticText expanded=false = ");"
+              - [936] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [937] AXStaticText expanded=false = "    } "
+                - [938] AXStaticText expanded=false = "else"
+                - [939] AXStaticText expanded=false = " {"
+              - [940] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [941] AXStaticText expanded=false = "/* No elapsed time: no altitude movement is allowed this cycle. */"
+              - [942] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [943] AXStaticText expanded=false = "    }"
+              - [944] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [945] AXStaticText expanded=false = " "
+              - [946] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [947] AXStaticText expanded=false = "int64_t"
+                - [948] AXStaticText expanded=false = " applied_ft = delta_ft;"
+              - [949] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [950] AXStaticText expanded=false = " "
+              - [951] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [952] AXStaticText expanded=false = "if"
+                - [953] AXStaticText expanded=false = " (applied_ft > allowed_ft) {"
+              - [954] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [955] AXStaticText expanded=false = "        applied_ft = allowed_ft;"
+              - [956] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [957] AXStaticText expanded=false = "    } "
+                - [958] AXStaticText expanded=false = "else"
+                - [959] AXStaticText expanded=false = "if"
+                - [960] AXStaticText expanded=false = " (applied_ft < -allowed_ft) {"
+              - [961] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [962] AXStaticText expanded=false = "        applied_ft = -allowed_ft;"
+              - [963] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [964] AXStaticText expanded=false = "    } "
+                - [965] AXStaticText expanded=false = "else"
+                - [966] AXStaticText expanded=false = " {"
+              - [967] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [968] AXStaticText expanded=false = "/* Requested altitude change lies inside the permitted band. */"
+              - [969] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [970] AXStaticText expanded=false = "    }"
+              - [971] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [972] AXStaticText expanded=false = " "
+              - [973] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [974] AXStaticText expanded=false = "const"
+                - [975] AXStaticText expanded=false = "bool"
+                - [976] AXStaticText expanded=false = " rate_limited = (applied_ft != delta_ft);"
+              - [977] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [978] AXStaticText expanded=false = "int32_t"
+                - [979] AXStaticText expanded=false = " vertical_speed_fpm = "
+                - [980] AXStaticText expanded=false = "INT32_C"
+                - [981] AXStaticText expanded=false = "("
+                - [982] AXStaticText expanded=false = "0"
+                - [983] AXStaticText expanded=false = ");"
+              - [984] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [985] AXStaticText expanded=false = " "
+              - [986] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [987] AXStaticText expanded=false = "if"
+                - [988] AXStaticText expanded=false = " (dt_ms > "
+                - [989] AXStaticText expanded=false = "UINT32_C"
+                - [990] AXStaticText expanded=false = "("
+                - [991] AXStaticText expanded=false = "0"
+                - [992] AXStaticText expanded=false = ")) {"
+              - [993] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [994] AXStaticText expanded=false = "const"
+                - [995] AXStaticText expanded=false = "int64_t"
+                - [996] AXStaticText expanded=false = " dt = ("
+                - [997] AXStaticText expanded=false = "int64_t"
+                - [998] AXStaticText expanded=false = ")dt_ms;"
+              - [999] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1000] AXStaticText expanded=false = "const"
+                - [1001] AXStaticText expanded=false = "int64_t"
+                - [1002] AXStaticText expanded=false = " rate_numerator = applied_ft * "
+                - [1003] AXStaticText expanded=false = "INT64_C"
+                - [1004] AXStaticText expanded=false = "("
+                - [1005] AXStaticText expanded=false = "60000"
+                - [1006] AXStaticText expanded=false = ");"
+              - [1007] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1008] AXStaticText expanded=false = "int64_t"
+                - [1009] AXStaticText expanded=false = " rounded_fpm;"
+              - [1010] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1011] AXStaticText expanded=false = " "
+              - [1012] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1013] AXStaticText expanded=false = "if"
+                - [1014] AXStaticText expanded=false = " (rate_numerator >= "
+                - [1015] AXStaticText expanded=false = "INT64_C"
+                - [1016] AXStaticText expanded=false = "("
+                - [1017] AXStaticText expanded=false = "0"
+                - [1018] AXStaticText expanded=false = ")) {"
+              - [1019] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1020] AXStaticText expanded=false = "            rounded_fpm = (rate_numerator + (dt / "
+                - [1021] AXStaticText expanded=false = "INT64_C"
+                - [1022] AXStaticText expanded=false = "("
+                - [1023] AXStaticText expanded=false = "2"
+                - [1024] AXStaticText expanded=false = "))) / dt;"
+              - [1025] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1026] AXStaticText expanded=false = "        } "
+                - [1027] AXStaticText expanded=false = "else"
+                - [1028] AXStaticText expanded=false = " {"
+              - [1029] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1030] AXStaticText expanded=false = "            rounded_fpm = -((-rate_numerator + (dt / "
+                - [1031] AXStaticText expanded=false = "INT64_C"
+                - [1032] AXStaticText expanded=false = "("
+                - [1033] AXStaticText expanded=false = "2"
+                - [1034] AXStaticText expanded=false = "))) / dt);"
+              - [1035] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1036] AXStaticText expanded=false = "        }"
+              - [1037] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1038] AXStaticText expanded=false = " "
+              - [1039] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1040] AXStaticText expanded=false = "/* |rounded_fpm| <= 6000 is guaranteed by the applied_ft bound above. */"
+              - [1041] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1042] AXStaticText expanded=false = "        vertical_speed_fpm = "
+                - [1043] AXStaticText expanded=false = "adm_altitude_rate_limit"
+                - [1044] AXStaticText expanded=false = "(("
+                - [1045] AXStaticText expanded=false = "int32_t"
+                - [1046] AXStaticText expanded=false = ")rounded_fpm);"
+              - [1047] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1048] AXStaticText expanded=false = "    } "
+                - [1049] AXStaticText expanded=false = "else"
+                - [1050] AXStaticText expanded=false = " {"
+              - [1051] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1052] AXStaticText expanded=false = "/* dt_ms == 0 keeps the altitude unchanged and reports 0 ft/min. */"
+              - [1053] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1054] AXStaticText expanded=false = "    }"
+              - [1055] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1056] AXStaticText expanded=false = " "
+              - [1057] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1058] AXStaticText expanded=false = "const"
+                - [1059] AXStaticText expanded=false = "int64_t"
+                - [1060] AXStaticText expanded=false = " new_altitude_ft = ("
+                - [1061] AXStaticText expanded=false = "int64_t"
+                - [1062] AXStaticText expanded=false = ")state->altitude_ft + applied_ft;"
+              - [1063] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1064] AXStaticText expanded=false = " "
+              - [1065] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1066] AXStaticText expanded=false = "    state->last_timestamp_ms = timestamp_ms;"
+              - [1067] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1068] AXStaticText expanded=false = "    state->altitude_ft = ("
+                - [1069] AXStaticText expanded=false = "int32_t"
+                - [1070] AXStaticText expanded=false = ")new_altitude_ft;"
+              - [1071] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1072] AXStaticText expanded=false = "    output->altitude_ft = state->altitude_ft;"
+              - [1073] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1074] AXStaticText expanded=false = "    output->vertical_speed_fpm = vertical_speed_fpm;"
+              - [1075] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1076] AXStaticText expanded=false = "    output->rate_limited = rate_limited;"
+              - [1077] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1078] AXStaticText expanded=false = "return"
+                - [1079] AXStaticText expanded=false = "true"
+                - [1080] AXStaticText expanded=false = ";"
+              - [1081] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1082] AXStaticText expanded=false = "}"
+              - [1083] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1084] AXStaticText expanded=false = " "
+            - [1085] AXGroup subrole=AXSectionFooter expanded=false
+              - [1086] AXStaticText expanded=false = "注释中的 "
+              - [1087] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [1088] AXStaticText expanded=false = "SSY-LLR"
+              - [1089] AXStaticText expanded=false = " 标识可点击跳转"
+              - [1090] AXStaticText expanded=false = "L43–L95"
+              - [1091] AXStaticText expanded=false = "235"
+              - [1092] AXStaticText expanded=false = " 行"
+        - [1093] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [1094] AXToolbar
+    - [1095] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [1096] AXButton "显示边栏"
+      - [1097] AXMenuButton "标签页组选择器"
+    - [1098] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [1099] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [1100] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [1101] AXButton "页面菜单"
+      - [1102] AXButton "将页面添加到阅读列表"
+      - [1103] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [1104] AXButton "翻译可用"
+      - [1105] AXButton "重新载入此页面"
+    - [1106] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [1107] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [1108] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [1109] AXButton "添加" help="新建标签页"
+    - [1110] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [1111] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [1112] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [1113] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [1114] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [1115] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+- [1116] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [1117] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [1118] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [1119] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [1120] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [1121] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [1122] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [1123] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [1124] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [1125] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="structadm__altitude__state__t" kind="struct" language="C++" prot="public">
+    <compoundname>adm_altitude_state_t</compoundname>
+    <includes refid="adm_8h" local="no">adm.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structadm__altitude__state__t_1a68ff3d48db2d65e14f9f23beb344c849" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool adm_altitude_state_t::initialized</definition>
+        <argsstring></argsstring>
+        <name>initialized</name>
+        <qualifiedname>adm_altitude_state_t::initialized</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>False until the first accepted pressure sample. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="125" column="10" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="125" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t adm_altitude_state_t::last_timestamp_ms</definition>
+        <argsstring></argsstring>
+        <name>last_timestamp_ms</name>
+        <qualifiedname>adm_altitude_state_t::last_timestamp_ms</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Timestamp of the last accepted sample. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="126" column="14" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="126" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" prot="public" static="no" mutable="no">
+        <type>int32_t</type>
+        <definition>int32_t adm_altitude_state_t::altitude_ft</definition>
+        <argsstring></argsstring>
+        <name>altitude_ft</name>
+        <qualifiedname>adm_altitude_state_t::altitude_ft</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Last published (limited) pressure altitude, in feet. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="127" column="13" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="127" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Persistent state of the vertical-speed limiting function. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" line="124" column="1" bodyfile="/Users/zzkluck/Projects/agent_workspace/vscode_ext/examples/air-data-monitor/include/adm.h" bodystart="124" bodyend="128"/>
+    <listofallmembers>
+      <member refid="structadm__altitude__state__t_1aca441bdcc2b0c4acdb6e6d8c541cf567" prot="public" virt="non-virtual"><scope>adm_altitude_state_t</scope><name>altitude_ft</name></member>
+      <member refid="structadm__altitude__state__t_1a68ff3d48db2d65e14f9f23beb344c849" prot="public" virt="non-virtual"><scope>adm_altitude_state_t</scope><name>initialized</name></member>
+      <member refid="structadm__altitude__state__t_1a05d8746e2d11f48b59f7527512f480f3" prot="public" virt="non-virtual"><scope>adm_altitude_state_t</scope><name>last_timestamp_ms</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

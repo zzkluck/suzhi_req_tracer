@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-006" kind="requirement">
+    <compoundname>SSY-LLR-006</compoundname>
+    <title>(故障计数器饱和递增)</title>
+    <detaileddescription>
+<para>故障计数器为 uint8_t，最大值为 255 counts。adm_fault_count_step 对输入计数 fault_count 执行饱和加一：当 0 ≤ fault_count &lt; 255 时返回 fault_count + 1；当 fault_count = 255 时返回 255 不变，禁止回绕为 0。饱和后即使继续递增，也不得溢出或回绕为 0 或变为小于 255 的其他值。在健康状态机中，每个无效周期由 adm_health_update 以该函数更新 fault_count；未锁存故障的有效周期将 fault_count 清零。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="27"/>
+  </compounddef>
+</doxygen>

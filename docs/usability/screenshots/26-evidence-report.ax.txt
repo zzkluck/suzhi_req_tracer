@@ -1,0 +1,313 @@
+AX scope=window offsets=UTF-16
+- [0] AXWindow "SSY TraceWeave 溯织 · 需求—代码追溯" actions=["Raise"]
+  - AXGroup id="BrowserView?IsPageLoaded=true&WebViewProcessID=33697"
+    - [1] AXScrollArea expanded=false
+      - [2] AXWebArea expanded=false "SSY TraceWeave 溯织 · 需求—代码追溯" url="http://127.0.0.1:4319/"
+        - [3] AXGroup subrole=AXLandmarkBanner expanded=false
+          - [4] AXButton expanded=false "SSY TraceWeave 溯织 — 返回总览"
+          - [5] AXGroup subrole=AXLandmarkNavigation expanded=false "主导航"
+            - [6] AXButton expanded=false "总览"
+            - [7] AXButton expanded=false "追溯工作台"
+            - [8] AXButton expanded=false "覆盖与缺口"
+            - [9] AXButton expanded=false "证据报告"
+          - [10] AXButton expanded=false "导入项目 · CMake 项目与 DOORS 交接"
+          - [11] AXButton expanded=false "打开命令面板，搜索需求、文件或操作"
+          - [12] AXStaticText expanded=false = "本地离线"
+          - [13] AXStaticText expanded=false = "合成演示"
+        - [14] AXGroup subrole=AXLandmarkMain expanded=false
+          - [15] AXGroup subrole=AXSectionHeader expanded=false
+            - [16] AXHeading expanded=false "证据报告" = "1"
+              - [17] AXStaticText expanded=false = "证据报告"
+            - [18] AXGroup expanded=false
+              - [19] AXStaticText expanded=false = "用于审阅与归档的追溯证据摘要。可导出完整矩阵，或打印为白底报告。"
+            - [20] AXButton expanded=false "打印证据报告"
+            - [21] AXButton expanded=false "导出追溯矩阵 CSV"
+          - [22] AXGroup subrole=AXDocumentArticle expanded=false "追溯证据报告"
+            - [23] AXStaticText expanded=false = "SSY TraceWeave "
+            - [24] AXStaticText expanded=false = "溯织"
+            - [25] AXStaticText expanded=false = "追溯证据报告"
+            - [26] AXStaticText expanded=false = "合成演示数据"
+            - [27] AXStaticText expanded=false = "非认证证据 · "
+            - [28] AXStaticText expanded=false = "traceweave/v1"
+            - [29] AXGroup subrole=AXSectionHeader expanded=false
+              - [30] AXHeading expanded=false "ADM 大气数据监控器（合成演示）" = "2"
+                - [31] AXStaticText expanded=false = "ADM 大气数据监控器（合成演示）"
+              - [32] AXGroup expanded=false
+                - [33] AXStaticText expanded=false = "需求—代码追溯证据摘要 "
+                - [34] AXStaticText expanded=false = "·"
+                - [35] AXStaticText expanded=false = " 生成于 "
+                - [36] AXStaticText expanded=false = "2026-12-17 04:53:14 UTC"
+              - [37] AXStaticText expanded=false = "基线"
+              - [38] AXGroup expanded=false
+                - [39] AXStaticText expanded=false = "ADM-SYNTHETIC-1.0"
+              - [40] AXStaticText expanded=false = "DO-178C Level C 风格 · 合成演示"
+            - [41] AXList subrole=AXDescriptionList expanded=false
+              - [42] AXGroup subrole=AXTerm expanded=false
+                - [43] AXStaticText expanded=false = "引擎"
+              - [44] AXGroup subrole=AXDescription expanded=false
+                - [45] AXStaticText expanded=false = "TraceWeave Engine"
+                - [46] AXStaticText expanded=false = "v"
+                - [47] AXStaticText expanded=false = "0.1.0"
+              - [48] AXGroup subrole=AXTerm expanded=false
+                - [49] AXStaticText expanded=false = "DOORS 离线快照"
+              - [50] AXGroup subrole=AXDescription expanded=false
+                - [51] AXStaticText expanded=false = "SSY_LowLevelRequirements"
+                - [52] AXStaticText expanded=false = "v"
+                - [53] AXStaticText expanded=false = "C.3"
+              - [54] AXGroup subrole=AXTerm expanded=false
+                - [55] AXStaticText expanded=false = "快照日期"
+              - [56] AXGroup subrole=AXDescription expanded=false
+                - [57] AXStaticText expanded=false = "2026-11-18"
+              - [58] AXGroup subrole=AXTerm expanded=false
+                - [59] AXStaticText expanded=false = "Schema"
+              - [60] AXGroup subrole=AXDescription expanded=false
+                - [61] AXStaticText expanded=false = "traceweave/v1"
+              - [62] AXGroup subrole=AXTerm expanded=false
+                - [63] AXStaticText expanded=false = "数据模式"
+              - [64] AXGroup subrole=AXDescription expanded=false
+                - [65] AXStaticText expanded=false = "合成演示 "
+                - [66] AXStaticText expanded=false = "demo: true"
+            - [67] AXGroup subrole=AXLandmarkRegion expanded=false "结论摘要"
+              - [68] AXHeading expanded=false "结论摘要" = "3"
+                - [69] AXStaticText expanded=false = "结论摘要"
+              - [70] AXStaticText expanded=false = "范围："
+              - [71] AXStaticText expanded=false = "12"
+              - [72] AXStaticText expanded=false = " 条 LLR · "
+              - [73] AXStaticText expanded=false = "10"
+              - [74] AXStaticText expanded=false = " 个源码文件 · "
+              - [75] AXStaticText expanded=false = "15"
+              - [76] AXStaticText expanded=false = " 条 @satisfies 标注"
+              - [77] AXGroup expanded=false
+                - [78] AXStaticText expanded=false = "标注覆盖率"
+              - [79] AXStaticText expanded=false = "83.3"
+              - [80] AXStaticText expanded=false = "%"
+              - [81] AXStaticText expanded=false = "10"
+              - [82] AXStaticText expanded=false = " / "
+              - [83] AXStaticText expanded=false = "12"
+              - [84] AXStaticText expanded=false = " 条已建立代码锚点"
+              - [85] AXGroup expanded=false
+                - [86] AXStaticText expanded=false = "已建立代码锚点"
+              - [87] AXStaticText expanded=false = "10"
+              - [88] AXStaticText expanded=false = "条 LLR"
+              - [89] AXGroup expanded=false
+                - [90] AXStaticText expanded=false = "占全部需求的 "
+                - [91] AXStaticText expanded=false = "83.3"
+                - [92] AXStaticText expanded=false = "%"
+              - [93] AXGroup expanded=false
+                - [94] AXStaticText expanded=false = "有效代码锚点"
+              - [95] AXStaticText expanded=false = "14"
+              - [96] AXStaticText expanded=false = "处"
+              - [97] AXGroup expanded=false
+                - [98] AXStaticText expanded=false = "14"
+                - [99] AXStaticText expanded=false = " 个可定位位置"
+              - [100] AXGroup expanded=false
+                - [101] AXStaticText expanded=false = "缺口"
+              - [102] AXStaticText expanded=false = "2"
+              - [103] AXStaticText expanded=false = "条需求"
+              - [104] AXGroup expanded=false
+                - [105] AXStaticText expanded=false = "未找到有效代码标注"
+              - [106] AXGroup expanded=false
+                - [107] AXStaticText expanded=false = "孤立引用"
+              - [108] AXStaticText expanded=false = "1"
+              - [109] AXStaticText expanded=false = "条标注"
+              - [110] AXGroup expanded=false
+                - [111] AXStaticText expanded=false = "引用了未定义编号"
+            - [112] AXGroup expanded=false
+              - [113] AXStaticText expanded=false = "标注覆盖率 ≠ 验证通过，也不代表适航批准。"
+              - [114] AXStaticText expanded=false = "覆盖率仅表示某一 LLR 在源码中存在可解析、可定位的 "
+              - [115] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [116] AXStaticText expanded=false = "@satisfies"
+              - [117] AXStaticText expanded=false = " 标注。 标注是开发活动对追溯关系的声明，不证明实现正确、需求完整，也不替代独立验证与适航审查。 本报告由合成演示数据生成，不构成符合性、审定或认证证据。"
+            - [118] AXGroup subrole=AXLandmarkRegion expanded=false "缺口与孤立引用"
+              - [119] AXHeading expanded=false "缺口与孤立引用" = "3"
+                - [120] AXStaticText expanded=false = "缺口与孤立引用"
+              - [121] AXStaticText expanded=false = "3"
+              - [122] AXStaticText expanded=false = " 项未闭合"
+              - [123] AXTable expanded=false
+                - [124] AXRow expanded=false
+                  - [125] AXCell expanded=false
+                    - [126] AXStaticText expanded=false = "类型"
+                  - [127] AXCell expanded=false
+                    - [128] AXStaticText expanded=false = "对象"
+                  - [129] AXCell expanded=false
+                    - [130] AXStaticText expanded=false = "说明"
+                - [131] AXRow expanded=false
+                  - [132] AXCell expanded=false
+                    - [133] AXStaticText expanded=false = "缺口"
+                  - [134] AXCell expanded=false
+                    - [135] AXStaticText expanded=false = "SSY-LLR-008"
+                    - [136] AXStaticText expanded=false = "看门狗服务窗口与喂狗要求"
+                  - [137] AXCell expanded=false
+                    - [138] AXStaticText expanded=false = "未找到有效的代码锚点"
+                - [139] AXRow expanded=false
+                  - [140] AXCell expanded=false
+                    - [141] AXStaticText expanded=false = "缺口"
+                  - [142] AXCell expanded=false
+                    - [143] AXStaticText expanded=false = "SSY-LLR-009"
+                    - [144] AXStaticText expanded=false = "配置表 CRC-16/CCITT 校验"
+                  - [145] AXCell expanded=false
+                    - [146] AXStaticText expanded=false = "未找到有效的代码锚点"
+                - [147] AXRow expanded=false
+                  - [148] AXCell expanded=false
+                    - [149] AXStaticText expanded=false = "孤立引用"
+                  - [150] AXCell expanded=false
+                    - [151] AXStaticText expanded=false = "SSY-LLR-099"
+                    - [152] AXStaticText expanded=false = "未在需求快照中定义"
+                  - [153] AXCell expanded=false
+                    - [154] AXGroup subrole=AXCodeStyleGroup expanded=false
+                      - [155] AXStaticText expanded=false = "src/adm_health.c"
+                      - [156] AXStaticText expanded=false = ":"
+                      - [157] AXStaticText expanded=false = "42"
+                    - [158] AXStaticText expanded=false = " 的 "
+                    - [159] AXGroup subrole=AXCodeStyleGroup expanded=false
+                      - [160] AXStaticText expanded=false = "@satisfies"
+                    - [161] AXStaticText expanded=false = " 指向未定义编号"
+                - [162] AXColumn expanded=false
+                - [163] AXColumn expanded=false
+                - [164] AXColumn expanded=false
+                - [165] AXGroup expanded=false
+              - [166] AXButton expanded=false "展开完整需求—锚点清单 12 条需求 · 14 个有效锚点 · 1 个孤立标注"
+            - [167] AXGroup subrole=AXLandmarkRegion expanded=false "来源与校验"
+              - [168] AXHeading expanded=false "来源与校验" = "3"
+                - [169] AXStaticText expanded=false = "来源与校验"
+              - [170] AXStaticText expanded=false = "12"
+              - [171] AXStaticText expanded=false = " 个输入文件 · 本地离线"
+              - [172] AXGroup subrole=AXApplicationGroup expanded=false
+                - [173] AXGroup expanded=false
+                  - [174] AXStaticText expanded=false = "DOORS"
+                  - [175] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [176] AXStaticText expanded=false = "requirements/LLR_Snapshot.doors.csv"
+                  - [177] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 d35269af685fce1cca621961abe9a93038356a34fd22467949d940bea75fe990"
+                    - [178] AXStaticText expanded=false = "d35269af…5fe990"
+                - [179] AXGroup expanded=false
+                  - [180] AXStaticText expanded=false = "C"
+                  - [181] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [182] AXStaticText expanded=false = "include/adm.h"
+                  - [183] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 e5a24c7d88209ba63d95926ea5356f8ab64f2f05c440911bd349e130f7ceba49"
+                    - [184] AXStaticText expanded=false = "e5a24c7d…ceba49"
+                - [185] AXGroup expanded=false
+                  - [186] AXStaticText expanded=false = "C"
+                  - [187] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [188] AXStaticText expanded=false = "src/adm_alert.c"
+                  - [189] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 cd0d16a3b283207390b0911edacbef914ea84f1f3156bb23014199dade7fc471"
+                    - [190] AXStaticText expanded=false = "cd0d16a3…7fc471"
+                - [191] AXGroup expanded=false
+                  - [192] AXStaticText expanded=false = "C"
+                  - [193] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [194] AXStaticText expanded=false = "src/adm_altitude.c"
+                  - [195] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 8a929401deaf7f2594dc446bf434167894a63e6992bfadaccf38c91e12b240cd"
+                    - [196] AXStaticText expanded=false = "8a929401…b240cd"
+                - [197] AXGroup expanded=false
+                  - [198] AXStaticText expanded=false = "C"
+                  - [199] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [200] AXStaticText expanded=false = "src/adm_config.c"
+                  - [201] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 c2de2d815fad1cb93fdbf92be313fc96a93e4005fd1977917a13e80217f5fa2d"
+                    - [202] AXStaticText expanded=false = "c2de2d81…f5fa2d"
+                - [203] AXGroup expanded=false
+                  - [204] AXStaticText expanded=false = "C"
+                  - [205] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [206] AXStaticText expanded=false = "src/adm_health.c"
+                  - [207] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 ebf1d8cb252114e60a28530de5c15d9fa8fb3f04195503aec201697aa804e93d"
+                    - [208] AXStaticText expanded=false = "ebf1d8cb…04e93d"
+                - [209] AXGroup expanded=false
+                  - [210] AXStaticText expanded=false = "C"
+                  - [211] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [212] AXStaticText expanded=false = "src/adm_input.c"
+                  - [213] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 4b3b51989449a2203426262c0513cb6df905bd359ab12297d80ccaf8df7ac945"
+                    - [214] AXStaticText expanded=false = "4b3b5198…7ac945"
+                - [215] AXGroup expanded=false
+                  - [216] AXStaticText expanded=false = "C"
+                  - [217] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [218] AXStaticText expanded=false = "src/adm_monitor.c"
+                  - [219] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 f4a955d8a076591ac1a94f959739861d78ddf580d2efddc41e864c286186ae4f"
+                    - [220] AXStaticText expanded=false = "f4a955d8…86ae4f"
+                - [221] AXGroup expanded=false
+                  - [222] AXStaticText expanded=false = "C"
+                  - [223] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [224] AXStaticText expanded=false = "src/adm_output.c"
+                  - [225] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 d04311811b9ca98e3000f51fca89650fd2fedef84577b06813a28f4d8313e12e"
+                    - [226] AXStaticText expanded=false = "d0431181…13e12e"
+                - [227] AXGroup expanded=false
+                  - [228] AXStaticText expanded=false = "C"
+                  - [229] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [230] AXStaticText expanded=false = "src/adm_watchdog.c"
+                  - [231] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 c8aa5b10dd42c1abdfbcba1c8bd78a0bfa556d9000216c2961df13a13b61a6f8"
+                    - [232] AXStaticText expanded=false = "c8aa5b10…61a6f8"
+                - [233] AXGroup expanded=false
+                  - [234] AXStaticText expanded=false = "C"
+                  - [235] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [236] AXStaticText expanded=false = "tests/test_adm.c"
+                  - [237] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 2b4d0412dd000f9268f0a8ab904ed1da960f8e4d25c1f981697e8f5579d390d5"
+                    - [238] AXStaticText expanded=false = "2b4d0412…d390d5"
+                - [239] AXGroup expanded=false
+                  - [240] AXStaticText expanded=false = "MD"
+                  - [241] AXGroup subrole=AXCodeStyleGroup expanded=false
+                    - [242] AXStaticText expanded=false = "requirements/README.md"
+                  - [243] AXGroup subrole=AXCodeStyleGroup expanded=false "SHA-256 76e114cb1b7c13cbc550e3e1ecc5c6f42e5d7d6cfb02240151d9e7f11be7b018"
+                    - [244] AXStaticText expanded=false = "76e114cb…e7b018"
+              - [245] AXStaticText expanded=false = "DOORS SHA-256"
+              - [246] AXGroup subrole=AXCodeStyleGroup expanded=false
+                - [247] AXStaticText expanded=false = "d35269af685fce1cca621961abe9a93038356a34fd22467949d940bea75fe990"
+            - [248] AXGroup subrole=AXSectionFooter expanded=false
+              - [249] AXStaticText expanded=false = "合成演示 · 非真实航电软件 · 仅用于工具验证，不构成适航或认证证据"
+              - [250] AXStaticText expanded=false = "TraceWeave Engine"
+              - [251] AXStaticText expanded=false = " v"
+              - [252] AXStaticText expanded=false = "0.1.0"
+              - [253] AXStaticText expanded=false = " · "
+              - [254] AXStaticText expanded=false = "2026-12-17 04:53:14 UTC"
+          - [255] AXGroup expanded=false
+            - [256] AXStaticText expanded=false = "口径：仅统计可解析到当前基线需求快照的有效 "
+            - [257] AXGroup subrole=AXCodeStyleGroup expanded=false
+              - [258] AXStaticText expanded=false = "@satisfies"
+            - [259] AXStaticText expanded=false = " 标注；缺口与孤立引用单列，不计入有效覆盖。导出文件与报告展示的内容均来自同一离线快照。"
+        - [260] AXGroup subrole=AXEmptyGroup expanded=false
+  - AXImage id="WindowControlShadowView._shadowImageView"
+  - [261] AXToolbar
+    - [262] AXGroup actions=["移到下一项","从工具栏移除"]
+      - [263] AXButton "显示边栏"
+      - [264] AXMenuButton "标签页组选择器"
+    - [265] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXGroup id="BackForwardSegmentedControl"
+        - [266] AXButton subrole=AXSegment "返回" help="显示上一页"
+        - AXButton subrole=AXSegment disabled "前进" help="显示下一页"
+    - [267] AXGroup actions=["移到上一项","移到下一项","从工具栏移除"]
+      - [268] AXButton "页面菜单"
+      - [269] AXButton "将页面添加到阅读列表"
+      - [270] AXTextField valueWritable=true selectionWritable=false "智能搜索栏" = "127.0.0.1:4319" selection=[0,0] actions=["Confirm","ShowDefaultUI","ShowAlternateUI"]
+      - [271] AXButton "翻译可用"
+      - [272] AXButton "重新载入此页面"
+    - [273] AXButton "下载" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "下载窗口" help="显示下载项"
+        - AXProgressIndicator disabled id="DownloadsButtonProgressBar"
+    - [274] AXButton "共享" actions=["移到上一项","移到下一项","从工具栏移除"]
+    - [275] AXButton "新建标签页" actions=["移到上一项","移到下一项","从工具栏移除"]
+      - AXButton "新建标签页"
+        - [276] AXButton "添加" help="新建标签页"
+    - [277] AXButton "标签页概览" actions=["移到上一项","从工具栏移除"]
+  - AXOpaqueProviderGroup subrole=AXOpaqueProviderList "标签页栏，5个标签页"
+    - [278] AXRadioButton subrole=AXTabButton valueWritable=false "anthropic前端风格 - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "anthropic前端风格 - 搜索" selection=[0,0]
+    - [279] AXRadioButton subrole=AXTabButton valueWritable=false "vscode - 搜索" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "vscode - 搜索" selection=[0,0]
+    - [280] AXRadioButton subrole=AXTabButton valueWritable=false "Thanks for downloading Visual Studio Code" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "Thanks for downloading Visual Studio Code" selection=[0,0]
+    - [281] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "0" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+    - [282] AXRadioButton subrole=AXTabButton valueWritable=false "SSY TraceWeave 溯织 · 需求—代码追溯" = "1" help="若要与此按钮中的项目交互，请按下Control-Option-Shift-下箭头键。" actions=["关闭标签页"]
+      - AXImage id="FaviconImageView"
+      - AXStaticText = "SSY TraceWeave 溯织 · 需求—代码追溯" selection=[0,0]
+- [283] AXMenuBar expanded=false id="_NS:1080" actions=["Cancel"]
+  - [284] AXMenuBarItem expanded=false "Apple" actions=["Cancel"]
+  - [285] AXMenuBarItem expanded=false "Safari浏览器" actions=["Cancel"]
+  - [286] AXMenuBarItem expanded=false "文件" actions=["Cancel"]
+  - [287] AXMenuBarItem expanded=false "编辑" actions=["Cancel"]
+  - [288] AXMenuBarItem expanded=false "显示" actions=["Cancel"]
+  - [289] AXMenuBarItem expanded=false "历史记录" actions=["Cancel"]
+  - [290] AXMenuBarItem expanded=false "书签" actions=["Cancel"]
+  - [291] AXMenuBarItem expanded=false "窗口" actions=["Cancel"]
+  - [292] AXMenuBarItem expanded=false "帮助" actions=["Cancel"]
+Menu contents omitted; request includeMenus=true to expand.

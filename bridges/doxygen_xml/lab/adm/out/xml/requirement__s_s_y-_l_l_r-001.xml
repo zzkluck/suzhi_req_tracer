@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-001" kind="requirement">
+    <compoundname>SSY-LLR-001</compoundname>
+    <title>(采样时间戳新鲜度判定)</title>
+    <detaileddescription>
+<para>ADM 对每个采样执行时间戳新鲜度判定。设当前处理计数器为无符号 32 位 now_ms，样本采集时间戳为同一计数器的 sample_ms，样本年龄 age_ms = now_ms − sample_ms，按模 2^32 无符号算术计算，计数器回绕时不得误判为异常。当 age_ms ≤ 100 ms（ADM_SAMPLE_MAX_AGE_MS）时，adm_timestamp_is_fresh 返回 true，样本判为新鲜；当 age_ms &gt; 100 ms 时返回 false，样本判为陈旧。边界 100 ms 判为新鲜；样本时间戳略超前于 now_ms 时按无符号差值得到的巨大年龄判为陈旧。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="5"/>
+  </compounddef>
+</doxygen>

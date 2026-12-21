@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="requirement__s_s_y-_l_l_r-010" kind="requirement">
+    <compoundname>SSY-LLR-010</compoundname>
+    <title>(上电与故障失效安全默认输出)</title>
+    <detaileddescription>
+<para>上电与失效安全默认输出。adm_output_set_safe 对输出记录执行固定赋值：valid = false，altitude_ft = 0 ft，vertical_speed_fpm = 0 ft/min，alert_level = ADM_ALERT_WARNING。上电或监控初始化（adm_monitor_init）后、尚未完成首个有效处理周期前，输出必须处于上述失效安全默认状态。运行中每次出现采样陈旧、原始码越界、样本缺失或健康状态锁存故障时，adm_monitor_step 必须在该周期立即调用该函数发布上述固定输出，不得保持、外推或发布上一周期的有效高度、垂直速度或告警等级；在重新取得有效周期且健康恢复前保持失效安全。多次调用结果相同；output 为空时安全忽略。（合成演示需求，仅用于工具验证，非真实适航软件需求。） </para>
+    </detaileddescription>
+    <location file="generated/requirements.dox" line="43"/>
+  </compounddef>
+</doxygen>
