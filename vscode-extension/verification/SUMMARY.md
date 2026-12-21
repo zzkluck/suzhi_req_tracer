@@ -8,6 +8,8 @@
 - Bundled `dist/extension.js` SHA-256: `36fe70331cfc6c9edd937e32ccbb7191517a55a07ce2e7f6a1ce83513fba56a4` (identical inside VSIX)
 - Demo model copy SHA-256: `2edd708a7bc4b7aea0aecd1a55ba74f431a3bd6403d3f30fe546deb593c1db65` (byte-identical to `engine/build/demo/trace-model.json`, also identical inside VSIX)
 
+> 历史记录（2026-12-17，作者机）与当前 tracked 文件的差异（2026-12-22 注）：本文件保留打包/验证当时的结果，VSIX/归档字节未改动。按当前仓库复核，`vscode-extension/demo-workspace/.traceweave/trace-model.json` 是较早演示副本，与 `engine/build/demo/trace-model.json` **仅 `generatedAt` 不同**（其余字段完全一致，SHA-256 分别为 `2edd708a…db65` 与 `524f4012…716e39`）。单元测试已改为验证“除 `generatedAt` 外全等”，并随 CI 运行，见 `vscode-extension/README.md`。
+
 ## Results
 
 | Check | Result | Evidence |

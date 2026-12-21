@@ -27,10 +27,10 @@ jobs:
         python: ["3.12"]
     steps:
       - name: Checkout source (no release archives or node_modules)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
 
@@ -93,10 +93,10 @@ jobs:
         working-directory: ${{ matrix.component }}
     steps:
       - name: Checkout source (no release archives or node_modules)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -109,14 +109,15 @@ jobs:
         if: matrix.component != 'vscode-extension'
         run: npm run build
 
-      - name: Typecheck and bundle VS Code extension
+      - name: Typecheck, bundle and unit-test VS Code extension
         if: matrix.component == 'vscode-extension'
-        # npm run test:unit is intentionally NOT in CI: on the rc2 baseline
-        # it has 1 pre-existing failure (demo copy hash differs from the newer
-        # engine demo model; see docs/operations/repository-verification.md).
+        # The unit suite checks model schema/validation, the bundled demo
+        # against the engine final model (allowing only generatedAt to differ),
+        # presentation and HTML escaping. It runs in CI on every change.
         run: |
           npm run typecheck
           npm run build
+          npm run test:unit
 
       # No dist/, VSIX, Playwright QA screenshots or real VS Code integration
       # are uploaded from CI. Chromium QA and extension-host integration need
