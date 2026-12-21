@@ -232,6 +232,8 @@ class PlatformHandler(BaseHTTPRequestHandler):
     def _read_json(self, *, allow_empty: bool = False) -> dict[str, Any]:
         ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
         if ctype != "application/json":
+            # The request body (if any) was not consumed; do not reuse the connection.
+            self.close_connection = True
             raise ValidationError("Content-Type 必须为 application/json")
         transfer_encoding = (self.headers.get("Transfer-Encoding") or "").strip().lower()
         if transfer_encoding and transfer_encoding != "identity":
@@ -420,7 +422,6 @@ class PlatformHandler(BaseHTTPRequestHandler):
                 self._send_json(201, service.import_requirement_snapshot(segments[2], body))
                 return
             if action == "evidence-builds":
-                self.close_connection = False
                 body = self._read_json(allow_empty=True)
                 self._send_json(202, service.create_evidence_build(segments[2], body))
                 return

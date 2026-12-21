@@ -417,7 +417,7 @@ class PlatformService:
 
         jobs = self.storage.query_all("SELECT * FROM jobs WHERE status IN ('queued','running') ORDER BY created_at, rowid")
         src_rows = self.storage.query_all("SELECT id, snapshot_rel FROM source_revisions WHERE status IN ('queued','running')")
-        ev_rows = self.storage.query_all("SELECT id, artifact_rel FROM evidence_revisions WHERE status IN ('queued','building')")
+        ev_rows = self.storage.query_all("SELECT id, project_id, artifact_rel FROM evidence_revisions WHERE status IN ('queued','building')")
         if not jobs and not src_rows and not ev_rows:
             return 0
         now = utc_now()
@@ -447,7 +447,7 @@ class PlatformService:
         for row in src_rows:
             self._remove_artifact_rel(row["snapshot_rel"])
         for row in ev_rows:
-            self._remove_artifact_rel(row["artifact_rel"])
+            self._remove_artifact_rel(row["artifact_rel"] or f"projects/{row['project_id']}/evidence-revisions/{row['id']}")
         self.recovered_jobs = len(jobs)
         if jobs:
             logger.warning("recovered %d interrupted job(s) after restart", len(jobs))
@@ -1061,7 +1061,13 @@ class PlatformService:
         for key in ("project", "stats", "codeContents"):
             if not isinstance(base.get(key), dict):
                 raise IngestionError(f"证据构建输出 trace-model.json 的 {key} 不是对象")
-        for key in ("sources", "requirements", "codeLocations", "issues", "gaps", "orphans"):
+        # The frozen engine emits ``sources`` as an object (doorsSnapshots /
+        # codeFiles / markdownDocuments); older fixtures used an array.  Both
+        # are accepted here; the studio's isTraceModel only requires it to be
+        # truthy.
+        if not isinstance(base.get("sources"), (dict, list)):
+            raise IngestionError("证据构建输出 trace-model.json 的 sources 不是对象或数组")
+        for key in ("requirements", "codeLocations", "issues", "gaps", "orphans"):
             if not isinstance(base.get(key), list):
                 raise IngestionError(f"证据构建输出 trace-model.json 的 {key} 不是数组")
         stats = base.get("stats") or {}
@@ -1073,10 +1079,15 @@ class PlatformService:
         base = self._read_json_object(artifact_dir / "trace-model.json", "trace-model.json")
         self._validate_base_model(base)
         extended = self._read_json_object(artifact_dir / "trace-model.extended.json", "trace-model.extended.json")
+        self._validate_base_model(extended)
+        if not isinstance(extended.get("hierarchy"), dict):
+            raise IngestionError("证据构建输出 trace-model.extended.json 缺少 hierarchy 对象")
         overlay_path = artifact_dir / "hierarchy-overlay.json"
         overlay: Optional[dict[str, Any]] = None
         if overlay_path.is_file():
             overlay = self._read_json_object(overlay_path, "hierarchy-overlay.json")
+            if overlay != extended.get("hierarchy"):
+                raise IngestionError("证据构建输出 trace-model.extended.json 的 hierarchy 与 hierarchy-overlay.json 不一致")
         return base, extended, overlay
 
     def _run_source_scan(self, job: Any, payload: Mapping[str, Any]) -> None:
@@ -1373,10 +1384,16 @@ class PlatformService:
         rel = ev["artifact_rel"] or f"projects/{ev['project_id']}/evidence-revisions/{ev['id']}"
         artifact_dir = self._abs(rel)
         try:
-            self._read_json_object(artifact_dir / "trace-model.json", "trace-model.json", conflict=True)
-            self._read_json_object(artifact_dir / "trace-model.extended.json", "trace-model.extended.json", conflict=True)
+            base = self._read_json_object(artifact_dir / "trace-model.json", "trace-model.json", conflict=True)
+            self._validate_base_model(base)
+            extended = self._read_json_object(artifact_dir / "trace-model.extended.json", "trace-model.extended.json", conflict=True)
+            self._validate_base_model(extended)
+            if not isinstance(extended.get("hierarchy"), dict):
+                raise ConflictError("证据制品损坏，无法激活", details={"artifact": "trace-model.extended.json"})
         except ConflictError:
             raise
+        except PlatformError:
+            raise ConflictError("证据制品缺失或损坏，无法激活") from None
         except Exception:
             raise ConflictError("证据制品缺失或损坏，无法激活") from None
         return artifact_dir

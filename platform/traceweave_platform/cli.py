@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
@@ -80,12 +81,17 @@ def _run_serve(args: argparse.Namespace) -> int:
             print(f"错误：--allow-source-root 不是已存在的目录：{root}", file=sys.stderr)
             return 2
     console_dir = Path(args.console_dir).expanduser().resolve() if args.console_dir else _console_default()
+    if args.workers is not None:
+        workers = args.workers
+    else:
+        raw_workers = os.environ.get("TRACEWEAVE_WORKERS", "").strip()
+        workers = int(raw_workers) if raw_workers else 2
     config = PlatformConfig(
         data_dir=Path(args.data_dir).expanduser(),
         studio_dist=Path(args.studio_dist).expanduser(),
         console_dir=console_dir,
         allow_source_roots=tuple(roots),
-        workers=args.workers if args.workers is not None else 2,
+        workers=workers,
         limits=limits,
     )
     if config.workers <= 0:
