@@ -74,7 +74,10 @@ python3 -m unittest discover -s scale_lab/tests -v
 (cd vscode-extension && npm ci)
 (cd vscode-extension && npm run typecheck)        # tsc --noEmit
 (cd vscode-extension && npm run build)            # esbuild → dist/extension.js
-(cd vscode-extension && npm run test:unit)        # headless node --test，24 项
+# 已知基线问题：npm run test:unit 在本次实测为 23/24 通过、1 个既有失败（demo 副本较旧，
+# 哈希与 engine/build/demo/trace-model.json 不同，见 docs/operations/repository-verification.md）；
+# 未纳入 CI，待单独修复，不要在本 PR 中顺手改产品代码或删除断言。
+(cd vscode-extension && npm run test:unit)
 ```
 
 - `npm run build` 会写本地 `dist/`，**不要提交**；请改 `src/`、`public/`、配置或脚本，而不是 `dist/`。
