@@ -1,0 +1,330 @@
+# TraceWeave Platform（真实输入平台 Phase 1 后端）
+
+TraceWeave Platform 的本地单节点、离线、纯 Python 3.10+ 标准库服务。它不再提供静态演示数据，而是把**真实 CMake 源码**与**真实三层需求 CSV（TOP / HLR / LLR / links）**经由冻结的 `project_import` / `engine` / `hierarchy`（由 `platform-ingest` 工作流的 `traceweave_platform.ingestion` 封装）转换为不可变、可激活、可回滚的证据版本，并持久化为多个项目。
+
+本目录只负责后端与 API；项目中心静态前端由 `platform/console/**`（platform-ui 工作流）提供，旗舰视图由既有 `studio` 构建产物提供并在 `/studio/{pid}/...` 下托管。没有调用任何外部网络或模型。
+
+## 1. 快速启动
+
+在仓库（或 worktree）根目录：
+
+```bash
+PYTHONPATH=platform python3 -m traceweave_platform serve \
+  --host 127.0.0.1 --port 4320 \
+  --data-dir .local/platform-data \
+  --studio-dist studio/dist
+```
+
+- 默认 `--host 127.0.0.1`、`--port 4320`、`--data-dir .local/platform-data`、`--studio-dist studio/dist`；`--console-dir` 默认是本包上级目录的 `console/`（即 `platform/console`）。
+- `--port 0` 绑定随机临时端口（启动日志会打印实际端口，测试用）。
+- 所有运行产物（SQLite、源码快照、需求字节、证据制品、临时目录）只写入 `--data-dir`，不写源码树或发布树（`.local/` 已在根 `.gitignore` 中）。
+- Python ≥ 3.10；无第三方运行时依赖（stdlib only）。
+- 打开 `http://127.0.0.1:4320/` 是项目中心；某项目证据激活后，详情里的 `active.studioUrl`（`/studio/{pid}/index.html`）及其在项目中心中的入口会打开托管旗舰。
+- 旗舰产物需先构建：`cd studio && npm ci && npm run build`（生成 `studio/dist`，已由仓库的 Vite 配置内联为单文件 HTML，但 `trace-model*.json`、`onboarding/` 等静态文件仍在 `dist`）。`--studio-dist` 可指向任意已构建目录。若未构建：无激活证据时 `/studio/{pid}/index.html` 返回 409 友好页；有激活证据但缺构建产物时返回 503 友好页（提示构建命令）；模型 API 不受影响。
+- 项目中心目录不存在/尚未合入时，`GET /` 返回 503 中文友好 HTML 提示，不会崩溃。
+
+### 命令行参数与环境变量
+
+| 参数 | 默认 | 说明 |
+| --- | --- | --- |
+| `--host` / `--port` | `127.0.0.1` / `4320` | 仅本机使用；非回环监听会打印警告（Phase 1 无认证/TLS） |
+| `--data-dir` | `.local/platform-data` | 运行数据目录 |
+| `--studio-dist` | `studio/dist` | 旗舰构建产物目录 |
+| `--console-dir` | `platform/console` | 项目中心静态目录 |
+| `--allow-source-root DIR` | 无（禁用） | 允许 `sourcePath` 导入的根目录，可重复；不给则只能走 `archiveBase64` 上传 |
+| `--workers` | `2` | 后台作业线程数（`TRACEWEAVE_WORKERS`） |
+| `--max-body-bytes` | 32 MiB | JSON 请求体上限（`TRACEWEAVE_MAX_BODY_BYTES`） |
+| `--max-upload-bytes` | 32 MiB | base64 解码后的归档字节上限（`TRACEWEAVE_MAX_UPLOAD_BYTES`） |
+| `--max-extracted-bytes` | 256 MiB | 归档解压后总大小上限（`TRACEWEAVE_MAX_EXTRACTED_BYTES`） |
+| `--max-archive-files` | 5000 | 归档成员数上限（`TRACEWEAVE_MAX_ARCHIVE_FILES`） |
+| `--log-level` | `INFO` | `DEBUG` 可看到每个 HTTP 请求 |
+
+另有环境变量 `TRACEWEAVE_MAX_SOURCE_FILES`（默认 5000）与 `TRACEWEAVE_MAX_SOURCE_BYTES`（默认 256 MiB）限制 `sourcePath` 快照复制；单源码文件上限固定 64 MiB。超过任一限制都会返回 413 或使后台作业失败（错误信息含“上限”）。
+
+## 2. 功能边界：Phase 1 已实现 / 未实现
+
+**Phase 1 已实现（本模块）**
+
+- 空环境创建/列出/查看多个项目；持久化 SQLite + 文件制品；重启后项目、版本、激活指针、作业和审计仍在。
+- 不可变源码版本：上传 zip / tar.gz / tgz / tar（可选 bz2/xz）或从白名单根 `sourcePath` 导入；后台 `source_scan` 真实调用 ingestion（CMake File API）；记录 generator / buildType / cmakeVersion / 汇总统计。
+- 不可变需求快照：一次提交 TOP/HLR/LLR/links 四份 UTF-8 CSV 文本；同步校验与计数（top/high/low/links）；失败 422 不落盘；`staged → active → superseded`；可单独激活/切回。
+- 证据构建：后台 `evidence_build` 调用 ingestion 写出 `trace-model.json`、`trace-model.extended.json`、`hierarchy-overlay.json`；产出稳定摘要（requirements/covered/gaps/coveragePct/validLocations/orphanReferences/totalAnnotations/issues/levels）。
+- 证据生效：只允许 `ready` 且制品完整合法的证据激活；`active` 指针指向证据（并给出对应源码、需求快照、actor、时间、`studioUrl`）；旧证据保留为 `ready` 并可再次激活（回滚）；需求快照随激活切换 `active` / `superseded`。
+- 后台作业：`ThreadPoolExecutor` 有界线程池 + `jobs` 表；`queued → running → succeeded | failed`，进度/消息/错误/开始与结束时间均持久化；进程重启时把遗留 `queued/running` 作业与对应版本标为 `failed`（**不自动重排队**，原因见 §8）。
+- 审计：追加式 `audit_log`（SQLite trigger 禁止 UPDATE/DELETE）；记录 actor（默认 `local-user`，可由请求体 `actor` 指定任意显示名，仅作审计标记，**不是认证**）。
+- 旗舰托管：`/studio/{pid}/...` 静态服务 `--studio-dist`，四个模型名覆盖为该项目**当前 active 证据**的动态内容；无 active 时模型路径 404 `NO_ACTIVE_EVIDENCE`、页面 409 友好页；`/studio/{pid}/` 重定向 `index.html`。
+- 安全基线：仅同源（无 CORS 头，`OPTIONS` 405）；JSON body 限制；安全响应头（nosniff、no-referrer、frame deny、CSP）；静态目录路径穿越拒绝；归档路径穿越/绝对路径/链接/设备/炸弹防护；后台与 API 状态事务化；异常不泄漏 traceback/绝对路径。
+
+**Phase 2 及以后（明确未做，不要宣称已具备）**
+
+- 登录、认证、会话、用户管理、RBAC/团队权限、按用户隔离数据；目前是**单用户本地工具**，`actor` 只是可伪造的审计标签。
+- TLS/HTTPS、反向代理集成、CSRF token、API token、速率限制、IP 白名单；本服务默认仅回环且假定运行在受信主机上。
+- 增量导入/增量构建、文件 watching、实时同步、DOORS 连接器、外部数据库/对象存储、多节点、高可用、任务队列跨进程。
+- 项目/版本删除、制品 GC、保留策略、配额管理、审计导出/防篡改外部存证；审计只在本地 SQLite 里 append-only。
+- 任意源码 CMake 安全沙箱/容器：scan 会在本机执行项目自己的 CMake 配置（可能执行任意 CMake 脚本/编译器探测）。只对可信源码运行；不可信源码请放在容器/独立低权限用户/一次性 VM 中并限制网络与文件系统（本模块不提供隔离）。
+- 分页、全文搜索、大数据集流式响应；`ProjectDetail` 每次返回该项目全部版本（Phase 1 本地规模可接受），`jobs`/`audit` 只内嵌最近 50 条。
+
+## 3. HTTP API 契约（v0.2.0-alpha）
+
+基址 `http://<host>:<port>`。请求/响应均为 UTF-8 JSON（`ensure_ascii=False`）；`POST` 必须 `Content-Type: application/json`（可带 `; charset=utf-8`）。时间均为 UTC ISO-8601 毫秒 `YYYY-MM-DDTHH:MM:SS.mmmZ`。ID 为不透明前缀字符串：`prj_`, `src_`, `req_`, `ev_`, `job_`, `aud_`。
+
+错误统一信封（所有 4xx/5xx，含静态/路由错误）：
+
+```json
+{"error":{"code":"CONFLICT","message":"人类可读说明","details":{"可选":"上下文"}}}
+```
+
+| HTTP | code | 场景 |
+| --- | --- | --- |
+| 400 | `VALIDATION_ERROR` | 字段缺失/类型/长度/格式非法、Content-Type 非 JSON、JSON 无法解析、路径非法 |
+| 404 | `NOT_FOUND` | 项目/版本/作业/接口/静态文件不存在（跨项目 ID 也按不存在处理） |
+| 404 | `NO_ACTIVE_EVIDENCE` | `/studio/{pid}/<模型名>` 但项目没有 active 证据 |
+| 405 | `METHOD_NOT_ALLOWED` | 不支持的方法（`PUT/PATCH/DELETE/OPTIONS/HEAD` 等）；无 CORS 头 |
+| 409 | `CONFLICT` | 重名项目；前置版本未就绪；对非 ready 证据激活/取模型；非法状态转换；制品缺失或损坏无法激活 |
+| 413 | `PAYLOAD_TOO_LARGE` | JSON body、解码后归档、解压后大小/文件数超过上限 |
+| 422 | `INGESTION_ERROR` | ingestion 校验/构建抛出的 `IngestionError`（`details.upstreamCode` 为 ingestion 稳定 code） |
+| 500 | `INTERNAL_ERROR` | 未预期错误；消息为通用中文，不包含 traceback/路径 |
+| 503 | `SERVICE_UNAVAILABLE` | ingestion 包未合入/接口缺失；控制台未部署时 `/` 为 HTML |
+
+### 3.1 端点
+
+公共：
+
+| 方法 | 路径 | 成功响应 |
+| --- | --- | --- |
+| GET | `/api/health` | 200 `{"status":"ok","service":"traceweave-platform","version":"0.2.0-alpha"}`（不泄漏 dataDir） |
+| GET | `/api/projects` | 200 `{"projects":[ProjectSummary...]}`，按 `updatedAt` 倒序 |
+| POST | `/api/projects` | 201 `{"project": Project}`；body `{name, description?, idPattern?, actor?}` |
+| GET | `/api/projects/{pid}` | 200 `ProjectDetail`（见下） |
+| GET | `/api/jobs/{jid}` | 200 `Job`；未知 404 |
+| GET | `/api/projects/{pid}/audit?limit=50` | 200 `{"audit":[AuditEntry...]}`，最新在前，`limit` 1–500（额外便利端点） |
+| GET | `/api/projects/{pid}/source-revisions/{sid}` | 200 `{"sourceRevision": SourceRevision}`（额外便利端点） |
+| GET | `/api/projects/{pid}/evidence-revisions/{eid}` | 200 `{"evidenceRevision": EvidenceRevision}`（额外便利端点） |
+
+项目与版本：
+
+- `Project`：`{id,name,description,idPattern,createdAt,updatedAt}`；`idPattern` 为 `null` 或用户提供的正则字符串（创建时用 Python `re.compile` 做合法性验证）。`null` 表示由 ingestion 从 LLR 快照自动派生（展示层保持 `null`）。项目名 trim 后 1–120 字符，**重名（忽略大小写/首尾空白）返回 409**；`description` 最长 4000；`idPattern` 最长 512。
+- `ProjectSummary`：`{id,name,description,updatedAt,activeSummary}`；`activeSummary` 为 `null` 或与 `ProjectDetail.active` 同形（见下）。
+- `ProjectDetail`：
+
+```json
+{
+  "project": {"id":"prj_…","name":"…","description":"…","idPattern":null,"createdAt":"…Z","updatedAt":"…Z"},
+  "sourceRevisions": [SourceRevision...],
+  "requirementSnapshots": [RequirementSnapshot...],
+  "evidenceRevisions": [EvidenceRevision...],
+  "active": null,
+  "jobs": [Job...],
+  "audit": [AuditEntry...]
+}
+```
+
+  各列表均 newest-first（`createdAt` 倒序）；`jobs`、`audit` 最多内嵌最近 50 条。`active` 为 `null` 或：
+  `{"evidenceRevisionId","sourceRevisionId","requirementSnapshotId","activatedAt","actor","studioUrl":"/studio/{pid}/index.html"}`。
+
+- `SourceRevision`：`{id,status:"queued|running|ready|failed",displayName,filename,sha256,sizeBytes,preset,buildType,generator,cmakeVersion,createdAt,updatedAt,error,summary}`。
+  - `preset` 为提交值，或未提交/`null` 时为 `"auto"`（仅显示用；传给 ingestion 的是 `null`，即 CMake 默认配置、不猜 preset）。
+  - `buildType/generator/cmakeVersion` 顶层字段，未就绪为 `null`；`summary` 未就绪为 `null`，ready 后为 `{targetsTotal,targetsIncluded,translationUnits,headers,generated,excluded,uniqueSourceFiles}`；`error` 恒在（`null|string`）。
+  - 归档上传时 `sha256`/`sizeBytes` 是原始归档的 SHA-256 与字节数（创建时即有）；`sourcePath` 导入时是复制后源码快照的确定性树摘要（相对路径+文件哈希）与快照文件总字节数（就绪后填充）。
+- `RequirementSnapshot`：`{id,label,baseline,status:"staged|active|superseded",createdAt,counts:{top,high,low,links},files:[{role,filename,sha256,bytes}]}`。`label` 必填 1–160；`baseline` 可选最长 160；`files` 恰好四角色 `top/high/low/links`，每个 `{filename?,content}`，`content` 为 UTF-8 文本；服务端按 `content.encode("utf-8")` 原样存字节（BOM/CRLF 保留），`filename` 仅作元数据不用于落盘路径。校验失败同步返回 422，不产生任何快照/制品/审计。`status=failed` 仅预留于 DB 约束，API 永不返回（失败不落库）。
+- `EvidenceRevision`：`{id,status:"queued|building|ready|failed",sourceRevisionId,requirementSnapshotId,createdAt,updatedAt,sourceLabel,requirementLabel,error,summary,isActive}`。
+  - `summary` 未 ready 为 `null`；ready 后固定形状：`{requirements,covered,gaps,coveragePct,validLocations,orphanReferences,totalAnnotations,issues,levels:{top,high,low,links,traceGaps,issues}}`，所有计数为整数，`coveragePct` 为 0–100 的 float（保留两位），`levels.*` 六键均为数字。`isActive` 是与项目 `active` 指针比较得到的额外布尔；**激活后 `status` 仍为 `ready`**，以 `active` 指针 + `isActive` 区分。
+- `Job`：`{id,projectId,kind:"source_scan"|"evidence_build",status:"queued|running|succeeded|failed",progress:int 0–100,message,error:null|string,resultId:string|null,createdAt,updatedAt,startedAt:string|null,finishedAt:string|null}`。成功时 `resultId` 为对应 `sourceRevision.id` 或 `evidenceRevision.id`。
+- `AuditEntry`：`{id,ts,actor,action,detail}`，`detail` **始终是 JSON object**（可能为 `{}`）。
+
+写端点：
+
+| 方法 | 路径 | body | 成功响应 |
+| --- | --- | --- | --- |
+| POST | `/api/projects/{pid}/source-imports` | `{archiveBase64, archiveFilename, preset?, displayName?, actor?}` 或 `{sourcePath, preset?, displayName?, actor?}`（**二选一**） | 202 `{"sourceRevision": SourceRevision, "job": Job}`，后台 `source_scan` |
+| POST | `/api/projects/{pid}/requirement-snapshots` | `{label, baseline?, files:{top,high,low,links}, actor?}` | 201 `{"requirementSnapshot": RequirementSnapshot, "project": ProjectDetail}` |
+| POST | `/api/projects/{pid}/requirement-snapshots/{sid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；未知/跨项目 404 |
+| POST | `/api/projects/{pid}/evidence-builds` | `{sourceRevisionId?, requirementSnapshotId?, generatedAt?, actor?}` | 202 `{"evidenceRevision": EvidenceRevision, "job": Job}`，后台 `evidence_build` |
+| POST | `/api/projects/{pid}/evidence-revisions/{eid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；非 ready / 制品损坏 409 |
+| GET | `/api/projects/{pid}/evidence-revisions/{eid}/model?kind=extended&download=1` | — | 200 裸模型 JSON（默认 extended 即 `trace-model.extended.json`）。`kind=base|extended|hierarchy`（额外）；`download=1` 加 `Content-Disposition: attachment; filename="traceweave-{eid}-{kind}.json"`；`Cache-Control: no-store`。未 ready 409，未知 404 |
+
+`source-imports` 细节：
+- `archiveBase64` 为纯 base64（忽略空白；不要 data URL 前缀），`archiveFilename` 必填且扩展名为 `.zip` / `.tar.gz` / `.tgz` / `.tar`（也接受 `.tar.bz2`/`.tbz2`/`.tar.xz`/`.txz`），其它 400。归档字节按 SHA-256 内容寻址保存到 `data-dir/blobs/archives/{sha256}.bin`；解压/复制在后台完成。
+- `sourcePath` 仅在启动时给了 `--allow-source-root` 才启用；路径 `resolve(strict=True)` 后必须存在、是目录且位于某个白名单根的 realpath 之内（符号链接逃逸会解析到根外而拒绝）。未启用或越界统一 400（`details.reason` 为 `source_path_disabled` / `outside_allowed_roots` / `not_found` / `not_directory`）。
+- `preset` 可选，最长 64，只允许 `[A-Za-z0-9_.:-]`；`displayName` 可选最长 160；都只作展示/透传，不用于落盘路径。
+- 归档/源码快照的跳过规则：目录名 `.git .hg .svn .idea .vscode __pycache__ .cache .mypy_cache .pytest_cache .tox node_modules CMakeFiles .venv venv`、`cmake-build-*`，以及**包含 `CMakeCache.txt` 的目录（CMake build tree）**；文件 `.DS_Store`、`Thumbs.db`、源码树的 `CMakeCache.txt`。其它文件（含 `CMakePresets.json`、头文件、脚本、测试数据）保留。归档/源码树中的符号链接、硬链接、设备、FIFO 等非普通文件一律不落地（归档直接拒绝并令作业失败；`sourcePath` 树中静默跳过并计数）。
+
+`evidence-builds` 选择规则（省略时）：
+- `sourceRevisionId`：取最新 `ready` 源码版本；`requirementSnapshotId`：取最新 `staged` 或 `active` 的需求快照。没有可用源码/快照返回 409。显式传入时：ID 必须属于本项目（否则 404）；源码必须 `ready`（否则 409）；需求快照只要不是 `failed` 即可（允许对旧的 `superseded` 快照重建，便于回滚/重现）。`generatedAt` 可选字符串（≤64，无控制字符）原样传给 ingestion；不传则 `null`。
+- 构建失败只把**新建的**该 `EvidenceRevision` 标为 `failed` 并写入 `error`，**绝不改变** `active` 指针或旧证据；干净失败不留下证据制品目录。构建成功也不会自动激活。
+- 激活证据时在同一事务内：校验证据 `ready`、基础/扩展模型（及 overlay）存在且结构合法 → 对应需求快照置 `active`，其它非 failed 快照置 `superseded` → 项目 `active_evidence_id/activated_at/actor` 更新 → 写审计。旧证据保留 `ready`，可通过再次调用其 activate 回滚。失败时事务回滚/不修改 active。
+
+### 3.2 状态机与审计动作
+
+```
+SourceRevision:    queued → running → ready | failed
+RequirementSnapshot: staged → active ⇄ superseded
+EvidenceRevision:  queued → building → ready | failed        (active 指针独立；ready 证据才可被激活)
+Job:               queued → running → succeeded | failed
+Project.active:    null ⇄ evidenceRevisionId (仅 ready 证据)
+```
+
+审计动作（`action`）：`create_project`、`source_import_started`、`source_scanned`、`source_scan_failed`、`snapshot_imported`、`snapshot_activated`、`evidence_build_started`、`evidence_ready`、`evidence_build_failed`、`evidence_activated`、`job_interrupted`。写请求的 `actor` 记录为该请求体中的 `actor`（缺省 `local-user`）；后台系统动作（扫描完成/构建完成/失败/重启中断）actor 为 `system`。
+
+### 3.3 旗舰托管 `/studio/{pid}/...`
+
+- `GET /studio/{pid}/` 或 `/studio/{pid}` → `302` 到 `/studio/{pid}/index.html`。
+- `GET /studio/{pid}/index.html`：项目不存在 → 404 友好 HTML；项目存在但无 active 证据 → **409 友好 HTML**（提示先在项目中心激活）；有 active 但 `--studio-dist` 下无 `index.html` → **503 友好 HTML**（提示 `cd studio && npm ci && npm run build`）；否则返回该目录的 `index.html`（`Cache-Control: no-store`，CSP 允许内联脚本/样式以兼容 Vite 单文件构建）。
+- `GET /studio/{pid}/trace-model.json` → active 证据的 `trace-model.json`；`trace-model.extended.json` → active 的 `trace-model.extended.json`；`hierarchy-model.json` 与 `hierarchy-demo.json` → active 的 `hierarchy-overlay.json`。这些路径**总是**覆盖 `studio/dist` 内同名演示文件，`Cache-Control: no-store`；无 active → 404 JSON `NO_ACTIVE_EVIDENCE`。
+- 其它 `/studio/{pid}/<path>` 从 `--studio-dist` 安全静态服务（含 `onboarding/*` 等相对 fetch 资源）；`index.html` 之外的 HTML/静态资源不强制要求 active；拒绝 `..`/编码穿越/符号链接逃逸/未知文件 404。
+- 现有旗舰前端通过相对 `./trace-model.json` 与 `./trace-model.extended.json` fetch（`studio/src/data/model.ts`、`studio/src/views/Lineage.tsx`），所以打开 `/studio/{pid}/index.html` 即可命中上述动态模型；其构建产物内嵌的 `hierarchy-model.json` 用于内联层级数据，运行时若新增对应 fetch 也由上述覆盖支持。
+
+### 3.4 项目中心静态服务
+
+- `GET /`、`GET /console/`、`GET /console/index.html` → `platform/console/index.html`；`/styles.css`、`/app.js` 等根级资产与 `/console/<同名>` 都映射到 console 目录；其它 console 下文件按相对路径服务；未知路径 404 JSON（SPA 请用 hash 路由，不做 history fallback）。
+- 目录不存在或 `index.html` 缺失 → `GET /` 返回 503 中文友好 HTML。MIME 正确；HTML 响应带较严格的 CSP（`script-src 'self'`，样式允许 inline），API 与模型响应仅 `no-store` 等安全头。
+
+## 4. 样例 curl 流程
+
+```bash
+BASE=http://127.0.0.1:4320
+curl -s $BASE/api/health
+
+# 1) 建项目
+PID=$(curl -s -X POST $BASE/api/projects -H 'Content-Type: application/json' \
+  -d '{"name":"ADM 演示","description":"真实 CMake + 三层需求"}' | python3 -c 'import sys,json; print(json.load(sys.stdin)["project"]["id"])')
+
+# 2) 上传真实源码归档（zip 根目录含 CMakeLists.txt；preset 可省略，省略时用 CMake 默认配置）
+ARCHIVE_B64=$(python3 -c 'import base64;print(base64.b64encode(open("adm-src.zip","rb").read()).decode())')
+curl -s -X POST $BASE/api/projects/$PID/source-imports -H 'Content-Type: application/json' \
+  -d "{\"archiveBase64\":\"$ARCHIVE_B64\",\"archiveFilename\":\"adm-src.zip\",\"preset\":\"adm-core\"}"
+# → 202 {"sourceRevision":{...,"id":"src_…","status":"queued"},"job":{"id":"job_…"}}
+# 轮询作业直到 succeeded：
+curl -s $BASE/api/jobs/<jobId>
+
+# 3) 需求快照：四份 CSV 按原始 UTF-8 文本提交（下面用 jq 读原始文件；没有 jq 可用 python 构造同样 JSON）
+jq -n --rawfile top TOP_Snapshot.doors.csv --rawfile high HLR_Snapshot.doors.csv \
+      --rawfile low LLR_Snapshot.doors.csv --rawfile links TRACE_LINKS.doors.csv \
+  '{label:"ADM 基线 A", baseline:"ADM-SYNTHETIC-1.0", files:{
+     top:{filename:"TOP_Snapshot.doors.csv",content:$top}, high:{filename:"HLR_Snapshot.doors.csv",content:$high},
+     low:{filename:"LLR_Snapshot.doors.csv",content:$low}, links:{filename:"TRACE_LINKS.doors.csv",content:$links}}}' \
+  | curl -s -X POST $BASE/api/projects/$PID/requirement-snapshots -H 'Content-Type: application/json' --data-binary @-
+# → 201 {"requirementSnapshot":{"id":"req_…","status":"staged","counts":{"top":4,"high":8,"low":12,"links":25},...},"project":{...}}
+# 注意：用程序读 CSV 文本时不要做换行符转换（read_text 会把 CRLF 变成 LF，导致 ingestion 拒绝）；
+# 应使用原始字节 decode("utf-8")（如 Python: path.read_bytes().decode("utf-8")）。
+
+# 4) 构建证据（省略 version id → 自动取最新 ready 源码 + 最新 staged/active 需求快照）
+curl -s -X POST $BASE/api/projects/$PID/evidence-builds -H 'Content-Type: application/json' -d '{}'
+# → 202 {"evidenceRevision":{"id":"ev_…","status":"queued"},"job":{...}}；轮询 job → succeeded
+
+# 5) 激活（只有 ready 证据能激活；再次激活旧版可回滚）
+curl -s -X POST $BASE/api/projects/$PID/evidence-revisions/<eid>/activate \
+  -H 'Content-Type: application/json' -d '{"actor":"alice"}'
+
+curl -s $BASE/api/projects/$PID | python3 -m json.tool | less
+curl -s -OJ "$BASE/api/projects/$PID/evidence-revisions/<eid>/model?download=1"
+# 浏览器打开 http://127.0.0.1:4320/studio/$PID/index.html （或项目中心里的旗舰入口）
+```
+
+`sourcePath` 模式示例（启动时加了 `--allow-source-root examples`）：
+
+```bash
+curl -s -X POST $BASE/api/projects/$PID/source-imports -H 'Content-Type: application/json' \
+  -d '{"sourcePath":"examples/cmake-adm","preset":"adm-core","displayName":"ADM 示例源码"}'
+```
+
+## 5. 数据目录、备份与恢复
+
+```
+<data-dir>/
+  platform.sqlite3 (+ -wal/-shm)          # projects, revisions, jobs, audit_log；WAL 模式
+  projects/<pid>/
+    source-revisions/<sid>/snapshot/...   # 过滤后的不可变源码快照（复制/解压后原子 rename 发布）
+    source-revisions/<sid>/scan.json      # ingestion scan 文档（ready 后才存在）
+    requirement-snapshots/<rid>/files/{top,high,low,links}.csv   # 原始字节
+    requirement-snapshots/<rid>/validation.json                  # ingestion 校验结果（含 warnings/idPattern）
+    evidence-revisions/<eid>/trace-model.json
+    evidence-revisions/<eid>/trace-model.extended.json
+    evidence-revisions/<eid>/hierarchy-overlay.json
+    evidence-revisions/<eid>/build-info.json
+  blobs/archives/<sha256>.bin             # 内容寻址的归档原始字节
+  tmp/                                    # 进行中的暂存目录；启动时清空
+```
+
+- 文件制品按版本 ID 分开存放，写入采用“同目录临时文件/暂存目录 → `os.replace` 原子 rename → 事务提交”的顺序，不原地修改已就绪制品；DB 事务为 `BEGIN IMMEDIATE`（进程内 RLock 序列化单连接，SQLite WAL + 外键开启）。
+- **备份**：停止服务（Ctrl-C，等待正在进行的作业结束/中断），整体复制 `<data-dir>`（包含 `platform.sqlite3` 及 `-wal/-shm`、`projects/`、`blobs/`）；或使用 `sqlite3 <data-dir>/platform.sqlite3 ".backup 'backup.sqlite3'"` 后再复制 `projects/`、`blobs/`。推荐停服冷备。
+- **恢复**：把复制的整个目录放回同一个 `--data-dir`（或新目录并让 `--data-dir` 指向它）后启动。若只恢复 DB 而丢失制品，ready 证据在激活/读取模型时会因制品缺失返回 409/404，不会把损坏版本设为 active。
+- **崩溃恢复**：启动时 `tmp/` 清空；所有留在 `jobs.status IN ('queued','running')` 的作业被标为 `failed`（`error` 说明服务在作业完成前重启），对应的 `queued/running` 源码版本/`building` 证据版本也标为 `failed` 并清理未发布完的暂存快照/制品；写 `job_interrupted` 审计。**选择不自动重排队**：CMake 配置会执行项目代码，而且未提交的中间态不应在用户不知情时重跑；用户重新发起导入/构建即可。已 `ready` 的版本与 `active` 指针不受重启影响，重启后继续服务。
+- SQLite schema 用 `CREATE TABLE IF NOT EXISTS` / `CREATE TRIGGER IF NOT EXISTS` 幂等初始化（`PRAGMA user_version=1`）；`audit_log` 的 UPDATE/DELETE 触发器强制只追加。项目当前不支持通过 API 删除；手工清理数据目录时请整体处理。
+
+## 6. 与 ingestion 的接口（`traceweave_platform.ingestion`）
+
+本后端在 `pipeline.RealPipeline` 中**惰性导入** `traceweave_platform.ingestion`（因此无 ingestion 时 API/存储/测试仍可导入运行）；调用契约（与 platform-ingest 确认的最终接口）：
+
+```python
+from traceweave_platform.ingestion import (
+    IngestionError, scan_source, validate_requirements, build_evidence_bundle, derive_id_pattern,
+)
+
+scan = scan_source(source_dir, *, preset=None, generated_at=None, build_dir=None)  # -> traceweave.project-scan/v1 dict
+result = validate_requirements(files: Mapping[str, bytes])
+# -> {"counts":{"top","high","low","links"},"warnings":[...],"idPattern":"<regex>","idPatternSource":"derived"}
+summary = build_evidence_bundle(*, source_dir, scan, requirement_files, out_dir,
+                                project_name, baseline=None, id_pattern=None, generated_at=None)
+# 写出 trace-model.json / trace-model.extended.json / hierarchy-overlay.json；返回 summary dict
+# （顶层 requirements, covered, gaps, coveragePct, validLocations, orphanReferences,
+#   totalAnnotations, issues, levels{top,high,low,links,traceGaps,issues}, files, warnings, ...）
+```
+
+- `IngestionError(code, message, details)` 属性由 `pipeline._wrap_ingestion_error` 转成我方 `IngestionError`（HTTP 422，`details.upstreamCode=code`）或作业 `error` 文本；未预期异常只记日志并给出通用错误，不泄漏堆栈。
+- 后端传给 `build_evidence_bundle` 的 `scan` 是 `scan_source` 返回的 dict 原样（存入 `scan.json` 再读回）；`requirement_files` 是每角色已持久化 CSV 文件的路径；`source_dir` 是 data-dir 内快照；`project_name`、`baseline`、`id_pattern`（项目 `idPattern`，`null` 时由 ingestion 从 LLR 派生）、`generated_at` 来自请求。
+- 后端校验输出：`trace-model.json` 必须符合 `traceweave/v1`（数组/对象字段和 `stats.requirements`、`stats.coveragePct` 数字；`sources` 接受真实 engine 的 object 或旧式 array），`trace-model.extended.json` 是 base 加 `hierarchy` 对象且与 `hierarchy-overlay.json` 一致（overlay 可选）；不满足则视为构建失败、不发布、不影响 active。
+- 如果将来 ingestion 缺失或不完整：需求快照接口返回 503 `SERVICE_UNAVAILABLE`（信息提示未合入 ingestion），源码/证据后台作业失败并在 job.error 中给出清晰提示。合入 `platform-ingest` 分支的 `platform/traceweave_platform/ingestion/` 即接通（同一 `PYTHONPATH=platform`）。
+
+## 7. 测试与验证记录
+
+测试仅用 stdlib `unittest`，位于 `platform/tests/`（`fakes.FakePipeline` 实现同一三函数契约，测试不依赖 CMake/ingestion 是否已合入）。运行：
+
+```bash
+PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -v
+```
+
+**实际结果：32 个测试全部通过（`Ran 32 tests in 2.7s — OK`）**，在 Python 3.14.6 / macOS 上运行；覆盖：
+
+- 空项目 create/list/detail、400 校验（name/description/idPattern/actor）、重名 409、多项目隔离、updatedAt 排序、UTF-8 `ensure_ascii=False`；
+- 归档上传（zip 与 tar.gz）后台 `source_scan` 状态流转、跳过 `.git`/build 规则、内容寻址 blob、scan.json、preset/displayName；
+- `sourcePath` 默认禁用、白名单根、越界/不存在/非目录/符号链接逃逸拒绝、真实复制快照与树摘要；
+- 归档请求校验、坏 ZIP、路径穿越（`../`、绝对路径、`a/../../`）、ZIP 符号链接、解压大小与成员数上限、失败清理与失败后仍可重新导入；
+- 需求快照 201 计数/文件字节不可变（含 BOM/CRLF）、422 ingestion 失败零半写、请求形状 400、意外异常 500 不泄漏、需求快照 `staged→active→superseded` 与幂等/回滚；
+- evidence 默认/显式选择、`generatedAt`、summary 字段、model `extended/base/hierarchy` 与下载、激活/回滚/幂等、`isActive`、`activeSummary`、失败构建不改 active、意外管道异常被包含、损坏制品拒绝激活、重试恢复、跨项目 ID 404；
+- 重启持久（项目/版本/active/模型/审计）、重启恢复中断作业（failed 不重排队）、手动驱动队列；
+- 上传/请求 body 上限 413、Content-Type/JSON 解析 400、405 与方法/无 CORS、安全头、静态 console 与路径穿越、缺失 console 503 友好、studio 重定向/无 active 409 友好/四模型覆盖/静态资源/穿越拒绝、缺 studio-dist 503 但模型仍可用；
+- 审计只追加（DB 触发器拒绝 UPDATE/DELETE）、actor 记录与审计动作。
+
+另做了**真实 ingestion 临时合入烟测**（未写入本分支源码；把本分支 `platform/traceweave_platform` 与 platform-ingest 分支 `feat/platform-ingest` 的 `da676b2`（含 `ingestion/`）复制到 `/tmp` 临时目录，符号链接冻结的 `engine/project_import/hierarchy` 与 `examples`）：
+
+- 真实 CMake 配置（`examples/cmake-adm`, `preset=adm-core`）→ `source_scan` succeeded，`generator=Ninja`, `cmakeVersion=4.3.3`, `buildType=Release`，summary `targetsTotal=1, targetsIncluded=1, translationUnits=8, headers=1, generated=0, excluded=0, uniqueSourceFiles=9`；
+- 真实 ADM 四份 CSV（原始字节）`validate_requirements` → `counts {top:4, high:8, low:12, links:25}`；
+- 真实 `build_evidence_bundle` → succeeded，`summary {"requirements":12,"covered":10,"gaps":2,"coveragePct":83.3,"validLocations":14,"orphanReferences":1,"totalAnnotations":15,"issues":1,"levels":{"top":4,"high":8,"low":12,"links":25,"traceGaps":1,"issues":0}}`；
+- 激活后 `studio_model("trace-model.json")` 80,310 字节（schemaVersion `traceweave/v1`）、extended 141,435 字节、hierarchy 57,943 字节均来自真实 active 证据。
+
+该烟测发现并修正了一个真实兼容点：冻结 engine 的 `trace-model.json` 中 `sources` 是 object（`doorsSnapshots/codeFiles/markdownDocuments`）而非数组，后端校验现已同时接受（真实 object 优先），并以真实 ingestion 复验通过。
+
+## 8. 已知限制与集成注意
+
+- 本分支**不含** `platform/console/**` 与 `platform/traceweave_platform/ingestion/**`（分别由 platform-ui、platform-ingest 工作流提交）；最终 `feat/platform-*` 合并时直接合并即可，接口已按 lead 合同与双方消息对齐。
+- 单进程内 SQLite 连接由 RLock 串行化（WAL 开启）；多个服务进程指向同一 data-dir 未受支持。`workers=2` 可同时跑两个作业，但同一项目的激活/构建状态写入为事务化的。
+- `ProjectDetail` 无分页，适合 Phase 1 本地规模；作业结果只保留在 DB 中，不额外做历史归档。
+- 归档/源码中跳过 `node_modules`、含 `CMakeCache.txt` 的 build tree 等；若合法的 CMake 工程把 `CMakeCache.txt` 作为源码数据（罕见）会被跳过；源目录若根下已有 in-source build 结果会被忽略，configure 会在临时 build dir 重新生成。
+- 真实 ingestion 的 `scan_source` 会执行项目 CMake 代码（configure）；安全边界依赖“只导入可信源码 + 主机/容器隔离”，本服务不是沙箱。
+- 所有用户输入文本（项目名、标签、错误消息）在 API 中为 JSON 字符串；项目中心必须以 textContent 渲染而非 innerHTML（前端职责）。静态响应头含 CSP 与 nosniff。API 没有 CSRF token，但仅接受 `application/json`（简单跨站表单不能直接发送）且无 CORS；不构成对恶意本机页面的完整防护，生产化见 Phase 2。
+- `actor` 只是审计标签（默认 `local-user`），不校验身份；不要据此声称有 RBAC 或不可抵赖。
+
+## 9. 模块一览
+
+| 文件 | 职责 |
+| --- | --- |
+| `traceweave_platform/cli.py`, `__main__.py` | `python -m traceweave_platform serve` 参数解析、启动/优雅关闭 |
+| `traceweave_platform/server.py` | `ThreadingHTTPServer`、路由、JSON 信封、安全头、静态/旗舰托管 |
+| `traceweave_platform/service.py` | 业务校验、状态机、激活/回滚、制品发布、审计、重启恢复 |
+| `traceweave_platform/storage.py` | SQLite schema/事务/append-only 审计触发器 |
+| `traceweave_platform/jobs.py` | 线程池作业执行器 |
+| `traceweave_platform/archive.py` | 安全 zip/tar 解压、源码树复制/摘要/清理 |
+| `traceweave_platform/pipeline.py` | 惰性导入并包装真实 ingestion 三函数 |
+| `traceweave_platform/config.py`, `errors.py`, `util.py` | 配置/上限、错误类型、时间/ID/原子写等工具 |
+| `tests/fakes.py`, `tests/test_platform.py` | FakePipeline 与 32 个 API/状态机/安全测试 |
