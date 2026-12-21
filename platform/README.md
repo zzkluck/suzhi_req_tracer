@@ -65,7 +65,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 - 增量导入/增量构建、文件 watching、实时同步、DOORS 连接器、外部数据库/对象存储、多节点、高可用、任务队列跨进程。
 - 项目/版本删除、制品 GC、保留策略、配额管理、审计导出/防篡改外部存证；审计只在本地 SQLite 里 append-only。
 - 任意源码 CMake 安全沙箱/容器：scan 会在本机执行项目自己的 CMake 配置（可能执行任意 CMake 脚本/编译器探测）。只对可信源码运行；不可信源码请放在容器/独立低权限用户/一次性 VM 中并限制网络与文件系统（本模块不提供隔离）。
-- 分页、全文搜索、大数据集流式响应；`ProjectDetail` 每次返回该项目全部版本（Phase 1 本地规模可接受），`jobs`/`audit` 只内嵌最近 50 条。
+- 除覆盖工作台/API 的只读 `coverage` 端点提供 `q/level/limit/offset` 服务端过滤与分页外，无通用分页、全文搜索、大数据集流式响应或增量构建；`ProjectDetail` 每次返回该项目全部版本（Phase 1 本地规模可接受），`jobs`/`audit` 只内嵌最近 50 条。
 
 ## 3. HTTP API 契约（v0.2.0-alpha）
 
