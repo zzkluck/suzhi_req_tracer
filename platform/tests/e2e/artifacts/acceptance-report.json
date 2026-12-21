@@ -1,0 +1,538 @@
+{
+  "ok": true,
+  "projects": {
+    "admArchive": {
+      "id": "prj_4fe2475d9c2e779c",
+      "name": "ADM Real Input Acceptance",
+      "sourceRevisionId": "src_6b6f472c6512bdba",
+      "sourceScan": {
+        "targetsTotal": 1,
+        "targetsIncluded": 1,
+        "translationUnits": 8,
+        "headers": 1,
+        "generated": 0,
+        "excluded": 0,
+        "uniqueSourceFiles": 9
+      },
+      "generator": "Ninja",
+      "buildType": "Release",
+      "cmakeVersion": "4.3.3",
+      "filename": "cmake-adm.zip",
+      "sha256": "48cb1b40237c225f33230f199a079f1b85cf337c1bced37af6d003f228463d5d",
+      "sizeBytes": 34839,
+      "preset": "adm-core",
+      "requirementSnapshotA": "req_f5c47fec4e286cc5",
+      "evidenceA": "ev_f6fe1482b00a545a",
+      "summary": {
+        "requirements": 12,
+        "covered": 10,
+        "gaps": 2,
+        "coveragePct": 83.3,
+        "validLocations": 14,
+        "orphanReferences": 1,
+        "totalAnnotations": 15,
+        "issues": 1,
+        "levels": {
+          "top": 4,
+          "high": 8,
+          "low": 12,
+          "links": 25,
+          "traceGaps": 1,
+          "issues": 0
+        }
+      },
+      "model": {
+        "evidenceRevisionId": "ev_f6fe1482b00a545a",
+        "sha256": {
+          "trace-model.json": "aecd853c9f9a2b4996868d3520854252591a1c70aa3e2b878b1a5377387c8a7d",
+          "trace-model.extended.json": "ee335c4713246d11d292ad1889125e86d76782e2f93e456f5484c494c0c691d4",
+          "hierarchy-overlay.json": "bd5628ae40fdf10f78ed1a4932848fc2cf3f1f06dffdb1bba93f68e0c3337708"
+        },
+        "bytes": {
+          "trace-model.json": 80313,
+          "trace-model.extended.json": 141438,
+          "hierarchy-overlay.json": 57943
+        },
+        "baseDemo": false,
+        "baseProject": {
+          "name": "ADM Real Input Acceptance",
+          "description": "ADM Air Data Monitor - CMake synthetic demo for TraceWeave project import",
+          "baseline": "ADM-SYNTHETIC-1.0"
+        },
+        "baseStats": {
+          "requirements": 12,
+          "covered": 10,
+          "gaps": 2,
+          "coveragePct": 83.3,
+          "validLocations": 14,
+          "orphanReferences": 1,
+          "totalAnnotations": 15,
+          "issues": 1
+        },
+        "summary": {
+          "requirements": 12,
+          "covered": 10,
+          "gaps": 2,
+          "coveragePct": 83.3,
+          "validLocations": 14,
+          "orphanReferences": 1,
+          "totalAnnotations": 15,
+          "issues": 1,
+          "levels": {
+            "top": 4,
+            "high": 8,
+            "low": 12,
+            "links": 25,
+            "traceGaps": 1,
+            "issues": 0
+          }
+        },
+        "extendedTopLevelKeys": [
+          "codeContents",
+          "codeLocations",
+          "demo",
+          "gaps",
+          "generatedAt",
+          "hierarchy",
+          "issues",
+          "orphans",
+          "project",
+          "requirements",
+          "schemaVersion",
+          "sources",
+          "stats",
+          "tool"
+        ],
+        "overlayRequirementIds": [
+          "SSY-TOP-001",
+          "SSY-TOP-002",
+          "SSY-TOP-003",
+          "SSY-TOP-004",
+          "SSY-HLR-001",
+          "SSY-HLR-002",
+          "SSY-HLR-003",
+          "SSY-HLR-004",
+          "SSY-HLR-005",
+          "SSY-HLR-006",
+          "SSY-HLR-007",
+          "SSY-HLR-008",
+          "SSY-LLR-001",
+          "SSY-LLR-002",
+          "SSY-LLR-003",
+          "SSY-LLR-004",
+          "SSY-LLR-005",
+          "SSY-LLR-006",
+          "SSY-LLR-007",
+          "SSY-LLR-008",
+          "SSY-LLR-009",
+          "SSY-LLR-010",
+          "SSY-LLR-011",
+          "SSY-LLR-012"
+        ],
+        "overlayLinkCount": 25
+      },
+      "active": {
+        "evidenceRevisionId": "ev_f6fe1482b00a545a",
+        "sourceRevisionId": "src_6b6f472c6512bdba",
+        "requirementSnapshotId": "req_f5c47fec4e286cc5",
+        "activatedAt": "2026-12-21T17:00:31.868Z",
+        "actor": "acceptance",
+        "studioUrl": "/studio/prj_4fe2475d9c2e779c/index.html"
+      },
+      "requirementSnapshotB": "req_ef9e16f74779d7f7",
+      "evidenceB": "ev_3523dad2990429dd",
+      "evidenceBSummary": {
+        "requirements": 12,
+        "covered": 10,
+        "gaps": 2,
+        "coveragePct": 83.3,
+        "validLocations": 14,
+        "orphanReferences": 1,
+        "totalAnnotations": 15,
+        "issues": 1,
+        "levels": {
+          "top": 4,
+          "high": 8,
+          "low": 12,
+          "links": 25,
+          "traceGaps": 1,
+          "issues": 0
+        }
+      }
+    },
+    "admSourcePath": {
+      "id": "prj_8f2c8f3f00f1bf3a",
+      "name": "ADM Source Path Acceptance",
+      "sourceRevisionId": "src_a25510749f23a67e",
+      "sourceScan": {
+        "targetsTotal": 1,
+        "targetsIncluded": 1,
+        "translationUnits": 8,
+        "headers": 1,
+        "generated": 0,
+        "excluded": 0,
+        "uniqueSourceFiles": 9
+      },
+      "requirementSnapshotId": "req_bbc33199e0065dce",
+      "evidenceRevisionId": "ev_b3f06b51f61cbfd6",
+      "summary": {
+        "requirements": 12,
+        "covered": 10,
+        "gaps": 2,
+        "coveragePct": 83.3,
+        "validLocations": 14,
+        "orphanReferences": 1,
+        "totalAnnotations": 15,
+        "issues": 1,
+        "levels": {
+          "top": 4,
+          "high": 8,
+          "low": 12,
+          "links": 25,
+          "traceGaps": 1,
+          "issues": 0
+        }
+      },
+      "model": {
+        "evidenceRevisionId": "ev_b3f06b51f61cbfd6",
+        "sha256": {
+          "trace-model.json": "ce9e0328a4621d10aa99c812c1f8c4f20f6a924df453885fa64ad79d65d38c99",
+          "trace-model.extended.json": "a127a0a369c43ac22ed27f5e19618f5579a43cac63364000c53890ef72c439fd",
+          "hierarchy-overlay.json": "216463bfb42188c91a087637e5df231f3db7e66d4e7945cc3e340bac79c67ac7"
+        },
+        "bytes": {
+          "trace-model.json": 80314,
+          "trace-model.extended.json": 141439,
+          "hierarchy-overlay.json": 57943
+        },
+        "baseDemo": false,
+        "baseProject": {
+          "name": "ADM Source Path Acceptance",
+          "description": "ADM Air Data Monitor - CMake synthetic demo for TraceWeave project import",
+          "baseline": "ADM-SYNTHETIC-1.0"
+        },
+        "baseStats": {
+          "requirements": 12,
+          "covered": 10,
+          "gaps": 2,
+          "coveragePct": 83.3,
+          "validLocations": 14,
+          "orphanReferences": 1,
+          "totalAnnotations": 15,
+          "issues": 1
+        },
+        "summary": {
+          "requirements": 12,
+          "covered": 10,
+          "gaps": 2,
+          "coveragePct": 83.3,
+          "validLocations": 14,
+          "orphanReferences": 1,
+          "totalAnnotations": 15,
+          "issues": 1,
+          "levels": {
+            "top": 4,
+            "high": 8,
+            "low": 12,
+            "links": 25,
+            "traceGaps": 1,
+            "issues": 0
+          }
+        },
+        "extendedTopLevelKeys": [
+          "codeContents",
+          "codeLocations",
+          "demo",
+          "gaps",
+          "generatedAt",
+          "hierarchy",
+          "issues",
+          "orphans",
+          "project",
+          "requirements",
+          "schemaVersion",
+          "sources",
+          "stats",
+          "tool"
+        ],
+        "overlayRequirementIds": [
+          "SSY-TOP-001",
+          "SSY-TOP-002",
+          "SSY-TOP-003",
+          "SSY-TOP-004",
+          "SSY-HLR-001",
+          "SSY-HLR-002",
+          "SSY-HLR-003",
+          "SSY-HLR-004",
+          "SSY-HLR-005",
+          "SSY-HLR-006",
+          "SSY-HLR-007",
+          "SSY-HLR-008",
+          "SSY-LLR-001",
+          "SSY-LLR-002",
+          "SSY-LLR-003",
+          "SSY-LLR-004",
+          "SSY-LLR-005",
+          "SSY-LLR-006",
+          "SSY-LLR-007",
+          "SSY-LLR-008",
+          "SSY-LLR-009",
+          "SSY-LLR-010",
+          "SSY-LLR-011",
+          "SSY-LLR-012"
+        ],
+        "overlayLinkCount": 25
+      },
+      "active": {
+        "evidenceRevisionId": "ev_b3f06b51f61cbfd6",
+        "sourceRevisionId": "src_a25510749f23a67e",
+        "requirementSnapshotId": "req_bbc33199e0065dce",
+        "activatedAt": "2026-12-21T17:00:32.202Z",
+        "actor": "acceptance",
+        "studioUrl": "/studio/prj_8f2c8f3f00f1bf3a/index.html"
+      }
+    },
+    "acme": {
+      "id": "prj_9c467bb8ce82aedc",
+      "name": "ACME Flight Controller Acceptance",
+      "sourceRevisionId": "src_9e56562ca3b864ab",
+      "sourceScan": {
+        "targetsTotal": 2,
+        "targetsIncluded": 1,
+        "translationUnits": 1,
+        "headers": 1,
+        "generated": 0,
+        "excluded": 1,
+        "uniqueSourceFiles": 3
+      },
+      "generator": "Unix Makefiles",
+      "buildType": null,
+      "cmakeVersion": "4.3.3",
+      "requirementSnapshotId": "req_129ad315d4a4e6cd",
+      "evidenceRevisionId": "ev_2e4026ad4279a21a",
+      "summary": {
+        "requirements": 3,
+        "covered": 1,
+        "gaps": 2,
+        "coveragePct": 33.3,
+        "validLocations": 1,
+        "orphanReferences": 1,
+        "totalAnnotations": 2,
+        "issues": 1,
+        "levels": {
+          "top": 1,
+          "high": 2,
+          "low": 3,
+          "links": 4,
+          "traceGaps": 1,
+          "issues": 0
+        }
+      },
+      "model": {
+        "evidenceRevisionId": "ev_2e4026ad4279a21a",
+        "sha256": {
+          "trace-model.json": "9f0c8f198f903f2a1d0a6113d9f3616184eec24b97290895c64214dbd0746194",
+          "trace-model.extended.json": "b410e46f7b500fe5ad93ee3476cdc50ed8738b8fdcc868cd5e1cd4bc796d4824",
+          "hierarchy-overlay.json": "eea0e68bb4d1fd52c633d653b7d83e39d10384e6c7098e27ef85dda069b26d88"
+        },
+        "bytes": {
+          "trace-model.json": 4665,
+          "trace-model.extended.json": 15038,
+          "hierarchy-overlay.json": 9587
+        },
+        "baseDemo": false,
+        "baseProject": {
+          "name": "ACME Flight Controller Acceptance",
+          "description": "",
+          "baseline": "ACME-B1"
+        },
+        "baseStats": {
+          "requirements": 3,
+          "covered": 1,
+          "gaps": 2,
+          "coveragePct": 33.3,
+          "validLocations": 1,
+          "orphanReferences": 1,
+          "totalAnnotations": 2,
+          "issues": 1
+        },
+        "summary": {
+          "requirements": 3,
+          "covered": 1,
+          "gaps": 2,
+          "coveragePct": 33.3,
+          "validLocations": 1,
+          "orphanReferences": 1,
+          "totalAnnotations": 2,
+          "issues": 1,
+          "levels": {
+            "top": 1,
+            "high": 2,
+            "low": 3,
+            "links": 4,
+            "traceGaps": 1,
+            "issues": 0
+          }
+        },
+        "extendedTopLevelKeys": [
+          "codeContents",
+          "codeLocations",
+          "demo",
+          "gaps",
+          "generatedAt",
+          "hierarchy",
+          "issues",
+          "orphans",
+          "project",
+          "requirements",
+          "schemaVersion",
+          "sources",
+          "stats",
+          "tool"
+        ],
+        "overlayRequirementIds": [
+          "ACME-TOP-001",
+          "ACME-HLR-001",
+          "ACME-HLR-002",
+          "ACME-SRS-001",
+          "ACME-SRS-002",
+          "ACME-SRS-003"
+        ],
+        "overlayLinkCount": 4
+      },
+      "active": {
+        "evidenceRevisionId": "ev_2e4026ad4279a21a",
+        "sourceRevisionId": "src_9e56562ca3b864ab",
+        "requirementSnapshotId": "req_129ad315d4a4e6cd",
+        "activatedAt": "2026-12-21T17:00:32.784Z",
+        "actor": "acceptance",
+        "studioUrl": "/studio/prj_9c467bb8ce82aedc/index.html"
+      }
+    }
+  },
+  "steps": [
+    "health ok; fresh data-dir lists zero projects",
+    "ADM archive zip scan ready: targets 1/1, TU 8, headers 1, unique files 9",
+    "ADM snapshot A counts 4/8/12/25; evidence ready summary 12/10/2/83.3/14/1/15/1; active + studio models verified",
+    "ADM sourcePath import ready with identical scan summary; second project active and isolated by project name",
+    "second ADM snapshot (LLR-003 text revised) built as ready ev_3523dad2990429dd; diff summary {'requirementsAdded': 0, 'requirementsRemoved': 0, 'requirementsChanged': 1, 'linksAdded': 0, 'linksRemoved': 0, 'linksChanged': 0, 'codeLocationsAdded': 0, 'codeLocationsRemoved': 0, 'codeLocationsChanged': 0, 'totalChanges': 1, 'suspectCandidateCount': 3}; active/audit unchanged",
+    "ACME project scan/build/activate ready with ACME-* IDs only; outputs contain no SSY; diff same revision zero",
+    "three projects coexist; cross-project evidence IDs are 404 and project models are isolated"
+  ],
+  "health": {
+    "status": "ok",
+    "service": "traceweave-platform",
+    "version": "0.2.0-alpha"
+  },
+  "admArchiveBytes": 34839,
+  "diff": {
+    "from": "ev_f6fe1482b00a545a",
+    "to": "ev_3523dad2990429dd",
+    "summary": {
+      "requirementsAdded": 0,
+      "requirementsRemoved": 0,
+      "requirementsChanged": 1,
+      "linksAdded": 0,
+      "linksRemoved": 0,
+      "linksChanged": 0,
+      "codeLocationsAdded": 0,
+      "codeLocationsRemoved": 0,
+      "codeLocationsChanged": 0,
+      "totalChanges": 1,
+      "suspectCandidateCount": 3
+    },
+    "changedRequirements": [
+      {
+        "id": "SSY-LLR-003",
+        "changedFields": [
+          "text"
+        ],
+        "oldTitle": "压力高度 ISA 解算与四舍五入",
+        "newTitle": "压力高度 ISA 解算与四舍五入"
+      }
+    ],
+    "suspectCandidates": [
+      {
+        "id": "suspect-0001",
+        "relationKind": "hierarchy-link",
+        "ruleId": "hierarchy-link-endpoint-substantive-change",
+        "status": "unconfirmed",
+        "triggers": [
+          {
+            "side": "downstream",
+            "changedArtifactId": "SSY-LLR-003",
+            "changedFields": [
+              "text"
+            ]
+          }
+        ],
+        "upstreamId": "SSY-HLR-002",
+        "downstreamId": "SSY-LLR-003",
+        "relation": "refines",
+        "requirementId": null,
+        "codeLocationRef": null
+      },
+      {
+        "id": "suspect-0002",
+        "relationKind": "code-location",
+        "ruleId": "code-location-requirement-substantive-change",
+        "status": "unconfirmed",
+        "triggers": [
+          {
+            "side": "requirement",
+            "changedArtifactId": "SSY-LLR-003",
+            "changedFields": [
+              "text"
+            ]
+          }
+        ],
+        "upstreamId": null,
+        "downstreamId": null,
+        "relation": "@satisfies",
+        "requirementId": "SSY-LLR-003",
+        "codeLocationRef": {
+          "requirementId": "SSY-LLR-003",
+          "file": "src/adm_altitude.c",
+          "symbol": "adm_altitude_step",
+          "tag": "@satisfies"
+        }
+      },
+      {
+        "id": "suspect-0003",
+        "relationKind": "code-location",
+        "ruleId": "code-location-requirement-substantive-change",
+        "status": "unconfirmed",
+        "triggers": [
+          {
+            "side": "requirement",
+            "changedArtifactId": "SSY-LLR-003",
+            "changedFields": [
+              "text"
+            ]
+          }
+        ],
+        "upstreamId": null,
+        "downstreamId": null,
+        "relation": "@satisfies",
+        "requirementId": "SSY-LLR-003",
+        "codeLocationRef": {
+          "requirementId": "SSY-LLR-003",
+          "file": "src/adm_altitude.c",
+          "symbol": "adm_pressure_to_altitude_ft",
+          "tag": "@satisfies"
+        }
+      }
+    ],
+    "sameRevisionTotalChanges": 0,
+    "crossProjectStatus": 404,
+    "readOnly": true
+  },
+  "isolation": {
+    "projectCount": 3,
+    "projectIds": [
+      "prj_4fe2475d9c2e779c",
+      "prj_8f2c8f3f00f1bf3a",
+      "prj_9c467bb8ce82aedc"
+    ]
+  }
+}

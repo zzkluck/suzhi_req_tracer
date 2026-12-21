@@ -1,0 +1,320 @@
+{
+  "ok": true,
+  "ranAt": "2026-12-21T17:14:47.903Z",
+  "baseUrl": "http://127.0.0.1:49431",
+  "freshBaseUrl": "http://127.0.0.1:51115",
+  "summary": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "console fresh: GET / -> 200 HTML",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console fresh: 空环境显示空状态（不预置 demo）",
+      "ok": true,
+      "detail": "项目中心 把真实项目接入 TraceWeave 从真实的 CMake 工程与需求快照出发，生成可追溯、可激活的证据模型，再进入旗舰追溯界面查看。 新建第一个项目 1 输入源码 上传 CMake 项目的源码归档，或填写服务器允许根目录内的本地路径。后台会执行真实的 CMake configure 与扫描，并报告纳入的目标"
+    },
+    {
+      "name": "console fresh: UI 新建真实项目成功并进入空工作区",
+      "ok": true,
+      "detail": "当前项目 Console Browser Acceptance 真实后端浏览器验收项目（空环境通过 UI 创建） 最近更新 2026-12-22 01:14 · 项目 ID prj_e48704ca025063da 尚未激活证据版本 未生效 完成下方三步并激活一个就绪版本后，这里会出现打开旗舰追溯平台的入口。 01 输入源码 真实 CMake 项目 提交源码"
+    },
+    {
+      "name": "console fresh: 新项目三步均为空/待办且无 CTA",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console fresh: 浏览器创建已持久化到真实后端 API",
+      "ok": true,
+      "detail": "prj_e48704ca025063da"
+    },
+    {
+      "name": "console fresh: 刷新后保留选中项目与真实详情",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console fresh: 无非预期 console/page 错误",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requests\":[\"http://127.0.0.1:51115/\",\"http://127.0.0.1:51115/styles.css\",\"http://127.0.0.1:51115/app.js\",\"http://127.0.0.1:51115/api/projects\",\"http://127.0.0.1:51115/api/projects\",\"http://127.0.0.1:51115/api/projects/prj_e48704ca025063da\",\"http://127.0.0.1:51115/api/projects\",\"http://127.0.0.1:51115/api/projects/prj_e48704ca025063da\",\"http://127.0.0.1:51115/\",\"http://127.0.0.1:51115/styles.css\",\"http://127.0.0.1:51115/app.js\",\"http://127.0.0.1:51115/api/projects\",\"http://127.0.0.1:51115/api/projects/prj_e48704ca025063da\",\"http://127.0.0.1:51115/api/projects/prj_e48704ca025063da\"],\"failedRequests\":[],\"badResponses\":[]}"
+    },
+    {
+      "name": "console fresh: 全部请求仅本地服务",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "console seeded: GET / -> 200 HTML",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: 列出真实后端三个项目",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: 项目列表显示 ADM 真实项目",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: 详情显示真实项目名/描述/项目 ID",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: active CTA href=/studio/{pid}/index.html",
+      "ok": true,
+      "detail": "/studio/prj_4fe2475d9c2e779c/index.html"
+    },
+    {
+      "name": "console seeded: 版本列表/快照/源码为真实数量",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: 展示真实 ADM 分层/覆盖率（12 需求，83.3%）",
+      "ok": true,
+      "detail": "证据模型 ev_3523dad2990429dd 2026-12-22 01:00 · 源码：ADM archive upload · 快照：ADM 基线 B（LLR-003 修订） 就绪 需求覆盖率 83.3%已覆盖 10 / 12 条需求 缺口 2 条 标注总数 15 问题 1 项 需求总数 requirements 12 已覆盖 covered 10 缺口 gaps 2 有效位置 validLocations 14 孤立引用 orphanReferences 1 标注总数 totalAnnotations 1"
+    },
+    {
+      "name": "console seeded: 差异工作台默认选中 active→第二就绪版本",
+      "ok": true,
+      "detail": "ev_f6fe1482b00a545a -> ev_3523dad2990429dd"
+    },
+    {
+      "name": "console seeded: 真实 diff 摘要 1 项修改 / 3 个机器候选",
+      "ok": true,
+      "detail": "版本差异 · 基线对比 只读对比两个已就绪的证据版本，不改变当前生效版本。机器候选未确认，仅作复核提示，不是 invalid，不写回来源。 只读 旧版本（from） ev_3523dad2990429dd · ADM 基线 B（LLR-003 修订） · 2026-12-22 01:00 ev_f6fe1482b00a545a · ADM 基线 A · 2026-12-22 01:00 · 当前生效 → 新版本（to） ev_3523dad2990429dd · ADM 基线 B（LLR-003 修订） · 2026-12-22 01:00 ev_f6fe1482b00a545a · ADM 基线 A · 2026-12-22 01:00 · 当前生效 比较版本差异 旧 ev_f6fe1482b00a545a "
+    },
+    {
+      "name": "console seeded: 真实 diff 明示只读/机器候选未确认/不是 invalid/不写回",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: 修改明细列出 SSY-LLR-003 与历史旧文/新文",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: SSY-LLR-003 的旧/新正文完整且标出修订",
+      "ok": true,
+      "detail": "SSY-LLR-003 压力高度 ISA 解算与四舍五入 正文 text 正文 text 旧值 old 压力高度解算采用整数 ISA 查找表与线性插值。adm_pressure_to_altitude_ft 接受 uint32_t 压力 pressure_pa（Pa，整数），返回 int32_t 压力高度（ft）。查找表由 ISA 1976 标准大气参数（海平面压力 P0 = 101325 Pa、海平面温度 T0 = 288.15 K、温度递减率 L0 = 0.0065 K/m、重力加速度 g0 = 9.80665 m/s²、气体常数 R = 287.05287 J/(kg·K)、对流层顶 11 km、其上等温 216.65 K；位"
+    },
+    {
+      "name": "console seeded: 真实 diff 显示 3 条未确认候选",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "console seeded: 每条候选标记未确认且无 invalid/批准按钮",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: 候选包含层次链接/代码位置两类规则与 trigger 详情",
+      "ok": true,
+      "detail": "疑似受影响关系 · 机器候选（3 条，未确认） 机器候选未确认（unconfirmed）：仅基于两版显式关系与实质字段变更的只读复核提示，不是 invalid、不是缺陷或完整影响结论，不写回来源，不改变当前生效版本；是否受影响需人工复核。 未确认 · 机器候选 SSY-HLR-002 --refines--> SSY-LLR-003 hierarchy-link-endpoint-substantive-change 状态 unconfirmed · 规则 hierarchy-link-endpoint-substantive-change · 候选序号 suspect-0001 downstream · SSY-LLR-003 · 实质变更字段：正文 text 未确认 · 机器候选 SSY-LLR-003 →"
+    },
+    {
+      "name": "console seeded: 查看差异前后 active 指针/审计/状态不变",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "console seeded: 无非预期 console/page 错误/失败请求",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requests\":[\"http://127.0.0.1:49431/\",\"http://127.0.0.1:49431/styles.css\",\"http://127.0.0.1:49431/app.js\",\"http://127.0.0.1:49431/api/projects\",\"http://127.0.0.1:49431/api/projects/prj_9c467bb8ce82aedc\",\"http://127.0.0.1:49431/api/projects/prj_4fe2475d9c2e779c\",\"http://127.0.0.1:49431/api/projects/prj_4fe2475d9c2e779c/evidence-revisions/ev_f6fe1482b00a545a/diff/ev_3523dad2990429dd\"],\"failedRequests\":[],\"badResponses\":[]}"
+    },
+    {
+      "name": "console seeded: 全部请求仅本地服务（无外部请求）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "flagship: 托管页面 HTTP 200 且有应用标题",
+      "ok": true,
+      "detail": "SSY TraceWeave 溯织 · 需求—代码追溯"
+    },
+    {
+      "name": "flagship: 总览显示真实项目名（动态模型）",
+      "ok": true,
+      "detail": "ADM Real Input Acceptance"
+    },
+    {
+      "name": "flagship: 运行时 trace-model.json 为 demo:false 真实 ADM 模型",
+      "ok": true,
+      "detail": "{\"ok\":true,\"name\":\"ADM Real Input Acceptance\",\"demo\":false,\"requirements\":12,\"coveragePct\":83.3,\"generatedAt\":\"2026-12-22T00:00:01Z\",\"schemaVersion\":\"traceweave/v1\"}"
+    },
+    {
+      "name": "flagship: 实际网络请求包含 ./trace-model.json 且未回退内嵌",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "flagship: 总览展示真实 ADM 统计与真实需求编号",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "flagship: 五个主导航完整（总览/追溯工作台/覆盖与缺口/聚焦追溯/证据报告）",
+      "ok": true,
+      "detail": "[[\"overview\",\"总览\"],[\"studio\",\"追溯工作台\"],[\"graph\",\"覆盖与缺口\"],[\"lineage\",\"聚焦追溯\"],[\"assurance\",\"证据报告\"]]"
+    },
+    {
+      "name": "flagship: 导航 studio 渲染 data-view=studio 且有真实内容",
+      "ok": true,
+      "detail": "13858"
+    },
+    {
+      "name": "flagship: 追溯工作台默认聚焦真实 SSY-LLR-003 并含代码位置",
+      "ok": true,
+      "detail": "追溯工作台 需求、源码与标注，一屏对照 当前证据 SSY-LLR-003 src/adm_altitude.c:63 已锚定 查看聚焦追溯 需求列表 LLR 共 13 条 / 全部 13 已锚定 10 缺口 2 孤立 1 001 采样时间戳新鲜度判定 002 压力 ADC 原始码值范围校验 003 压力高度 ISA 解算与四舍五入 ×2 004 垂直速度 ±6000 ft/min 限幅 ×2 00"
+    },
+    {
+      "name": "flagship: 导航 graph 渲染 data-view=coverage 且有真实内容",
+      "ok": true,
+      "detail": "958"
+    },
+    {
+      "name": "flagship: 导航 lineage 渲染 data-view=lineage 且有真实内容",
+      "ok": true,
+      "detail": "837"
+    },
+    {
+      "name": "flagship: 导航 assurance 渲染 data-view=assurance 且有真实内容",
+      "ok": true,
+      "detail": "1500"
+    },
+    {
+      "name": "flagship: 证据报告显示真实项目名与覆盖率",
+      "ok": true,
+      "detail": "证据报告 用于审阅与归档的追溯证据摘要。可导出完整矩阵，或打印为白底报告。 打印证据报告 导出追溯矩阵 CSV SSY TraceWeave 溯织 追溯证据报告 合成演示数据 非认证证据 · traceweave/v1 ADM Real Input Acceptance 需求—代码追溯证据摘要 · 生成于 2026-12-22 00:00:01 UTC 基线 ADM-SYNTHETIC-1.0 DO-178C Level C 风"
+    },
+    {
+      "name": "flagship: 导航 overview 渲染 data-view=overview 且有真实内容",
+      "ok": true,
+      "detail": "1192"
+    },
+    {
+      "name": "flagship: 聚焦追溯搜索并聚焦 SSY-LLR-003，展示局部证据链",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "flagship: 无非预期 console/page 错误/失败请求/4xx-5xx",
+      "ok": true,
+      "detail": "{\"c\":[],\"p\":[],\"f\":[],\"r\":[]}"
+    },
+    {
+      "name": "flagship: 全部网络请求仅本地平台服务（无外部服务/字体/CDN）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "flagship: 网络请求只访问本项目的 studio 资源",
+      "ok": true,
+      "detail": "http://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/index.html\nhttp://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/trace-model.json\nhttp://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/trace-model.extended.json"
+    },
+    {
+      "name": "flagship: 第二项目（sourcePath）总览显示自己的项目名",
+      "ok": true,
+      "detail": "ADM Source Path Acceptance"
+    },
+    {
+      "name": "flagship: ACME 非 SSY 项目总览动态显示项目名与 ACME-SRS-* 需求",
+      "ok": true,
+      "detail": "总览 ACME Flight Controller Acceptance 合成演示数据 基线 ACME-B1 DO-178C Level C 风格 · 合成演示 查看 3 条低层需求（LLR）的代码证据覆盖情况，并处理尚未建立锚点的条目。 数据生成于 2026-12-22 00:00:03 UTC 本地离线 · 非认证证据 需要关注 3 项待处理 证据链尚未闭合，建议优先核对 缺口 ACME-SRS-002 Zero output 未找到有效的代码锚点 查看缺口 缺口 ACME-SRS-003 Unimplemented watchdog 未找到有效的代码锚点 查看缺口 孤立引用 ACME-S"
+    },
+    {
+      "name": "flagship: ACME 运行时模型无 SSY 且 demo:false",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "flagship: 其他项目无非预期 console/page 错误/外部请求",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"requests\":[\"http://127.0.0.1:49431/studio/prj_8f2c8f3f00f1bf3a/index.html\",\"http://127.0.0.1:49431/studio/prj_8f2c8f3f00f1bf3a/trace-model.json\",\"http://127.0.0.1:49431/studio/prj_9c467bb8ce82aedc/index.html\",\"http://127.0.0.1:49431/studio/prj_9c467bb8ce82aedc/trace-model.json\",\"http://127.0.0.1:49431/studio/prj_9c467bb8ce82aedc/trace-model.json\"],\"failedRequests\":[],\"badResponses\":[]}"
+    }
+  ],
+  "buckets": {
+    "consoleFresh": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:51115/",
+        "http://127.0.0.1:51115/styles.css",
+        "http://127.0.0.1:51115/app.js",
+        "http://127.0.0.1:51115/api/projects",
+        "http://127.0.0.1:51115/api/projects",
+        "http://127.0.0.1:51115/api/projects/prj_e48704ca025063da",
+        "http://127.0.0.1:51115/api/projects",
+        "http://127.0.0.1:51115/api/projects/prj_e48704ca025063da",
+        "http://127.0.0.1:51115/",
+        "http://127.0.0.1:51115/styles.css",
+        "http://127.0.0.1:51115/app.js",
+        "http://127.0.0.1:51115/api/projects",
+        "http://127.0.0.1:51115/api/projects/prj_e48704ca025063da",
+        "http://127.0.0.1:51115/api/projects/prj_e48704ca025063da"
+      ],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    "consoleSeeded": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:49431/",
+        "http://127.0.0.1:49431/styles.css",
+        "http://127.0.0.1:49431/app.js",
+        "http://127.0.0.1:49431/api/projects",
+        "http://127.0.0.1:49431/api/projects/prj_9c467bb8ce82aedc",
+        "http://127.0.0.1:49431/api/projects/prj_4fe2475d9c2e779c",
+        "http://127.0.0.1:49431/api/projects/prj_4fe2475d9c2e779c/evidence-revisions/ev_f6fe1482b00a545a/diff/ev_3523dad2990429dd"
+      ],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    "flagship": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/index.html",
+        "http://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/trace-model.json",
+        "http://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/trace-model.json",
+        "http://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/trace-model.extended.json",
+        "http://127.0.0.1:49431/studio/prj_4fe2475d9c2e779c/trace-model.extended.json"
+      ],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    "otherProjects": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:49431/studio/prj_8f2c8f3f00f1bf3a/index.html",
+        "http://127.0.0.1:49431/studio/prj_8f2c8f3f00f1bf3a/trace-model.json",
+        "http://127.0.0.1:49431/studio/prj_9c467bb8ce82aedc/index.html",
+        "http://127.0.0.1:49431/studio/prj_9c467bb8ce82aedc/trace-model.json",
+        "http://127.0.0.1:49431/studio/prj_9c467bb8ce82aedc/trace-model.json"
+      ],
+      "failedRequests": [],
+      "badResponses": []
+    }
+  },
+  "screenshots": {
+    "preview-e2e-console-empty.png": "platform/docs/preview-e2e-console-empty.png",
+    "preview-e2e-console.png": "platform/docs/preview-e2e-console.png",
+    "preview-e2e-console-full.png": "platform/docs/preview-e2e-console-full.png",
+    "preview-e2e-flagship.png": "platform/docs/preview-e2e-flagship.png",
+    "preview-e2e-flagship-lineage.png": "platform/docs/preview-e2e-flagship-lineage.png"
+  }
+}
