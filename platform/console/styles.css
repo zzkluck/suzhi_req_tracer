@@ -234,7 +234,7 @@ a { color: var(--accent); }
 
 .copy-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px; flex: 0 0 auto;
+  width: 32px; height: 32px; flex: 0 0 auto;
   border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted);
 }
 .copy-btn:hover { background: var(--surface-3); color: var(--ink); }
@@ -429,7 +429,7 @@ input[type="file"]:focus-visible { outline: 2px solid var(--accent); outline-off
 .meta-sep { color: var(--border-strong); }
 .meta-id { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
 .meta-id code { background: var(--surface-3); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; color: var(--ink-2); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
-.project-meta .copy-btn { width: 26px; height: 26px; }
+.project-meta .copy-btn { width: 32px; height: 32px; }
 
 /* 当前生效版本 */
 .active-panel {
@@ -620,7 +620,7 @@ input[type="file"]:focus-visible { outline: 2px solid var(--accent); outline-off
 
 .hash-line { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--muted); font-size: 12px; }
 .hash-line code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; font-size: 11.5px; color: var(--ink-2); background: var(--surface-3); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
-.hash-line .copy-btn { width: 24px; height: 24px; }
+.hash-line .copy-btn { width: 32px; height: 32px; }
 .hash-label { flex: 0 0 auto; }
 
 /* 统计网格 */

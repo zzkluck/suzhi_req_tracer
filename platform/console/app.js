@@ -57,6 +57,7 @@
     selection: { sourceId: null, snapshotId: null },
     selectionSig: { source: null, snapshot: null },
     tracked: new Map(),
+    finishedJobs: new Set(),
     scopeJob: { source: null, evidence: null },
     pollTimer: null,
     lastSourcePayload: null,
@@ -490,6 +491,7 @@
   function resetProjectTransient() {
     stopPoll();
     state.tracked.clear();
+    state.finishedJobs.clear();
     state.scopeJob = { source: null, evidence: null };
     state.submitting = { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null };
     state.lastSourcePayload = null;
@@ -1030,7 +1032,7 @@
   function syncJobsFromDetail(detail) {
     const jobs = Array.isArray(detail.jobs) ? detail.jobs : [];
     for (const j of jobs) {
-      if ((j.status === 'queued' || j.status === 'running') && !state.tracked.has(j.id)) {
+      if ((j.status === 'queued' || j.status === 'running') && !state.tracked.has(j.id) && !state.finishedJobs.has(j.id)) {
         state.tracked.set(j.id, { id: j.id, kind: j.kind, job: j });
       }
     }
@@ -1087,6 +1089,7 @@
       t.job = job;
       if (job.status === 'succeeded' || job.status === 'failed') {
         state.tracked.delete(r.t.id);
+        state.finishedJobs.add(r.t.id);
         const scope = scopeOfKind(t.kind);
         if (state.scopeJob[scope] === r.t.id) state.scopeJob[scope] = null;
         completed.push({ t, job });
@@ -1178,6 +1181,16 @@
       if (meta) { meta.hidden = true; meta.innerHTML = ''; }
     }
     if (state.errors.source) clearError('source');
+  }
+
+  // 读取为文本时保留文件开头的 UTF-8 BOM（U+FEFF）：DOORS 九列 CSV 的严格校验要求 BOM，
+  // 而 file.text() / FileReader.readAsText() 会按 Encoding 规范吞掉它，导致真实需求文件被误判。
+  async function readFileText(file) {
+    if (typeof file.arrayBuffer === 'function' && typeof TextDecoder === 'function') {
+      const buf = await file.arrayBuffer();
+      return new TextDecoder('utf-8', { ignoreBOM: true }).decode(buf);
+    }
+    return file.text();
   }
 
   function fileToBase64(file) {
@@ -1302,7 +1315,7 @@
       try {
         for (const role of ROLES) {
           const f = state.reqFiles[role];
-          const content = await f.text();
+          const content = await readFileText(f);
           files[role] = { filename: f.name, content };
         }
       } catch (e) {
