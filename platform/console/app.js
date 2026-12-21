@@ -1,0 +1,1613 @@
+/* ==========================================================================
+   SSY TraceWeave · 项目中心（平台控制台）
+   零依赖静态 SPA。所有项目/任务/证据数据来自平台 HTTP API；localStorage
+   只保存“上次选中的项目 id”，不作为数据源。
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  const POLL_MS = 900;
+  const STORAGE_KEY = 'traceweave.console.selectedProjectId';
+  const ROLES = ['top', 'high', 'low', 'links'];
+  const ROLE_LABEL = {
+    top: { full: '顶层需求 TOP', short: '顶层 TOP' },
+    high: { full: '高级需求 HLR', short: '高级 HLR' },
+    low: { full: '低级需求 LLR', short: '低级 LLR' },
+    links: { full: '追溯链接 LINKS', short: '追溯链接' },
+  };
+  const ROLE_ORDER = { top: 0, high: 1, low: 2, links: 3 };
+  const SOURCE_STATUS = {
+    queued: { tone: 'running', label: '排队中' },
+    running: { tone: 'running', label: '扫描中' },
+    ready: { tone: 'success', label: '已就绪' },
+    failed: { tone: 'danger', label: '失败' },
+  };
+  const SNAPSHOT_STATUS = {
+    staged: { tone: 'neutral', label: '已暂存 · 待使用' },
+    active: { tone: 'success', label: '当前基线' },
+    superseded: { tone: 'neutral', label: '已被取代' },
+    failed: { tone: 'danger', label: '校验失败' },
+  };
+  const EVIDENCE_STATUS = {
+    queued: { tone: 'running', label: '排队中' },
+    building: { tone: 'running', label: '构建中' },
+    ready: { tone: 'neutral', label: '就绪' },
+    failed: { tone: 'danger', label: '构建失败' },
+  };
+  const JOB_STATUS = { queued: '排队中', running: '进行中', succeeded: '成功', failed: '失败' };
+  const LEVEL_FIELD_LABEL = { covered: '已覆盖', gaps: '缺口', traceGaps: '追溯缺口', issues: '问题', links: '链接', annotations: '标注' };
+
+  const ICON_ALERT = '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="M10 3.2 2.6 16.2h14.8L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v3.6M10 14v.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.6"/><path d="m6.8 10.2 2.2 2.2 4.2-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_COPY = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.5v-.2A1.3 1.3 0 0 0 9.2 2H3.8A1.3 1.3 0 0 0 2.5 3.3v5.4A1.3 1.3 0 0 0 3.8 10h.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+  const state = {
+    projects: [],
+    projectsLoaded: false,
+    listLoading: false,
+    selectedId: null,
+    detail: null,
+    detailToken: 0,
+    projectMeta: {},
+    errors: {},
+    submitting: { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null },
+    sourceMode: 'upload',
+    sourceFile: null,
+    reqFiles: { top: null, high: null, low: null, links: null },
+    selection: { sourceId: null, snapshotId: null },
+    selectionSig: { source: null, snapshot: null },
+    tracked: new Map(),
+    finishedJobs: new Set(),
+    scopeJob: { source: null, evidence: null },
+    pollTimer: null,
+    lastSourcePayload: null,
+    lastReqPayload: null,
+    dialogSubmitting: false,
+  };
+
+  // ── 小工具 ──────────────────────────────────────────────────────────────
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function formatFullTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  }
+
+  function formatShortTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  function formatRelative(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    const diff = Date.now() - d.getTime();
+    if (diff < 0) return formatShortTime(iso);
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return '刚刚';
+    if (min < 60) return `${min} 分钟前`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr} 小时前`;
+    const day = Math.floor(hr / 24);
+    if (day < 7) return `${day} 天前`;
+    return formatShortTime(iso);
+  }
+
+  function formatBytes(n) {
+    const num = Number(n);
+    if (!isFinite(num) || num < 0) return '—';
+    if (num < 1024) return `${num} B`;
+    if (num < 1024 * 1024) return `${(num / 1024).toFixed(num < 10240 ? 1 : 0)} KB`;
+    if (num < 1024 * 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(num / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+
+  function fmtNum(v) {
+    if (typeof v === 'number' && isFinite(v)) return v.toLocaleString('zh-CN');
+    return esc(v == null ? '—' : v);
+  }
+
+  function shortId(id, max = 16) {
+    const s = String(id == null ? '' : id);
+    if (!s) return '—';
+    return s.length <= max ? s : `${s.slice(0, max - 1)}…`;
+  }
+
+  function shortHash(hash, len = 12) {
+    const s = String(hash == null ? '' : hash);
+    if (!s) return '—';
+    return s.length <= len ? s : `${s.slice(0, len)}…`;
+  }
+
+  function timeVal(iso) {
+    const t = new Date(iso || 0).getTime();
+    return isNaN(t) ? 0 : t;
+  }
+
+  function sortDesc(list) {
+    return (Array.isArray(list) ? list.slice() : []).sort((a, b) => timeVal(b && b.createdAt) - timeVal(a && a.createdAt));
+  }
+
+  function safeHref(url) {
+    if (typeof url !== 'string') return '#';
+    const u = url.trim();
+    if (u.startsWith('/') && !u.startsWith('//')) return u;
+    if (/^https?:\/\//i.test(u)) return u;
+    return '#';
+  }
+
+  function safeFilename(id) {
+    return String(id == null ? '' : id).replace(/[^A-Za-z0-9._-]/g, '_');
+  }
+
+  function errorText(err) {
+    if (err && typeof err.message === 'string' && err.message) return err.message;
+    return '发生未知错误，请重试。';
+  }
+
+  // ── API 层 ──────────────────────────────────────────────────────────────
+
+  class ApiError extends Error {
+    constructor(message, code, details, status) {
+      super(message);
+      this.name = 'ApiError';
+      this.code = code || 'ERROR';
+      this.details = details == null ? null : details;
+      this.status = status || 0;
+    }
+  }
+
+  async function api(path, options = {}) {
+    const method = options.method || 'GET';
+    const hasBody = options.body !== undefined;
+    let res;
+    try {
+      res = await fetch(path, {
+        method,
+        headers: hasBody ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
+        body: hasBody ? JSON.stringify(options.body) : undefined,
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+    } catch (e) {
+      throw new ApiError('无法连接到平台服务，请确认服务正在运行、网络正常后重试。', 'NETWORK_ERROR', null, 0);
+    }
+    let text = '';
+    try { text = await res.text(); } catch (e) { text = ''; }
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch (e) { data = null; } }
+    if (!res.ok) {
+      const err = data && typeof data === 'object' ? data.error : null;
+      if (err && typeof err === 'object') {
+        throw new ApiError(err.message || `请求失败（HTTP ${res.status}）。`, err.code || 'HTTP_ERROR', err.details, res.status);
+      }
+      if (typeof err === 'string' && err) throw new ApiError(err, 'HTTP_ERROR', null, res.status);
+      throw new ApiError(`请求失败（HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''}）。请稍后重试。`, 'HTTP_ERROR', null, res.status);
+    }
+    if (data === null) {
+      throw new ApiError('服务端返回了无法解析的响应，请确认后端版本与前端一致后重试。', 'BAD_RESPONSE', null, res.status);
+    }
+    return data;
+  }
+
+  function formatErrorDetails(details) {
+    if (details == null) return '';
+    if (typeof details === 'string') return details;
+    const lines = [];
+    const pushIssue = (item) => {
+      if (item == null) return;
+      if (typeof item === 'string' || typeof item === 'number') { lines.push(String(item)); return; }
+      if (Array.isArray(item)) { item.forEach(pushIssue); return; }
+      if (typeof item === 'object') {
+        const loc = [];
+        if (item.file || item.filename) loc.push(String(item.file || item.filename));
+        if (item.role) loc.push(String(item.role).toUpperCase());
+        const row = item.row != null ? item.row : item.line;
+        if (row != null) loc.push(`第 ${row} 行`);
+        if (item.column != null) loc.push(`列「${item.column}」`);
+        else if (item.field != null) loc.push(`字段「${item.field}」`);
+        const msg = item.message || item.msg || item.reason || '';
+        if (loc.length || msg) { lines.push(`${loc.length ? `${loc.join(' ')}：` : ''}${msg}`); return; }
+      }
+      try { lines.push(JSON.stringify(item)); } catch (e) { lines.push(String(item)); }
+    };
+    if (Array.isArray(details)) {
+      pushIssue(details);
+    } else if (typeof details === 'object') {
+      let handled = false;
+      for (const key of ['errors', 'issues', 'items', 'problems', 'violations']) {
+        if (Array.isArray(details[key])) { pushIssue(details[key]); handled = true; }
+      }
+      if (!handled) {
+        if (details.message || details.row != null || details.line != null || details.column != null || details.file) {
+          pushIssue(details);
+        } else {
+          for (const [k, v] of Object.entries(details)) {
+            if (v == null || v === '') continue;
+            lines.push(`${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`);
+          }
+        }
+      }
+    } else {
+      lines.push(String(details));
+    }
+    return lines.join('\n');
+  }
+
+  // ── 错误与提示 ──────────────────────────────────────────────────────────
+
+  const ERROR_TITLES = { global: '加载失败', source: '源码提交失败', requirements: '需求快照操作失败', evidence: '证据模型操作失败' };
+
+  function setError(scope, err, retry) {
+    const message = errorText(err);
+    const details = err && err.details != null ? formatErrorDetails(err.details) : '';
+    state.errors[scope] = { message, details, retry: typeof retry === 'function' ? retry : null };
+    renderErrors();
+    announce(`操作失败：${message}`);
+  }
+
+  function showFormError(scope, message) {
+    state.errors[scope] = { message, details: '', retry: null };
+    renderErrors();
+    announce(`无法提交：${message}`);
+  }
+
+  function clearError(scope) {
+    if (state.errors[scope]) { delete state.errors[scope]; renderErrors(); }
+  }
+
+  function errorBannerHtml(scope, e) {
+    const title = ERROR_TITLES[scope] || '操作失败';
+    return `<div class="error-banner" data-error-scope="${esc(scope)}">
+      <span class="error-banner-icon">${ICON_ALERT}</span>
+      <div class="error-banner-body">
+        <div class="error-banner-title">${esc(title)}</div>
+        <div class="error-banner-msg">${esc(e.message)}</div>
+        ${e.details ? `<pre class="error-banner-details" aria-label="错误详情">${esc(e.details)}</pre>` : ''}
+      </div>
+      <div class="error-banner-actions">
+        ${e.retry ? `<button type="button" class="btn error-retry" data-action="retry-error" data-scope="${esc(scope)}">重试</button>` : ''}
+        <button type="button" class="btn error-dismiss" data-action="dismiss-error" data-scope="${esc(scope)}">关闭</button>
+      </div>
+    </div>`;
+  }
+
+  function renderErrors() {
+    const g = $('global-error');
+    if (g) g.innerHTML = state.errors.global ? errorBannerHtml('global', state.errors.global) : '';
+    for (const scope of ['source', 'requirements', 'evidence']) {
+      const slot = document.querySelector(`[data-error-slot="${scope}"]`);
+      if (slot) slot.innerHTML = state.errors[scope] ? errorBannerHtml(scope, state.errors[scope]) : '';
+    }
+  }
+
+  function announce(message) {
+    const el = $('sr-status');
+    if (!el) return;
+    el.textContent = '';
+    window.setTimeout(() => { el.textContent = message; }, 40);
+  }
+
+  function toast(message, tone = 'success') {
+    const box = $('toasts');
+    if (!box) return;
+    const div = document.createElement('div');
+    div.className = `toast is-${tone}`;
+    div.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+    div.innerHTML = `<span class="toast-icon">${tone === 'success' ? ICON_CHECK : ICON_ALERT}</span><span class="toast-msg">${esc(message)}</span><button type="button" class="toast-close" data-action="dismiss-toast" aria-label="关闭提示">×</button>`;
+    box.appendChild(div);
+    div._timer = window.setTimeout(() => removeToast(div), tone === 'error' ? 6500 : 4800);
+    while (box.children.length > 4) removeToast(box.firstElementChild);
+  }
+
+  function removeToast(el) {
+    if (!el) return;
+    if (el._timer) window.clearTimeout(el._timer);
+    el.remove();
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* 继续尝试回退方案 */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  // ── 焦点保持的局部重绘 ──────────────────────────────────────────────────
+
+  function replaceHTML(container, html) {
+    if (!container || container.innerHTML === html) return;
+    const active = document.activeElement;
+    let key = null;
+    if (active && container.contains(active)) {
+      key = active.getAttribute('data-focus-key') || active.id || null;
+    }
+    container.innerHTML = html;
+    if (key) {
+      const target = Array.from(container.querySelectorAll('[data-focus-key]')).find((el) => el.getAttribute('data-focus-key') === key);
+      if (target && target !== document.activeElement && !target.disabled) target.focus({ preventScroll: true });
+    }
+  }
+
+  // ── localStorage：只记选中项目 id ───────────────────────────────────────
+
+  function readStoredSelection() {
+    try { return window.localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  function persistSelection(id) {
+    try {
+      if (id) window.localStorage.setItem(STORAGE_KEY, id);
+      else window.localStorage.removeItem(STORAGE_KEY);
+    } catch (e) { /* 隐私模式或存储不可用时忽略；数据仍以 API 为准 */ }
+  }
+
+  function parseHash() {
+    const m = /^#\/projects\/([^/?#]+)/.exec(window.location.hash || '');
+    if (!m) return null;
+    try { return decodeURIComponent(m[1]); } catch (e) { return null; }
+  }
+
+  function writeHash(id) {
+    try {
+      const next = id ? `#/projects/${encodeURIComponent(id)}` : '#/';
+      if (window.location.hash !== next) window.history.replaceState(null, '', next);
+    } catch (e) { /* file:// 等环境忽略 */ }
+  }
+
+  // ── 项目列表与选择 ──────────────────────────────────────────────────────
+
+  function deriveProjectBadge(detail) {
+    const jobs = Array.isArray(detail.jobs) ? detail.jobs : [];
+    if (jobs.some((j) => j.status === 'queued' || j.status === 'running')) return { label: '处理中', tone: 'running' };
+    if (detail.active) return { label: '已生效', tone: 'active' };
+    const evs = Array.isArray(detail.evidenceRevisions) ? detail.evidenceRevisions : [];
+    if (evs.some((e) => e.status === 'ready')) return { label: '待激活', tone: 'idle' };
+    if (evs.some((e) => e.status === 'queued' || e.status === 'building')) return { label: '处理中', tone: 'running' };
+    const latestEv = sortDesc(evs)[0];
+    if (latestEv && latestEv.status === 'failed') return { label: '失败', tone: 'failed' };
+    const latestSrc = sortDesc(detail.sourceRevisions)[0];
+    if (latestSrc && latestSrc.status === 'failed' && !evs.length) return { label: '失败', tone: 'failed' };
+    return { label: '未配置', tone: 'idle' };
+  }
+
+  function renderProjects() {
+    const list = $('project-list');
+    if (!list) return;
+    list.setAttribute('aria-busy', String(!state.projectsLoaded && state.listLoading));
+    if (!state.projectsLoaded) {
+      replaceHTML(list, `<p class="sidebar-note">${state.listLoading || !state.errors.global ? '正在读取项目…' : '暂时无法读取项目列表，请重试。'}</p>`);
+      return;
+    }
+    if (!state.projects.length) {
+      replaceHTML(list, '<p class="sidebar-note">还没有项目。点击「新建项目」开始接入真实工程。</p>');
+      return;
+    }
+    const html = state.projects.map((p) => {
+      const selected = p.id === state.selectedId;
+      const meta = state.projectMeta[p.id] || (p.activeSummary ? { label: '已生效', tone: 'active' } : { label: '未配置', tone: 'idle' });
+      return `<button type="button" class="project-item" data-action="select-project" data-project-id="${esc(p.id)}" aria-current="${selected ? 'true' : 'false'}" title="${esc(p.name)}" data-focus-key="project-${esc(p.id)}">
+        <span class="project-item-top"><span class="project-item-name">${esc(p.name)}</span><span class="badge badge-${esc(meta.tone)}">${esc(meta.label)}</span></span>
+        <span class="project-item-meta"><span title="${esc(formatFullTime(p.updatedAt))}">更新于 ${esc(formatRelative(p.updatedAt))}</span></span>
+      </button>`;
+    }).join('');
+    replaceHTML(list, html);
+  }
+
+  async function refreshProjectStatuses() {
+    const pending = state.projects.filter((p) => !p.activeSummary && !state.projectMeta[p.id]).slice(0, 12);
+    if (!pending.length) return;
+    await Promise.allSettled(pending.map(async (p) => {
+      try {
+        const detail = await api(`/api/projects/${encodeURIComponent(p.id)}`);
+        state.projectMeta[p.id] = deriveProjectBadge(detail);
+      } catch (e) {
+        state.projectMeta[p.id] = { label: '未配置', tone: 'idle' };
+      }
+    }));
+    renderProjects();
+  }
+
+  async function loadProjects(options = {}) {
+    const silent = !!options.silent;
+    if (!silent) { state.listLoading = true; renderProjects(); }
+    try {
+      const data = await api('/api/projects');
+      const projects = Array.isArray(data && data.projects) ? data.projects : [];
+      state.projects = projects;
+      state.projectsLoaded = true;
+      state.listLoading = false;
+      clearError('global');
+      const ids = new Set(projects.map((p) => p.id));
+      const stored = readStoredSelection();
+      const fromHash = parseHash();
+      let next = null;
+      if (state.selectedId && ids.has(state.selectedId)) next = state.selectedId;
+      else if (fromHash && ids.has(fromHash)) next = fromHash;
+      else if (stored && ids.has(stored)) next = stored;
+      else if (projects.length) next = projects[0].id;
+      if (next !== state.selectedId) {
+        state.selectedId = next;
+        state.detail = null;
+        state.detailToken++;
+        resetProjectTransient();
+        state.selection = { sourceId: null, snapshotId: null };
+        state.selectionSig = { source: null, snapshot: null };
+      }
+      persistSelection(next);
+      writeHash(next);
+      renderAll();
+      if (next) loadDetail(next);
+      refreshProjectStatuses();
+    } catch (err) {
+      state.listLoading = false;
+      state.projectsLoaded = state.projects.length > 0 ? state.projectsLoaded : false;
+      setError('global', err, () => loadProjects());
+      renderAll();
+    }
+  }
+
+  function selectProject(id) {
+    if (!id) return;
+    if (!state.projects.some((p) => p.id === id)) return;
+    if (state.selectedId === id && state.detail) { renderAll(); return; }
+    state.selectedId = id;
+    state.detail = null;
+    state.detailToken++;
+    persistSelection(id);
+    writeHash(id);
+    resetProjectTransient();
+    state.selection = { sourceId: null, snapshotId: null };
+    state.selectionSig = { source: null, snapshot: null };
+    delete state.errors.global;
+    for (const scope of ['source', 'requirements', 'evidence']) delete state.errors[scope];
+    renderErrors();
+    renderAll();
+    loadDetail(id);
+  }
+
+  function resetProjectTransient() {
+    stopPoll();
+    state.tracked.clear();
+    state.finishedJobs.clear();
+    state.scopeJob = { source: null, evidence: null };
+    state.submitting = { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null };
+    state.lastSourcePayload = null;
+    state.lastReqPayload = null;
+    resetSourceFileInput();
+    resetRequirementForm();
+    const pathEl = $('source-path'); if (pathEl) pathEl.value = '';
+    const presetEl = $('source-preset'); if (presetEl) presetEl.value = '';
+    const dispEl = $('source-display-name'); if (dispEl) dispEl.value = '';
+  }
+
+  // ── 详情加载 ────────────────────────────────────────────────────────────
+
+  async function loadDetail(pid, options = {}) {
+    if (!pid) return;
+    const silent = !!options.silent;
+    const token = ++state.detailToken;
+    if (!silent) {
+      state.detailLoading = true;
+      renderApp();
+    }
+    try {
+      const detail = await api(`/api/projects/${encodeURIComponent(pid)}`);
+      if (state.selectedId !== pid || token !== state.detailToken) return;
+      state.detail = detail;
+      state.detailLoading = false;
+      state.projectMeta[pid] = deriveProjectBadge(detail);
+      if (state.errors.global) { delete state.errors.global; renderErrors(); }
+      syncJobsFromDetail(detail);
+      reconcileSelections(detail);
+      renderAll();
+    } catch (err) {
+      if (state.selectedId !== pid || token !== state.detailToken) return;
+      state.detailLoading = false;
+      setError('global', err, () => loadDetail(pid));
+      renderAll();
+    }
+  }
+
+  async function refreshDetailSilent() {
+    const pid = state.selectedId;
+    if (!pid) return;
+    try {
+      const detail = await api(`/api/projects/${encodeURIComponent(pid)}`);
+      if (state.selectedId !== pid) return;
+      state.detail = detail;
+      state.detailLoading = false;
+      state.projectMeta[pid] = deriveProjectBadge(detail);
+      if (state.errors.global) { delete state.errors.global; renderErrors(); }
+      syncJobsFromDetail(detail);
+      reconcileSelections(detail);
+      renderAll();
+    } catch (err) {
+      if (state.selectedId !== pid) return;
+      setError('global', err, () => loadDetail(pid));
+    }
+  }
+
+  function reconcileSelections(detail) {
+    const readySources = sortDesc((detail.sourceRevisions || []).filter((s) => s.status === 'ready'));
+    const validSnaps = sortDesc((detail.requirementSnapshots || []).filter((s) => s.status === 'staged' || s.status === 'active'));
+    if (!state.selection.sourceId || !readySources.some((s) => s.id === state.selection.sourceId)) {
+      state.selection.sourceId = readySources.length ? readySources[0].id : null;
+    }
+    if (!state.selection.snapshotId || !validSnaps.some((s) => s.id === state.selection.snapshotId)) {
+      state.selection.snapshotId = validSnaps.length ? validSnaps[0].id : null;
+    }
+  }
+
+  // ── 渲染：整体 ──────────────────────────────────────────────────────────
+
+  function renderAll() {
+    renderProjects();
+    renderApp();
+  }
+
+  function renderApp() {
+    const loadingEl = $('view-loading');
+    const emptyEl = $('empty-state');
+    const wsEl = $('workspace');
+    if (!loadingEl || !emptyEl || !wsEl) return;
+    const hasProjects = state.projectsLoaded && state.projects.length > 0;
+    const detailReady = !!(hasProjects && state.selectedId && state.detail && state.detail.project && state.detail.project.id === state.selectedId);
+    const loading = !state.projectsLoaded ? !state.errors.global : (!!state.selectedId && !detailReady && !state.errors.global);
+    loadingEl.hidden = !loading;
+    loadingEl.setAttribute('aria-busy', String(loading));
+    emptyEl.hidden = !(state.projectsLoaded && state.projects.length === 0);
+    wsEl.hidden = !detailReady;
+    if (detailReady) renderDetail();
+    renderErrors();
+  }
+
+  function setPill(id, tone, label) {
+    const el = $(id);
+    if (!el) return;
+    el.className = `pill pill-${tone}`;
+    el.textContent = label;
+  }
+
+  function syncButtons() {
+    if (!state.detail) return;
+    const srcJob = hasTrackedKind('source_scan');
+    const btnS = $('btn-source-submit');
+    if (btnS) {
+      btnS.disabled = state.submitting.source || srcJob;
+      btnS.textContent = state.submitting.source ? '正在提交…' : srcJob ? '扫描进行中…' : '开始扫描源码';
+    }
+    const btnR = $('btn-req-submit');
+    if (btnR) {
+      btnR.disabled = state.submitting.requirements;
+      btnR.textContent = state.submitting.requirements ? '正在读取并校验…' : '保存并校验需求快照';
+    }
+    const evJob = hasTrackedKind('evidence_build');
+    const btnE = $('btn-evidence-submit');
+    if (btnE) {
+      btnE.disabled = state.submitting.evidence || evJob || !state.selection.sourceId || !state.selection.snapshotId;
+      btnE.textContent = state.submitting.evidence ? '正在提交…' : evJob ? '构建进行中…' : '生成追溯模型';
+    }
+  }
+
+  function renderPills(detail) {
+    if (hasTrackedKind('source_scan')) setPill('pill-source', 'running', '扫描中');
+    else {
+      const latest = sortDesc(detail.sourceRevisions)[0];
+      if (!latest) setPill('pill-source', 'idle', '待输入');
+      else if (latest.status === 'ready') setPill('pill-source', 'success', '已就绪');
+      else if (latest.status === 'failed') setPill('pill-source', 'danger', '失败');
+      else setPill('pill-source', 'running', latest.status === 'queued' ? '排队中' : '扫描中');
+    }
+    if (state.submitting.requirements) setPill('pill-requirements', 'running', '校验中');
+    else {
+      const snaps = detail.requirementSnapshots || [];
+      if (!snaps.length) setPill('pill-requirements', 'idle', '待导入');
+      else if (snaps.some((s) => s.status === 'active')) setPill('pill-requirements', 'success', '已导入 · 有基线');
+      else setPill('pill-requirements', 'neutral', `已暂存 ${snaps.length} 份`);
+    }
+    if (hasTrackedKind('evidence_build')) setPill('pill-evidence', 'running', '构建中');
+    else if (detail.active) setPill('pill-evidence', 'success', '已生效');
+    else {
+      const latest = sortDesc(detail.evidenceRevisions)[0];
+      if (!latest) setPill('pill-evidence', 'idle', '待构建');
+      else if (latest.status === 'ready') setPill('pill-evidence', 'warning', '待激活');
+      else if (latest.status === 'failed') setPill('pill-evidence', 'danger', '构建失败');
+      else setPill('pill-evidence', 'running', latest.status === 'queued' ? '排队中' : '构建中');
+    }
+  }
+
+  function renderDetail() {
+    const detail = state.detail;
+    if (!detail || !detail.project) return;
+    const p = detail.project;
+
+    const title = $('project-title'); if (title) title.textContent = p.name || '未命名项目';
+    const desc = $('project-desc'); if (desc) desc.textContent = p.description || '暂无项目描述。';
+    const upd = $('project-updated'); if (upd) { upd.textContent = `最近更新 ${formatShortTime(p.updatedAt)}`; upd.title = formatFullTime(p.updatedAt); }
+    const pidEl = $('project-id'); if (pidEl) { pidEl.textContent = p.id || ''; pidEl.title = p.id || ''; }
+    const pidCopy = $('project-id-copy'); if (pidCopy) pidCopy.setAttribute('data-copy', p.id || '');
+    document.title = `${p.name || '项目'} · SSY TraceWeave 项目中心`;
+
+    renderActivePanel(detail);
+    renderPills(detail);
+
+    renderSourceList(detail);
+    renderSnapshotList(detail);
+    renderEvidenceList(detail);
+    renderSelects(detail);
+
+    renderJobSlot('source');
+    renderJobSlot('evidence');
+    syncButtons();
+    renderAudit(detail);
+  }
+
+  function renderActivePanel(detail) {
+    const panel = $('active-panel');
+    if (!panel) return;
+    const active = detail.active;
+    if (!active) {
+      const html = `<div class="active-empty">
+        <span class="active-empty-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="m10 2.8 7 3.5-7 3.5-7-3.5 7-3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m3 10 7 3.5 7-3.5M3 13.5 10 17l7-3.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+        <div class="active-info">
+          <div class="active-title-row"><span class="active-title">尚未激活证据版本</span><span class="pill pill-idle pill-plain">未生效</span></div>
+          <p class="active-sub">完成下方三步并激活一个就绪版本后，这里会出现打开旗舰追溯平台的入口。</p>
+        </div>
+      </div>`;
+      panel.className = 'active-panel';
+      replaceHTML(panel, html);
+      return;
+    }
+    const href = safeHref(active.studioUrl);
+    const html = `<div class="active-inner">
+      <div class="active-info">
+        <div class="active-title-row"><span class="active-title">当前生效的证据版本</span><span class="pill pill-success">已生效</span></div>
+        <p class="active-sub">证据模型 <code title="${esc(active.evidenceRevisionId)}">${esc(shortId(active.evidenceRevisionId))}</code> · 源码 <code title="${esc(active.sourceRevisionId || '')}">${esc(shortId(active.sourceRevisionId))}</code> · 需求快照 <code title="${esc(active.requirementSnapshotId || '')}">${esc(shortId(active.requirementSnapshotId))}</code></p>
+        <div class="active-meta">
+          <span>激活时间 ${esc(formatFullTime(active.activatedAt))}</span>
+          <span>操作人 ${esc(active.actor || '本地用户')}</span>
+        </div>
+      </div>
+      <div class="active-cta">
+        <a class="btn btn-primary" id="open-studio-cta" href="${esc(href)}" target="_blank" rel="noopener" data-focus-key="open-studio-cta">打开旗舰追溯平台 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>`;
+    panel.className = 'active-panel is-active';
+    replaceHTML(panel, html);
+  }
+
+  // ── 渲染：步骤 1 源码 ───────────────────────────────────────────────────
+
+  function statHtml(label, value, cls = '') {
+    return `<div class="stat ${cls}"><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
+  }
+
+  function hashLine(label, hash, focusKey) {
+    const h = String(hash == null ? '' : hash);
+    if (!h) return '';
+    return `<span class="hash-line"><span class="hash-label">${esc(label)}</span><code title="${esc(h)}">${esc(shortHash(h))}</code><button type="button" class="copy-btn" data-action="copy" data-copy="${esc(h)}" data-focus-key="${esc(focusKey)}" aria-label="复制${esc(label)}" title="复制完整哈希">${ICON_COPY}</button></span>`;
+  }
+
+  function renderSourceList(detail) {
+    const box = $('source-list');
+    if (!box) return;
+    const srcs = sortDesc(detail.sourceRevisions);
+    const count = $('source-count'); if (count) count.textContent = String(srcs.length);
+    if (!srcs.length) {
+      replaceHTML(box, '<div class="record-empty">还没有源码版本。上传归档或填写服务器路径后，这里会显示真实的 CMake 扫描结果。</div>');
+      return;
+    }
+    const html = srcs.map((s) => {
+      const st = SOURCE_STATUS[s.status] || { tone: 'neutral', label: s.status || '未知' };
+      const name = s.displayName || s.filename || '未命名源码版本';
+      const cls = s.status === 'failed' ? 'record is-failed' : 'record';
+      const metaBits = [];
+      if (s.filename && s.filename !== name) metaBits.push(`<span title="${esc(s.filename)}">${esc(s.filename)}</span>`);
+      if (s.sizeBytes != null) metaBits.push(`<span>${esc(formatBytes(s.sizeBytes))}</span>`);
+      metaBits.push(`<span title="${esc(formatFullTime(s.createdAt))}">${esc(formatShortTime(s.createdAt))}</span>`);
+      let html = `<article class="${cls}" aria-label="源码版本 ${esc(name)}">
+        <div class="record-top">
+          <div class="record-title-wrap">
+            <div class="record-title" title="${esc(name)}">${esc(name)}</div>
+            <div class="record-sub">${metaBits.join('<span class="dot-sep">·</span>')}</div>
+          </div>
+          <div class="record-pills"><span class="pill pill-${st.tone}">${esc(st.label)}</span></div>
+        </div>`;
+      if (s.status === 'failed') {
+        html += `<div class="record-error">${ICON_ALERT}<span>${esc(s.error || '源码扫描失败，服务端未返回具体原因。')}</span></div>
+          <p class="record-hint">建议：确认 CMake preset 名称在该工程中存在、服务端已安装对应工具链与构建依赖，并检查归档是否包含完整的 CMakeLists.txt。</p>`;
+      } else if (s.status === 'queued' || s.status === 'running') {
+        html += '<p class="record-hint">后台正在执行 CMake configure 与源码扫描，进度与结果会自动刷新。</p>';
+      }
+      if (s.summary) {
+        const sm = s.summary;
+        const inc = sm.targetsIncluded != null ? fmtNum(sm.targetsIncluded) : '—';
+        const tot = sm.targetsTotal != null ? `<small>/ ${fmtNum(sm.targetsTotal)} 总数</small>` : '';
+        html += `<dl class="stat-grid" aria-label="源码扫描摘要">
+          ${statHtml('纳入目标', `${inc}${tot}`)}
+          ${statHtml('翻译单元', fmtNum(sm.translationUnits))}
+          ${statHtml('头文件', fmtNum(sm.headers))}
+          ${statHtml('生成文件', fmtNum(sm.generated))}
+          ${statHtml('排除', fmtNum(sm.excluded))}
+          ${statHtml('唯一源文件', fmtNum(sm.uniqueSourceFiles))}
+        </dl>`;
+      }
+      if (s.preset || s.buildType || s.generator || s.cmakeVersion) {
+        const items = [];
+        if (s.preset) items.push(`<div><dt>preset</dt><dd><code>${esc(s.preset)}</code></dd></div>`);
+        if (s.buildType) items.push(`<div><dt>构建类型</dt><dd>${esc(s.buildType)}</dd></div>`);
+        if (s.generator) items.push(`<div><dt>生成器</dt><dd>${esc(s.generator)}</dd></div>`);
+        if (s.cmakeVersion) items.push(`<div><dt>CMake 版本</dt><dd>${esc(s.cmakeVersion)}</dd></div>`);
+        html += `<dl class="meta-grid">${items.join('')}</dl>`;
+      }
+      if (s.sha256) html += `<div class="record-sub">${hashLine('归档 SHA-256', s.sha256, `copy-src-${s.id}`)}</div>`;
+      html += '</article>';
+      return html;
+    }).join('');
+    replaceHTML(box, html);
+  }
+
+  // ── 渲染：步骤 2 需求快照 ───────────────────────────────────────────────
+
+  function renderSnapshotList(detail) {
+    const box = $('snapshot-list');
+    if (!box) return;
+    const snaps = sortDesc(detail.requirementSnapshots);
+    const count = $('snapshot-count'); if (count) count.textContent = String(snaps.length);
+    if (!snaps.length) {
+      replaceHTML(box, '<div class="record-empty">还没有需求快照。选择四份 CSV 并保存校验后，这里会显示各层需求与链接数量。</div>');
+      return;
+    }
+    const html = snaps.map((snap) => {
+      const st = SNAPSHOT_STATUS[snap.status] || { tone: 'neutral', label: snap.status || '未知' };
+      const cls = `record ${snap.status === 'active' ? 'is-current' : ''} ${snap.status === 'failed' ? 'is-failed' : ''}`.trim();
+      const c = snap.counts || {};
+      const files = (Array.isArray(snap.files) ? snap.files.slice() : []).sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9));
+      let html = `<article class="${cls}" aria-label="需求快照 ${esc(snap.label)}">
+        <div class="record-top">
+          <div class="record-title-wrap">
+            <div class="record-title" title="${esc(snap.label)}">${esc(snap.label || '未命名快照')}</div>
+            <div class="record-sub">
+              ${snap.baseline ? `<span title="${esc(snap.baseline)}">基线：${esc(snap.baseline)}</span><span class="dot-sep">·</span>` : ''}
+              <span title="${esc(formatFullTime(snap.createdAt))}">${esc(formatShortTime(snap.createdAt))}</span>
+              <span class="dot-sep">·</span><code title="${esc(snap.id)}">${esc(shortId(snap.id))}</code>
+            </div>
+          </div>
+          <div class="record-pills"><span class="pill pill-${st.tone}">${esc(st.label)}</span></div>
+        </div>`;
+      if (snap.status !== 'failed') {
+        html += `<dl class="stat-grid" aria-label="需求快照计数">
+          ${statHtml('顶层 TOP', fmtNum(c.top))}
+          ${statHtml('高级 HLR', fmtNum(c.high))}
+          ${statHtml('低级 LLR', fmtNum(c.low))}
+          ${statHtml('追溯链接', fmtNum(c.links))}
+        </dl>`;
+      } else if (snap.error) {
+        html += `<div class="record-error">${ICON_ALERT}<span>${esc(snap.error)}</span></div>`;
+      }
+      if (files.length) {
+        html += `<div class="files-table" aria-label="快照文件">${files.map((f) => {
+          const rl = ROLE_LABEL[f.role] || { short: f.role || '文件' };
+          return `<div class="file-row">
+            <span class="file-role">${esc(f.role || '—')}</span>
+            <span class="file-name" title="${esc(f.filename || '')}">${esc(f.filename || '未命名文件')}</span>
+            <span class="file-size">${esc(formatBytes(f.bytes != null ? f.bytes : f.sizeBytes))}</span>
+            ${hashLine('SHA-256', f.sha256, `copy-snap-${snap.id}-${f.role || 'x'}`)}
+          </div>`;
+        }).join('')}</div>`;
+      }
+      if (snap.status === 'staged') {
+        const busy = state.submitting.snapshotActivate === snap.id;
+        html += `<div class="record-actions">
+          <button type="button" class="btn btn-secondary" data-action="activate-snapshot" data-snapshot-id="${esc(snap.id)}" data-focus-key="activate-snapshot-${esc(snap.id)}" ${state.submitting.snapshotActivate ? 'disabled' : ''} title="仅把该快照设为需求基线；不会自动改变已生效的证据模型。">${busy ? '正在激活…' : '激活快照'}</button>
+          <span class="record-hint">可选：把这份快照标记为当前需求基线。生成证据时仍以步骤 3 所选的快照为准。</span>
+        </div>`;
+      } else if (snap.status === 'superseded') {
+        html += '<p class="record-hint">该快照已被更新的基线取代，但仍保留用于历史证据版本。</p>';
+      }
+      html += '</article>';
+      return html;
+    }).join('');
+    replaceHTML(box, html);
+  }
+
+  // ── 渲染：步骤 3 证据 ───────────────────────────────────────────────────
+
+  function renderSelects(detail) {
+    const readySources = sortDesc((detail.sourceRevisions || []).filter((s) => s.status === 'ready'));
+    const validSnaps = sortDesc((detail.requirementSnapshots || []).filter((s) => s.status === 'staged' || s.status === 'active'));
+    const sourceOptions = readySources.map((s) => ({
+      value: s.id,
+      label: `${s.displayName || s.filename || s.id} · preset ${s.preset || 'auto'} · ${formatShortTime(s.createdAt)}`,
+    }));
+    const snapOptions = validSnaps.map((s) => {
+      const c = s.counts || {};
+      return { value: s.id, label: `${s.label || s.id}${s.baseline ? `（${s.baseline}）` : ''} · TOP ${c.top ?? '—'} / HLR ${c.high ?? '—'} / LLR ${c.low ?? '—'} / 链接 ${c.links ?? '—'}` };
+    });
+    applySelect('evidence-source', sourceOptions, state.selection.sourceId, 'source', '暂无就绪的源码版本，请先完成步骤 1');
+    applySelect('evidence-snapshot', snapOptions, state.selection.snapshotId, 'snapshot', '暂无可用需求快照，请先完成步骤 2');
+  }
+
+  function applySelect(id, options, value, sigKey, emptyLabel) {
+    const select = $(id);
+    if (!select) return;
+    const sig = JSON.stringify(options);
+    if (state.selectionSig[sigKey] !== sig) {
+      state.selectionSig[sigKey] = sig;
+      select.innerHTML = options.length
+        ? options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')
+        : `<option value="" disabled>${esc(emptyLabel)}</option>`;
+    }
+    select.disabled = !options.length;
+    if (value && options.some((o) => o.value === value)) select.value = value;
+    else select.value = '';
+  }
+
+  function renderEvidenceList(detail) {
+    const box = $('evidence-list');
+    if (!box) return;
+    const evs = sortDesc(detail.evidenceRevisions);
+    const count = $('evidence-count'); if (count) count.textContent = String(evs.length);
+    if (!evs.length) {
+      replaceHTML(box, '<div class="record-empty">还没有证据模型版本。选择就绪的源码版本与需求快照后，点击「生成追溯模型」。</div>');
+      return;
+    }
+    const srcById = new Map((detail.sourceRevisions || []).map((s) => [s.id, s]));
+    const snapById = new Map((detail.requirementSnapshots || []).map((s) => [s.id, s]));
+    const activeId = detail.active ? detail.active.evidenceRevisionId : null;
+    const html = evs.map((e) => {
+      const isActive = !!e.isActive || activeId === e.id;
+      const st = EVIDENCE_STATUS[e.status] || { tone: 'neutral', label: e.status || '未知' };
+      const cls = `record ${isActive ? 'is-current' : ''} ${e.status === 'failed' ? 'is-failed' : ''}`.trim();
+      const src = srcById.get(e.sourceRevisionId);
+      const snap = snapById.get(e.requirementSnapshotId);
+      const srcLabel = src ? (src.displayName || src.filename || src.id) : (e.sourceRevisionId || '—');
+      const snapLabel = snap ? (snap.label || snap.id) : (e.requirementSnapshotId || '—');
+      const busy = state.submitting.activate === e.id;
+      const anyActivating = !!state.submitting.activate;
+      let html = `<article class="${cls}" aria-label="证据模型版本 ${esc(e.id)}">
+        <div class="record-top">
+          <div class="record-title-wrap">
+            <div class="record-title">证据模型 <span class="mono" title="${esc(e.id)}">${esc(shortId(e.id, 20))}</span></div>
+            <div class="record-sub">
+              <span title="${esc(formatFullTime(e.createdAt))}">${esc(formatShortTime(e.createdAt))}</span>
+              <span class="dot-sep">·</span><span title="${esc(e.sourceRevisionId || '')}">源码：${esc(srcLabel)}</span>
+              <span class="dot-sep">·</span><span title="${esc(e.requirementSnapshotId || '')}">快照：${esc(snapLabel)}</span>
+            </div>
+          </div>
+          <div class="record-pills">
+            <span class="pill pill-${st.tone}">${esc(st.label)}</span>
+            ${isActive ? '<span class="pill pill-success">当前生效</span>' : ''}
+          </div>
+        </div>`;
+      if (e.status === 'failed') {
+        html += `<div class="record-error">${ICON_ALERT}<span>${esc(e.error || '证据模型构建失败，服务端未返回具体原因。')}</span></div>
+          <p class="record-hint">建议：确认所选的源码版本与需求快照仍然可用，修正后重新点击「生成追溯模型」。</p>`;
+      } else if (e.status === 'queued' || e.status === 'building') {
+        html += '<p class="record-hint">后台正在构建追溯模型，完成后会自动刷新并显示覆盖率与分层统计。</p>';
+      } else if (e.status === 'ready' && e.summary) {
+        const s = e.summary;
+        const pctRaw = Number(s.coveragePct);
+        const pct = isFinite(pctRaw) ? Math.max(0, Math.min(100, pctRaw)) : 0;
+        const pctText = `${pct.toFixed(1)}%`;
+        const lv = s.levels || {};
+        const gapsNum = Number(s.gaps);
+        const orphanNum = Number(s.orphanReferences);
+        const issuesNum = Number(s.issues);
+        html += `<div class="coverage" aria-label="覆盖率">
+          <div class="coverage-head"><span class="coverage-label">需求覆盖率</span><span class="coverage-value">${esc(pctText)}<small>已覆盖 ${fmtNum(s.covered)} / ${fmtNum(s.requirements)} 条需求</small></span></div>
+          <div class="coverage-bar" role="img" aria-label="需求覆盖率 ${esc(pctText)}"><span class="coverage-fill ${pct < 100 ? 'is-partial' : ''}" style="width:${pct}%"></span></div>
+          <div class="coverage-note"><span>缺口 ${fmtNum(s.gaps)} 条</span><span>标注总数 ${fmtNum(s.totalAnnotations)}</span><span>问题 ${fmtNum(s.issues)} 项</span></div>
+        </div>
+        <dl class="stat-grid" aria-label="证据模型统计">
+          ${statHtml('需求总数 requirements', fmtNum(s.requirements))}
+          ${statHtml('已覆盖 covered', fmtNum(s.covered), gapsNum === 0 && Number(s.requirements) > 0 ? 'is-good' : '')}
+          ${statHtml('缺口 gaps', fmtNum(s.gaps), gapsNum > 0 ? 'is-warn' : 'is-good')}
+          ${statHtml('有效位置 validLocations', fmtNum(s.validLocations))}
+          ${statHtml('孤立引用 orphanReferences', fmtNum(s.orphanReferences), orphanNum > 0 ? 'is-warn' : '')}
+          ${statHtml('标注总数 totalAnnotations', fmtNum(s.totalAnnotations))}
+          ${statHtml('问题 issues', fmtNum(s.issues), issuesNum > 0 ? 'is-bad' : 'is-good')}
+        </dl>
+        ${renderLevels(lv)}`;
+      }
+      if (e.status === 'ready') {
+        html += `<div class="record-actions">
+          ${isActive
+            ? '<span class="pill pill-success">当前生效</span>'
+            : `<button type="button" class="btn btn-primary" data-action="activate-evidence" data-evidence-id="${esc(e.id)}" data-focus-key="activate-${esc(e.id)}" ${anyActivating ? 'disabled' : ''}>${busy ? '正在激活…' : '设为当前生效版本'}</button>`}
+          <a class="btn btn-secondary" href="/api/projects/${encodeURIComponent(detail.project.id)}/evidence-revisions/${encodeURIComponent(e.id)}/model" download="trace-model-${esc(safeFilename(e.id))}.json">下载模型</a>
+          ${isActive ? '' : '<span class="record-hint">激活后顶部会出现「打开旗舰追溯平台」入口。</span>'}
+        </div>`;
+      }
+      html += '</article>';
+      return html;
+    }).join('');
+    replaceHTML(box, html);
+  }
+
+  function renderLevels(levels) {
+    if (!levels || typeof levels !== 'object') return '';
+    const defs = [['top', '顶层', 'TOP'], ['high', '高级', 'HLR'], ['low', '低级', 'LLR'], ['links', '追溯链接', 'LINKS']];
+    let chips = '';
+    for (const [key, label, chip] of defs) {
+      const v = levels[key];
+      if (v == null) continue;
+      let body = '';
+      let gap = false;
+      if (typeof v === 'number') {
+        body = `<span><b>${fmtNum(v)}</b> 条需求</span>`;
+      } else if (typeof v === 'object') {
+        const entries = [];
+        const req = v.requirements != null ? v.requirements : (v.total != null ? v.total : (v.count != null ? v.count : (v.nodes != null ? v.nodes : null)));
+        const cov = v.covered != null ? v.covered : null;
+        const gaps = v.gaps != null ? v.gaps : (v.uncovered != null ? v.uncovered : null);
+        if (req != null) entries.push(`<span><b>${fmtNum(req)}</b> 总数</span>`);
+        if (cov != null) entries.push(`<span><b>${fmtNum(cov)}</b> 已覆盖</span>`);
+        if (gaps != null) { entries.push(`<span><b>${fmtNum(gaps)}</b> 缺口</span>`); gap = Number(gaps) > 0; }
+        for (const [k, val] of Object.entries(v)) {
+          if (['requirements', 'total', 'count', 'nodes', 'covered', 'gaps', 'uncovered'].includes(k) || typeof val !== 'number') continue;
+          entries.push(`<span><b>${fmtNum(val)}</b> ${esc(LEVEL_FIELD_LABEL[k] || k)}</span>`);
+        }
+        body = entries.join('');
+      }
+      if (!body) continue;
+      chips += `<div class="level-chip ${gap ? 'has-gap' : ''}"><dt>${esc(label)} <span class="role-chip">${chip}</span></dt><dd>${body}</dd></div>`;
+    }
+    for (const [key, label] of [['traceGaps', '追溯缺口'], ['issues', '层级问题']]) {
+      const v = levels[key];
+      if (v == null) continue;
+      if (typeof v === 'object') {
+        const entries = Object.entries(v).filter(([, val]) => typeof val === 'number').map(([k, val]) => `<span><b>${fmtNum(val)}</b> ${esc(LEVEL_FIELD_LABEL[k] || k)}</span>`);
+        if (entries.length) chips += `<div class="level-chip ${Number(v.gaps || v.issues || 0) > 0 ? 'has-gap' : ''}"><dt>${esc(label)}</dt><dd>${entries.join('')}</dd></div>`;
+      } else {
+        chips += `<div class="level-chip ${Number(v) > 0 ? 'has-gap' : ''}"><dt>${esc(label)}</dt><dd><span><b>${fmtNum(v)}</b> 处</span></dd></div>`;
+      }
+    }
+    if (!chips) return '';
+    return `<dl class="level-grid" aria-label="分层统计">${chips}</dl>`;
+  }
+
+  function renderAudit(detail) {
+    const box = $('audit-body');
+    if (!box) return;
+    const audit = Array.isArray(detail.audit) ? detail.audit : [];
+    const jobs = Array.isArray(detail.jobs) ? detail.jobs : [];
+    const auditHtml = audit.length
+      ? `<ul class="audit-list">${audit.map((a) => {
+          const hasDetail = a.detail && typeof a.detail === 'object' && Object.keys(a.detail).length > 0;
+          return `<li><span class="audit-time" title="${esc(formatFullTime(a.ts))}">${esc(formatShortTime(a.ts))}</span><span class="audit-action">${esc(a.action || '')}</span><span class="audit-actor">${esc(a.actor || '本地用户')}</span>${hasDetail ? `<span class="audit-detail">${esc(JSON.stringify(a.detail))}</span>` : ''}</li>`;
+        }).join('')}</ul>`
+      : '<p class="audit-empty">暂无操作记录。</p>';
+    const jobsHtml = jobs.length
+      ? `<ul class="audit-list">${jobs.map((j) => {
+          const errMsg = j.error ? (typeof j.error === 'string' ? j.error : (j.error.message || '')) : '';
+          return `<li><span class="audit-time">${esc(formatShortTime(j.createdAt))}</span><span class="audit-action">${esc(j.kind === 'source_scan' ? '源码扫描' : '证据构建')}</span><span class="audit-actor">${esc(JOB_STATUS[j.status] || j.status || '')}${typeof j.progress === 'number' ? ` · ${Math.round(j.progress)}%` : ''}</span><span class="audit-detail">${esc(j.message || '')}${errMsg ? ` — ${esc(errMsg)}` : ''}</span></li>`;
+        }).join('')}</ul>`
+      : '<p class="audit-empty">暂无任务记录。</p>';
+    replaceHTML(box, `<div><h3 class="audit-section-title">操作记录</h3>${auditHtml}</div><div><h3 class="audit-section-title">最近任务</h3>${jobsHtml}</div>`);
+  }
+
+  // ── 任务进度与轮询 ──────────────────────────────────────────────────────
+
+  function scopeOfKind(kind) { return kind === 'source_scan' ? 'source' : 'evidence'; }
+
+  function hasTrackedKind(kind) {
+    for (const t of state.tracked.values()) if (t.kind === kind) return true;
+    return false;
+  }
+
+  function trackJob(job) {
+    if (!job || !job.id) return;
+    const kind = job.kind === 'source_scan' || job.kind === 'evidence_build' ? job.kind : (String(job.id).includes('src') ? 'source_scan' : 'evidence_build');
+    state.tracked.set(job.id, { id: job.id, kind, job });
+    state.scopeJob[scopeOfKind(kind)] = job.id;
+    schedulePoll();
+    renderJobSlot(scopeOfKind(kind));
+    if (state.detail) { renderPills(state.detail); syncButtons(); }
+  }
+
+  function syncJobsFromDetail(detail) {
+    const jobs = Array.isArray(detail.jobs) ? detail.jobs : [];
+    for (const j of jobs) {
+      if ((j.status === 'queued' || j.status === 'running') && !state.tracked.has(j.id) && !state.finishedJobs.has(j.id)) {
+        state.tracked.set(j.id, { id: j.id, kind: j.kind, job: j });
+      }
+    }
+    for (const scope of ['source', 'evidence']) {
+      const kind = scope === 'source' ? 'source_scan' : 'evidence_build';
+      const active = Array.from(state.tracked.values()).filter((t) => t.kind === kind).sort((a, b) => timeVal(b.job.createdAt) - timeVal(a.job.createdAt));
+      if (active.length) state.scopeJob[scope] = active[0].id;
+      else if (state.scopeJob[scope] && !state.tracked.has(state.scopeJob[scope])) state.scopeJob[scope] = null;
+    }
+    if (state.tracked.size) schedulePoll();
+  }
+
+  function schedulePoll() {
+    if (state.pollTimer != null || document.hidden || !state.tracked.size) return;
+    state.pollTimer = window.setTimeout(pollTick, POLL_MS);
+  }
+
+  function stopPoll() {
+    if (state.pollTimer != null) { window.clearTimeout(state.pollTimer); state.pollTimer = null; }
+  }
+
+  function resumePolling() {
+    stopPoll();
+    if (state.tracked.size) {
+      state.pollTimer = window.setTimeout(pollTick, 60);
+      announce('正在恢复任务进度轮询…');
+    }
+  }
+
+  async function pollTick() {
+    state.pollTimer = null;
+    if (document.hidden) return;
+    const entries = Array.from(state.tracked.values());
+    if (!entries.length) return;
+    const pid = state.selectedId;
+    const results = await Promise.all(entries.map(async (t) => {
+      try { return { t, job: await api(`/api/jobs/${encodeURIComponent(t.id)}`) }; }
+      catch (err) { return { t, err }; }
+    }));
+    if (pid !== state.selectedId) return;
+    const failures = results.filter((r) => r.err);
+    if (failures.length) {
+      const first = failures[0];
+      const scope = scopeOfKind(first.t.kind);
+      setError(scope, first.err, () => resumePolling());
+      if (state.detail) { renderJobSlot(scope); }
+      return;
+    }
+    const completed = [];
+    for (const r of results) {
+      const t = state.tracked.get(r.t.id);
+      if (!t) continue;
+      const job = r.job || {};
+      t.job = job;
+      if (job.status === 'succeeded' || job.status === 'failed') {
+        state.tracked.delete(r.t.id);
+        state.finishedJobs.add(r.t.id);
+        const scope = scopeOfKind(t.kind);
+        if (state.scopeJob[scope] === r.t.id) state.scopeJob[scope] = null;
+        completed.push({ t, job });
+      }
+    }
+    for (const { t, job } of completed) {
+      const scope = scopeOfKind(t.kind);
+      if (job.status === 'succeeded') {
+        clearError(scope);
+        const msg = t.kind === 'source_scan' ? '源码扫描完成，结果已更新。' : '追溯模型构建完成，可在步骤 3 中查看并激活。';
+        toast(msg);
+        announce(msg);
+      } else {
+        const errObj = job.error && typeof job.error === 'object' ? job.error : null;
+        const msg = typeof job.error === 'string' && job.error ? job.error : (errObj && errObj.message) || '后台任务失败，服务端未返回具体原因。';
+        const details = errObj && errObj.details != null ? formatErrorDetails(errObj.details) : '';
+        state.errors[scope] = {
+          message: msg,
+          details,
+          retry: t.kind === 'source_scan' ? () => submitSource({ retry: true }) : () => submitEvidence(),
+        };
+        renderErrors();
+        announce(`后台任务失败：${msg}`);
+      }
+    }
+    if (state.selectedId === pid) {
+      if (state.detail) { renderDetail(); }
+      await refreshDetailSilent();
+    }
+    if (state.tracked.size) schedulePoll();
+  }
+
+  function renderJobSlot(scope) {
+    const slot = document.querySelector(`[data-job-slot="${scope}"]`);
+    if (!slot) return;
+    const id = state.scopeJob[scope];
+    const t = id ? state.tracked.get(id) : null;
+    if (!t) { slot.hidden = true; return; }
+    const job = t.job || {};
+    if (job.status === 'succeeded' || job.status === 'failed') { slot.hidden = true; return; }
+    if (!slot.querySelector('[data-job-message]')) { slot.hidden = true; return; }
+    slot.hidden = false;
+    const pct = Math.max(0, Math.min(100, Number(job.progress) || 0));
+    const msg = slot.querySelector('[data-job-message]');
+    if (msg) msg.textContent = job.message || (job.status === 'queued' ? '已进入队列，等待后台处理…' : '后台处理中…');
+    const pctEl = slot.querySelector('[data-job-pct]');
+    if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+    const bar = slot.querySelector('[data-job-bar]');
+    if (bar) {
+      bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      bar.setAttribute('aria-valuetext', `${Math.round(pct)}% · ${job.message || ''}`);
+      const fill = slot.querySelector('.progress-fill');
+      if (fill) fill.style.width = `${pct}%`;
+    }
+  }
+
+  // ── 表单：步骤 1 源码 ───────────────────────────────────────────────────
+
+  function switchSourceTab(mode, options = {}) {
+    if (mode !== 'upload' && mode !== 'path') return;
+    state.sourceMode = mode;
+    for (const btn of document.querySelectorAll('[data-source-tab]')) {
+      const on = btn.getAttribute('data-source-tab') === mode;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      if (on && options.focus) btn.focus();
+    }
+    const up = $('panel-upload'); const pa = $('panel-path');
+    if (up) up.hidden = mode !== 'upload';
+    if (pa) pa.hidden = mode !== 'path';
+  }
+
+  function resetSourceFileInput() {
+    state.sourceFile = null;
+    const input = $('source-archive'); if (input) input.value = '';
+    const dz = $('source-dropzone'); if (dz) dz.classList.remove('has-file', 'is-dragover');
+    const meta = $('source-archive-meta'); if (meta) { meta.hidden = true; meta.innerHTML = ''; }
+  }
+
+  function onSourceFileChange(input) {
+    const file = input.files && input.files[0] ? input.files[0] : null;
+    state.sourceFile = file;
+    const dz = $('source-dropzone'); const meta = $('source-archive-meta');
+    if (file) {
+      if (dz) dz.classList.add('has-file');
+      if (meta) { meta.hidden = false; meta.innerHTML = `<strong title="${esc(file.name)}">${esc(file.name)}</strong><span>${esc(formatBytes(file.size))}</span>`; }
+    } else {
+      if (dz) dz.classList.remove('has-file');
+      if (meta) { meta.hidden = true; meta.innerHTML = ''; }
+    }
+    if (state.errors.source) clearError('source');
+  }
+
+  // 读取为文本时保留文件开头的 UTF-8 BOM（U+FEFF）：DOORS 九列 CSV 的严格校验要求 BOM，
+  // 而 file.text() / FileReader.readAsText() 会按 Encoding 规范吞掉它，导致真实需求文件被误判。
+  async function readFileText(file) {
+    if (typeof file.arrayBuffer === 'function' && typeof TextDecoder === 'function') {
+      const buf = await file.arrayBuffer();
+      return new TextDecoder('utf-8', { ignoreBOM: true }).decode(buf);
+    }
+    return file.text();
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error || new Error('read error'));
+      reader.onload = () => {
+        const s = String(reader.result || '');
+        const i = s.indexOf(',');
+        resolve(i >= 0 ? s.slice(i + 1) : s);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function submitSource(options = {}) {
+    const retry = !!options.retry;
+    if (state.submitting.source || hasTrackedKind('source_scan')) return;
+    const pid = state.selectedId;
+    if (!pid) return;
+    let payload;
+    if (retry && state.lastSourcePayload) {
+      payload = state.lastSourcePayload;
+    } else {
+      clearError('source');
+      const preset = $('source-preset').value.trim();
+      const displayName = $('source-display-name').value.trim();
+      payload = {};
+      if (preset) payload.preset = preset;
+      if (displayName) payload.displayName = displayName;
+      if (state.sourceMode === 'upload') {
+        const file = state.sourceFile;
+        if (!file) { showFormError('source', '请先选择源码归档文件（.zip / .tar.gz / .tgz / .tar）。'); $('source-archive').focus(); return; }
+        if (!/\.(zip|tar\.gz|tgz|tar)$/i.test(file.name)) { showFormError('source', '不支持的归档格式。请选择 .zip、.tar.gz、.tgz 或 .tar 文件。'); return; }
+        if (file.size === 0) { showFormError('source', '所选归档是空文件，请重新选择。'); return; }
+        if (file.size > 24 * 1024 * 1024) { showFormError('source', '归档超过 24 MiB 的浏览器上传上限，请改用「服务器本地路径」或减小归档体积。'); return; }
+        state.submitting.source = true;
+        syncButtons();
+        announce('正在读取归档文件…');
+        try {
+          payload.archiveBase64 = await fileToBase64(file);
+          payload.archiveFilename = file.name;
+        } catch (e) {
+          state.submitting.source = false;
+          if (state.selectedId === pid) { syncButtons(); showFormError('source', '读取本地文件失败，请重新选择文件后再试。'); }
+          return;
+        }
+        if (state.selectedId !== pid) { state.submitting.source = false; return; }
+      } else {
+        const path = $('source-path').value.trim();
+        if (!path) { showFormError('source', '请填写服务器上的源码目录或归档路径。'); $('source-path').focus(); return; }
+        payload.sourcePath = path;
+      }
+      state.lastSourcePayload = payload;
+    }
+    state.submitting.source = true;
+    syncButtons();
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/source-imports`, { method: 'POST', body: payload });
+      if (state.selectedId !== pid) return;
+      clearError('source');
+      toast('已提交源码扫描任务，后台正在执行 CMake configure 与扫描。');
+      if (res && res.job) trackJob(res.job);
+      if (!retry && state.sourceMode === 'upload') resetSourceFileInput();
+      await refreshDetailSilent();
+    } catch (err) {
+      if (state.selectedId !== pid) return;
+      setError('source', err, () => submitSource({ retry: true }));
+    } finally {
+      state.submitting.source = false;
+      if (state.selectedId === pid) { syncButtons(); if (state.detail) renderDetail(); }
+    }
+  }
+
+  // ── 表单：步骤 2 需求快照 ───────────────────────────────────────────────
+
+  function resetRequirementForm() {
+    state.reqFiles = { top: null, high: null, low: null, links: null };
+    const label = $('req-label'); if (label) label.value = '需求快照';
+    const baseline = $('req-baseline'); if (baseline) baseline.value = '';
+    for (const role of ROLES) {
+      const input = $(`req-${role}`); if (input) input.value = '';
+      const meta = $(`req-${role}-meta`);
+      if (meta) { meta.textContent = '未选择文件'; meta.classList.remove('is-set'); meta.removeAttribute('title'); }
+    }
+  }
+
+  function onReqFileChange(role, input) {
+    if (!ROLES.includes(role)) return;
+    const file = input.files && input.files[0] ? input.files[0] : null;
+    state.reqFiles[role] = file;
+    const meta = $(`req-${role}-meta`);
+    if (meta) {
+      if (file) { meta.textContent = `${file.name} · ${formatBytes(file.size)}`; meta.title = file.name; meta.classList.add('is-set'); }
+      else { meta.textContent = '未选择文件'; meta.removeAttribute('title'); meta.classList.remove('is-set'); }
+    }
+    if (state.errors.requirements) clearError('requirements');
+  }
+
+  async function submitRequirements(options = {}) {
+    const retry = !!options.retry;
+    if (state.submitting.requirements) return;
+    const pid = state.selectedId;
+    if (!pid) return;
+    let payload;
+    if (retry && state.lastReqPayload) {
+      payload = state.lastReqPayload;
+    } else {
+      clearError('requirements');
+      const label = $('req-label').value.trim();
+      if (!label) { showFormError('requirements', '请填写快照名称（例如「飞控基线 2026.12」）。'); $('req-label').focus(); return; }
+      const missing = ROLES.filter((r) => !state.reqFiles[r]);
+      if (missing.length) {
+        showFormError('requirements', `请选择全部四份需求文件，还缺少：${missing.map((r) => ROLE_LABEL[r].full).join('、')}。`);
+        const firstInput = $(`req-${missing[0]}`); if (firstInput) firstInput.focus();
+        return;
+      }
+      state.submitting.requirements = true;
+      syncButtons();
+      announce('正在读取需求文件…');
+      const files = {};
+      try {
+        for (const role of ROLES) {
+          const f = state.reqFiles[role];
+          const content = await readFileText(f);
+          files[role] = { filename: f.name, content };
+        }
+      } catch (e) {
+        state.submitting.requirements = false;
+        if (state.selectedId === pid) { syncButtons(); showFormError('requirements', '读取本地需求文件失败，请确认文件仍然存在且可读后重试。'); }
+        return;
+      }
+      if (state.selectedId !== pid) { state.submitting.requirements = false; return; }
+      payload = { label, files };
+      const baseline = $('req-baseline').value.trim();
+      if (baseline) payload.baseline = baseline;
+      state.lastReqPayload = payload;
+    }
+    state.submitting.requirements = true;
+    syncButtons();
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/requirement-snapshots`, { method: 'POST', body: payload });
+      if (state.selectedId !== pid) return;
+      clearError('requirements');
+      const snapLabel = res && res.requirementSnapshot && res.requirementSnapshot.label ? res.requirementSnapshot.label : payload.label;
+      toast(`需求快照「${snapLabel}」已保存并通过校验。它尚未成为当前证据，也不会写回 DOORS。`);
+      if (!retry) { resetRequirementForm(); state.lastReqPayload = null; }
+      await refreshDetailSilent();
+    } catch (err) {
+      if (state.selectedId !== pid) return;
+      setError('requirements', err, () => submitRequirements({ retry: true }));
+    } finally {
+      state.submitting.requirements = false;
+      if (state.selectedId === pid) { syncButtons(); if (state.detail) renderDetail(); }
+    }
+  }
+
+  async function activateSnapshot(sid) {
+    if (state.submitting.snapshotActivate) return;
+    const pid = state.selectedId;
+    if (!pid) return;
+    clearError('requirements');
+    state.submitting.snapshotActivate = sid;
+    if (state.detail) renderDetail();
+    try {
+      await api(`/api/projects/${encodeURIComponent(pid)}/requirement-snapshots/${encodeURIComponent(sid)}/activate`, { method: 'POST', body: {} });
+      if (state.selectedId !== pid) return;
+      state.submitting.snapshotActivate = null;
+      toast('需求快照已激活为当前基线。已生效的证据模型保持不变；如需采用，请重新构建并激活。');
+      await refreshDetailSilent();
+    } catch (err) {
+      if (state.selectedId !== pid) return;
+      state.submitting.snapshotActivate = null;
+      setError('requirements', err, () => activateSnapshot(sid));
+      if (state.detail) renderDetail();
+    }
+  }
+
+  // ── 表单：步骤 3 证据 ───────────────────────────────────────────────────
+
+  async function submitEvidence() {
+    if (state.submitting.evidence || hasTrackedKind('evidence_build')) return;
+    const pid = state.selectedId;
+    if (!pid) return;
+    clearError('evidence');
+    const sourceRevisionId = state.selection.sourceId;
+    const requirementSnapshotId = state.selection.snapshotId;
+    if (!sourceRevisionId) { showFormError('evidence', '还没有扫描就绪的源码版本，请先完成步骤 1。'); return; }
+    if (!requirementSnapshotId) { showFormError('evidence', '还没有可用的需求快照，请先完成步骤 2。'); return; }
+    state.submitting.evidence = true;
+    syncButtons();
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/evidence-builds`, { method: 'POST', body: { sourceRevisionId, requirementSnapshotId } });
+      if (state.selectedId !== pid) return;
+      clearError('evidence');
+      toast('已提交追溯模型构建任务，完成后可在此激活。');
+      if (res && res.job) trackJob(res.job);
+      await refreshDetailSilent();
+    } catch (err) {
+      if (state.selectedId !== pid) return;
+      setError('evidence', err, () => submitEvidence());
+    } finally {
+      state.submitting.evidence = false;
+      if (state.selectedId === pid) { syncButtons(); if (state.detail) renderDetail(); }
+    }
+  }
+
+  async function activateEvidence(eid) {
+    if (state.submitting.activate) return;
+    const pid = state.selectedId;
+    if (!pid) return;
+    clearError('evidence');
+    state.submitting.activate = eid;
+    if (state.detail) renderDetail();
+    try {
+      await api(`/api/projects/${encodeURIComponent(pid)}/evidence-revisions/${encodeURIComponent(eid)}/activate`, { method: 'POST', body: {} });
+      if (state.selectedId !== pid) return;
+      state.submitting.activate = null;
+      clearError('evidence');
+      toast('已设为当前生效版本，顶部入口可打开旗舰追溯平台。');
+      announce('证据版本已生效，可使用「打开旗舰追溯平台」查看。');
+      await refreshDetailSilent();
+      if (state.selectedId === pid) {
+        const cta = $('open-studio-cta');
+        if (cta) cta.focus({ preventScroll: true });
+      }
+    } catch (err) {
+      if (state.selectedId !== pid) return;
+      state.submitting.activate = null;
+      setError('evidence', err, () => activateEvidence(eid));
+      if (state.detail) renderDetail();
+    }
+  }
+
+  // ── 新建项目对话框 ──────────────────────────────────────────────────────
+
+  function showDialogError(message) {
+    const box = $('new-project-error');
+    if (!box) return;
+    box.textContent = message;
+    box.hidden = false;
+  }
+
+  function hideDialogError() {
+    const box = $('new-project-error');
+    if (box) { box.hidden = true; box.textContent = ''; }
+  }
+
+  function openNewProjectDialog() {
+    const dlg = $('new-project-dialog');
+    if (!dlg) return;
+    const form = $('new-project-form'); if (form) form.reset();
+    const adv = $('np-advanced'); if (adv) adv.open = false;
+    hideDialogError();
+    if (typeof dlg.showModal === 'function') {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute('open', '');
+    }
+    window.setTimeout(() => { const name = $('np-name'); if (name) name.focus(); }, 30);
+  }
+
+  function closeNewProjectDialog() {
+    const dlg = $('new-project-dialog');
+    if (!dlg) return;
+    if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open');
+  }
+
+  async function submitNewProject(event) {
+    if (event) event.preventDefault();
+    if (state.dialogSubmitting) return;
+    hideDialogError();
+    const name = $('np-name').value.trim();
+    const description = $('np-desc').value.trim();
+    const idPattern = $('np-pattern').value.trim();
+    if (!name) { showDialogError('请输入项目名称。'); $('np-name').focus(); return; }
+    if (idPattern) {
+      try { new RegExp(idPattern); }
+      catch (err) {
+        const adv = $('np-advanced'); if (adv) adv.open = true;
+        showDialogError(`编号正则表达式无效：${err.message || '语法错误'}。请修正，或留空让平台自动推导。`);
+        $('np-pattern').focus();
+        return;
+      }
+    }
+    const payload = { name };
+    if (description) payload.description = description;
+    if (idPattern) payload.idPattern = idPattern;
+    state.dialogSubmitting = true;
+    const btn = $('np-submit');
+    if (btn) { btn.disabled = true; btn.textContent = '正在创建…'; }
+    try {
+      const res = await api('/api/projects', { method: 'POST', body: payload });
+      const project = res && res.project;
+      state.dialogSubmitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = '创建项目'; }
+      closeNewProjectDialog();
+      toast(`项目「${(project && project.name) || name}」已创建。`);
+      if (project && project.id) {
+        if (!state.projects.some((p) => p.id === project.id)) state.projects = [project, ...state.projects];
+        state.projectsLoaded = true;
+        selectProject(project.id);
+        loadProjects({ silent: true });
+      } else {
+        await loadProjects();
+      }
+    } catch (err) {
+      state.dialogSubmitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = '创建项目'; }
+      showDialogError(errorText(err));
+    }
+  }
+
+  // ── 事件绑定 ────────────────────────────────────────────────────────────
+
+  function onDocumentClick(event) {
+    const tab = event.target.closest && event.target.closest('[data-source-tab]');
+    if (tab) { switchSourceTab(tab.getAttribute('data-source-tab')); return; }
+    const target = event.target.closest && event.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.getAttribute('data-action');
+    if (action === 'open-new-project') { openNewProjectDialog(); }
+    else if (action === 'close-dialog') { closeNewProjectDialog(); }
+    else if (action === 'retry-error') {
+      const scope = target.getAttribute('data-scope');
+      const entry = state.errors[scope];
+      if (entry && typeof entry.retry === 'function') { clearError(scope); entry.retry(); }
+    } else if (action === 'dismiss-error') {
+      clearError(target.getAttribute('data-scope'));
+    } else if (action === 'copy') {
+      const text = target.getAttribute('data-copy') || '';
+      copyText(text).then((ok) => { if (ok) { toast('已复制到剪贴板。'); } else { toast('复制失败，请手动选择文本复制。', 'error'); } });
+    } else if (action === 'select-project') {
+      selectProject(target.getAttribute('data-project-id'));
+    } else if (action === 'submit-source') {
+      submitSource();
+    } else if (action === 'submit-requirements') {
+      submitRequirements();
+    } else if (action === 'submit-evidence') {
+      submitEvidence();
+    } else if (action === 'activate-evidence') {
+      activateEvidence(target.getAttribute('data-evidence-id'));
+    } else if (action === 'activate-snapshot') {
+      activateSnapshot(target.getAttribute('data-snapshot-id'));
+    } else if (action === 'dismiss-toast') {
+      const t = target.closest('.toast'); removeToast(t);
+    }
+  }
+
+  function onDocumentChange(event) {
+    const t = event.target;
+    if (!t) return;
+    if (t.id === 'source-archive') onSourceFileChange(t);
+    else if (t.dataset && t.dataset.reqRole) onReqFileChange(t.dataset.reqRole, t);
+    else if (t.id === 'evidence-source') { state.selection.sourceId = t.value || null; syncButtons(); }
+    else if (t.id === 'evidence-snapshot') { state.selection.snapshotId = t.value || null; syncButtons(); }
+  }
+
+  function onDocumentKeydown(event) {
+    const t = event.target;
+    if (t && t.getAttribute && t.getAttribute('role') === 'tab' && t.hasAttribute('data-source-tab')) {
+      const tabs = Array.from(document.querySelectorAll('[data-source-tab]'));
+      const idx = tabs.indexOf(t);
+      let next = null;
+      if (event.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+      else if (event.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+      else if (event.key === 'Home') next = tabs[0];
+      else if (event.key === 'End') next = tabs[tabs.length - 1];
+      if (next) { event.preventDefault(); switchSourceTab(next.getAttribute('data-source-tab'), { focus: true }); }
+    }
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', onDocumentClick);
+    document.addEventListener('change', onDocumentChange);
+    document.addEventListener('keydown', onDocumentKeydown);
+    const form = $('new-project-form');
+    if (form) form.addEventListener('submit', submitNewProject);
+    const dlg = $('new-project-dialog');
+    if (dlg) dlg.addEventListener('click', (e) => { if (e.target === dlg) closeNewProjectDialog(); });
+
+    const dz = $('source-dropzone');
+    if (dz) {
+      ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('is-dragover'); }));
+      ['dragleave', 'dragend'].forEach((ev) => dz.addEventListener(ev, () => dz.classList.remove('is-dragover')));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('is-dragover');
+        const files = e.dataTransfer && e.dataTransfer.files;
+        const input = $('source-archive');
+        if (files && files.length && input) {
+          try { input.files = files; } catch (err) { /* 某些浏览器不允许直接赋值 */ }
+          onSourceFileChange(input);
+        }
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { stopPoll(); }
+      else if (state.tracked.size) { schedulePoll(); refreshDetailSilent(); }
+    });
+    window.addEventListener('pagehide', stopPoll);
+    window.addEventListener('beforeunload', stopPoll);
+    window.addEventListener('hashchange', () => {
+      const id = parseHash();
+      if (id && id !== state.selectedId && state.projects.some((p) => p.id === id)) selectProject(id);
+    });
+  }
+
+  function init() {
+    bindEvents();
+    switchSourceTab('upload');
+    renderErrors();
+    renderApp();
+    loadProjects();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
