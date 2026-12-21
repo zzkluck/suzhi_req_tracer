@@ -1228,7 +1228,8 @@ class ReviewPackageApiTests(PlatformCase):
 
         service.review_package = boom  # type: ignore[method-assign]
         try:
-            resp = self._package(pid, eid)
+            with self.assertLogs("traceweave_platform.server", level="ERROR"):
+                resp = self._package(pid, eid)
             self.assertEqual(resp.status, 500)
             self.assertIn("application/json", resp.headers.get("Content-Type", ""))
             self.assertEqual(resp.json(), {"error": {"code": "INTERNAL_ERROR", "message": "服务器内部错误"}})

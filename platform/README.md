@@ -51,6 +51,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 - 证据构建：后台 `evidence_build` 调用 ingestion 写出 `trace-model.json`、`trace-model.extended.json`、`hierarchy-overlay.json`；产出稳定摘要（requirements/covered/gaps/coveragePct/validLocations/orphanReferences/totalAnnotations/issues/levels）。
 - 证据生效：只允许 `ready` 且制品完整合法的证据激活；`active` 指针指向证据（并给出对应源码、需求快照、actor、时间、`studioUrl`）；旧证据保留为 `ready` 并可再次激活（回滚）；需求快照随激活切换 `active` / `superseded`。
 - 只读基线差异：`GET /api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` 读取同项目两个 `ready` 证据的 `trace-model.extended.json`，直接返回 `derive_baseline_diff` 的 `traceweave.baseline-diff/v1` 对象（需求/链接/代码锚点的新增、删除、字段级变化与 `suspectCandidates` 未确认机器候选）；不改变 active、快照、文件或审计。项目中心已提供只读差异工作台。
+- 可复现审阅质量包（R6）：`GET /api/projects/{pid}/evidence-revisions/{eid}/review-package[?compareTo={old_eid}]` 对本项目 `ready` 证据按需生成确定性只读 ZIP（`traceweave.review-package/v1`）。包内含 `manifest.json`（只读/非认证/未签名 flags、范围、计数、原始与脱敏指纹）、`trace-model.json` / `trace-model.extended.json` / `hierarchy-overlay.json`（**`codeContents` 默认移除为 `{}`**）、BOM UTF-8 防公式注入的 `traceability-matrix.csv`、自包含离线 `summary.html`、`README.txt`、`SHA256SUMS.txt`，可选 `audit-log.json` / `baseline-diff.json`。同输入同字节、不写源目录/SQLite/审计、不缓存；不泄漏 data-dir 绝对路径或 now。项目中心每张 ready 证据卡下提供「审阅与交付」下载链接与可选的「对比基线版本（可选）」（排除自身，非 ready 仅禁用按钮）。**只读分析证据，非认证/非适航符合性报告/未签批/非电子签名，覆盖率不等于验证**；详见 `platform/docs/REVIEW-PACKAGE.md`，样例 `platform/docs/sample-review-package.zip`。
 - 后台作业：`ThreadPoolExecutor` 有界线程池 + `jobs` 表；`queued → running → succeeded | failed`，进度/消息/错误/开始与结束时间均持久化；进程重启时把遗留 `queued/running` 作业与对应版本标为 `failed`（**不自动重排队**，原因见 §8）。
 - 审计：追加式 `audit_log`（SQLite trigger 禁止 UPDATE/DELETE）；记录 actor（默认 `local-user`，可由请求体 `actor` 指定任意显示名，仅作审计标记，**不是认证**）。
 - 旗舰托管：`/studio/{pid}/...` 静态服务 `--studio-dist`，四个模型名覆盖为该项目**当前 active 证据**的动态内容；无 active 时模型路径 404 `NO_ACTIVE_EVIDENCE`、页面 409 友好页；`/studio/{pid}/` 重定向 `index.html`。
@@ -144,6 +145,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 | POST | `/api/projects/{pid}/evidence-revisions/{eid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；非 ready / 制品损坏 409 |
 | GET | `/api/projects/{pid}/evidence-revisions/{eid}/model?kind=extended&download=1` | — | 200 裸模型 JSON（默认 extended 即 `trace-model.extended.json`）。`kind=base|extended|hierarchy`（额外）；`download=1` 加 `Content-Disposition: attachment; filename="traceweave-{eid}-{kind}.json"`；`Cache-Control: no-store`。未 ready 409，未知 404 |
 | GET | `/api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` | — | 200 裸 `traceweave.baseline-diff/v1` JSON（`summary`/`requirements`/`links`/`codeLocations`/`suspectCandidates`/`danglingRelations`/`dimensions`/`notComparable`/`warnings`；`old` 为 `fromId`，`new` 为 `toId`，方向固定）。两端必须属于同项目（跨项目/未知 404 `NOT_FOUND`）且状态均为 `ready`（否则 409 `CONFLICT`，`details.status/side/evidenceRevisionId`）；制品缺失/损坏或模型结构非法同样 409 `CONFLICT`（`details.reason/path` 或 `details.artifact`）。只读：不改 active/审计/制品，无缓存副作用，`Cache-Control: no-store`。`fromId == toId` 返回零差异。 |
+| GET | `/api/projects/{pid}/evidence-revisions/{eid}/review-package[?compareTo={old_eid}]` | — | 200 `application/zip`，`Content-Disposition: attachment; filename="TraceWeave-review-{safe-short-project}-{eid}.zip"`（纯 ASCII），`Cache-Control: no-store`。`eid` 必须属于本 `pid` 且 `ready`（未知/跨项目 404；未就绪 409，`details.status`）。查询参数白名单仅 `compareTo`（其它/重复/空白/超长 400 `VALIDATION_ERROR`）；`compareTo` 为同项目另一 `ready` 版本时旧侧为它、新侧为当前 `eid`，附 `baseline-diff.json` 与 `manifest.compareTo`（未知/跨项目 404、未就绪 409 `details.side="compareTo"`）；允许同 ID 零差异。每次确定性 on-demand 生成，只读无副作用、不缓存；制品缺失/损坏 409，意外异常 500 通用错误不泄漏堆栈。包结构与边界见 `platform/docs/REVIEW-PACKAGE.md`。 |
 
 `source-imports` 细节：
 - `archiveBase64` 为纯 base64（忽略空白；不要 data URL 前缀），`archiveFilename` 必填且扩展名为 `.zip` / `.tar.gz` / `.tgz` / `.tar`（也接受 `.tar.bz2`/`.tbz2`/`.tar.xz`/`.txz`），其它 400。归档字节按 SHA-256 内容寻址保存到 `data-dir/blobs/archives/{sha256}.bin`；解压/复制在后台完成。
@@ -287,7 +289,7 @@ summary = build_evidence_bundle(*, source_dir, scan, requirement_files, out_dir,
 PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -v
 ```
 
-**实际结果（integration 分支最终）：`Ran 96 tests in 3.5s — OK`**（`test_platform.py` 34 个 = 原 32 个 + 2 个只读 diff 端点测试；`test_diffing.py` 62 个）；另真实 ingestion `platform/tests/ingestion` **32 tests OK**。原后端 32 个测试的覆盖：
+**实际结果（合入安全加固 `89cc812` + R6 审阅质量包后的最终）：`Ran 154 tests — OK`**（原平台 96：`test_platform.py` 34 个 = 原 32 个 + 2 个只读 diff 端点测试，`test_diffing.py` 62 个；安全审计 `platform/tests/security_audit` 34 个；R6 新增 `test_review_package.py` 24 个 = 18 个纯函数/builder/verifier + 6 个 HTTP API 只读/错误）；另真实 ingestion `platform/tests/ingestion` **32 tests OK**。浏览器 UI 检查 `node platform/console/tests/ui_check.mjs` **135/135 PASS**（原 117 + 18 项审阅与交付；mock 已扩展 `application/zip` 下载与 compareTo）。原后端 32 个测试的覆盖：
 
 - 空项目 create/list/detail、400 校验（name/description/idPattern/actor）、重名 409、多项目隔离、updatedAt 排序、UTF-8 `ensure_ascii=False`；
 - 归档上传（zip 与 tar.gz）后台 `source_scan` 状态流转、跳过 `.git`/build 规则、内容寻址 blob、scan.json、preset/displayName；
@@ -300,6 +302,8 @@ PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -
 - 审计只追加（DB 触发器拒绝 UPDATE/DELETE）、actor 记录与审计动作。
 
 **基线差异端点（2 个新增后端测试）**：用带小型真实 hierarchy overlay 的 `_RichDiffPipeline` 对同项目两次 ready 构建比较：第二版仅改一条 LLR 正文 → `requirementsChanged=1`、`totalChanges=1`、`suspectCandidateCount=2`（1 条层次链接 + 1 条代码锚点，均 `unconfirmed`），`changes.text.old/new` 完整；反向旧新互换；同版本零差异且输出确定；GET 前后项目详情/active/审计/制品字节完全相同；未知/跨项目/非 ready（queued/building）返回稳定 404/409，损坏/非法模型 409 并带 `reason`/`artifact` 详情。真实 HTTP 端到端结果见 `platform/docs/E2E-ACCEPTANCE.md`。
+
+**R6 审阅质量包（24 个新增测试：18 纯函数/verifier + 6 HTTP API）**：ZIP 固定条目/角色/flags 与独立 `SHA256SUMS`/manifest 复算；改任意文件（含重算 SHA256SUMS/伪造 certified/SHA256SUMS 自身）校验失败；带审计/diff 的同输入重复构建、跨机器路径副本同字节；无 now/数据目录绝对路径；`codeContents` 从 base/extended 与非空嵌套彻底移除（秘密 token 不出现在任何条目），原始/脱敏 SHA 与原文件字节正确且源目录/输入未变；矩阵 BOM/列/TOP→HLR→LLR→ID 排序/base 回退/锚点计数/RFC4180 引号换行/公式注入前缀 `'`；HTML 全动态文本转义（script/img onerror/svg/iframe 不可执行）+ CSP `default-src 'none'` 离线无外部资源；可选审计最多 200 条、截断标记、绝对路径脱敏；可选 `baseline-diff.json` 仅 `compareTo` 时存在、等于 `derive_baseline_diff`、旧→新方向/反转/自比较零差异/注入引擎收到原始模型；缺失/损坏 409 错误稳定；verifier 拒绝 Zip slip/绝对/反斜杠/重复/缺失；ASCII 文件名回退；HTTP 头/文件名/确定性/只读（详情、审计、制品字节不变）；`compareTo` 编码/排除自比较 UI 见 console；未知跨项目 404、not ready 409、参数白名单 400、损坏 409、意外 500 通用无堆栈。样例 `platform/docs/sample-review-package.zip` SHA-256 `75c78f808dfab91e59e191dd04b5358e6cef9a1772db4cc3b3a79abffa1940e6` 两次生成同字节、`verify_review_package`/CLI 通过。完整说明见 `platform/docs/REVIEW-PACKAGE.md`。
 
 **真实服务/浏览器验收（integration，2026-12-22）**：`platform/tests/e2e/real_acceptance.py` 真实 HTTP 工作流 `ok:true`（ADM zip + sourcePath、ACME、第二快照 diff、重启持久）；`browser_acceptance.mjs` **67/67 PASS**：真实 `demo:false` 旗舰不再显示合成演示标签（ADM 页头/总览显示 `ADM Real Input Acceptance` / `FLIGHT-ACCEPTANCE-A`；省略 baseline 的 sourcePath 项目输出中性 `Imported snapshot`），ACME 非 SSY 项目点击追溯工作台动态默认 `ACME-SRS-001` + `src/engine.c:acme_next @satisfies ACME-SRS-001`，五视图正常；原旗舰 demo QA 276/276 仍通过。截图 `platform/docs/preview-e2e-*.png`，细节 `platform/docs/E2E-ACCEPTANCE.md`。
 
@@ -336,3 +340,4 @@ PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -
 | `traceweave_platform/config.py`, `errors.py`, `util.py` | 配置/上限、错误类型、时间/ID/原子写等工具 |
 | `tests/fakes.py`, `tests/test_platform.py` | FakePipeline 与 34 个 API/状态机/安全/差异端点测试 |
 | `diffing.py`, `docs/DIFFING.md` | 确定性只读基线差异与疑似候选规则（`derive_baseline_diff`）；已接入只读 HTTP 端点与项目中心差异工作台 |
+| `review_package.py`, `docs/REVIEW-PACKAGE.md`, `tests/test_review_package.py` | 确定性只读审阅质量包（`build_review_package`/`verify_review_package`/`review_package_filename`/`omit_code_contents`）；`service.review_package` + 只读 ZIP 端点 + 项目中心「审阅与交付」；样例与依赖说明见文档 |

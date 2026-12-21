@@ -299,6 +299,12 @@ def traceability_matrix_csv(base: Mapping[str, Any], extended: Mapping[str, Any]
     """Build the deterministic UTF-8-BOM CSV matrix; returns (bytes, row_count, by_level)."""
 
     baseline = _model_baseline(base, extended)
+    if not baseline:
+        raw_snapshot_scope = evidence.get("requirementSnapshot")
+        if isinstance(raw_snapshot_scope, Mapping) and isinstance(raw_snapshot_scope.get("baseline"), str):
+            baseline = raw_snapshot_scope["baseline"]
+    if not baseline and isinstance(project.get("baseline"), str):
+        baseline = project["baseline"]
     rows, by_level = _matrix_rows(base, extended, baseline)
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer, lineterminator="\r\n", quoting=csv.QUOTE_MINIMAL, doublequote=True)
@@ -1043,7 +1049,11 @@ def build_review_package(
         "description": _text(project.get("description")),
         "baseline": baseline or None,
     }
-    model_generated_at = _safe_generated_at(base.get("generatedAt")) or _safe_generated_at(extended.get("generatedAt"))
+    model_generated_at = (
+        _safe_generated_at(base.get("generatedAt"))
+        or _safe_generated_at(extended.get("generatedAt"))
+        or _safe_generated_at(evidence.get("generatedAt"))
+    )
     evidence_meta: dict[str, Any] = {
         "id": _text(evidence.get("id")),
         "status": _text(evidence.get("status")),
