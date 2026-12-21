@@ -1,4 +1,4 @@
-import type { CodeLocation, Requirement, TraceModel } from '../types';
+import type { CodeLocation, Requirement, StudioTarget, TraceModel } from '../types';
 import embeddedModel from './trace-model.json';
 
 export const seedModel = embeddedModel as unknown as TraceModel;
@@ -72,7 +72,7 @@ export function getLinkedLocations(model: TraceModel, requirementId: string): Co
   );
 }
 
-export function getOrphanLocations(model: TraceModel, requirementId = 'SSY-LLR-099'): CodeLocation[] {
+export function getOrphanLocations(model: TraceModel, requirementId: string): CodeLocation[] {
   return model.codeLocations.filter(
     (location) => location.requirementId === requirementId && location.status !== 'linked',
   );
@@ -82,21 +82,61 @@ export function findRequirement(model: TraceModel, requirementId: string): Requi
   return model.requirements.find((requirement) => requirement.id === requirementId);
 }
 
+/** True only for the explicit synthetic demo snapshot. Real imported evidence sets demo:false. */
+export function isDemoModel(model: Pick<TraceModel, 'demo'>): boolean {
+  return model.demo === true;
+}
+
+/** True when an id is a defined requirement or an explicit orphan reference in this snapshot. */
+export function hasKnowableRequirementId(model: TraceModel, requirementId: string): boolean {
+  return Boolean(findRequirement(model, requirementId))
+    || model.orphans.some((orphan) => orphan.requirementId === requirementId)
+    || model.codeLocations.some((location) => location.requirementId === requirementId);
+}
+
+/**
+ * Stable default requirement for the flagship workbench, derived from the loaded
+ * model (never from a hard-coded requirement id unless that legacy demo row is
+ * actually present): preserve the demo's SSY-LLR-003/loc-0005 when present,
+ * otherwise prefer the first LLR (in model order) with a linked code anchor,
+ * falling back to the first requirement or null for an empty model.
+ */
+export function defaultStudioTarget(model: TraceModel): StudioTarget | null {
+  if (!Array.isArray(model.requirements) || model.requirements.length === 0) return null;
+  const legacy = model.requirements.find((requirement) => requirement.id === 'SSY-LLR-003');
+  if (legacy) {
+    const linked = getLinkedLocations(model, legacy.id);
+    const location = linked.find((entry) => entry.uid === 'loc-0005') ?? linked[0];
+    return { requirementId: legacy.id, ...(location ? { locationUid: location.uid } : {}) };
+  }
+  const anchored = model.requirements.find((requirement) => getLinkedLocations(model, requirement.id).length > 0);
+  const chosen = anchored ?? model.requirements[0];
+  const location = getLinkedLocations(model, chosen.id)[0];
+  return { requirementId: chosen.id, ...(location ? { locationUid: location.uid } : {}) };
+}
+
+export function splitRequirementId(id: string): { prefix: string; ordinal: string } {
+  const match = /^(.*?)(\d+)$/.exec(id);
+  if (!match || !match[1]) return { prefix: '', ordinal: id };
+  return { prefix: match[1], ordinal: match[2] };
+}
+
 export function gapFor(model: TraceModel, requirementId: string) {
   return model.gaps.find((gap) => gap.requirementId === requirementId);
 }
 
-export function isOrphanId(requirementId: string): boolean {
-  return /^SSY-LLR-099$/.test(requirementId);
+export function isOrphanId(model: TraceModel, requirementId: string): boolean {
+  return !findRequirement(model, requirementId)
+    && model.codeLocations.some((location) => location.requirementId === requirementId && location.status !== 'linked');
 }
 
 export function ordinalFromId(id: string): string {
-  const match = id.match(/LLR-(\d+)/);
+  const match = id.match(/(\d+)$/);
   return match ? match[1] : id;
 }
 
 export function statusOf(model: TraceModel, requirementId: string): 'anchored' | 'gap' | 'orphan' {
-  if (isOrphanId(requirementId)) return 'orphan';
+  if (isOrphanId(model, requirementId)) return 'orphan';
   if (getLinkedLocations(model, requirementId).length > 0) return 'anchored';
   return 'gap';
 }
@@ -141,7 +181,10 @@ export function buildTraceMatrixCsv(model: TraceModel): string {
     model.tool.name,
     model.tool.version,
   ];
-  const note = 'Synthetic demo. Annotation coverage is not verification or certification evidence.';
+  const demo = isDemoModel(model);
+  const note = demo
+    ? 'Synthetic demo. Annotation coverage is not verification or certification evidence.'
+    : 'Imported snapshot. Annotation coverage is not verification or certification evidence.';
 
   for (const requirement of model.requirements) {
     const locations = getLinkedLocations(model, requirement.id);
@@ -207,7 +250,9 @@ export function buildTraceMatrixCsv(model: TraceModel): string {
 }
 
 export function triggerCsvDownload(model: TraceModel): string {
-  const filename = `SSY-TraceWeave_${model.project.baseline}_trace-matrix.csv`;
+  const filename = isDemoModel(model)
+    ? `SSY-TraceWeave_${model.project.baseline}_trace-matrix.csv`
+    : `TraceWeave_${model.project.baseline}_trace-matrix.csv`;
   const csv = `\uFEFF${buildTraceMatrixCsv(model)}\r\n`;
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const href = URL.createObjectURL(blob);

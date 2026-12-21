@@ -49,7 +49,7 @@ node platform/tests/e2e/browser_acceptance.mjs \
 ```
 
 - 可用 `PLAYWRIGHT_CORE` 指向 `studio/node_modules/playwright-core`；脚本从 `~/Library/Caches/ms-playwright` 自动找 Chromium headless shell（或设 `CHROMIUM_PATH`）。
-- 输出 `BROWSER_ACCEPTANCE PASS passed=47 failed=0 total=47`，报告写入 `platform/tests/e2e/artifacts/browser-acceptance-report.json`，截图写入 `platform/docs/preview-e2e-*.png`。
+- 输出 `BROWSER_ACCEPTANCE PASS passed=67 failed=0 total=67`，报告写入 `platform/tests/e2e/artifacts/browser-acceptance-report.json`，截图写入 `platform/docs/preview-e2e-*.png`（含 ACME 旗舰 `preview-e2e-flagship-acme.png` / `preview-e2e-flagship-acme-studio.png`）。
 - 空环境服务只应被此脚本创建一次项目；重跑前请用新的空 data-dir/端口重启第二个服务。
 
 实际结果与边界见 [platform/docs/E2E-ACCEPTANCE.md](../../docs/E2E-ACCEPTANCE.md)。脚本不修改源码树（只写 `platform/docs/preview-e2e-*.png` 与自身 `artifacts/`，均可追踪/审阅），运行数据全部在临时目录。

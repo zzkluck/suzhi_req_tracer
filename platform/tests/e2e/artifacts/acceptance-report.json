@@ -2,9 +2,9 @@
   "ok": true,
   "projects": {
     "admArchive": {
-      "id": "prj_4fe2475d9c2e779c",
+      "id": "prj_115e8ce999518e35",
       "name": "ADM Real Input Acceptance",
-      "sourceRevisionId": "src_6b6f472c6512bdba",
+      "sourceRevisionId": "src_e424f633b4105ea6",
       "sourceScan": {
         "targetsTotal": 1,
         "targetsIncluded": 1,
@@ -21,8 +21,8 @@
       "sha256": "48cb1b40237c225f33230f199a079f1b85cf337c1bced37af6d003f228463d5d",
       "sizeBytes": 34839,
       "preset": "adm-core",
-      "requirementSnapshotA": "req_f5c47fec4e286cc5",
-      "evidenceA": "ev_f6fe1482b00a545a",
+      "requirementSnapshotA": "req_945afc65984e9e07",
+      "evidenceA": "ev_5219123f6805d151",
       "summary": {
         "requirements": 12,
         "covered": 10,
@@ -42,22 +42,22 @@
         }
       },
       "model": {
-        "evidenceRevisionId": "ev_f6fe1482b00a545a",
+        "evidenceRevisionId": "ev_5219123f6805d151",
         "sha256": {
-          "trace-model.json": "aecd853c9f9a2b4996868d3520854252591a1c70aa3e2b878b1a5377387c8a7d",
-          "trace-model.extended.json": "ee335c4713246d11d292ad1889125e86d76782e2f93e456f5484c494c0c691d4",
-          "hierarchy-overlay.json": "bd5628ae40fdf10f78ed1a4932848fc2cf3f1f06dffdb1bba93f68e0c3337708"
+          "trace-model.json": "5ece67027e2a80caee440daa0ec95f65952e766af739b838eb8b2b34c6ba8bc4",
+          "trace-model.extended.json": "9ecd00fa31819d7621057574e9cfd0067b6fc4703cc84d31e7c86e83ef83af25",
+          "hierarchy-overlay.json": "2801a97b4eba3b631072935570fc22616ae8b19f9d0be1941d93b9511363e948"
         },
         "bytes": {
-          "trace-model.json": 80313,
-          "trace-model.extended.json": 141438,
+          "trace-model.json": 80315,
+          "trace-model.extended.json": 141440,
           "hierarchy-overlay.json": 57943
         },
         "baseDemo": false,
         "baseProject": {
           "name": "ADM Real Input Acceptance",
           "description": "ADM Air Data Monitor - CMake synthetic demo for TraceWeave project import",
-          "baseline": "ADM-SYNTHETIC-1.0"
+          "baseline": "FLIGHT-ACCEPTANCE-A"
         },
         "baseStats": {
           "requirements": 12,
@@ -132,15 +132,15 @@
         "overlayLinkCount": 25
       },
       "active": {
-        "evidenceRevisionId": "ev_f6fe1482b00a545a",
-        "sourceRevisionId": "src_6b6f472c6512bdba",
-        "requirementSnapshotId": "req_f5c47fec4e286cc5",
-        "activatedAt": "2026-12-21T17:00:31.868Z",
+        "evidenceRevisionId": "ev_5219123f6805d151",
+        "sourceRevisionId": "src_e424f633b4105ea6",
+        "requirementSnapshotId": "req_945afc65984e9e07",
+        "activatedAt": "2026-12-21T17:30:39.135Z",
         "actor": "acceptance",
-        "studioUrl": "/studio/prj_4fe2475d9c2e779c/index.html"
+        "studioUrl": "/studio/prj_115e8ce999518e35/index.html"
       },
-      "requirementSnapshotB": "req_ef9e16f74779d7f7",
-      "evidenceB": "ev_3523dad2990429dd",
+      "requirementSnapshotB": "req_726b63acafb3039d",
+      "evidenceB": "ev_6b235cd3d726ff54",
       "evidenceBSummary": {
         "requirements": 12,
         "covered": 10,
@@ -161,9 +161,9 @@
       }
     },
     "admSourcePath": {
-      "id": "prj_8f2c8f3f00f1bf3a",
+      "id": "prj_8f2f2a814cd1e637",
       "name": "ADM Source Path Acceptance",
-      "sourceRevisionId": "src_a25510749f23a67e",
+      "sourceRevisionId": "src_6ead96b264be2ada",
       "sourceScan": {
         "targetsTotal": 1,
         "targetsIncluded": 1,
@@ -173,8 +173,8 @@
         "excluded": 0,
         "uniqueSourceFiles": 9
       },
-      "requirementSnapshotId": "req_bbc33199e0065dce",
-      "evidenceRevisionId": "ev_b3f06b51f61cbfd6",
+      "requirementSnapshotId": "req_c3783a15e4533095",
+      "evidenceRevisionId": "ev_bdf20a18b6eecd8c",
       "summary": {
         "requirements": 12,
         "covered": 10,
@@ -194,11 +194,11 @@
         }
       },
       "model": {
-        "evidenceRevisionId": "ev_b3f06b51f61cbfd6",
+        "evidenceRevisionId": "ev_bdf20a18b6eecd8c",
         "sha256": {
-          "trace-model.json": "ce9e0328a4621d10aa99c812c1f8c4f20f6a924df453885fa64ad79d65d38c99",
-          "trace-model.extended.json": "a127a0a369c43ac22ed27f5e19618f5579a43cac63364000c53890ef72c439fd",
-          "hierarchy-overlay.json": "216463bfb42188c91a087637e5df231f3db7e66d4e7945cc3e340bac79c67ac7"
+          "trace-model.json": "3e7fb71f270b5a46e019e2c4d182823160fb4172d79275aad5493de77581c16e",
+          "trace-model.extended.json": "afa65add01bdffdc4839a9ad4856710aacc4f740f51cb03bc05e97242c3e4f01",
+          "hierarchy-overlay.json": "8b994d452f701d280cee4be50d2dcbf8c0176f4d0bd985547b0dee6be6a524cc"
         },
         "bytes": {
           "trace-model.json": 80314,
@@ -209,7 +209,7 @@
         "baseProject": {
           "name": "ADM Source Path Acceptance",
           "description": "ADM Air Data Monitor - CMake synthetic demo for TraceWeave project import",
-          "baseline": "ADM-SYNTHETIC-1.0"
+          "baseline": "Imported snapshot"
         },
         "baseStats": {
           "requirements": 12,
@@ -284,18 +284,18 @@
         "overlayLinkCount": 25
       },
       "active": {
-        "evidenceRevisionId": "ev_b3f06b51f61cbfd6",
-        "sourceRevisionId": "src_a25510749f23a67e",
-        "requirementSnapshotId": "req_bbc33199e0065dce",
-        "activatedAt": "2026-12-21T17:00:32.202Z",
+        "evidenceRevisionId": "ev_bdf20a18b6eecd8c",
+        "sourceRevisionId": "src_6ead96b264be2ada",
+        "requirementSnapshotId": "req_c3783a15e4533095",
+        "activatedAt": "2026-12-21T17:30:39.580Z",
         "actor": "acceptance",
-        "studioUrl": "/studio/prj_8f2c8f3f00f1bf3a/index.html"
+        "studioUrl": "/studio/prj_8f2f2a814cd1e637/index.html"
       }
     },
     "acme": {
-      "id": "prj_9c467bb8ce82aedc",
+      "id": "prj_abae1fe058dbc1f9",
       "name": "ACME Flight Controller Acceptance",
-      "sourceRevisionId": "src_9e56562ca3b864ab",
+      "sourceRevisionId": "src_df55783abbf978fb",
       "sourceScan": {
         "targetsTotal": 2,
         "targetsIncluded": 1,
@@ -308,8 +308,8 @@
       "generator": "Unix Makefiles",
       "buildType": null,
       "cmakeVersion": "4.3.3",
-      "requirementSnapshotId": "req_129ad315d4a4e6cd",
-      "evidenceRevisionId": "ev_2e4026ad4279a21a",
+      "requirementSnapshotId": "req_087df4fc0536d5c4",
+      "evidenceRevisionId": "ev_2a0d4031e50b565c",
       "summary": {
         "requirements": 3,
         "covered": 1,
@@ -329,7 +329,7 @@
         }
       },
       "model": {
-        "evidenceRevisionId": "ev_2e4026ad4279a21a",
+        "evidenceRevisionId": "ev_2a0d4031e50b565c",
         "sha256": {
           "trace-model.json": "9f0c8f198f903f2a1d0a6113d9f3616184eec24b97290895c64214dbd0746194",
           "trace-model.extended.json": "b410e46f7b500fe5ad93ee3476cdc50ed8738b8fdcc868cd5e1cd4bc796d4824",
@@ -401,12 +401,12 @@
         "overlayLinkCount": 4
       },
       "active": {
-        "evidenceRevisionId": "ev_2e4026ad4279a21a",
-        "sourceRevisionId": "src_9e56562ca3b864ab",
-        "requirementSnapshotId": "req_129ad315d4a4e6cd",
-        "activatedAt": "2026-12-21T17:00:32.784Z",
+        "evidenceRevisionId": "ev_2a0d4031e50b565c",
+        "sourceRevisionId": "src_df55783abbf978fb",
+        "requirementSnapshotId": "req_087df4fc0536d5c4",
+        "activatedAt": "2026-12-21T17:30:40.180Z",
         "actor": "acceptance",
-        "studioUrl": "/studio/prj_9c467bb8ce82aedc/index.html"
+        "studioUrl": "/studio/prj_abae1fe058dbc1f9/index.html"
       }
     }
   },
@@ -415,7 +415,7 @@
     "ADM archive zip scan ready: targets 1/1, TU 8, headers 1, unique files 9",
     "ADM snapshot A counts 4/8/12/25; evidence ready summary 12/10/2/83.3/14/1/15/1; active + studio models verified",
     "ADM sourcePath import ready with identical scan summary; second project active and isolated by project name",
-    "second ADM snapshot (LLR-003 text revised) built as ready ev_3523dad2990429dd; diff summary {'requirementsAdded': 0, 'requirementsRemoved': 0, 'requirementsChanged': 1, 'linksAdded': 0, 'linksRemoved': 0, 'linksChanged': 0, 'codeLocationsAdded': 0, 'codeLocationsRemoved': 0, 'codeLocationsChanged': 0, 'totalChanges': 1, 'suspectCandidateCount': 3}; active/audit unchanged",
+    "second ADM snapshot (LLR-003 text revised) built as ready ev_6b235cd3d726ff54; diff summary {'requirementsAdded': 0, 'requirementsRemoved': 0, 'requirementsChanged': 1, 'linksAdded': 0, 'linksRemoved': 0, 'linksChanged': 0, 'codeLocationsAdded': 0, 'codeLocationsRemoved': 0, 'codeLocationsChanged': 0, 'totalChanges': 1, 'suspectCandidateCount': 3}; active/audit unchanged",
     "ACME project scan/build/activate ready with ACME-* IDs only; outputs contain no SSY; diff same revision zero",
     "three projects coexist; cross-project evidence IDs are 404 and project models are isolated"
   ],
@@ -426,8 +426,8 @@
   },
   "admArchiveBytes": 34839,
   "diff": {
-    "from": "ev_f6fe1482b00a545a",
-    "to": "ev_3523dad2990429dd",
+    "from": "ev_5219123f6805d151",
+    "to": "ev_6b235cd3d726ff54",
     "summary": {
       "requirementsAdded": 0,
       "requirementsRemoved": 0,
@@ -530,9 +530,9 @@
   "isolation": {
     "projectCount": 3,
     "projectIds": [
-      "prj_4fe2475d9c2e779c",
-      "prj_8f2c8f3f00f1bf3a",
-      "prj_9c467bb8ce82aedc"
+      "prj_115e8ce999518e35",
+      "prj_8f2f2a814cd1e637",
+      "prj_abae1fe058dbc1f9"
     ]
   }
 }

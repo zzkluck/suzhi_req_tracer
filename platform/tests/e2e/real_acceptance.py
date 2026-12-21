@@ -191,7 +191,7 @@ def import_snapshot(
     pid: str,
     *,
     label: str,
-    baseline: str,
+    baseline: Optional[str] = None,
     files: dict[str, bytes],
     expect_counts: dict[str, int],
 ) -> dict[str, Any]:
@@ -199,12 +199,10 @@ def import_snapshot(
     for role in ROLES:
         raw = files[role]
         body_files[role] = {"filename": REQ_FILES[role], "content": raw.decode("utf-8")}
-    payload = client.json(
-        "POST",
-        f"/api/projects/{pid}/requirement-snapshots",
-        {"label": label, "baseline": baseline, "files": body_files, "actor": "acceptance"},
-        expect=201,
-    )
+    body: dict[str, Any] = {"label": label, "files": body_files, "actor": "acceptance"}
+    if baseline is not None:
+        body["baseline"] = baseline
+    payload = client.json("POST", f"/api/projects/{pid}/requirement-snapshots", body, expect=201)
     snap = payload["requirementSnapshot"]
     assert snap["status"] == "staged", snap["status"]
     assert snap["counts"] == expect_counts, snap["counts"]
@@ -250,7 +248,7 @@ def activate(client: Client, pid: str, eid: str, actor: str = "acceptance") -> d
     return project_detail
 
 
-def verify_models(client: Client, data_dir: Path, pid: str, *, expect_name: str, expected_summary: dict[str, Any], forbidden_prefix: str):
+def verify_models(client: Client, data_dir: Path, pid: str, *, expect_name: str, expected_baseline: str, expected_summary: dict[str, Any], forbidden_prefix: str):
     project_detail = detail(client, pid)
     active = project_detail["active"]
     assert active and active["studioUrl"] == f"/studio/{pid}/index.html"
@@ -269,6 +267,8 @@ def verify_models(client: Client, data_dir: Path, pid: str, *, expect_name: str,
     overlay = json.loads(disk["hierarchy-overlay.json"].decode("utf-8"))
     assert base["schemaVersion"] == "traceweave/v1", base.get("schemaVersion")
     assert base["demo"] is False and base["project"]["name"] == expect_name, base["project"]
+    assert base["project"]["baseline"] == expected_baseline, (base["project"], expected_baseline)
+    assert extended["project"]["baseline"] == expected_baseline, (extended["project"], expected_baseline)
     assert extended["hierarchy"] == overlay, "extended hierarchy differs from hierarchy-overlay.json"
     assert extended["project"]["name"] == expect_name
     for name, raw in disk.items():
@@ -346,7 +346,7 @@ def full(client: Client, data_dir: Path, report_path: Path, state_path: Path) ->
     }
     report["steps"].append("ADM archive zip scan ready: targets 1/1, TU 8, headers 1, unique files 9")
 
-    snap1 = import_snapshot(client, data_dir, pid1, label="ADM 基线 A", baseline="ADM-SYNTHETIC-1.0", files=adm_files, expect_counts=EXPECTED_ADM_COUNTS)
+    snap1 = import_snapshot(client, data_dir, pid1, label="ADM 基线 A", baseline="FLIGHT-ACCEPTANCE-A", files=adm_files, expect_counts=EXPECTED_ADM_COUNTS)
     ev1 = build_evidence(client, pid1, src1["id"], snap1["id"], generated_at="2026-12-22T00:00:01Z")
     assert ev1["summary"] == EXPECTED_ADM_SUMMARY, ev1["summary"]
     d1 = activate(client, pid1, ev1["id"])
@@ -354,7 +354,7 @@ def full(client: Client, data_dir: Path, report_path: Path, state_path: Path) ->
     d1_after = detail(client, pid1)
     assert d1_after["active"] == d1["active"], "GET detail active pointer changed after activation"
     assert d1_after["active"]["studioUrl"] == f"/studio/{pid1}/index.html"
-    m1 = verify_models(client, data_dir, pid1, expect_name=name1, expected_summary=EXPECTED_ADM_SUMMARY, forbidden_prefix="ACME")
+    m1 = verify_models(client, data_dir, pid1, expect_name=name1, expected_baseline="FLIGHT-ACCEPTANCE-A", expected_summary=EXPECTED_ADM_SUMMARY, forbidden_prefix="ACME")
     assert m1["summary"] == EXPECTED_ADM_SUMMARY, m1["summary"]
     assert "SSY-LLR-003" in " ".join(m1["overlayRequirementIds"])
     state["projects"]["admArchive"] = {"id": pid1, "evidenceRevisionId": ev1["id"], "name": name1, "modelSha": m1["sha256"]}
@@ -368,11 +368,12 @@ def full(client: Client, data_dir: Path, report_path: Path, state_path: Path) ->
     src2 = import_source(client, data_dir, pid2, source_path="examples/cmake-adm", preset="adm-core", display_name="ADM whitelist path")
     assert src2["summary"] == src1["summary"], (src2["summary"], src1["summary"])
     assert src2["generator"] == "Ninja" and src2["buildType"] == "Release", src2
-    snap2 = import_snapshot(client, data_dir, pid2, label="ADM 路径基线 B", baseline="ADM-SYNTHETIC-1.0", files=adm_files, expect_counts=EXPECTED_ADM_COUNTS)
+    # Omit baseline on purpose: real ingestion must fall back to its neutral default, not a demo label.
+    snap2 = import_snapshot(client, data_dir, pid2, label="ADM 路径基线 B", files=adm_files, expect_counts=EXPECTED_ADM_COUNTS)
     ev2 = build_evidence(client, pid2, src2["id"], snap2["id"])
     assert ev2["summary"] == EXPECTED_ADM_SUMMARY, ev2["summary"]
     d2 = activate(client, pid2, ev2["id"])
-    m2 = verify_models(client, data_dir, pid2, expect_name=name2, expected_summary=EXPECTED_ADM_SUMMARY, forbidden_prefix="ACME")
+    m2 = verify_models(client, data_dir, pid2, expect_name=name2, expected_baseline="Imported snapshot", expected_summary=EXPECTED_ADM_SUMMARY, forbidden_prefix="ACME")
     assert m2["baseProject"]["name"] == name2
     # Studio output differs per project even for the same source/requirements (project name differs).
     assert m2["sha256"]["trace-model.json"] != m1["sha256"]["trace-model.json"]
@@ -398,7 +399,7 @@ def full(client: Client, data_dir: Path, report_path: Path, state_path: Path) ->
     assert revised_low.startswith(b"\xef\xbb\xbf") and b"\r\n" in revised_low
     adm_files_b = dict(adm_files)
     adm_files_b["low"] = revised_low
-    snap_b = import_snapshot(client, data_dir, pid1, label="ADM 基线 B（LLR-003 修订）", baseline="ADM-SYNTHETIC-1.1", files=adm_files_b, expect_counts=EXPECTED_ADM_COUNTS)
+    snap_b = import_snapshot(client, data_dir, pid1, label="ADM 基线 B（LLR-003 修订）", baseline="FLIGHT-ACCEPTANCE-B", files=adm_files_b, expect_counts=EXPECTED_ADM_COUNTS)
     ev_b = build_evidence(client, pid1, src1["id"], snap_b["id"], generated_at="2026-12-22T00:00:02Z")
     assert ev_b["summary"] == EXPECTED_ADM_SUMMARY, ev_b["summary"]
     before_diff = detail(client, pid1)
@@ -477,7 +478,7 @@ def full(client: Client, data_dir: Path, report_path: Path, state_path: Path) ->
     ev3 = build_evidence(client, pid3, src3["id"], snap3["id"], generated_at="2026-12-22T00:00:03Z")
     assert ev3["summary"] == EXPECTED_ACME_SUMMARY, ev3["summary"]
     d3 = activate(client, pid3, ev3["id"])
-    m3 = verify_models(client, data_dir, pid3, expect_name=name3, expected_summary=EXPECTED_ACME_SUMMARY, forbidden_prefix="SSY")
+    m3 = verify_models(client, data_dir, pid3, expect_name=name3, expected_baseline="ACME-B1", expected_summary=EXPECTED_ACME_SUMMARY, forbidden_prefix="SSY")
     assert m3["overlayRequirementIds"] == ["ACME-TOP-001", "ACME-HLR-001", "ACME-HLR-002", "ACME-SRS-001", "ACME-SRS-002", "ACME-SRS-003"], m3["overlayRequirementIds"]
     assert not any(item.startswith("SSY") for item in m3["overlayRequirementIds"])
     status, _, raw_same3 = client.request("GET", f"/api/projects/{pid3}/evidence-revisions/{ev3['id']}/diff/{ev3['id']}")

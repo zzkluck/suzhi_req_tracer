@@ -41,7 +41,7 @@ export function loadImportSession(): ImportSession {
     const reviews: Record<string, string> = {};
     if (parsed.reviews && typeof parsed.reviews === 'object' && !Array.isArray(parsed.reviews)) {
       for (const [id, value] of Object.entries(parsed.reviews as Record<string, unknown>)) {
-        if (/^SSY-LLR-\d{3}$/.test(id) && typeof value === 'string' && DISPOSITIONS.has(value)) reviews[id] = value;
+        if (/^[A-Za-z0-9_.:-]{1,128}$/.test(id) && typeof value === 'string' && DISPOSITIONS.has(value)) reviews[id] = value;
       }
     }
     return { presetName, stage, fileFilter, expandedFile, reviews, activeCategory };

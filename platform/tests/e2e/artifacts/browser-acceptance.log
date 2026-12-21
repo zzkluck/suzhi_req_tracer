@@ -28,22 +28,42 @@ PASS  flagship: 托管页面 HTTP 200 且有应用标题
 PASS  flagship: 总览显示真实项目名（动态模型）
 PASS  flagship: 运行时 trace-model.json 为 demo:false 真实 ADM 模型
 PASS  flagship: 实际网络请求包含 ./trace-model.json 且未回退内嵌
-PASS  flagship: 总览展示真实 ADM 统计与真实需求编号
+PASS  flagship: 总览展示真实 ADM 统计、需求编号与用户基线
+PASS  flagship: demo:false 页头显示真实项目名+baseline，无合成演示徽标
+PASS  flagship: 真实模式总览无合成演示/DO-178C 风格文案，显示当前项目快照与本地导入边界
 PASS  flagship: 五个主导航完整（总览/追溯工作台/覆盖与缺口/聚焦追溯/证据报告）
 PASS  flagship: 导航 studio 渲染 data-view=studio 且有真实内容
+PASS  flagship: 导航 studio 真实模式无 Demo 合成标签
 PASS  flagship: 追溯工作台默认聚焦真实 SSY-LLR-003 并含代码位置
 PASS  flagship: 导航 graph 渲染 data-view=coverage 且有真实内容
+PASS  flagship: 导航 graph 真实模式无 Demo 合成标签
 PASS  flagship: 导航 lineage 渲染 data-view=lineage 且有真实内容
+PASS  flagship: 导航 lineage 真实模式无 Demo 合成标签
 PASS  flagship: 导航 assurance 渲染 data-view=assurance 且有真实内容
-PASS  flagship: 证据报告显示真实项目名与覆盖率
+PASS  flagship: 导航 assurance 真实模式无 Demo 合成标签
+PASS  flagship: 证据报告显示真实项目名/覆盖率/基线，标注本地导入非认证
 PASS  flagship: 导航 overview 渲染 data-view=overview 且有真实内容
+PASS  flagship: 导航 overview 真实模式无 Demo 合成标签
 PASS  flagship: 聚焦追溯搜索并聚焦 SSY-LLR-003，展示局部证据链
+PASS  flagship: 聚焦追溯真实模式页脚为当前项目快照（无合成演示）
 PASS  flagship: 无非预期 console/page 错误/失败请求/4xx-5xx
 PASS  flagship: 全部网络请求仅本地平台服务（无外部服务/字体/CDN）
 PASS  flagship: 网络请求只访问本项目的 studio 资源
 PASS  flagship: 第二项目（sourcePath）总览显示自己的项目名
+PASS  flagship: sourcePath 项目使用中性默认基线 Imported snapshot 且无合成标签
 PASS  flagship: ACME 非 SSY 项目总览动态显示项目名与 ACME-SRS-* 需求
 PASS  flagship: ACME 运行时模型无 SSY 且 demo:false
+PASS  flagship: ACME 页头显示自身项目名/ACME-B1 且总览无合成演示文案
+PASS  flagship: ACME 追溯工作台默认选中动态首个有锚点 LLR ACME-SRS-001（非 SSY-LLR-003）
+PASS  flagship: ACME 默认需求显示真实源码与 @satisfies 锚点 acme_next/src/engine.c
+PASS  flagship: ACME 工作台无错误合成标签与未找到标识
+PASS  flagship: ACME 导航 graph 五视图正常且无错误合成/未找到 SSY 提示
+PASS  flagship: ACME 导航 lineage 五视图正常且无错误合成/未找到 SSY 提示
+PASS  flagship: ACME 聚焦追溯页动态显示 ACME 需求并可搜 ACME-SRS-001
+PASS  flagship: ACME 导航 assurance 五视图正常且无错误合成/未找到 SSY 提示
+PASS  flagship: ACME 证据报告显示 ACME 项目名与基线且非合成
+PASS  flagship: ACME 导航 overview 五视图正常且无错误合成/未找到 SSY 提示
+PASS  flagship: ACME 导航 studio 五视图正常且无错误合成/未找到 SSY 提示
 PASS  flagship: 其他项目无非预期 console/page 错误/外部请求
 
-BROWSER_ACCEPTANCE PASS passed=47 failed=0 total=47
+BROWSER_ACCEPTANCE PASS passed=67 failed=0 total=67

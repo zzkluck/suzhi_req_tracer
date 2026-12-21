@@ -5,8 +5,10 @@ import {
   gapFor,
   getLinkedLocations,
   getOrphanLocations,
+  isDemoModel,
   isOrphanId,
   ordinalFromId,
+  splitRequirementId,
 } from '../data/model';
 import { Icon } from '../components/Icons';
 import { CodeViewer } from '../components/CodeViewer';
@@ -55,6 +57,7 @@ export function Studio({
   const [focusCode, setFocusCode] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const evidenceBodyRef = useRef<HTMLDivElement>(null);
+  const isDemo = isDemoModel(model);
 
   useEffect(() => {
     evidenceBodyRef.current?.scrollTo({ top: 0 });
@@ -116,7 +119,7 @@ export function Studio({
   }, [entries, filter, query]);
 
   const requirement = findRequirement(model, target.requirementId);
-  const orphanMode = !requirement && isOrphanId(target.requirementId);
+  const orphanMode = !requirement && isOrphanId(model, target.requirementId);
   const orphanLocations = orphanMode ? getOrphanLocations(model, target.requirementId) : [];
   const locations = requirement
     ? getLinkedLocations(model, target.requirementId)
@@ -136,7 +139,7 @@ export function Studio({
     (requirementId: string, locationUid?: string) => {
       let preferred = locationUid;
       if (!preferred) {
-        if (isOrphanId(requirementId) && !findRequirement(model, requirementId)) {
+        if (isOrphanId(model, requirementId) && !findRequirement(model, requirementId)) {
           preferred = getOrphanLocations(model, requirementId)[0]?.uid;
         } else {
           preferred = getLinkedLocations(model, requirementId)[0]?.uid;
@@ -465,8 +468,8 @@ export function Studio({
               </span>
             </div>
             <div className="req-id" aria-label={`需求标识 ${target.requirementId}`}>
-              <span className="req-id-prefix">SSY-LLR-</span>
-              <span className="req-id-num">{ordinalFromId(target.requirementId)}</span>
+              <span className="req-id-prefix">{splitRequirementId(target.requirementId).prefix}</span>
+              <span className="req-id-num">{splitRequirementId(target.requirementId).ordinal}</span>
             </div>
             <h2 className="req-title">
               {orphanMode ? '未定义的引用标识' : requirement!.title}
@@ -519,8 +522,17 @@ export function Studio({
                   <div>
                     <h3>源码标注指向了一个不存在的需求</h3>
                     <p>
-                      <code>@satisfies SSY-LLR-099</code> 出现在真实源码中，但该标识既不在 DOORS 离线快照中，
-                      也不在任何已导入的 Markdown 文档中。它不能计入有效覆盖。
+                      {isDemo ? (
+                        <>
+                          <code>@satisfies {target.requirementId}</code> 出现在真实源码中，但该标识既不在 DOORS 离线快照中，
+                          也不在任何已导入的 Markdown 文档中。它不能计入有效覆盖。
+                        </>
+                      ) : (
+                        <>
+                          <code>@satisfies {target.requirementId}</code> 出现在源码中，但该编号既不在当前项目需求快照中，
+                          也未在任何已导入的文档中定义。它不能计入有效覆盖。
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -730,7 +742,10 @@ export function Studio({
 
                 <p className="evidence-trust">
                   <Icon name="info" size={13} />
-                  <span>锚定仅表示存在源码标注，<strong>不等于验证充分或适航批准</strong>。合成演示，非认证证据。</span>
+                  <span>
+                    锚定仅表示存在源码标注，<strong>不等于验证充分或适航批准</strong>。
+                    {isDemo ? '合成演示，非认证证据。' : '数据来自当前项目快照，本地导入 · 非认证证据。'}
+                  </span>
                 </p>
               </>
             )}

@@ -3,6 +3,7 @@ import type { ToastMessage, TraceModel } from '../types';
 import {
   displayTimestamp,
   getLinkedLocations,
+  isDemoModel,
   ordinalFromId,
   shortHash,
   triggerCsvDownload,
@@ -23,6 +24,7 @@ export function EvidenceReport({
   const [showFull, setShowFull] = useState(false);
   const { stats } = model;
   const snapshot = model.sources.doorsSnapshots[0];
+  const isDemo = isDemoModel(model);
   const sourceRows = [
     ...model.sources.doorsSnapshots.map((item) => ({
       file: item.file,
@@ -81,7 +83,7 @@ export function EvidenceReport({
               <span className="report-ribbon-doc">追溯证据报告</span>
             </div>
             <div className="report-ribbon-right">
-              <span className="meta-chip meta-chip-demo">合成演示数据</span>
+              <span className={`meta-chip ${isDemo ? 'meta-chip-demo' : 'meta-chip-real'}`}>{isDemo ? '合成演示数据' : '当前项目快照'}</span>
               <span className="report-ribbon-note">非认证证据 · {model.schemaVersion}</span>
             </div>
           </div>
@@ -95,7 +97,7 @@ export function EvidenceReport({
               <div className="report-cover-baseline">
                 <span>基线</span>
                 <strong>{model.project.baseline}</strong>
-                <small>DO-178C Level C 风格 · 合成演示</small>
+                <small>{isDemo ? 'DO-178C Level C 风格 · 合成演示' : '本地导入 · 非认证证据'}</small>
               </div>
             </header>
 
@@ -106,7 +108,7 @@ export function EvidenceReport({
               </div>
               <div>
                 <dt>DOORS 离线快照</dt>
-                <dd>{snapshot.module} <span>v{snapshot.moduleVersion}</span></dd>
+                <dd>{snapshot ? <>{snapshot.module} <span>v{snapshot.moduleVersion}</span></> : '—'}</dd>
               </div>
               <div>
                 <dt>快照日期</dt>
@@ -118,7 +120,7 @@ export function EvidenceReport({
               </div>
               <div>
                 <dt>数据模式</dt>
-                <dd>合成演示 <span>demo: true</span></dd>
+                <dd>{isDemo ? <>合成演示 <span>demo: true</span></> : <>本地导入 <span>demo: false</span></>}</dd>
               </div>
             </dl>
 
@@ -165,7 +167,9 @@ export function EvidenceReport({
                 <strong>标注覆盖率 ≠ 验证通过，也不代表适航批准。</strong>
                 覆盖率仅表示某一 LLR 在源码中存在可解析、可定位的 <code>@satisfies</code> 标注。
                 标注是开发活动对追溯关系的声明，不证明实现正确、需求完整，也不替代独立验证与适航审查。
-                本报告由合成演示数据生成，不构成符合性、审定或认证证据。
+                {isDemo
+                  ? '本报告由合成演示数据生成，不构成符合性、审定或认证证据。'
+                  : '本报告由当前项目快照生成，为本地导入的非认证证据，不构成符合性、审定或认证证据。'}
               </p>
             </div>
 
@@ -279,15 +283,21 @@ export function EvidenceReport({
                     </li>
                   ))}
                 </ul>
-                <div className="report-dots-hash">
-                  <span>DOORS SHA-256</span>
-                  <code>{snapshot.sha256}</code>
-                </div>
+                {snapshot && (
+                  <div className="report-dots-hash">
+                    <span>DOORS SHA-256</span>
+                    <code>{snapshot.sha256}</code>
+                  </div>
+                )}
               </section>
             </div>
 
             <footer className="report-foot">
-              <span>合成演示 · 非真实航电软件 · 仅用于工具验证，不构成适航或认证证据</span>
+              <span>
+                {isDemo
+                  ? '合成演示 · 非真实航电软件 · 仅用于工具验证，不构成适航或认证证据'
+                  : '当前项目快照 · 本地导入 · 非认证证据 · 不构成适航或认证证据'}
+              </span>
               <span>{model.tool.name} v{model.tool.version} · {displayTimestamp(model.generatedAt)}</span>
             </footer>
           </div>

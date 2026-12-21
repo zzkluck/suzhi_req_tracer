@@ -175,6 +175,7 @@ Project.active:    null ⇄ evidenceRevisionId (仅 ready 证据)
 - `GET /studio/{pid}/trace-model.json` → active 证据的 `trace-model.json`；`trace-model.extended.json` → active 的 `trace-model.extended.json`；`hierarchy-model.json` 与 `hierarchy-demo.json` → active 的 `hierarchy-overlay.json`。这些路径**总是**覆盖 `studio/dist` 内同名演示文件，`Cache-Control: no-store`；无 active → 404 JSON `NO_ACTIVE_EVIDENCE`。
 - 其它 `/studio/{pid}/<path>` 从 `--studio-dist` 安全静态服务（含 `onboarding/*` 等相对 fetch 资源）；`index.html` 之外的 HTML/静态资源不强制要求 active；拒绝 `..`/编码穿越/符号链接逃逸/未知文件 404。
 - 现有旗舰前端通过相对 `./trace-model.json` 与 `./trace-model.extended.json` fetch（`studio/src/data/model.ts`、`studio/src/views/Lineage.tsx`），所以打开 `/studio/{pid}/index.html` 即可命中上述动态模型；其构建产物内嵌的 `hierarchy-model.json` 用于内联层级数据，运行时若新增对应 fetch 也由上述覆盖支持。
+- **真实/演示模式**：`studio` 前端按模型 `demo` 布尔值条件渲染。`demo:true` 仅用于内嵌/合成 demo（保留原合成演示徽标、`SSY-LLR-003` 默认与 demo QA 276/276）；`demo:false`（真实 ingestion 输出）显示真实 `project.name`/用户或中性基线（省略 baseline → `Imported snapshot`）、「当前项目快照 / 本地导入 · 非认证证据」，不显示合成演示文案。默认追溯目标由已加载模型推导（`defaultStudioTarget`：模型确有 `SSY-LLR-003` 时保留旧默认，否则按需求顺序首个有 linked 代码锚点的需求，空模型显示明确空态）；请求 ID 前缀、代码 token 高亮、孤立引用判定、聚焦示例、命令面板提示均动态读取模型，不依赖 `SSY-LLR-` 前缀。集成验收（ADM + ACME 非 SSY 项目）见 `platform/docs/E2E-ACCEPTANCE.md`。
 
 ### 3.4 项目中心静态服务
 
@@ -202,7 +203,7 @@ curl -s $BASE/api/jobs/<jobId>
 # 3) 需求快照：四份 CSV 按原始 UTF-8 文本提交（下面用 jq 读原始文件；没有 jq 可用 python 构造同样 JSON）
 jq -n --rawfile top TOP_Snapshot.doors.csv --rawfile high HLR_Snapshot.doors.csv \
       --rawfile low LLR_Snapshot.doors.csv --rawfile links TRACE_LINKS.doors.csv \
-  '{label:"ADM 基线 A", baseline:"ADM-SYNTHETIC-1.0", files:{
+  '{label:"ADM 基线 A", baseline:"FLIGHT-ACCEPTANCE-A", files:{
      top:{filename:"TOP_Snapshot.doors.csv",content:$top}, high:{filename:"HLR_Snapshot.doors.csv",content:$high},
      low:{filename:"LLR_Snapshot.doors.csv",content:$low}, links:{filename:"TRACE_LINKS.doors.csv",content:$links}}}' \
   | curl -s -X POST $BASE/api/projects/$PID/requirement-snapshots -H 'Content-Type: application/json' --data-binary @-
@@ -299,6 +300,8 @@ PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -
 - 审计只追加（DB 触发器拒绝 UPDATE/DELETE）、actor 记录与审计动作。
 
 **基线差异端点（2 个新增后端测试）**：用带小型真实 hierarchy overlay 的 `_RichDiffPipeline` 对同项目两次 ready 构建比较：第二版仅改一条 LLR 正文 → `requirementsChanged=1`、`totalChanges=1`、`suspectCandidateCount=2`（1 条层次链接 + 1 条代码锚点，均 `unconfirmed`），`changes.text.old/new` 完整；反向旧新互换；同版本零差异且输出确定；GET 前后项目详情/active/审计/制品字节完全相同；未知/跨项目/非 ready（queued/building）返回稳定 404/409，损坏/非法模型 409 并带 `reason`/`artifact` 详情。真实 HTTP 端到端结果见 `platform/docs/E2E-ACCEPTANCE.md`。
+
+**真实服务/浏览器验收（integration，2026-12-22）**：`platform/tests/e2e/real_acceptance.py` 真实 HTTP 工作流 `ok:true`（ADM zip + sourcePath、ACME、第二快照 diff、重启持久）；`browser_acceptance.mjs` **67/67 PASS**：真实 `demo:false` 旗舰不再显示合成演示标签（ADM 页头/总览显示 `ADM Real Input Acceptance` / `FLIGHT-ACCEPTANCE-A`；省略 baseline 的 sourcePath 项目输出中性 `Imported snapshot`），ACME 非 SSY 项目点击追溯工作台动态默认 `ACME-SRS-001` + `src/engine.c:acme_next @satisfies ACME-SRS-001`，五视图正常；原旗舰 demo QA 276/276 仍通过。截图 `platform/docs/preview-e2e-*.png`，细节 `platform/docs/E2E-ACCEPTANCE.md`。
 
 另做了**真实 ingestion 临时合入烟测**（未写入本分支源码；把本分支 `platform/traceweave_platform` 与 platform-ingest 分支 `feat/platform-ingest` 的 `da676b2`（含 `ingestion/`）复制到 `/tmp` 临时目录，符号链接冻结的 `engine/project_import/hierarchy` 与 `examples`）：
 

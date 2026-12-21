@@ -2021,7 +2021,8 @@ button.ld-sat-chip:hover {
     padding: 0 8px;
     font-size: 12px;
   }
-  .demo-pill {
+  .demo-pill,
+  .snapshot-pill {
     height: 24px;
     font-size: 11px;
     padding: 0 7px;

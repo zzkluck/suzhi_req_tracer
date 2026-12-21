@@ -102,8 +102,12 @@ const PATH_NAME = state.projects.admSourcePath.name;
 const PATH_PID = state.projects.admSourcePath.id;
 const ACME_NAME = state.projects.acme.name;
 const ACME_PID = state.projects.acme.id;
+const ADM_BASELINE = 'FLIGHT-ACCEPTANCE-A';
+const PATH_BASELINE = 'Imported snapshot';
+const ACME_BASELINE = 'ACME-B1';
 
 const checks = [];
+const norm = (value) => String(value == null ? '' : value).replace(/\s+/g, '').trim();
 function check(name, ok, detail) {
   checks.push({ name, ok: !!ok, detail: detail === undefined ? null : String(detail).slice(0, 900) });
   process.stdout.write(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail !== undefined ? ` — ${String(detail).slice(0, 500)}` : ''}\n`);
@@ -256,7 +260,10 @@ async function run() {
       check('flagship: 运行时 trace-model.json 为 demo:false 真实 ADM 模型', pageModel.ok && pageModel.name === ADM_NAME && pageModel.demo === false && pageModel.requirements === 12 && pageModel.coveragePct === 83.3 && pageModel.schemaVersion === 'traceweave/v1', JSON.stringify(pageModel));
       check('flagship: 实际网络请求包含 ./trace-model.json 且未回退内嵌', bucket.requests.some((u) => u === `${base}/studio/${ADM_PID}/trace-model.json`) && !(await page.locator('body').innerText()).includes('运行时快照读取失败'));
       const bodyText = await page.locator('body').innerText();
-      check('flagship: 总览展示真实 ADM 统计与真实需求编号', bodyText.includes('12 条低层需求') && bodyText.includes('SSY-LLR-003') && bodyText.includes('SSY-LLR-008') && bodyText.includes('SSY-LLR-099') && bodyText.includes('ADM-SYNTHETIC-1.0'));
+      check('flagship: 总览展示真实 ADM 统计、需求编号与用户基线', bodyText.includes('12 条低层需求') && bodyText.includes('SSY-LLR-003') && bodyText.includes('SSY-LLR-008') && bodyText.includes('SSY-LLR-099') && bodyText.includes(ADM_BASELINE) && !bodyText.includes('ADM-SYNTHETIC'));
+      const realHeaderPill = await page.locator('.snapshot-pill').innerText();
+      check('flagship: demo:false 页头显示真实项目名+baseline，无合成演示徽标', (await page.locator('.demo-pill').count()) === 0 && realHeaderPill.includes(ADM_NAME) && realHeaderPill.includes(ADM_BASELINE), realHeaderPill);
+      check('flagship: 真实模式总览无合成演示/DO-178C 风格文案，显示当前项目快照与本地导入边界', !bodyText.includes('合成演示') && !bodyText.includes('DO-178C Level C') && bodyText.includes('当前项目快照') && bodyText.includes('本地导入 · 非认证证据') && (await page.locator('.overview-foot').innerText()).includes('数据来自当前项目快照'), bodyText.slice(0, 320).replace(/\s+/g, ' '));
       const navs = await page.locator('.mainnav [data-nav]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-nav'), e.textContent.trim()]));
       check('flagship: 五个主导航完整（总览/追溯工作台/覆盖与缺口/聚焦追溯/证据报告）', navs.length === 5 && JSON.stringify(navs.map((n) => n[0])) === JSON.stringify(['overview', 'studio', 'graph', 'lineage', 'assurance']) && navs.every((n) => n[1].length > 0), JSON.stringify(navs));
       screenshots['preview-e2e-flagship.png'] = path.join(docsDir, 'preview-e2e-flagship.png');
@@ -269,8 +276,10 @@ async function run() {
         await page.waitForTimeout(180);
         const text = await page.locator(`main[data-view="${expected}"]`).innerText();
         check(`flagship: 导航 ${nav} 渲染 data-view=${expected} 且有真实内容`, text.length > 120, text.length);
+        const demoChrome = text.includes('合成演示数据') || text.includes('DO-178C Level C') || text.includes('本页为合成演示') || text.includes('合成演示，非认证证据') || text.includes('合成演示 · 非真实航电软件');
+        check(`flagship: 导航 ${nav} 真实模式无 Demo 合成标签`, !demoChrome && (await page.locator('.demo-pill, .meta-chip-demo').count()) === 0, text.slice(0, 160).replace(/\s+/g, ' '));
         if (nav === 'studio') check('flagship: 追溯工作台默认聚焦真实 SSY-LLR-003 并含代码位置', text.includes('SSY-LLR-003') && text.includes('压力高度 ISA 解算与四舍五入') && text.includes('adm_altitude_step'), text.slice(0, 200).replace(/\s+/g, ' '));
-        if (nav === 'assurance') check('flagship: 证据报告显示真实项目名与覆盖率', text.includes(ADM_NAME) && text.includes('83.3'), text.slice(0, 220).replace(/\s+/g, ' '));
+        if (nav === 'assurance') check('flagship: 证据报告显示真实项目名/覆盖率/基线，标注本地导入非认证', text.includes(ADM_NAME) && text.includes('83.3') && text.includes(ADM_BASELINE) && text.includes('本地导入') && text.includes('非认证证据') && !text.includes('合成演示'), text.slice(0, 260).replace(/\s+/g, ' '));
       }
       // Focused lineage: search a real requirement and open its local graph.
       await page.locator('.mainnav [data-nav="lineage"]').click();
@@ -283,6 +292,8 @@ async function run() {
       await page.waitForTimeout(250);
       const focusText = await page.locator('main[data-view="lineage"]').innerText();
       check('flagship: 聚焦追溯搜索并聚焦 SSY-LLR-003，展示局部证据链', focusText.includes('SSY-LLR-003') && focusText.includes('压力高度 ISA 解算与四舍五入') && (focusText.includes('adm_pressure_to_altitude_ft') || focusText.includes('adm_altitude_step')) && (await page.locator('[data-focus-detail="req:SSY-LLR-003"]').count()) === 1);
+      const focusFooter = await page.locator('.focus-foot').innerText();
+      check('flagship: 聚焦追溯真实模式页脚为当前项目快照（无合成演示）', !focusFooter.includes('合成演示') && focusFooter.includes('当前项目 extended 快照') && focusFooter.includes('数据来自当前项目快照'), focusFooter.replace(/\s+/g, ' ').slice(0, 300));
       screenshots['preview-e2e-flagship-lineage.png'] = path.join(docsDir, 'preview-e2e-flagship-lineage.png');
       await page.screenshot({ path: screenshots['preview-e2e-flagship-lineage.png'], fullPage: false });
       check('flagship: 无非预期 console/page 错误/失败请求/4xx-5xx', bucket.consoleErrors.length === 0 && bucket.pageErrors.length === 0 && bucket.failedRequests.length === 0 && bucket.badResponses.length === 0, JSON.stringify({ c: bucket.consoleErrors, p: bucket.pageErrors, f: bucket.failedRequests, r: bucket.badResponses }));
@@ -302,12 +313,46 @@ async function run() {
       await page.goto(`${base}/studio/${PATH_PID}/index.html`, { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForSelector('.overview-project', { timeout: 15000 });
       check('flagship: 第二项目（sourcePath）总览显示自己的项目名', (await page.locator('.overview-project').first().innerText()) === PATH_NAME, await page.locator('.overview-project').first().innerText());
+      const pathBody = await page.locator('body').innerText();
+      check('flagship: sourcePath 项目使用中性默认基线 Imported snapshot 且无合成标签', pathBody.includes(PATH_BASELINE) && !pathBody.includes('ADM-SYNTHETIC') && !pathBody.includes('合成演示'), pathBody.slice(0, 240).replace(/\s+/g, ' '));
       await page.goto(`${base}/studio/${ACME_PID}/index.html`, { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForSelector('.overview-project', { timeout: 15000 });
       const acmeText = await page.locator('[data-view="overview"]').innerText();
       check('flagship: ACME 非 SSY 项目总览动态显示项目名与 ACME-SRS-* 需求', (await page.locator('.overview-project').first().innerText()) === ACME_NAME && acmeText.includes('ACME-SRS-001') && acmeText.includes('ACME-SRS-003') && acmeText.includes('3 条低层需求'), acmeText.replace(/\s+/g, ' ').slice(0, 300));
       const acmeModel = await page.evaluate(async () => (await (await fetch('./trace-model.json', { cache: 'no-store' })).json()));
       check('flagship: ACME 运行时模型无 SSY 且 demo:false', acmeModel.demo === false && JSON.stringify(acmeModel).includes('ACME-') && !JSON.stringify(acmeModel).includes('SSY'));
+      const acmeBody = await page.locator('body').innerText();
+      const acmePill = await page.locator('.snapshot-pill').innerText();
+      check('flagship: ACME 页头显示自身项目名/ACME-B1 且总览无合成演示文案', acmePill.includes(ACME_NAME) && acmePill.includes(ACME_BASELINE) && (await page.locator('.demo-pill').count()) === 0 && acmeBody.includes(ACME_BASELINE) && !acmeBody.includes('合成演示') && !acmeBody.includes('DO-178C Level C'));
+      screenshots['preview-e2e-flagship-acme.png'] = path.join(docsDir, 'preview-e2e-flagship-acme.png');
+      await page.screenshot({ path: screenshots['preview-e2e-flagship-acme.png'], fullPage: false });
+      // ACME non-SSY default: click Traced Workbench without route → must select ACME-SRS-001 itself.
+      await page.locator('.mainnav [data-nav="studio"]').click();
+      await page.waitForSelector('main[data-view="studio"]', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const acmeStudio = page.locator('main[data-view="studio"]');
+      const acmeStudioText = await acmeStudio.innerText();
+      const acmeReqId = (await page.locator('.evidence-card').getAttribute('data-requirement'));
+      const acmeReqIdText = norm((await page.locator('.req-id').first().innerText()));
+      const acmeCodeText = await page.locator('.code-panel').innerText();
+      check('flagship: ACME 追溯工作台默认选中动态首个有锚点 LLR ACME-SRS-001（非 SSY-LLR-003）', acmeReqId === 'ACME-SRS-001' && acmeReqIdText === 'ACME-SRS-001' && acmeStudioText.includes('ACME-SRS-001') && acmeStudioText.includes('Increment') && !acmeStudioText.includes('未找到需求标识') && !acmeStudioText.includes('SSY-LLR-003'), `${acmeReqId} / ${acmeReqIdText} / ${acmeStudioText.slice(0, 240).replace(/\s+/g, ' ')}`);
+      check('flagship: ACME 默认需求显示真实源码与 @satisfies 锚点 acme_next/src/engine.c', acmeCodeText.includes('acme_next') && acmeCodeText.includes('ACME-SRS-001') && acmeCodeText.includes('@satisfies') && !(await page.locator('.code-panel.is-empty').count()), acmeCodeText.slice(0, 260).replace(/\s+/g, ' '));
+      check('flagship: ACME 工作台无错误合成标签与未找到标识', !acmeStudioText.includes('合成演示') && !acmeStudioText.includes('未找到') && (await page.locator('.demo-pill').count()) === 0);
+      screenshots['preview-e2e-flagship-acme-studio.png'] = path.join(docsDir, 'preview-e2e-flagship-acme-studio.png');
+      await page.screenshot({ path: path.join(docsDir, 'preview-e2e-flagship-acme-studio.png'), fullPage: false });
+      const acmeViews = [['graph', 'coverage'], ['lineage', 'lineage'], ['assurance', 'assurance'], ['overview', 'overview'], ['studio', 'studio']];
+      for (const [nav, expected] of acmeViews) {
+        await page.locator(`.mainnav [data-nav="${nav}"]`).click();
+        if (nav === 'lineage') await page.waitForSelector('main[data-view="lineage"][data-focus-ready="true"]', { timeout: 10000 });
+        else await page.waitForSelector(`main[data-view="${expected}"]`, { timeout: 10000 });
+        await page.waitForTimeout(200);
+        const viewText = await page.locator(`main[data-view="${expected}"]`).innerText();
+        const wholeText = await page.locator('body').innerText();
+        const acmeDemoChrome = wholeText.includes('合成演示数据') || wholeText.includes('DO-178C Level C') || wholeText.includes('本页为合成演示') || wholeText.includes('合成演示，非认证证据');
+        check(`flagship: ACME 导航 ${nav} 五视图正常且无错误合成/未找到 SSY 提示`, viewText.length > 80 && !acmeDemoChrome && !wholeText.includes('未找到需求标识 SSY-LLR-003') && (await page.locator('.demo-pill, .meta-chip-demo').count()) === 0, `${expected} len=${viewText.length} :: ${wholeText.slice(0, 160).replace(/\s+/g, ' ')}`);
+        if (nav === 'lineage') check('flagship: ACME 聚焦追溯页动态显示 ACME 需求并可搜 ACME-SRS-001', viewText.includes('ACME-SRS-001') && !viewText.includes('SSY-LLR-001') && (await page.locator('[data-focus-example="ACME-SRS-001"]').count()) === 1, viewText.slice(0, 220).replace(/\s+/g, ' '));
+        if (nav === 'assurance') check('flagship: ACME 证据报告显示 ACME 项目名与基线且非合成', viewText.includes(ACME_NAME) && viewText.includes(ACME_BASELINE) && !viewText.includes('合成演示') && viewText.includes('本地导入'));
+      }
       check('flagship: 其他项目无非预期 console/page 错误/外部请求', bucket.consoleErrors.length === 0 && bucket.pageErrors.length === 0 && bucket.failedRequests.length === 0 && bucket.badResponses.length === 0 && onlyLocal(bucket, base).length === 0, JSON.stringify(bucket));
       await ctx.close();
     }
