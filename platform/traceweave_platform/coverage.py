@@ -34,7 +34,10 @@ from collections.abc import Mapping
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Optional
 
-__all__ = ["SCHEMA_VERSION", "VIEWS", "LEVELS", "MAX_LIMIT", "MAX_QUERY", "CoverageError", "derive_coverage_workbench"]
+__all__ = [
+    "SCHEMA_VERSION", "VIEWS", "LEVELS", "MAX_LIMIT", "MAX_QUERY", "CoverageError",
+    "derive_coverage_workbench", "prepare_coverage_workbench", "query_coverage_workbench",
+]
 
 SCHEMA_VERSION = "traceweave.coverage-workbench/v1"
 VIEWS = ("all", "annotated", "gaps", "orphan-references", "traceability-gaps")
@@ -317,22 +320,17 @@ def _test_evidence(model: Mapping[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def derive_coverage_workbench(
-    model: Mapping[str, Any],
-    *,
-    view: str = "all",
-    query: str = "",
-    level: Optional[str] = None,
-    limit: int = DEFAULT_LIMIT,
-    offset: int = 0,
-) -> dict[str, Any]:
-    """Derive a filtered, paginated, read-only coverage & gap workbench.
+def prepare_coverage_workbench(model: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate one immutable model once and build its normalized query index.
 
-    The input model is never modified.  ``summary`` always describes the full
-    model (all requirements / orphans / trace gaps); only ``rows`` and the
-    separate orphan/trace-gap collections are filtered by view/query/level.
+    The returned object contains only plain values derived from the snapshot:
+    sorted requirement rows, full/global summary, sorted orphan groups, trace
+    gaps, notes and limitations.  :func:`query_coverage_workbench` can then
+    answer any view/search/level/page in O(requirements + anchors) without
+    re-reading or re-validating the original model.  Callers must treat the
+    prepared mapping as read-only.
     """
-    view, normalized_query, level, limit, offset = _validate_options(view, query, level, limit, offset)
+
     if not isinstance(model, Mapping):
         _fail("INVALID_MODEL", "模型必须是 JSON 对象", "model")
     requirements_raw = _list(model.get("requirements"), "requirements")
@@ -567,53 +565,15 @@ def derive_coverage_workbench(
         "disclaimer": DISCLAIMER,
     }
 
-    # ---- requirement row filters ----
-    searched = [
-        row
-        for row in rows
-        if (level is None or row["level"] == level) and _matches(normalized_query, row["id"], row["title"], row["text"])
-    ]
-    if view == "annotated":
-        selected = [row for row in searched if row["annotated"]]
-    elif view == "gaps":
-        selected = [row for row in searched if row["hasGap"]]
-    elif view == "traceability-gaps":
-        selected = [
-            row for row in searched if row["hierarchy"] is not None and row["hierarchy"]["hasTraceabilityGap"]
-        ]
-    elif view == "orphan-references":
-        selected = []
-    else:
-        selected = searched
-    total = len(selected)
-    page_rows = selected[offset : offset + limit]
-    has_more = offset + len(page_rows) < total
-
-    # ---- separate, non-requirement collections ----
+    # Orphan groups and limitations depend only on the model, not on the
+    # current view/query/page, so prepare them once with the row index.
     orphan_list: list[dict[str, Any]] = []
-    if view in ("all", "orphan-references"):
-        for rid in sorted(orphan_groups):
-            refs = sorted(
-                orphan_groups[rid],
-                key=lambda r: (r.get("file") or "", r.get("line") if r.get("line") is not None else -1, r.get("symbol") or "", r.get("uid") or ""),
-            )
-            if _matches(
-                normalized_query,
-                rid,
-                *[value for ref in refs for value in (ref.get("file"), ref.get("symbol"), ref.get("evidence"))],
-            ):
-                orphan_list.append(
-                    {"id": rid, "referenceCount": len(refs), "references": refs, "note": ORPHAN_NOTE}
-                )
-
-    trace_gap_list: list[dict[str, Any]] = []
-    if h_available and view in ("all", "traceability-gaps"):
-        trace_gap_list = [
-            gap
-            for gap in trace_gaps
-            if (level is None or gap["level"] == level)
-            and _matches(normalized_query, gap["requirementId"], gap["title"], gap["kind"], gap["reason"], gap["message"])
-        ]
+    for rid in sorted(orphan_groups):
+        refs = sorted(
+            orphan_groups[rid],
+            key=lambda r: (r.get("file") or "", r.get("line") if r.get("line") is not None else -1, r.get("symbol") or "", r.get("uid") or ""),
+        )
+        orphan_list.append({"id": rid, "referenceCount": len(refs), "references": refs, "note": ORPHAN_NOTE})
 
     limitations = [
         "标注覆盖仅表示 LLR 源码存在有效 @satisfies 代码锚点，不衡量实现正确性、测试充分性、需求质量或适航符合性。",
@@ -638,6 +598,70 @@ def derive_coverage_workbench(
             "baseline": baseline,
         },
         "summary": summary,
+        "rows": rows,
+        "orphanReferences": orphan_list,
+        "traceabilityGaps": trace_gaps if h_available else [],
+        "notes": list(NOTES),
+        "limitations": limitations,
+    }
+
+
+def query_coverage_workbench(
+    prepared: Mapping[str, Any],
+    *,
+    view: str = "all",
+    query: str = "",
+    level: Optional[str] = None,
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
+) -> dict[str, Any]:
+    """Filter and paginate a prepared coverage index without touching the model."""
+
+    view, normalized_query, level, limit, offset = _validate_options(view, query, level, limit, offset)
+    rows: list[dict[str, Any]] = prepared["rows"]  # type: ignore[assignment]
+    searched = [
+        row
+        for row in rows
+        if (level is None or row["level"] == level) and _matches(normalized_query, row["id"], row["title"], row["text"])
+    ]
+    if view == "annotated":
+        selected = [row for row in searched if row["annotated"]]
+    elif view == "gaps":
+        selected = [row for row in searched if row["hasGap"]]
+    elif view == "traceability-gaps":
+        selected = [
+            row for row in searched if row["hierarchy"] is not None and row["hierarchy"]["hasTraceabilityGap"]
+        ]
+    elif view == "orphan-references":
+        selected = []
+    else:
+        selected = searched
+    total = len(selected)
+    page_rows = selected[offset : offset + limit]
+    has_more = offset + len(page_rows) < total
+
+    orphan_list: list[dict[str, Any]] = []
+    if view in ("all", "orphan-references"):
+        for group in prepared["orphanReferences"]:  # type: ignore[union-attr]
+            refs = group["references"]
+            if _matches(
+                normalized_query,
+                group["id"],
+                *[value for ref in refs for value in (ref.get("file"), ref.get("symbol"), ref.get("evidence"))],
+            ):
+                orphan_list.append(group)
+    trace_gap_list: list[dict[str, Any]] = []
+    if view in ("all", "traceability-gaps"):
+        trace_gap_list = [
+            gap
+            for gap in prepared["traceabilityGaps"]  # type: ignore[union-attr]
+            if (level is None or gap["level"] == level)
+            and _matches(normalized_query, gap["requirementId"], gap["title"], gap["kind"], gap["reason"], gap["message"])
+        ]
+    return {
+        "schemaVersion": prepared["schemaVersion"],
+        "sourceModel": prepared["sourceModel"],
+        "summary": prepared["summary"],
         "filters": {
             "view": view,
             "query": normalized_query,
@@ -655,6 +679,32 @@ def derive_coverage_workbench(
         },
         "orphanReferences": orphan_list,
         "traceabilityGaps": trace_gap_list,
-        "notes": list(NOTES),
-        "limitations": limitations,
+        "notes": prepared["notes"],
+        "limitations": prepared["limitations"],
     }
+
+
+def derive_coverage_workbench(
+    model: Mapping[str, Any],
+    *,
+    view: str = "all",
+    query: str = "",
+    level: Optional[str] = None,
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
+) -> dict[str, Any]:
+    """Derive a filtered, paginated, read-only coverage & gap workbench.
+
+    The input model is never modified.  ``summary`` always describes the full
+    model (all requirements / orphans / trace gaps); only ``rows`` and the
+    separate orphan/trace-gap collections are filtered by view/query/level.
+    Options are validated before any model work.  Repeated browser queries
+    should use :func:`prepare_coverage_workbench` once plus
+    :func:`query_coverage_workbench` per request.
+    """
+
+    _validate_options(view, query, level, limit, offset)
+    return query_coverage_workbench(
+        prepare_coverage_workbench(model),
+        view=view, query=query, level=level, limit=limit, offset=offset,
+    )

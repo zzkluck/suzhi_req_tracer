@@ -1,4 +1,11 @@
-import type { CodeLocation, Requirement, StudioTarget, TraceModel } from '../types';
+import type {
+  CodeLocation,
+  Requirement,
+  RequirementGap,
+  StudioTarget,
+  TraceIssue,
+  TraceModel,
+} from '../types';
 import embeddedModel from './trace-model.json';
 
 export const seedModel = embeddedModel as unknown as TraceModel;
@@ -66,20 +73,88 @@ export function displayTimestamp(iso: string): string {
   return iso.replace('T', ' ').replace(/Z$/, ' UTC');
 }
 
+/**
+ * Per-snapshot lookup tables. Building them is O(requirements + anchors).
+ * The model is immutable after loading, so every view can keep using the same
+ * index instead of filtering all code locations once per requirement.
+ */
+export interface TraceModelIndex {
+  requirementsById: Map<string, Requirement>;
+  linkedByRequirement: Map<string, CodeLocation[]>;
+  orphanByRequirement: Map<string, CodeLocation[]>;
+  allByRequirement: Map<string, CodeLocation[]>;
+  locationsByFile: Map<string, CodeLocation[]>;
+  gapsByRequirement: Map<string, RequirementGap>;
+  issuesByRequirement: Map<string, TraceIssue>;
+  locationsByUid: Map<string, CodeLocation>;
+  knownIds: Set<string>;
+}
+
+const MODEL_INDEX = new WeakMap<TraceModel, TraceModelIndex>();
+const EMPTY_LOCATIONS: CodeLocation[] = [];
+
+export function getModelIndex(model: TraceModel): TraceModelIndex {
+  const cached = MODEL_INDEX.get(model);
+  if (cached) return cached;
+  const requirementsById = new Map<string, Requirement>();
+  const linkedByRequirement = new Map<string, CodeLocation[]>();
+  const orphanByRequirement = new Map<string, CodeLocation[]>();
+  const allByRequirement = new Map<string, CodeLocation[]>();
+  const locationsByFile = new Map<string, CodeLocation[]>();
+  const locationsByUid = new Map<string, CodeLocation>();
+  const knownIds = new Set<string>();
+  for (const requirement of model.requirements) {
+    requirementsById.set(requirement.id, requirement);
+    knownIds.add(requirement.id);
+  }
+  for (const location of model.codeLocations) {
+    locationsByUid.set(location.uid, location);
+    knownIds.add(location.requirementId);
+    const target = location.status === 'linked' ? linkedByRequirement : orphanByRequirement;
+    const bucket = target.get(location.requirementId);
+    if (bucket) bucket.push(location);
+    else target.set(location.requirementId, [location]);
+    const allBucket = allByRequirement.get(location.requirementId);
+    if (allBucket) allBucket.push(location);
+    else allByRequirement.set(location.requirementId, [location]);
+    const fileBucket = locationsByFile.get(location.file);
+    if (fileBucket) fileBucket.push(location);
+    else locationsByFile.set(location.file, [location]);
+  }
+  for (const orphan of model.orphans) knownIds.add(orphan.requirementId);
+  const gapsByRequirement = new Map<string, RequirementGap>();
+  for (const gap of model.gaps) {
+    if (!gapsByRequirement.has(gap.requirementId)) gapsByRequirement.set(gap.requirementId, gap);
+  }
+  const issuesByRequirement = new Map<string, TraceIssue>();
+  for (const issue of model.issues) {
+    if (!issuesByRequirement.has(issue.requirementId)) issuesByRequirement.set(issue.requirementId, issue);
+  }
+  const index: TraceModelIndex = {
+    requirementsById,
+    linkedByRequirement,
+    orphanByRequirement,
+    allByRequirement,
+    locationsByFile,
+    gapsByRequirement,
+    issuesByRequirement,
+    locationsByUid,
+    knownIds,
+  };
+  MODEL_INDEX.set(model, index);
+  return index;
+}
+
 export function getLinkedLocations(model: TraceModel, requirementId: string): CodeLocation[] {
-  return model.codeLocations.filter(
-    (location) => location.requirementId === requirementId && location.status === 'linked',
-  );
+  return getModelIndex(model).linkedByRequirement.get(requirementId) ?? EMPTY_LOCATIONS;
 }
 
 export function getOrphanLocations(model: TraceModel, requirementId: string): CodeLocation[] {
-  return model.codeLocations.filter(
-    (location) => location.requirementId === requirementId && location.status !== 'linked',
-  );
+  return getModelIndex(model).orphanByRequirement.get(requirementId) ?? EMPTY_LOCATIONS;
 }
 
 export function findRequirement(model: TraceModel, requirementId: string): Requirement | undefined {
-  return model.requirements.find((requirement) => requirement.id === requirementId);
+  return getModelIndex(model).requirementsById.get(requirementId);
 }
 
 /** True only for the explicit synthetic demo snapshot. Real imported evidence sets demo:false. */
@@ -89,9 +164,7 @@ export function isDemoModel(model: Pick<TraceModel, 'demo'>): boolean {
 
 /** True when an id is a defined requirement or an explicit orphan reference in this snapshot. */
 export function hasKnowableRequirementId(model: TraceModel, requirementId: string): boolean {
-  return Boolean(findRequirement(model, requirementId))
-    || model.orphans.some((orphan) => orphan.requirementId === requirementId)
-    || model.codeLocations.some((location) => location.requirementId === requirementId);
+  return getModelIndex(model).knownIds.has(requirementId);
 }
 
 /**
@@ -122,12 +195,12 @@ export function splitRequirementId(id: string): { prefix: string; ordinal: strin
 }
 
 export function gapFor(model: TraceModel, requirementId: string) {
-  return model.gaps.find((gap) => gap.requirementId === requirementId);
+  return getModelIndex(model).gapsByRequirement.get(requirementId);
 }
 
 export function isOrphanId(model: TraceModel, requirementId: string): boolean {
-  return !findRequirement(model, requirementId)
-    && model.codeLocations.some((location) => location.requirementId === requirementId && location.status !== 'linked');
+  const index = getModelIndex(model);
+  return !index.requirementsById.has(requirementId) && index.orphanByRequirement.has(requirementId);
 }
 
 export function ordinalFromId(id: string): string {

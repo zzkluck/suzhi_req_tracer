@@ -950,6 +950,13 @@ kbd {
   scrollbar-gutter: stable;
 }
 
+.llr-list > .rail-more {
+  width: calc(100% - 8px);
+  margin: 6px 4px;
+  justify-content: center;
+  white-space: normal;
+}
+
 .llr-row {
   position: relative;
   width: 100%;

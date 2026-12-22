@@ -47,7 +47,11 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 
 - 空环境创建/列出/查看多个项目；持久化 SQLite + 文件制品；重启后项目、版本、激活指针、作业和审计仍在。
 - 不可变源码版本：上传 zip / tar.gz / tgz / tar（可选 bz2/xz）或从白名单根 `sourcePath` 导入；后台 `source_scan` 真实调用 ingestion（CMake File API）；记录 generator / buildType / cmakeVersion / 汇总统计。
-- 不可变需求快照：一次提交 TOP/HLR/LLR/links 四份 UTF-8 CSV 文本；同步校验与计数（top/high/low/links）；失败 422 不落盘；`staged → active → superseded`；可单独激活/切回。
+- **多步源码预检**：`POST /api/projects/{pid}/source-inspections` 是只读静态预检（不执行 CMake、不落库/审计）。先只传 `archiveBase64+archiveFilename` 或 `sourcePath`，返回 `hasCMakeLists`、`cmakeMinimumRequired`、可见 configure presets（name/displayName/description/generator/buildType/architecture/toolset）以及 `unwrappedTopDirectory`；用户选定后带 `preset` 再请求，返回解析后的 generator、是否多配置、候选 `configurations`、来源 `preset-cache|generator-default|single-config|unknown` 与推荐项。真正扫描仍以 `source-imports` 的 configure/File API 为准；平台不自动猜多配置名称。
+- **单顶层目录归档自动去包装**：归档（以及复制的源码目录）解压/复制后若顶层只有一个含 `CMakeLists.txt` 的普通目录，自动去除这一层包装再扫描；`source_scanned` 审计记录 `unwrappedRoot`。只去一层，不递归，不丢文件。
+- 不可变需求快照：TOP/HLR/LLR/links 四份角色**均可选，至少提交一份**；同步校验与计数（缺省角色为 0，不补造需求行）；失败 422 不落盘；`staged → active → superseded`；可单独激活/切回。
+- **简化临时导入（r6）**：TOP/HLR/LLR 接受两列 `ID,Content` 的 UTF-8 CSV（BOM 可选、LF/CRLF、按 RFC4180 引用；表头大小写不敏感，额外列忽略；ID、Content 非空；同一角色 ID 不重复、三层间全局不重复）。导入时规范化成内部九列快照（Title 取 Content 首行前 160 字符、Text=Content，Module `/SimplifiedImport/<ROLE>`，Status `Imported` 等为平台占位元数据），原始上传的 SHA-256 与 `format:"simplified"` 留在 `files_json`，`storedSha256/storedBytes` 是规范化后落盘字节。links 不参与简化：若提供仍是 `SourceID,TargetID,Relation` 的 doors-trace-links-v1；省略时为空表、不产生关系边。旧九列快照/三列 links 字节原样兼容。部分导入的证据如实反映输入子集：未导入的代码标注会成为孤立引用/unknown issue，省略 LLR 时 LLR 覆盖不适用（0/0）而非“无缺口”；证据仍可生成。
+- **大数据量交互（r7）**：覆盖工作台把一次模型校验/规范化（`prepare_coverage_workbench`）与每次过滤分页（`query_coverage_workbench`）拆开；后台证据构建成功即预热有界 LRU（最多 3 个制品，仅派生只读数据），后续翻页/搜索/切换视图只查内存索引。`stat(size,mtime_ns,ctime_ns)` 组成缓存键，证据制品被替换即失效；`derive_coverage_workbench`、HTTP 输出、错误码与模型只读语义保持不变。旗舰工作台 `studio/src/data/model.ts` 以 WeakMap 按快照建 O(需求+标注) 索引（需求、按状态/按文件/UID 的标注、gap/issue）；`Studio.tsx` 需求栏按 160 条窗口渲染，`CodeViewer.tsx` 缓存需求 ID token 正则，`Lineage.tsx`/`focusModel.ts` 复用运行期数据集与折叠搜索字段。修改前端后需 `cd studio && npm run build` 更新入包 `studio/dist`。
 - 证据构建：后台 `evidence_build` 调用 ingestion 写出 `trace-model.json`、`trace-model.extended.json`、`hierarchy-overlay.json`；产出稳定摘要（requirements/covered/gaps/coveragePct/validLocations/orphanReferences/totalAnnotations/issues/levels）。
 - 证据生效：只允许 `ready` 且制品完整合法的证据激活；`active` 指针指向证据（并给出对应源码、需求快照、actor、时间、`studioUrl`）；旧证据保留为 `ready` 并可再次激活（回滚）；需求快照随激活切换 `active` / `superseded`。
 - 只读基线差异：`GET /api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` 读取同项目两个 `ready` 证据的 `trace-model.extended.json`，直接返回 `derive_baseline_diff` 的 `traceweave.baseline-diff/v1` 对象（需求/链接/代码锚点的新增、删除、字段级变化与 `suspectCandidates` 未确认机器候选）；不改变 active、快照、文件或审计。项目中心已提供只读差异工作台。
@@ -125,7 +129,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
   各列表均 newest-first（`createdAt` 倒序）；`jobs`、`audit` 最多内嵌最近 50 条。`active` 为 `null` 或：
   `{"evidenceRevisionId","sourceRevisionId","requirementSnapshotId","activatedAt","actor","studioUrl":"/studio/{pid}/index.html"}`。
 
-- `SourceRevision`：`{id,status:"queued|running|ready|failed",displayName,filename,sha256,sizeBytes,preset,buildType,generator,cmakeVersion,createdAt,updatedAt,error,summary}`。
+- `SourceRevision`：`{id,status:"queued|running|ready|failed",displayName,filename,sha256,sizeBytes,preset,configName,buildType,generator,cmakeVersion,createdAt,updatedAt,error,summary}`。`configName` 为显式选择或 `null`；旧 schema v1 数据目录启动时自动向前补列 `source_revisions.config_name`。`source_scanned` 审计记录实际 preset/configName（以及去过的 `unwrappedRoot`）。
   - `preset` 为提交值，或未提交/`null` 时为 `"auto"`（仅显示用；传给 ingestion 的是 `null`，即 CMake 默认配置、不猜 preset）。
   - `buildType/generator/cmakeVersion` 顶层字段，未就绪为 `null`；`summary` 未就绪为 `null`，ready 后为 `{targetsTotal,targetsIncluded,translationUnits,headers,generated,excluded,uniqueSourceFiles}`；`error` 恒在（`null|string`）。
   - 归档上传时 `sha256`/`sizeBytes` 是原始归档的 SHA-256 与字节数（创建时即有）；`sourcePath` 导入时是复制后源码快照的确定性树摘要（相对路径+文件哈希）与快照文件总字节数（就绪后填充）。
@@ -139,8 +143,9 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 
 | 方法 | 路径 | body | 成功响应 |
 | --- | --- | --- | --- |
-| POST | `/api/projects/{pid}/source-imports` | `{archiveBase64, archiveFilename, preset?, displayName?, actor?}` 或 `{sourcePath, preset?, displayName?, actor?}`（**二选一**） | 202 `{"sourceRevision": SourceRevision, "job": Job}`，后台 `source_scan` |
-| POST | `/api/projects/{pid}/requirement-snapshots` | `{label, baseline?, files:{top,high,low,links}, actor?}` | 201 `{"requirementSnapshot": RequirementSnapshot, "project": ProjectDetail}` |
+| POST | `/api/projects/{pid}/source-inspections` | `{archiveBase64, archiveFilename, preset?}` 或 `{sourcePath, preset?}`（**二选一**） | 200 `{"inspection": {origin,filename,unwrappedTopDirectory,hasCMakeLists,cmakeListsPath,cmakeMinimumRequired,presetFile,presetError,presets[],preset,generator,generatorMultiConfig,configurations[],configurationsSource,defaultConfiguration,requiresConfigurationSelection,buildType}}`；只读静态预检，不执行 CMake、不创建版本/审计。未知预设等错误返回 400 `VALIDATION_ERROR`（`details.available`/`upstreamCode`）。 |
+| POST | `/api/projects/{pid}/source-imports` | `{archiveBase64, archiveFilename, preset?, configName?, displayName?, actor?}` 或 `{sourcePath, preset?, configName?, displayName?, actor?}`（**二选一**） | 202 `{"sourceRevision": SourceRevision, "job": Job}`，后台 `source_scan`。`configName` 仅用于多配置生成器（如 Visual Studio），必须来自预检/实际工程配置；不传不会自动猜，单配置工程保持省略。 |
+| POST | `/api/projects/{pid}/requirement-snapshots` | `{label, baseline?, files:{任意非空的 top/high/low/links 子集: {filename?,content}}, actor?}`；TOP/HLR/LLR 为 `ID,Content` 简化表或旧九列，links 仅旧三列 | 201 `{"requirementSnapshot": RequirementSnapshot, "project": ProjectDetail}`；`counts[省略角色]=0`，`files` 只列实际提交文件（含 `format/sha256/bytes/storedSha256/storedBytes`）；空 files 返回 400 |
 | POST | `/api/projects/{pid}/requirement-snapshots/{sid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；未知/跨项目 404 |
 | POST | `/api/projects/{pid}/evidence-builds` | `{sourceRevisionId?, requirementSnapshotId?, generatedAt?, actor?}` | 202 `{"evidenceRevision": EvidenceRevision, "job": Job}`，后台 `evidence_build` |
 | POST | `/api/projects/{pid}/evidence-revisions/{eid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；非 ready / 制品损坏 409 |
@@ -242,7 +247,7 @@ curl -s -X POST $BASE/api/projects/$PID/source-imports -H 'Content-Type: applica
   projects/<pid>/
     source-revisions/<sid>/snapshot/...   # 过滤后的不可变源码快照（复制/解压后原子 rename 发布）
     source-revisions/<sid>/scan.json      # ingestion scan 文档（ready 后才存在）
-    requirement-snapshots/<rid>/files/{top,high,low,links}.csv   # 原始字节
+requirement-snapshots/<rid>/files/{top,high,low,links}.csv   # 旧格式为原始字节；简化格式为规范化九列；省略角色为仅表头占位
     requirement-snapshots/<rid>/validation.json                  # ingestion 校验结果（含 warnings/idPattern）
     evidence-revisions/<eid>/trace-model.json
     evidence-revisions/<eid>/trace-model.extended.json

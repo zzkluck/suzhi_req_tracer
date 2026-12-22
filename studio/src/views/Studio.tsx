@@ -4,6 +4,7 @@ import {
   findRequirement,
   gapFor,
   getLinkedLocations,
+  getModelIndex,
   getOrphanLocations,
   isDemoModel,
   isOrphanId,
@@ -30,6 +31,9 @@ const FILTERS: Array<{ id: FilterId; label: string; dot: string }> = [
   { id: 'orphan', label: '孤立', dot: 'orphan' },
 ];
 
+/** Keep the workbench rail responsive for large real projects (6000+ LLRs). */
+const RAIL_PAGE_SIZE = 160;
+
 const STATUS_LABEL = {
   anchored: { zh: '已锚定', en: 'ANCHORED' },
   gap: { zh: '覆盖缺口', en: 'GAP' },
@@ -53,6 +57,7 @@ export function Studio({
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterId>('all');
+  const [railLimit, setRailLimit] = useState(RAIL_PAGE_SIZE);
   const [scrollSignal, setScrollSignal] = useState(0);
   const [focusCode, setFocusCode] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -63,14 +68,19 @@ export function Studio({
     evidenceBodyRef.current?.scrollTo({ top: 0 });
   }, [target.requirementId]);
 
+  useEffect(() => {
+    setRailLimit(RAIL_PAGE_SIZE);
+  }, [model]);
+
   const toggleFocusCode = useCallback(() => {
     setFocusCode((value) => !value);
     setScrollSignal((value) => value + 1);
   }, []);
 
   const entries = useMemo<RailEntry[]>(() => {
+    const index = getModelIndex(model);
     const defined: RailEntry[] = model.requirements.map((requirement) => {
-      const count = getLinkedLocations(model, requirement.id).length;
+      const count = index.linkedByRequirement.get(requirement.id)?.length ?? 0;
       return {
         id: requirement.id,
         title: requirement.title,
@@ -78,20 +88,16 @@ export function Studio({
         anchorCount: count,
       };
     });
-    const undefinedIds = Array.from(
-      new Set(
-        model.codeLocations
-          .filter((location) => location.status === 'orphan')
-          .map((location) => location.requirementId),
-      ),
-    ).filter((id) => !findRequirement(model, id));
+    const undefinedIds = Array.from(index.orphanByRequirement.keys()).filter(
+      (id) => !index.requirementsById.has(id),
+    );
     return [
       ...defined,
       ...undefinedIds.map((id) => ({
         id,
         title: '未定义引用（快照外）',
         status: 'orphan' as const,
-        anchorCount: getOrphanLocations(model, id).length,
+        anchorCount: index.orphanByRequirement.get(id)?.length ?? 0,
       })),
     ];
   }, [model]);
@@ -118,6 +124,11 @@ export function Studio({
     });
   }, [entries, filter, query]);
 
+  const selectedIndex = filtered.findIndex((entry) => entry.id === target.requirementId);
+  const railStart = selectedIndex >= railLimit ? Math.floor(selectedIndex / RAIL_PAGE_SIZE) * RAIL_PAGE_SIZE : 0;
+  const railEnd = Math.min(filtered.length, railStart + railLimit);
+  const visibleEntries = filtered.slice(railStart, railEnd);
+
   const requirement = findRequirement(model, target.requirementId);
   const orphanMode = !requirement && isOrphanId(model, target.requirementId);
   const orphanLocations = orphanMode ? getOrphanLocations(model, target.requirementId) : [];
@@ -133,7 +144,7 @@ export function Studio({
       ? 'anchored'
       : 'gap';
   const gap = gapFor(model, target.requirementId);
-  const issue = model.issues.find((item) => item.requirementId === target.requirementId);
+  const issue = getModelIndex(model).issuesByRequirement.get(target.requirementId);
 
   const selectRequirement = useCallback(
     (requirementId: string, locationUid?: string) => {
@@ -162,7 +173,7 @@ export function Studio({
   // Any SSY-LLR token in a comment is a live edge of the traceability graph.
   const handleTokenClick = useCallback(
     (token: string, fromLocationUid: string, lineNo: number) => {
-      const fromLocation = model.codeLocations.find((location) => location.uid === fromLocationUid);
+      const fromLocation = getModelIndex(model).locationsByUid.get(fromLocationUid);
       const defined = Boolean(findRequirement(model, token));
       const candidates = defined
         ? getLinkedLocations(model, token)
@@ -339,10 +350,14 @@ export function Studio({
               ref={searchRef}
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setRailLimit(RAIL_PAGE_SIZE);
+              }}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
                   setQuery('');
+                  setRailLimit(RAIL_PAGE_SIZE);
                   event.currentTarget.blur();
                 }
               }}
@@ -358,6 +373,7 @@ export function Studio({
                 aria-label="清空搜索"
                 onClick={() => {
                   setQuery('');
+                  setRailLimit(RAIL_PAGE_SIZE);
                   searchRef.current?.focus();
                 }}
               >
@@ -374,7 +390,10 @@ export function Studio({
                 type="button"
                 className={`filter-chip ${filter === item.id ? 'is-active' : ''} filter-${item.id}`}
                 aria-pressed={filter === item.id}
-                onClick={() => setFilter(item.id)}
+                onClick={() => {
+                  setFilter(item.id);
+                  setRailLimit(RAIL_PAGE_SIZE);
+                }}
                 data-filter={item.id}
               >
                 <span className={`chip-dot chip-dot-${item.dot}`} aria-hidden="true" />
@@ -396,13 +415,24 @@ export function Studio({
                   onClick={() => {
                     setQuery('');
                     setFilter('all');
+                    setRailLimit(RAIL_PAGE_SIZE);
                   }}
                 >
                   清除搜索与筛选
                 </button>
               </div>
             ) : (
-              filtered.map((entry) => {
+              <>
+                {railStart > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm rail-more"
+                    onClick={() => selectRequirement(filtered[0].id)}
+                  >
+                    回到开头（前面还有 {railStart} 条）
+                  </button>
+                )}
+                {visibleEntries.map((entry) => {
                 const selected = entry.id === target.requirementId;
                 return (
                   <div role="listitem" key={entry.id}>
@@ -438,7 +468,17 @@ export function Studio({
                     </button>
                   </div>
                 );
-              })
+                })}
+                {railEnd < filtered.length && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm rail-more"
+                    onClick={() => setRailLimit((value) => value + RAIL_PAGE_SIZE)}
+                  >
+                    显示更多（剩余 {filtered.length - railEnd} 条）
+                  </button>
+                )}
+              </>
             )}
           </div>
 

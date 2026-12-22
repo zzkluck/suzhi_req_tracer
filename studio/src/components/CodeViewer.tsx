@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { CodeLocation, Requirement, TraceModel } from '../types';
-import { findRequirement } from '../data/model';
+import { findRequirement, getModelIndex } from '../data/model';
 import { Icon } from './Icons';
 
 interface CodeViewerProps {
@@ -18,7 +18,11 @@ interface CodeViewerProps {
 
 const CODE_RE =
   /(\b(?:if|else|for|while|do|return|switch|case|break|continue|default|goto|sizeof|typedef|struct|enum|union|static|extern|const|volatile|inline|restrict)\b)|(\b(?:void|bool|char|short|int|long|float|double|signed|unsigned|size_t|uint8_t|uint16_t|uint32_t|uint64_t|int8_t|int16_t|int32_t|int64_t|adm_[a-z_]+_t)\b)|(\b(?:UINT32_C|UINT64_C|INT32_C|INT64_C|UINT8_C|true|false|NULL)\b)|(\b(?:0[xX][0-9A-Fa-f]+|\d+[uUlL]*)\b)|([A-Za-z_]\w*)(?=\s*\()|(\b[A-Z][A-Z0-9_]{2,}\b)/g;
+const TOKEN_PATTERN = new WeakMap<TraceModel, RegExp>();
+
 function commentTokenPattern(model: TraceModel): RegExp {
+  const cached = TOKEN_PATTERN.get(model);
+  if (cached) return cached;
   const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const ids = Array.from(
     new Set([
@@ -31,7 +35,9 @@ function commentTokenPattern(model: TraceModel): RegExp {
     .map(escape);
   // `@satisfies` and other @tags plus only requirement/orphan ids present in
   // the loaded snapshot are clickable — no ID prefix is hard-coded.
-  return new RegExp(`(@[A-Za-z]+(?:\\[[^\\]]*\\])?${ids.length ? `|${ids.join('|')}` : ''})`, 'g');
+  const pattern = new RegExp(`(@[A-Za-z]+(?:\\[[^\\]]*\\])?${ids.length ? `|${ids.join('|')}` : ''})`, 'g');
+  TOKEN_PATTERN.set(model, pattern);
+  return pattern;
 }
 
 function highlightCode(text: string, keyBase: string, preprocessor: boolean): ReactNode[] {
@@ -79,6 +85,7 @@ function renderComment(
   let last = 0;
   let match: RegExpExecArray | null;
   const tokenPattern = commentTokenPattern(model);
+  tokenPattern.lastIndex = 0;
   let seq = 0;
   while ((match = tokenPattern.exec(text))) {
     if (match.index > last) out.push(text.slice(last, match.index));
@@ -270,16 +277,17 @@ export function CodeViewer({
     return () => window.cancelAnimationFrame(raf);
   }, [activeLocation?.uid, activeLocation?.tagLine, scrollSignal]);
 
+  const modelIndex = getModelIndex(model);
   const anchorLocations = activeLocation
-    ? model.codeLocations.filter((location) => location.requirementId === activeLocation.requirementId)
+    ? modelIndex.allByRequirement.get(activeLocation.requirementId) ?? []
     : [];
   const activeIndex = activeLocation
     ? anchorLocations.findIndex((location) => location.uid === activeLocation.uid)
     : -1;
   const siblingLines = new Set(
     file
-      ? model.codeLocations
-          .filter((location) => location.file === file && location.uid !== activeLocation?.uid)
+      ? (modelIndex.locationsByFile.get(file) ?? [])
+          .filter((location) => location.uid !== activeLocation?.uid)
           .map((location) => location.tagLine)
       : [],
   );

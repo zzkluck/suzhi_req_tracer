@@ -25,6 +25,8 @@ export interface FocusRequirement {
   text: string;
   source?: FocusSource;
   order: number;
+  /** Pre-folded search text built once with the dataset (never rendered). */
+  search?: { id: string; title: string; text: string; hay: string };
 }
 
 export interface FocusLink {
@@ -134,13 +136,24 @@ export function buildFocusDataset(rawInput: unknown): FocusDataset {
     const id = asString(entry.id ?? entry.requirementId ?? entry.requirement_id);
     const level = normalizeLevel(entry.level ?? entry.kind);
     if (!id || !level || requirementById.has(id)) continue;
+    const title = asString(entry.title ?? entry.name, id);
+    const text = asString(entry.text ?? entry.statement ?? entry.body);
+    const search = (
+      (idLower: string, titleLower: string, textLower: string) => ({
+        id: idLower,
+        title: titleLower,
+        text: textLower,
+        hay: `${idLower} ${titleLower} ${textLower}`,
+      })
+    )(id.toLowerCase(), title.toLowerCase(), text.toLowerCase());
     const requirement: FocusRequirement = {
       id,
       level,
-      title: asString(entry.title ?? entry.name, id),
-      text: asString(entry.text ?? entry.statement ?? entry.body),
+      title,
+      text,
       source: normalizeSource(entry.source),
       order: requirements.length,
+      search,
     };
     requirements.push(requirement);
     requirementById.set(id, requirement);

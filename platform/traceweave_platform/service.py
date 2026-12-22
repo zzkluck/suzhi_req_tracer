@@ -16,6 +16,7 @@ import re
 import secrets
 import shutil
 import threading
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
@@ -29,7 +30,11 @@ from .archive import (
     unwrap_single_top_directory,
 )
 from .config import PlatformConfig
-from .coverage import CoverageError, derive_coverage_workbench
+from .coverage import (
+    CoverageError,
+    prepare_coverage_workbench,
+    query_coverage_workbench,
+)
 from .diffing import DiffError, derive_baseline_diff
 from .errors import (
     ConflictError,
@@ -419,11 +424,26 @@ class PlatformService:
         self.pipeline = pipeline if pipeline is not None else RealPipeline()
         self._locks_guard = threading.Lock()
         self._locks: dict[str, threading.RLock] = {}
+        # Immutable coverage indexes keyed by evidence artifact identity.
+        # Bounded LRU: normal browsing hits memory; edits/replacements change
+        # size/mtime/ctime and therefore miss.  Read-only derived data only.
+        self._coverage_guard = threading.Lock()
+        self._coverage_cache: OrderedDict[tuple[Any, ...], dict[str, Any]] = OrderedDict()
+        self._coverage_cache_max = 3
         self._closed = False
         self.recovered_jobs = 0
         self._cleanup_tmp()
         self._recover_interrupted()
         self.jobs = JobManager(self, workers=config.workers, enabled=start_workers)
+        if start_workers:
+            # Existing data directories already contain ready evidence (built by
+            # an earlier process); warm the read-only coverage indexes off the
+            # request path so the first browser query is also fast.
+            threading.Thread(
+                target=self._warm_existing_coverage_cache,
+                name="tw-coverage-warm",
+                daemon=True,
+            ).start()
 
     # -- lifecycle ---------------------------------------------------------
 
@@ -1505,6 +1525,9 @@ class PlatformService:
                     self._run_source_scan(job, payload)
                 elif kind == "evidence_build":
                     self._run_evidence_build(job, payload)
+                    # Model artifacts are now immutable/ready.  Prepare the
+                    # read-only coverage index off the user's first click.
+                    self._warm_coverage_cache(pid, result_id)
                 else:  # pragma: no cover - guarded above
                     raise InternalError("未知的作业类型")
             except PlatformError as exc:
@@ -1697,6 +1720,92 @@ class PlatformService:
 
     # -- coverage & gap workbench (R4, read-only) ---------------------------
 
+    @staticmethod
+    def _raise_coverage_error(exc: CoverageError, *, options: bool = False) -> None:
+        if exc.code in ("INVALID_VIEW", "INVALID_QUERY", "INVALID_LEVEL", "INVALID_LIMIT", "INVALID_OFFSET"):
+            raise ValidationError(
+                exc.message, details={"reason": exc.code, "parameter": exc.path}
+            ) from None
+        raise ConflictError(
+            "证据模型无法生成覆盖工作台", details={"reason": exc.code, "path": exc.path}
+        ) from None
+
+    def _prepared_coverage(self, pid: str, eid: str) -> dict[str, Any]:
+        """Return the bounded in-memory coverage index for one immutable artifact."""
+
+        self._ensure_project(pid)
+        ev = self.storage.query_one(
+            "SELECT id, status FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid)
+        )
+        if ev is None:
+            raise NotFoundError("证据版本不存在", details={"evidenceRevisionId": eid})
+        if ev["status"] != "ready":
+            raise ConflictError(
+                "证据版本尚未就绪，无法生成覆盖工作台",
+                details={"evidenceRevisionId": eid, "status": ev["status"]},
+            )
+        path = self._artifact_path(pid, eid, "trace-model.extended.json")
+        try:
+            stat = path.stat()
+        except OSError:
+            raise ConflictError(
+                "证据制品缺失或损坏，无法生成覆盖工作台",
+                details={"evidenceRevisionId": eid, "artifact": "trace-model.extended.json"},
+            ) from None
+        key = (pid, eid, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        with self._coverage_guard:
+            cached = self._coverage_cache.get(key)
+            if cached is not None:
+                self._coverage_cache.move_to_end(key)
+                return cached
+        try:
+            model = self._read_json_object(path, "trace-model.extended.json", conflict=True)
+        except ConflictError:
+            raise ConflictError(
+                "证据制品缺失或损坏，无法生成覆盖工作台",
+                details={"evidenceRevisionId": eid, "artifact": "trace-model.extended.json"},
+            ) from None
+        try:
+            prepared = prepare_coverage_workbench(model)
+        except CoverageError as exc:
+            self._raise_coverage_error(exc)
+        with self._coverage_guard:
+            # Double-check: a concurrent request may have prepared the same key.
+            existing = self._coverage_cache.get(key)
+            if existing is not None:
+                self._coverage_cache.move_to_end(key)
+                return existing
+            self._coverage_cache[key] = prepared
+            while len(self._coverage_cache) > self._coverage_cache_max:
+                self._coverage_cache.popitem(last=False)
+        return prepared
+
+    def _warm_coverage_cache(self, pid: str, eid: str) -> None:
+        """Best-effort warm after a real evidence build; never changes job outcome."""
+
+        try:
+            self._prepared_coverage(pid, eid)
+        except Exception as exc:  # noqa: BLE001 - cache warm is an optimization only
+            logger.debug("coverage cache warm skipped for %s/%s: %s", pid, eid, type(exc).__name__)
+
+    def _warm_existing_coverage_cache(self) -> None:
+        """Warm the active evidence of the most recently used projects at startup."""
+
+        try:
+            rows = self.storage.query_all(
+                "SELECT p.id AS pid, p.active_evidence_id AS eid FROM projects p "
+                "JOIN evidence_revisions e ON e.id=p.active_evidence_id AND e.project_id=p.id "
+                "WHERE e.status='ready' ORDER BY p.updated_at DESC LIMIT ?",
+                (self._coverage_cache_max,),
+            )
+        except Exception as exc:  # noqa: BLE001 - storage may be closing
+            logger.debug("startup coverage cache warm skipped: %s", type(exc).__name__)
+            return
+        for row in rows:
+            if self._closed:
+                return
+            self._warm_coverage_cache(row["pid"], row["eid"])
+
     def coverage_workbench(
         self,
         pid: str,
@@ -1718,6 +1827,8 @@ class PlatformService:
         400.  No single quality/compliance score is produced.
         """
 
+        # Preserve API precedence: project/revision readiness errors win over
+        # filter validation, without reading a large model on invalid options.
         self._ensure_project(pid)
         ev = self.storage.query_one(
             "SELECT id, status FROM evidence_revisions WHERE id=? AND project_id=?", (eid, pid)
@@ -1729,28 +1840,20 @@ class PlatformService:
                 "证据版本尚未就绪，无法生成覆盖工作台",
                 details={"evidenceRevisionId": eid, "status": ev["status"]},
             )
-        path = self._artifact_path(pid, eid, "trace-model.extended.json")
+        # Validate query options before reading/parsing any part of a large model.
         try:
-            model = self._read_json_object(path, "trace-model.extended.json", conflict=True)
-        except ConflictError:
-            raise ConflictError(
-                "证据制品缺失或损坏，无法生成覆盖工作台",
-                details={"evidenceRevisionId": eid, "artifact": "trace-model.extended.json"},
-            ) from None
+            from .coverage import _validate_options
+
+            _validate_options(view, query, level, limit, offset)
+        except CoverageError as exc:
+            self._raise_coverage_error(exc, options=True)
+        prepared = self._prepared_coverage(pid, eid)
         try:
-            return derive_coverage_workbench(
-                model, view=view, query=query, level=level, limit=limit, offset=offset
+            return query_coverage_workbench(
+                prepared, view=view, query=query, level=level, limit=limit, offset=offset
             )
         except CoverageError as exc:
-            if exc.code in ("INVALID_VIEW", "INVALID_QUERY", "INVALID_LEVEL", "INVALID_LIMIT", "INVALID_OFFSET"):
-                raise ValidationError(
-                    exc.message,
-                    details={"reason": exc.code, "parameter": exc.path},
-                ) from None
-            raise ConflictError(
-                "证据模型无法生成覆盖工作台",
-                details={"reason": exc.code, "path": exc.path},
-            ) from None
+            self._raise_coverage_error(exc, options=True)
 
     # -- deterministic review quality package (R6, read-only) ---------------
 

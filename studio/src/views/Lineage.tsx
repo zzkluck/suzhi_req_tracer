@@ -20,6 +20,32 @@ export interface LineageIntent {
   nonce: number;
 }
 
+let embeddedFocusDataset: FocusDataset | null = null;
+let runtimeFocusLoad: Promise<{ dataset: FocusDataset; fellBack: boolean }> | null = null;
+
+function getEmbeddedFocusDataset(): FocusDataset {
+  if (!embeddedFocusDataset) embeddedFocusDataset = buildFocusDataset(extendedModel);
+  return embeddedFocusDataset;
+}
+
+/**
+ * The active snapshot URL is constant for a workbench page. Reuse one runtime
+ * download/parse/index across visits to 聚焦追溯 instead of refetching the
+ * multi-megabyte index and rebuilding every map on each navigation.
+ */
+function loadRuntimeFocusDataset(): Promise<{ dataset: FocusDataset; fellBack: boolean }> {
+  if (!runtimeFocusLoad) {
+    runtimeFocusLoad = fetch('./trace-model.extended.json', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<unknown>;
+      })
+      .then((json) => ({ dataset: buildFocusDataset(json), fellBack: false }))
+      .catch(() => ({ dataset: getEmbeddedFocusDataset(), fellBack: true }));
+  }
+  return runtimeFocusLoad;
+}
+
 type Scope = 'all' | 'TOP' | 'HLR' | 'LLR' | 'CODE';
 type StatusFilter = 'all' | 'covered' | 'gap' | 'orphan';
 type HitKind = 'req' | 'code';
@@ -76,15 +102,20 @@ export function searchFocus(dataset: FocusDataset, rawQuery: string, scope: Scop
     for (const requirement of dataset.requirements) {
       if (scope !== 'all' && requirement.level !== scope) continue;
       if (!statusMatches(dataset, 'req', requirement.id, status)) continue;
+      const folded = requirement.search ?? {
+        id: requirement.id.toLowerCase(),
+        title: requirement.title.toLowerCase(),
+        text: requirement.text.toLowerCase(),
+        hay: `${requirement.id} ${requirement.title} ${requirement.text}`.toLowerCase(),
+      };
       if (tokens.length) {
-        const hay = `${requirement.id} ${requirement.title} ${requirement.text}`.toLowerCase();
-        if (!tokens.every((token) => hay.includes(token))) continue;
+        if (!tokens.every((token) => folded.hay.includes(token))) continue;
       }
       let score = 0;
       if (query) {
-        const idLower = requirement.id.toLowerCase();
-        const titleLower = requirement.title.toLowerCase();
-        const textLower = requirement.text.toLowerCase();
+        const idLower = folded.id;
+        const titleLower = folded.title;
+        const textLower = folded.text;
         if (idLower === query) score += 1200;
         else if (idLower.includes(query)) score += 420;
         if (titleLower === query) score += 700;
@@ -174,7 +205,7 @@ export function Lineage({
   demo?: boolean;
 }) {
   const [dataset, setDataset] = useState<FocusDataset | null>(() =>
-    typeof window !== 'undefined' && !/^https?:$/.test(window.location.protocol) ? buildFocusDataset(extendedModel) : null,
+    typeof window !== 'undefined' && !/^https?:$/.test(window.location.protocol) ? getEmbeddedFocusDataset() : null,
   );
   const [loadWarning, setLoadWarning] = useState<string | null>(null);
   const [query, setQuery] = useState(intent?.id ?? '');
@@ -197,19 +228,11 @@ export function Lineage({
   useEffect(() => {
     if (!/^https?:$/.test(window.location.protocol)) return;
     let alive = true;
-    fetch('./trace-model.extended.json', { cache: 'no-store' })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json() as Promise<unknown>;
-      })
-      .then((json) => {
-        if (alive) setDataset(buildFocusDataset(json));
-      })
-      .catch(() => {
-        if (!alive) return;
-        setDataset(buildFocusDataset(extendedModel));
-        setLoadWarning('运行时索引读取失败，已回退到内嵌的快照索引。');
-      });
+    loadRuntimeFocusDataset().then(({ dataset: loaded, fellBack }) => {
+      if (!alive) return;
+      setDataset(loaded);
+      if (fellBack) setLoadWarning('运行时索引读取失败，已回退到内嵌的快照索引。');
+    });
     return () => {
       alive = false;
     };

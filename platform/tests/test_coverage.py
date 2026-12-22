@@ -772,6 +772,44 @@ class CoverageApiTests(PlatformCase):
         self.assertEqual(self.detail(self.pid), before)
         self.assertIsNone(self.detail(self.pid)["active"])
 
+    def test_prepared_index_is_reused_across_queries_and_invalidated_on_change(self):
+        # The build job warms the read-only index; repeated browser queries reuse it.
+        self.assertEqual(len(self.service._coverage_cache), 1)
+        warmed = next(iter(self.service._coverage_cache.values()))
+        for suffix in ("?view=all&limit=5&offset=0", "?view=all&limit=5&offset=5", "?view=annotated&limit=7&q=SSY"):
+            resp = self.request("GET", self._url(suffix=suffix))
+            self.assertEqual(resp.status, 200, resp.text[:300])
+            self.assertIs(next(iter(self.service._coverage_cache.values())), warmed)
+        before_artifacts = self._file_digest()
+        # Replacing the immutable artifact must miss the cache (never serve stale rows).
+        changed = clone(EXTENDED_MODEL)
+        changed["requirements"][0]["title"] = "cache-invalidated-title-with-different-length"
+        target = changed["requirements"][0]["id"]
+        for item in changed["hierarchy"]["requirements"]:
+            if item.get("id") == target:
+                item["title"] = "cache-invalidated-title-with-different-length"
+        path = self.artifact_dir / "trace-model.extended.json"
+        path.write_text(json.dumps(changed, ensure_ascii=False, indent=2), encoding="utf-8")
+        resp = self.request("GET", self._url(suffix=f"?q={target}&level=LLR"))
+        self.assertEqual(resp.status, 200, resp.text[:300])
+        self.assertEqual(resp.json()["rows"][0]["title"], "cache-invalidated-title-with-different-length")
+        self.assertIsNot(list(self.service._coverage_cache.values())[-1], warmed)
+        self.assertNotEqual(self._file_digest(), before_artifacts)
+
+    def test_restart_warms_active_ready_coverage_index_before_first_request(self):
+        self.service.activate_evidence(self.pid, self.eid, {})
+        self.stop()
+        self.start(fake=self.pipeline)
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and not self.service._coverage_cache:
+            time.sleep(0.02)
+        self.assertEqual(len(self.service._coverage_cache), 1, "startup warm did not prepare active evidence")
+        prepared = next(iter(self.service._coverage_cache.values()))
+        resp = self.request("GET", self._url(suffix="?view=gaps&limit=2&offset=0"))
+        self.assertEqual(resp.status, 200, resp.text[:300])
+        self.assertEqual(resp.json()["page"]["total"], 2)
+        self.assertIs(next(iter(self.service._coverage_cache.values())), prepared)
+
 
 if __name__ == "__main__":
     unittest.main()
