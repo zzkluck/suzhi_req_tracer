@@ -124,9 +124,17 @@ def read_presets_file(source_dir: Path) -> Tuple[List[Dict[str, Any]], Optional[
     return raw, None
 
 
-def _merge_preset(base: Dict[str, Any], child: Dict[str, Any]) -> Dict[str, Any]:
+# CMake's configure preset inheritance explicitly excludes these fields:
+# a hidden preset is meant to be inherited by selectable children, and name /
+# display metadata always belongs to the concrete child being resolved.
+_NOT_INHERITED_FIELDS = frozenset({"name", "hidden", "inherits", "description", "displayName"})
+
+
+def _merge_preset(base: Dict[str, Any], overlay: Dict[str, Any], *, inherited: bool = False) -> Dict[str, Any]:
     merged = dict(base)
-    for key, value in child.items():
+    for key, value in overlay.items():
+        if inherited and key in _NOT_INHERITED_FIELDS:
+            continue
         if key in ("cacheVariables", "environment"):
             combined = dict(base.get(key) or {})
             combined.update(value or {})
@@ -183,7 +191,7 @@ def resolve_preset(
             raise _fail("PRESET_FILE_INVALID", f"preset {item!r} has invalid 'inherits'")
         result: Dict[str, Any] = {}
         for parent in parents:
-            result = _merge_preset(result, resolve_one(parent, stack + [item]))
+            result = _merge_preset(result, resolve_one(parent, stack + [item]), inherited=True)
         own = {k: v for k, v in entry.items() if k != "inherits"}
         return _merge_preset(result, own)
 

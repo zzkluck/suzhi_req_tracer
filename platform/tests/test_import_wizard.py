@@ -70,6 +70,19 @@ class SourceWizardTests(unittest.TestCase):
                     "architecture": "x64",
                     "cacheVariables": {"CMAKE_CONFIGURATION_TYPES": "Debug;Release;RelWithDebInfo"},
                 },
+                {
+                    "name": "hidden-base",
+                    "hidden": True,
+                    "displayName": "Hidden base",
+                    "generator": "Ninja",
+                    "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "TEAM_FLAG": "ON"},
+                },
+                {
+                    "name": "from-hidden",
+                    "displayName": "Team visible child",
+                    "inherits": "hidden-base",
+                    "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo"},
+                },
                 {"name": "hidden", "generator": "Ninja", "hidden": True},
             ],
         }
@@ -89,7 +102,11 @@ class SourceWizardTests(unittest.TestCase):
         self.assertTrue(info["hasCMakeLists"])
         self.assertEqual(info["unwrappedTopDirectory"], "RealProject")
         self.assertEqual(info["cmakeMinimumRequired"], "3.25")
-        self.assertEqual([p["name"] for p in info["presets"]], ["ninja-rel", "vs-debug-release"])
+        self.assertEqual([p["name"] for p in info["presets"]], ["ninja-rel", "vs-debug-release", "from-hidden"])
+        hidden_child = next(p for p in info["presets"] if p["name"] == "from-hidden")
+        self.assertEqual(hidden_child["generator"], "Ninja")
+        self.assertEqual(hidden_child["buildType"], "RelWithDebInfo")
+        self.assertEqual(hidden_child["displayName"], "Team visible child")
         self.assertIsNone(info["preset"])
         self.assertEqual(info["configurations"], [])
         self.assertEqual(info["configurationsSource"], "unselected")
@@ -114,6 +131,16 @@ class SourceWizardTests(unittest.TestCase):
         self.assertEqual(single["configurations"], ["Release"])
         self.assertEqual(single["configurationsSource"], "single-config")
         self.assertFalse(single["requiresConfigurationSelection"])
+        inherited = self.service.inspect_source(self.pid, {
+            "archiveBase64": archive64,
+            "archiveFilename": "wrapped.zip",
+            "preset": "from-hidden",
+        })["inspection"]
+        self.assertEqual(inherited["preset"]["name"], "from-hidden")
+        self.assertEqual(inherited["generator"], "Ninja")
+        self.assertEqual(inherited["buildType"], "RelWithDebInfo")
+        self.assertEqual(inherited["configurations"], ["RelWithDebInfo"])
+        self.assertEqual(inherited["configurationsSource"], "single-config")
 
         with self.assertRaises(ValidationError) as caught:
             self.service.inspect_source(self.pid, {
