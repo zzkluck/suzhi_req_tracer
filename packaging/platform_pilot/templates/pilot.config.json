@@ -1,0 +1,6 @@
+{
+  "_说明": "允许通过项目中心“服务器本地路径(sourcePath)”读取的源码根目录。相对路径相对于解压目录；也可写绝对路径，例如 D:\\Projects。修改后重启 Start-TraceWeave.cmd；不要把整个磁盘或共享目录随意加入。",
+  "sourceRoots": [
+    "sources"
+  ]
+}
