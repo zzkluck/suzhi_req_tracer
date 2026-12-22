@@ -258,8 +258,8 @@ class SnapshotAndBaseContractTests(unittest.TestCase):
         self._expect_build_error(top_bytes=raw.replace(b"Absolute Number", b"AbsNo"))  # header mismatch
         self._expect_build_error(top_bytes=raw + b"\xff\xfe\r\n")  # invalid UTF-8 appended
         self._expect_build_error(top_bytes=b"\xef\xbb\xbfID,Title\r\n")  # truncated header
-        header = "ID,Title,Text,Module,Module Version,Absolute Number,Object ID,Status,Modified".encode()
-        self._expect_build_error(top_bytes=b"\xef\xbb\xbf" + header + b"\r\n")  # header only, zero data rows
+        # A header-only TOP snapshot is the platform's "omitted role" placeholder;
+        # partial builds are covered by platform/tests/test_simplified_requirements.py.
         self._expect_build_error(top_bytes=raw.replace(b'"SSY-TOP-001"', b'""', 1))  # empty ID
         self._expect_build_error(top_bytes=raw.replace(b'"SSY-TOP-001"', b'"SSY-TOP-001 "', 1))  # padded ID
         self._expect_build_error(top_bytes=raw.replace(b'"SSY-TOP-002"', b'"SSY-TOP-001"', 1))  # duplicate within TOP
@@ -290,9 +290,8 @@ class SnapshotAndBaseContractTests(unittest.TestCase):
         base = json.loads(BASE.read_text(encoding="utf-8"))
         del base["codeContents"]
         self._expect_build_error(base_bytes=json.dumps(base).encode())
-        base = json.loads(BASE.read_text(encoding="utf-8"))
-        base["requirements"] = []
-        self._expect_build_error(base_bytes=json.dumps(base).encode())
+        # An empty base (no LLR supplied) is accepted for simplified partial builds;
+        # requirement-less evidence is covered by platform/tests/test_simplified_requirements.py.
 
     def test_malformed_quoted_csv_field(self):
         raw = TOP.read_bytes()

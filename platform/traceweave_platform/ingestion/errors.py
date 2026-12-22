@@ -48,6 +48,7 @@ _CATEGORY_PREFIXES = (
     ("INVALID_REQUIREMENTS_", "requirements"),
     ("INVALID_LOW_HEADER", "requirements"),
     ("INVALID_CSV_", "requirements"),
+    ("INVALID_SIMPLIFIED_", "requirements"),
     ("EMPTY_REQUIREMENTS", "requirements"),
     ("INVALID_ID_PATTERN", "requirements"),
     ("SOURCE_", "source"),

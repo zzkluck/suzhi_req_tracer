@@ -975,16 +975,20 @@ class PlatformService:
         baseline = clean_text(data.get("baseline"), "baseline", max_len=160, default=None, allow_newlines=False)
         raw_files = data.get("files")
         if not isinstance(raw_files, Mapping):
-            raise ValidationError("files 必须是包含 top/high/low/links 四个角色的对象")
+            raise ValidationError("files 必须是包含 top/high/low/links 中至少一个角色的对象")
         extra = sorted(set(str(k) for k in raw_files.keys()) - set(ROLES))
         if extra:
             raise ValidationError("files 只允许 top、high、low、links 四个角色", details={"unexpected": extra})
+        if not raw_files:
+            raise ValidationError("请至少提供一份需求 CSV（top/high/low/links 中任意几个）")
         files_bytes: dict[str, bytes] = {}
         file_infos: list[dict[str, Any]] = []
         for role in ROLES:
             entry = raw_files.get(role)
+            if entry is None:
+                continue
             if not isinstance(entry, Mapping):
-                raise ValidationError(f"files.{role} 为必填项，且必须是包含 content 的对象")
+                raise ValidationError(f"files.{role} 必须是包含 content 的对象")
             content = entry.get("content")
             if not isinstance(content, str):
                 raise ValidationError(f"files.{role}.content 必须是 UTF-8 文本字符串")
@@ -995,9 +999,27 @@ class PlatformService:
             filename = clean_filename(entry.get("filename"), f"files.{role}.filename", default=f"{role}.csv")
             files_bytes[role] = raw
             file_infos.append({"role": role, "filename": filename, "sha256": sha256_bytes(raw), "bytes": len(raw)})
+        from .ingestion.simplified import normalize_requirement_inputs
+
+        try:
+            normalized = normalize_requirement_inputs(dict(files_bytes))
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            message = getattr(exc, "message", None)
+            if isinstance(code, str) and isinstance(message, str) and message:
+                details = dict(getattr(exc, "details", None) or {})
+                raise IngestionError(message, details=details, upstream_code=code) from None
+            raise
+        stored_files: dict[str, bytes] = normalized["files"]
+        formats: dict[str, str] = normalized["formats"]
+        for info in file_infos:
+            role = info["role"]
+            info["format"] = formats[role]
+            info["storedSha256"] = sha256_bytes(stored_files[role])
+            info["storedBytes"] = len(stored_files[role])
         # Synchronous validation through the ingestion layer; failures never write.
         try:
-            result = self.pipeline.validate_requirements(dict(files_bytes))
+            result = self.pipeline.validate_requirements(dict(stored_files))
         except PlatformError:
             raise
         except Exception:
@@ -1018,8 +1040,14 @@ class PlatformService:
         try:
             (staging / "files").mkdir(parents=True, exist_ok=False)
             for role in ROLES:
-                (staging / "files" / f"{role}.csv").write_bytes(files_bytes[role])
-            atomic_write_json(staging / "validation.json", {"counts": counts, "result": result})
+                (staging / "files" / f"{role}.csv").write_bytes(stored_files[role])
+            atomic_write_json(staging / "validation.json", {
+                "counts": counts,
+                "result": result,
+                "formats": formats,
+                "providedRoles": normalized["providedRoles"],
+                "omittedRoles": normalized["omittedRoles"],
+            })
             final_dir.parent.mkdir(parents=True, exist_ok=True)
             os.replace(staging, final_dir)
             published = True
@@ -1031,7 +1059,16 @@ class PlatformService:
                     "VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (rid, pid, label, baseline, "staged", now, now, json_dumps(counts), json_dumps(file_infos), final_rel),
                 )
-                self._audit(conn, pid, "snapshot_imported", {"requirementSnapshotId": rid, "label": label, "counts": counts}, actor, ts=now)
+                self._audit(
+                    conn, pid, "snapshot_imported",
+                    {
+                        "requirementSnapshotId": rid, "label": label, "counts": counts,
+                        "providedRoles": normalized["providedRoles"],
+                        "omittedRoles": normalized["omittedRoles"],
+                        "formats": formats,
+                    },
+                    actor, ts=now,
+                )
                 self._touch_project(conn, pid, now)
                 row = conn.execute("SELECT * FROM requirement_snapshots WHERE id=?", (rid,)).fetchone()
         except BaseException:

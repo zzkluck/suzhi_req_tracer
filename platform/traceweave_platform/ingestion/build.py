@@ -508,7 +508,7 @@ def build_evidence_bundle(
             raise IngestionError("HIERARCHY_OUTPUT_INVALID", "tw_hierarchy reported success but its output is not valid JSON") from None
         if not isinstance(extended, dict) or not isinstance(overlay, dict):
             raise IngestionError("HIERARCHY_OUTPUT_INVALID", "tw_hierarchy output is not a JSON object")
-        hierarchy_problems = verify_hierarchy_model(extended, base=base)
+        hierarchy_problems = verify_hierarchy_model(extended, base=base, allow_partial=True)
         if not hierarchy_problems:
             if extended.get("hierarchy") != overlay:
                 hierarchy_problems.append("overlay file differs from extended.hierarchy")

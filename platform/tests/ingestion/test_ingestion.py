@@ -318,13 +318,12 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(err.details["role"], "top")
         self.assertEqual(err.details["row"], 2)
 
-    def test_missing_role_and_wrong_value_type(self) -> None:
+    def test_omitted_role_is_optional_and_wrong_value_type(self) -> None:
         files = _acme_requirement_bytes()
         del files["links"]
-        with self.assertRaises(IngestionError) as ctx:
-            validate_requirements(files)
-        self.assertEqual(ctx.exception.code, "REQUIREMENTS_MISSING_ROLE")
-        self.assertEqual(ctx.exception.details["missing"], ["links"])
+        result = validate_requirements(files)
+        self.assertEqual(result["counts"]["links"], 0)
+        self.assertGreater(result["counts"]["low"], 0)
         files = _acme_requirement_bytes()
         files["top"] = "not-bytes"  # type: ignore[assignment]
         with self.assertRaises(IngestionError) as ctx:

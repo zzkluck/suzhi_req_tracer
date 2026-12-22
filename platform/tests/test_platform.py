@@ -771,10 +771,9 @@ class RequirementTests(PlatformCase):
         pid = self.create_project()["id"]
         valid = requirement_payload()
         cases: list[Any] = []
-        for missing in ROLES:
-            body = requirement_payload()
-            del body["files"][missing]
-            cases.append(body)
+        body = requirement_payload()
+        body["files"] = {}
+        cases.append(body)
         body = requirement_payload()
         body["files"]["extra"] = {"content": "x"}
         cases.append(body)
@@ -806,6 +805,45 @@ class RequirementTests(PlatformCase):
         self.assertNotIn("/Users", err["message"])
         self.assertEqual(self.detail(pid)["requirementSnapshots"], [])
 
+    def test_requirement_files_are_optional_and_missing_roles_are_zero(self) -> None:
+        self.start()
+        pid = self.create_project()["id"]
+        for missing in ROLES:
+            body = requirement_payload(top=2, high=2, low=2, links=1)
+            del body["files"][missing]
+            resp = self.request("POST", f"/api/projects/{pid}/requirement-snapshots", body)
+            self.assertEqual(resp.status, 201, resp.text[:500])
+            snap = resp.json()["requirementSnapshot"]
+            self.assertEqual([item["role"] for item in snap["files"]], [r for r in ROLES if r != missing])
+            self.assertEqual(snap["counts"][missing], 0)
+            snapshot_dir = self.data_dir / "projects" / pid / "requirement-snapshots" / snap["id"] / "files"
+            self.assertEqual(sorted(path.name for path in snapshot_dir.iterdir()), sorted(f"{r}.csv" for r in ROLES))
+            stored = snapshot_dir / f"{missing}.csv"
+            self.assertTrue(stored.read_bytes().startswith(b"\xef\xbb\xbf"), "omitted roles get canonical header-only placeholders")
+        detail = self.detail(pid)
+        self.assertEqual(len(detail["requirementSnapshots"]), 4)
+
+    def test_simplified_id_content_subset_is_normalized_for_storage(self) -> None:
+        self.start()
+        pid = self.create_project()["id"]
+        raw = 'ID,Content\r\nREQ-001,"含逗号, 内容"\r\nREQ-002,"第一行\r\n第二行"\r\n'
+        resp = self.request("POST", f"/api/projects/{pid}/requirement-snapshots", {
+            "label": "简化需求", "files": {"low": {"filename": "LLR.csv", "content": raw}},
+        })
+        self.assertEqual(resp.status, 201, resp.text[:600])
+        snap = resp.json()["requirementSnapshot"]
+        self.assertEqual(snap["counts"], {"top": 0, "high": 0, "low": 2, "links": 0})
+        self.assertEqual([item["role"] for item in snap["files"]], ["low"])
+        info = snap["files"][0]
+        self.assertEqual(info["format"], "simplified")
+        self.assertEqual(info["sha256"], hashlib.sha256(raw.encode("utf-8")).hexdigest())
+        snapshot_dir = self.data_dir / "projects" / pid / "requirement-snapshots" / snap["id"] / "files"
+        stored = (snapshot_dir / "low.csv").read_bytes()
+        self.assertTrue(stored.startswith(b"\xef\xbb\xbfID,Title,Text,Module,Module Version"))
+        self.assertIn("含逗号, 内容".encode("utf-8"), stored)
+        self.assertIn("第一行\r\n第二行".encode("utf-8"), stored)
+        for role in ("top", "high", "links"):
+            self.assertTrue((snapshot_dir / f"{role}.csv").is_file())
     def test_snapshot_activation_transitions_and_idempotence(self) -> None:
         self.start()
         pid = self.create_project()["id"]

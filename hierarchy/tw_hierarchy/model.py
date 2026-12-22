@@ -86,7 +86,7 @@ def _read_json_object(path: str, role: str) -> Tuple[Dict[str, Any], bytes]:
     return value, data
 
 
-def _validate_base_model_shape(base: Dict[str, Any], path: str) -> None:
+def _validate_base_model_shape(base: Dict[str, Any], path: str, *, allow_empty_requirements: bool = False) -> None:
     missing = [key for key in BASE_TOP_KEYS if key not in base]
     if missing:
         raise HierarchyBuildError(
@@ -98,7 +98,7 @@ def _validate_base_model_shape(base: Dict[str, Any], path: str) -> None:
             f"got {base.get('schemaVersion')!r}"
         )
     reqs = base.get("requirements")
-    if not isinstance(reqs, list) or not reqs:
+    if not isinstance(reqs, list) or (not reqs and not allow_empty_requirements):
         raise HierarchyBuildError(f"base model {path!r} must contain a non-empty requirements array")
     seen: set = set()
     for index, req in enumerate(reqs):
@@ -166,13 +166,13 @@ def build_extended_model(
     base_display = _posix_display(base_path)
 
     base, base_bytes = _read_json_object(base_path, "base model")
-    _validate_base_model_shape(base, base_path)
+    _validate_base_model_shape(base, base_path, allow_empty_requirements=True)
     top_bytes = _read_bytes(top_path, "TOP snapshot")
     high_bytes = _read_bytes(high_path, "HLR snapshot")
     link_bytes = _read_bytes(links_path, "trace-link")
     try:
-        top = parse_doors_snapshot(top_bytes, top_display, level="TOP")
-        high = parse_doors_snapshot(high_bytes, high_display, level="HLR")
+        top = parse_doors_snapshot(top_bytes, top_display, level="TOP", allow_empty=True)
+        high = parse_doors_snapshot(high_bytes, high_display, level="HLR", allow_empty=True)
         links_file_parsed = parse_trace_links(link_bytes, links_display)
     except CsvContractError as exc:
         raise HierarchyBuildError(str(exc)) from exc
@@ -503,7 +503,7 @@ LINK_ID_RE = re.compile(r"^link-[0-9]{4,}$")
 ISSUE_ID_RE = re.compile(r"^HIER-ISSUE-[0-9]{4,}$")
 
 
-def verify_model(model: Any, base: Optional[Dict[str, Any]] = None) -> List[str]:
+def verify_model(model: Any, base: Optional[Dict[str, Any]] = None, *, allow_partial: bool = False) -> List[str]:
     """Return every structural/statistical inconsistency found; [] means valid.
 
     This is a pure self-consistency check of the extended artifact.  Supplying
@@ -565,7 +565,7 @@ def verify_model(model: Any, base: Optional[Dict[str, Any]] = None) -> List[str]
                     err(f"hierarchy.sources.{name}.rows must be a non-negative integer")
 
     reqs = hierarchy.get("requirements")
-    if not isinstance(reqs, list) or not reqs:
+    if not isinstance(reqs, list) or (not reqs and not allow_partial):
         return errors + ["hierarchy.requirements must be a non-empty array"]
     req_by_id: Dict[str, Dict[str, Any]] = {}
     group_sequence: List[str] = []
@@ -631,9 +631,10 @@ def verify_model(model: Any, base: Optional[Dict[str, Any]] = None) -> List[str]
             lvl for lvl in expected_levels if any(isinstance(r, dict) and r.get("level") == lvl for r in reqs)
         ]:
             err("hierarchy.requirements level groups are not in TOP, HLR, LLR order")
-    for required_level in ("TOP", "HLR", "LLR"):
-        if not any(isinstance(r, dict) and r.get("level") == required_level for r in reqs):
-            err(f"hierarchy.requirements contains no {required_level} requirement")
+    if not allow_partial:
+        for required_level in ("TOP", "HLR", "LLR"):
+            if not any(isinstance(r, dict) and r.get("level") == required_level for r in reqs):
+                err(f"hierarchy.requirements contains no {required_level} requirement")
 
     links = hierarchy.get("links")
     if not isinstance(links, list):

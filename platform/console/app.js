@@ -791,7 +791,7 @@
     const snaps = sortDesc(detail.requirementSnapshots);
     const count = $('snapshot-count'); if (count) count.textContent = String(snaps.length);
     if (!snaps.length) {
-      replaceHTML(box, '<div class="record-empty">还没有需求快照。选择四份 CSV 并保存校验后，这里会显示各层需求与链接数量。</div>');
+      replaceHTML(box, '<div class="record-empty">还没有需求快照。四份 CSV 均可选（至少一份）：TOP/HLR/LLR 支持简化两列 ID,Content（兼容旧 DOORS 九列），links 保持 SourceID,TargetID,Relation；保存校验后这里会显示各角色计数与文件。省略角色计数为 0、不补造需求行；省略 LLR 仍可生成证据（LLR 覆盖/缺口按真实输入如实呈现），省略 links 不生成追溯边。</div>');
       return;
     }
     const html = snaps.map((snap) => {
@@ -799,6 +799,7 @@
       const cls = `record ${snap.status === 'active' ? 'is-current' : ''} ${snap.status === 'failed' ? 'is-failed' : ''}`.trim();
       const c = snap.counts || {};
       const files = (Array.isArray(snap.files) ? snap.files.slice() : []).sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9));
+      const providedRoles = new Set(files.map((f) => f && f.role).filter((r) => ROLES.includes(r)));
       let html = `<article class="${cls}" aria-label="需求快照 ${esc(snap.label)}">
         <div class="record-top">
           <div class="record-title-wrap">
@@ -831,6 +832,15 @@
             ${hashLine('SHA-256', f.sha256, `copy-snap-${snap.id}-${f.role || 'x'}`)}
           </div>`;
         }).join('')}</div>`;
+      }
+      if (snap.status !== 'failed' && providedRoles.size) {
+        const omittedRoles = ROLES.filter((r) => !providedRoles.has(r));
+        if (omittedRoles.length) {
+          const notes = [`未提供：${omittedRoles.map((r) => ROLE_LABEL[r].full).join('、')}（计数为 0，不补造需求行）`];
+          if (omittedRoles.includes('low')) notes.push('省略 LLR 仍可生成证据；LLR 覆盖/缺口等统计按真实输入如实呈现，0 条 LLR 不等于“无缺口”或验证通过');
+          if (omittedRoles.includes('links')) notes.push('未提供追溯链接：不生成追溯边');
+          html += `<p class="record-hint" data-omitted-roles="${esc(omittedRoles.join(' '))}">${esc(notes.join('；'))}。</p>`;
+        }
       }
       if (snap.status === 'staged') {
         const busy = state.submitting.snapshotActivate === snap.id;
@@ -997,6 +1007,7 @@
         const gapsNum = Number(s.gaps);
         const orphanNum = Number(s.orphanReferences);
         const issuesNum = Number(s.issues);
+        const noLlr = !(Number(s.requirements) > 0);
         html += `<div class="coverage" aria-label="覆盖率">
           <div class="coverage-head"><span class="coverage-label">需求覆盖率</span><span class="coverage-value">${esc(pctText)}<small>已覆盖 ${fmtNum(s.covered)} / ${fmtNum(s.requirements)} 条需求</small></span></div>
           <div class="coverage-bar" role="img" aria-label="需求覆盖率 ${esc(pctText)}"><span class="coverage-fill ${pct < 100 ? 'is-partial' : ''}" style="width:${pct}%"></span></div>
@@ -1005,12 +1016,13 @@
         <dl class="stat-grid" aria-label="证据模型统计">
           ${statHtml('需求总数 requirements', fmtNum(s.requirements))}
           ${statHtml('已覆盖 covered', fmtNum(s.covered), gapsNum === 0 && Number(s.requirements) > 0 ? 'is-good' : '')}
-          ${statHtml('缺口 gaps', fmtNum(s.gaps), gapsNum > 0 ? 'is-warn' : 'is-good')}
+          ${statHtml('缺口 gaps', fmtNum(s.gaps), gapsNum > 0 ? 'is-warn' : (noLlr ? '' : 'is-good'))}
           ${statHtml('有效位置 validLocations', fmtNum(s.validLocations))}
           ${statHtml('孤立引用 orphanReferences', fmtNum(s.orphanReferences), orphanNum > 0 ? 'is-warn' : '')}
           ${statHtml('标注总数 totalAnnotations', fmtNum(s.totalAnnotations))}
           ${statHtml('问题 issues', fmtNum(s.issues), issuesNum > 0 ? 'is-bad' : 'is-good')}
         </dl>
+        ${noLlr ? '<p class="record-hint" data-no-llr-note>LLR 为 0 条（未提供或为空）：需求覆盖率与缺口仅按真实输入计为 0/0，不表示“无缺口”或验证通过；证据模型仍可生成与激活。</p>' : ''}
         ${renderLevels(lv)}`;
       }
       if (e.status === 'ready') {
@@ -1483,6 +1495,7 @@
     const pct = Number(llr.coveragePct);
     const pctText = `${(isFinite(pct) ? pct : 0).toFixed(1)}%`;
     const annotatedText = `${fmtNum(llr.annotated ?? 0)}/${fmtNum(llr.total ?? 0)} · ${pctText}`;
+    const noLlr = !(Number(llr.total) > 0);
     const orphanIds = Number(s.orphanIds ?? 0);
     const orphanRefs = Number(s.orphanReferences ?? 0);
     const traceValue = h.available ? fmtNum(h.traceGaps ?? 0) : '未提供层间数据';
@@ -1495,14 +1508,14 @@
     }
     html += `<p class="cov-source" data-coverage-source>来源模型：${esc(data.sourceModel && data.sourceModel.projectName ? data.sourceModel.projectName : '未命名项目')}${data.sourceModel && data.sourceModel.baseline ? ` · 基线 ${esc(data.sourceModel.baseline)}` : ''}${data.sourceModel && data.sourceModel.demo === true ? ' · 合成演示（非适航证据）' : ''} · schema <code>${esc(data.schemaVersion || '—')}</code>${cov.loading ? ' · 正在刷新…' : ''}</p>
       <dl class="cov-stats" aria-label="覆盖与缺口多口径摘要">
-        ${coverageStatHtml('annotated', '代码标注覆盖（LLR）', annotatedText, '有效 @satisfies 锚点的 LLR · 口径 A · 不代表验证通过', 'is-primary')}
-        ${coverageStatHtml('gaps', '声明缺口（LLR）', fmtNum(llr.gaps ?? 0), '无有效代码锚点的 LLR · 口径 B')}
+        ${coverageStatHtml('annotated', '代码标注覆盖（LLR）', annotatedText, noLlr ? 'LLR 为 0 条（未提供或为空）· 标注覆盖不适用 · 不代表验证通过' : '有效 @satisfies 锚点的 LLR · 口径 A · 不代表验证通过', noLlr ? 'is-unavailable' : 'is-primary')}
+        ${coverageStatHtml('gaps', '声明缺口（LLR）', fmtNum(llr.gaps ?? 0), noLlr ? 'LLR 为 0 条 · 0 个声明缺口不等于无缺口或验证通过' : '无有效代码锚点的 LLR · 口径 B', noLlr ? 'is-unavailable' : '')}
         ${coverageStatHtml('orphans', '孤立引用', orphanIds === orphanRefs ? fmtNum(orphanIds) : `${fmtNum(orphanIds)} 个 ID / ${fmtNum(orphanRefs)} 处`, '需求快照未定义 ID · 口径 C · 非需求行，不计入覆盖', Number(s.orphanReferences) > 0 ? 'is-warn' : '')}
         ${coverageStatHtml('anchors', '有效锚点 / 全部标注', `${fmtNum(s.validLocations ?? 0)}/${fmtNum(s.totalAnnotations ?? 0)}`, '有效 @satisfies / 全部 codeLocations（含孤立）')}
         ${coverageStatHtml('trace-gaps', '层间缺口', traceValue, traceSub, h.available ? (Number(h.traceGaps) > 0 ? 'is-warn' : '') : 'is-unavailable')}
         ${coverageStatHtml('test-evidence', '测试 / 执行证据', testValue, testSub, te.status === 'available' ? '' : 'is-unavailable')}
       </dl>
-      <p class="cov-footnote">已定义需求 ${fmtNum(s.totalRequirements ?? 0)} 条（TOP ${fmtNum((s.byLevel || {}).TOP ?? 0)} · HLR ${fmtNum((s.byLevel || {}).HLR ?? 0)} · LLR ${fmtNum((s.byLevel || {}).LLR ?? 0)}）；顶层 / 高级需求不参与 LLR 代码标注覆盖与声明缺口，层间缺口独立口径；模型问题 ${fmtNum(s.issues ?? 0)} 项。各口径独立，不合成单一分数。</p>`;
+      <p class="cov-footnote">已定义需求 ${fmtNum(s.totalRequirements ?? 0)} 条（TOP ${fmtNum((s.byLevel || {}).TOP ?? 0)} · HLR ${fmtNum((s.byLevel || {}).HLR ?? 0)} · LLR ${fmtNum((s.byLevel || {}).LLR ?? 0)}）；顶层 / 高级需求不参与 LLR 代码标注覆盖与声明缺口，层间缺口独立口径；模型问题 ${fmtNum(s.issues ?? 0)} 项。各口径独立，不合成单一分数。${noLlr ? ' LLR 为 0 条（未提供或为空）：代码标注覆盖与声明缺口统计不适用，不表示无缺口或验证通过。' : ''}</p>`;
     const view = data.filters ? data.filters.view : cov.view;
     if (view === 'orphan-references') {
       html += `<div class="cov-panel" data-coverage-panel="orphans"><h5>孤立引用（${fmtNum(orphanRefs)} 处 / ${fmtNum(orphanIds)} 个未定义 ID）</h5><p class="cov-panel-note">源码声明了却不在需求快照的 ID，独立列示，绝不算覆盖或缺口需求。${data.filters && data.filters.query ? `当前搜索：<code>${esc(data.filters.query)}</code>` : ''}</p>${coverageOrphansHtml(data)}</div>`;
@@ -2274,10 +2287,10 @@
       clearError('requirements');
       const label = $('req-label').value.trim();
       if (!label) { showFormError('requirements', '请填写快照名称（例如「飞控基线 2026.12」）。'); $('req-label').focus(); return; }
-      const missing = ROLES.filter((r) => !state.reqFiles[r]);
-      if (missing.length) {
-        showFormError('requirements', `请选择全部四份需求文件，还缺少：${missing.map((r) => ROLE_LABEL[r].full).join('、')}。`);
-        const firstInput = $(`req-${missing[0]}`); if (firstInput) firstInput.focus();
+      const selectedRoles = ROLES.filter((r) => state.reqFiles[r]);
+      if (!selectedRoles.length) {
+        showFormError('requirements', '请至少选择一份需求文件（顶层 TOP、高级 HLR、低级 LLR、追溯链接任选其一或几份）。');
+        const firstInput = $('req-top'); if (firstInput) firstInput.focus();
         return;
       }
       state.submitting.requirements = true;
@@ -2285,7 +2298,7 @@
       announce('正在读取需求文件…');
       const files = {};
       try {
-        for (const role of ROLES) {
+        for (const role of selectedRoles) {
           const f = state.reqFiles[role];
           const content = await readFileText(f);
           files[role] = { filename: f.name, content };
@@ -2308,7 +2321,7 @@
       if (state.selectedId !== pid) return;
       clearError('requirements');
       const snapLabel = res && res.requirementSnapshot && res.requirementSnapshot.label ? res.requirementSnapshot.label : payload.label;
-      toast(`需求快照「${snapLabel}」已保存并通过校验。它尚未成为当前证据，也不会写回 DOORS。`);
+      toast(`需求快照「${snapLabel}」已保存并通过结构校验；保存校验不等于批准或验证通过，不会写回 DOORS，也尚未成为当前证据。`);
       if (!retry) { resetRequirementForm(); state.lastReqPayload = null; }
       await refreshDetailSilent();
     } catch (err) {

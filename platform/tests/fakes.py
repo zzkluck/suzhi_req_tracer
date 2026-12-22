@@ -174,8 +174,8 @@ class FakePipeline:
             if not text.strip():
                 raise IngestionError(f"{role} 文件为空", upstream_code="EMPTY_REQUIREMENTS")
             counts[role] = row_count(raw)
-        if counts["top"] == 0 or counts["high"] == 0 or counts["low"] == 0:
-            raise IngestionError("需求文件没有有效数据行", upstream_code="EMPTY_REQUIREMENTS")
+        # Simplified imports may omit any role; normalized canonical placeholders
+        # arrive here as valid header-only snapshots with zero rows.
         return {"counts": counts, "warnings": [], "idPattern": "FAKE-LLR-\\d+", "idPatternSource": "derived"}
 
     # -- evidence ----------------------------------------------------------

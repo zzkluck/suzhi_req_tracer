@@ -264,8 +264,8 @@
               <header class="step-head">
                 <span class="step-num" aria-hidden="true">02</span>
                 <div class="step-heading">
-                  <h2 id="step-req-title">导入需求快照 <span class="step-tag">四份 CSV · 保存并校验</span></h2>
-                  <p>上传真实的需求导出文件。导入只是保存与校验，<strong>不会自动批准、不会写回 DOORS</strong>，也不会成为当前证据，直到生成并激活证据模型。</p>
+                  <h2 id="step-req-title">导入需求快照 <span class="step-tag">可选 CSV · 保存并校验</span></h2>
+                  <p>上传真实的需求导出文件：<strong>四份 CSV 均可选，至少提供一份</strong>。TOP/HLR/LLR 支持简化两列 <code>ID,Content</code>，也兼容旧 DOORS 九列；追溯链接可选，保持 <code>SourceID,TargetID,Relation</code>。导入只是保存与校验，<strong>不会自动批准、不会写回 DOORS</strong>，保存校验也不等于批准或验证通过；快照不会成为当前证据，直到生成并激活证据模型。</p>
                 </div>
                 <span class="pill pill-idle" id="pill-requirements">待导入</span>
               </header>
@@ -286,15 +286,15 @@
                 </div>
 
                 <fieldset class="req-files">
-                  <legend>需求文件 <span class="legend-note">四项均为必需，按文件读取为 UTF-8 文本提交</span></legend>
+                  <legend>需求文件 <span class="legend-note">四份均可选，至少提供一份 · 按文件读取为 UTF-8 文本提交</span></legend>
 
                   <div class="req-file-row">
                     <div class="req-file-label">
                       <label for="req-top"><strong>顶层需求</strong> <span class="role-chip">TOP</span></label>
-                      <span class="hint">必需 · DOORS 九列 CSV</span>
+                      <span class="hint" id="req-top-hint">可选 · 简化两列 <code>ID,Content</code>，兼容旧 DOORS 九列</span>
                     </div>
                     <div class="req-file-control">
-                      <input type="file" id="req-top" data-req-role="top" accept=".csv,.txt,text/csv,text/plain">
+                      <input type="file" id="req-top" data-req-role="top" accept=".csv,.txt,text/csv,text/plain" aria-describedby="req-top-hint req-format-hint">
                       <span class="file-chip" id="req-top-meta">未选择文件</span>
                     </div>
                   </div>
@@ -302,10 +302,10 @@
                   <div class="req-file-row">
                     <div class="req-file-label">
                       <label for="req-high"><strong>高级需求</strong> <span class="role-chip">HLR</span></label>
-                      <span class="hint">必需 · DOORS 九列 CSV</span>
+                      <span class="hint" id="req-high-hint">可选 · 简化两列 <code>ID,Content</code>，兼容旧 DOORS 九列</span>
                     </div>
                     <div class="req-file-control">
-                      <input type="file" id="req-high" data-req-role="high" accept=".csv,.txt,text/csv,text/plain">
+                      <input type="file" id="req-high" data-req-role="high" accept=".csv,.txt,text/csv,text/plain" aria-describedby="req-high-hint req-format-hint">
                       <span class="file-chip" id="req-high-meta">未选择文件</span>
                     </div>
                   </div>
@@ -313,10 +313,10 @@
                   <div class="req-file-row">
                     <div class="req-file-label">
                       <label for="req-low"><strong>低级需求</strong> <span class="role-chip">LLR</span></label>
-                      <span class="hint">必需 · DOORS 九列 CSV</span>
+                      <span class="hint" id="req-low-hint">可选 · 简化两列 <code>ID,Content</code>，兼容旧 DOORS 九列；省略仍可生成证据</span>
                     </div>
                     <div class="req-file-control">
-                      <input type="file" id="req-low" data-req-role="low" accept=".csv,.txt,text/csv,text/plain">
+                      <input type="file" id="req-low" data-req-role="low" accept=".csv,.txt,text/csv,text/plain" aria-describedby="req-low-hint req-format-hint">
                       <span class="file-chip" id="req-low-meta">未选择文件</span>
                     </div>
                   </div>
@@ -324,18 +324,23 @@
                   <div class="req-file-row">
                     <div class="req-file-label">
                       <label for="req-links"><strong>追溯链接</strong> <span class="role-chip">LINKS</span></label>
-                      <span class="hint">必需 · doors-trace-links-v1 CSV</span>
+                      <span class="hint" id="req-links-hint">可选 · 保持 <code>SourceID,TargetID,Relation</code>（不参与简化两列）</span>
                     </div>
                     <div class="req-file-control">
-                      <input type="file" id="req-links" data-req-role="links" accept=".csv,.txt,text/csv,text/plain">
+                      <input type="file" id="req-links" data-req-role="links" accept=".csv,.txt,text/csv,text/plain" aria-describedby="req-links-hint req-format-hint">
                       <span class="file-chip" id="req-links-meta">未选择文件</span>
                     </div>
                   </div>
                 </fieldset>
 
+                <div class="policy-note" id="req-format-hint">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.6M8 5.1v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span><strong>格式说明：</strong>简化版 TOP/HLR/LLR 为 UTF-8 CSV，可省略 BOM，首行为表头 <code>ID,Content</code>（ID 非空且唯一，Content 非空）；Content 可含逗号、换行、双引号，含这些字符时须按 RFC 4180 用双引号包裹整个字段，字段内双引号写成两个双引号（<code>""</code>），换行须位于引号内。旧 DOORS 九列 CSV 仍兼容，沿用其原格式要求（如 BOM/CRLF）。追溯链接不参与简化两列：提供时保持 <code>SourceID,TargetID,Relation</code>，为 UTF-8 CSV、可省略 BOM、首行表头。<br><strong>省略规则：</strong>省略的角色计数为 0，不会补造需求行；省略追溯链接不会生成任何追溯边；省略 LLR 仍可生成证据，但 LLR 覆盖/缺口等统计只按真实输入如实呈现（0 条 LLR 不等于“无缺口”或验证通过）。</span>
+                </div>
+
                 <div class="form-actions">
                   <button type="button" class="btn btn-primary" id="btn-req-submit" data-action="submit-requirements">保存并校验需求快照</button>
-                  <span class="form-note" id="req-submit-note">校验失败会指出出错的文件、行或列，不会保存半成品快照。</span>
+                  <span class="form-note" id="req-submit-note">至少选择一份；校验失败会指出出错的文件、行或列，不会保存半成品快照。</span>
                 </div>
 
                 <div class="job-panel" data-job-slot="requirements" hidden></div>
@@ -369,7 +374,7 @@
                   <div class="field">
                     <label for="evidence-snapshot">需求快照 <span class="req-star">*</span></label>
                     <select id="evidence-snapshot" aria-describedby="evidence-snapshot-hint"></select>
-                    <p class="hint" id="evidence-snapshot-hint">暂存或已生效的快照均可用于构建，默认最新。</p>
+                    <p class="hint" id="evidence-snapshot-hint">暂存或已生效的快照均可用于构建，默认最新；只含部分角色或未提供 LLR 的快照也可构建，LLR 覆盖/缺口等按真实输入如实统计。</p>
                   </div>
                 </div>
 

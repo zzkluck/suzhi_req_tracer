@@ -24,6 +24,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from . import _frozen  # noqa: F401
 from .errors import IngestionError, fail
+from .simplified import normalize_requirement_inputs
 
 from tw_hierarchy.csvio import (  # type: ignore  # noqa: E402
     BOM,
@@ -114,7 +115,7 @@ def _validate_strict_snapshot(raw: bytes, role: str, level: str) -> List[Tuple[s
     code = "INVALID_TOP_CSV" if role == "top" else "INVALID_HIGH_CSV"
     display = f"{role}.doors.csv"
     try:
-        parsed = parse_doors_snapshot(raw, display, level=level)
+        parsed = parse_doors_snapshot(raw, display, level=level, allow_empty=True)
     except CsvContractError as exc:
         reason = str(exc)
         # Strip the internal label prefix for a readable, value-free reason.
@@ -177,7 +178,7 @@ def _validate_low(raw: bytes) -> List[Tuple[str, int]]:
         raise _csv_error(code, role, "header does not match doors-csv-v1 columns", row=1, column="header")
     data_rows = rows[1:]
     if not data_rows:
-        raise fail("EMPTY_REQUIREMENTS", "the low-level requirements snapshot contains no data rows", role="low")
+        return []
     seen: Dict[str, int] = {}
     result: List[Tuple[str, int]] = []
     for record_no, row in enumerate(data_rows, start=2):
@@ -243,27 +244,9 @@ def validate_requirements(files: Mapping[str, bytes]) -> Dict[str, Any]:
     only structural importability; it is not approval or verification.
     """
 
-    if not isinstance(files, Mapping):
-        raise fail("INVALID_ARGUMENT", "requirement files must be a mapping of role -> bytes")
-    missing = [role for role in REQUIRED_ROLES if role not in files]
-    if missing:
-        raise IngestionError(
-            "REQUIREMENTS_MISSING_ROLE", "missing required requirement snapshot(s): " + ", ".join(missing), {"missing": missing}
-        )
-    unknown = [role for role in files.keys() if role not in REQUIRED_ROLES]
-    if unknown:
-        raise IngestionError(
-            "REQUIREMENTS_UNKNOWN_ROLE", "unknown requirement snapshot role(s)", {"roles": [str(role) for role in unknown]}
-        )
-
-    raw_by_role: Dict[str, bytes] = {}
-    for role in REQUIRED_ROLES:
-        value = files[role]
-        if not isinstance(value, (bytes, bytearray, memoryview)):
-            raise IngestionError(
-                "INVALID_REQUIREMENTS_INPUT", f"{role} requirements content must be raw bytes", {"role": role}
-            )
-        raw_by_role[role] = bytes(value)
+    # Simplified early import: any subset of roles, and TOP/HLR/LLR may use a
+    # two-column ID,Content table.  Canonical legacy bytes pass through.
+    raw_by_role = normalize_requirement_inputs(files)["files"]
 
     top_ids = _validate_strict_snapshot(raw_by_role["top"], "top", "TOP")
     high_ids = _validate_strict_snapshot(raw_by_role["high"], "high", "HLR")
@@ -291,10 +274,18 @@ def validate_requirements(files: Mapping[str, bytes]) -> Dict[str, Any]:
                 )
             owners[identifier] = (role, row)
 
-    pattern, warnings = _derive_with_warnings(identifier for identifier, _row in low_ids)
+    pattern_ids = [identifier for identifier, _row in low_ids]
+    if not pattern_ids:
+        pattern_ids = [identifier for identifier, _row in (*top_ids, *high_ids)]
+    if pattern_ids:
+        pattern, warnings = _derive_with_warnings(pattern_ids)
+        pattern_source = "derived"
+    else:
+        # Links-only / header-only snapshots: a regex that matches no identifier.
+        pattern, warnings, pattern_source = "(?!)", ["no-requirement-ids"], "empty"
     return {
         "counts": {"top": len(top_ids), "high": len(high_ids), "low": len(low_ids), "links": links_count},
         "warnings": warnings,
         "idPattern": pattern,
-        "idPatternSource": "derived",
+        "idPatternSource": pattern_source,
     }

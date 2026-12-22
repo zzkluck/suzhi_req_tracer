@@ -153,7 +153,7 @@ def _decode_utf8(data: bytes, label: str, *, strip_bom: bool) -> Tuple[str, bool
 
 
 def parse_doors_snapshot(
-    data: bytes, display_file: str, *, level: str
+    data: bytes, display_file: str, *, level: str, allow_empty: bool = False
 ) -> Dict[str, Any]:
     """Parse one strict doors-csv-v1 TOP or HLR snapshot.
 
@@ -174,7 +174,7 @@ def parse_doors_snapshot(
     if not rows or tuple(rows[0]) != SNAPSHOT_HEADER:
         raise CsvContractError(label + ": header does not match doors-csv-v1 columns")
     data_rows = rows[1:]
-    if not data_rows:
+    if not data_rows and not allow_empty:
         raise CsvContractError(label + ": snapshot contains no data rows")
 
     seen_ids: Dict[str, int] = {}

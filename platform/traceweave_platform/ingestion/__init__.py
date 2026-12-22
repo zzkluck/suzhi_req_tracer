@@ -26,6 +26,7 @@ from .build import (
 )
 from .errors import CATEGORIES, IngestionError, classify_code
 from .requirements import REQUIRED_ROLES, derive_id_pattern, validate_requirements
+from .simplified import normalize_requirement_inputs
 from .source_scan import scan_source
 
 __all__ = [
@@ -34,6 +35,7 @@ __all__ = [
     "classify_code",
     "scan_source",
     "validate_requirements",
+    "normalize_requirement_inputs",
     "derive_id_pattern",
     "build_evidence_bundle",
     "REQUIRED_ROLES",

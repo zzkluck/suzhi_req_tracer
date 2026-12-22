@@ -32,7 +32,9 @@ def cmd_build(args: argparse.Namespace) -> int:
         _print_err(str(exc))
         print("build failed; no output was written", file=sys.stderr)
         return 1
-    problems = verify_model(extended)
+    # The platform's simplified import may legitimately supply only some of
+    # TOP/HLR/LLR; build must still validate all structural invariants.
+    problems = verify_model(extended, allow_partial=True)
     if problems:
         _print_err("internal verification failed; refusing to write output")
         for problem in problems:
