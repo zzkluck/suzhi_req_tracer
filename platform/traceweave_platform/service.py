@@ -77,6 +77,7 @@ SOURCE_SUMMARY_KEYS = (
 LEVEL_KEYS = ("top", "high", "low", "links", "traceGaps", "issues")
 JOB_KINDS = ("source_scan", "evidence_build")
 SOURCE_PRESET_NAME = "auto"
+_INGESTION_LOG_DETAIL_LIMIT = 6000
 
 
 # ---------------------------------------------------------------------------
@@ -112,6 +113,24 @@ def _first_int(*values: Any) -> Optional[int]:
         if got is not None:
             return got
     return None
+
+
+def format_ingestion_error_for_log(exc: IngestionError) -> str:
+    """Bounded one-line diagnostic for the LOCAL server log.
+
+    Ingestion failures (especially Windows CMake configure failures) carry
+    useful stderr/stdout tails in ``details``.  The HTTP/job error stays short
+    and path-free, while the local console/log receives the relevant details
+    so the operator can diagnose the configured toolchain without guessing.
+    """
+
+    try:
+        payload = json.dumps(exc.details or {}, ensure_ascii=False, default=str)
+    except (TypeError, ValueError):
+        payload = str(exc.details or {})
+    if len(payload) > _INGESTION_LOG_DETAIL_LIMIT:
+        payload = payload[: _INGESTION_LOG_DETAIL_LIMIT - 1] + "…"
+    return f"{exc.code}: {exc.message} | details={payload}"
 
 
 def _first_str(*values: Any) -> Optional[str]:
@@ -1346,7 +1365,9 @@ class PlatformService:
                 else:  # pragma: no cover - guarded above
                     raise InternalError("未知的作业类型")
             except PlatformError as exc:
-                if not isinstance(exc, (IngestionError, ConflictError)):
+                if isinstance(exc, IngestionError):
+                    logger.warning("job %s ingestion error: %s", jid, format_ingestion_error_for_log(exc))
+                elif not isinstance(exc, ConflictError):
                     logger.warning("job %s failed: %s", jid, exc.message)
                 self._finalize_job_failure(jid, exc.message, "ingestion" if isinstance(exc, IngestionError) else "service")
             except Exception:
