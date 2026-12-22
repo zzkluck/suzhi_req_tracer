@@ -8,6 +8,42 @@
   <title>项目中心 · SSY TraceWeave</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5fd6'/%3E%3Cpath d='M8 11h16M8 16h10M8 21h16' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* 步骤 1：工程信息只读预检（沿用 Quiet Precision 令牌，仅本页新增组件） */
+    .source-inspect-bar { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; min-width: 0; }
+    .source-inspect-bar .form-note { flex: 1 1 260px; min-width: 0; }
+    .source-inspect-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .source-inspect-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
+    .source-inspect-title { font-size: 13.5px; font-weight: 660; color: var(--ink-2); line-height: 1.5; }
+    .source-inspect-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .source-inspect-pills .pill { white-space: normal; overflow-wrap: anywhere; }
+    .source-inspect-section { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--border); }
+    .source-inspect-section-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0; font-family: var(--font); font-size: 13px; font-weight: 650; color: var(--ink-2); line-height: 1.5; }
+    .source-inspect-section-title code { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .source-inspect-options { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .source-inspect-option { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); text-align: left; transition: border-color 0.15s var(--ease), background 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+    .source-inspect-option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .source-inspect-option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent-border); }
+    .source-inspect-option:disabled { cursor: not-allowed; opacity: 0.72; }
+    .source-inspect-option-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
+    .source-inspect-option-name { font-family: var(--mono); font-size: 13px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+    .source-inspect-option-display { color: var(--text); font-size: 12.5px; font-weight: 550; overflow-wrap: anywhere; }
+    .source-inspect-option-meta { display: flex; flex-wrap: wrap; gap: 3px 12px; color: var(--muted); font-size: 12px; line-height: 1.55; min-width: 0; overflow-wrap: anywhere; }
+    .source-inspect-option-desc { color: var(--text); font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .source-inspect-option-error { color: var(--danger); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .source-inspect-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .source-config-option { font-family: var(--mono); }
+    .source-config-option[aria-pressed="true"], .source-config-option[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); box-shadow: 0 0 0 1px var(--accent-border); }
+    .source-inspect-loading { border-color: var(--accent-border); background: var(--accent-soft); }
+    @media (max-width: 640px) {
+      .source-inspect-bar .btn { width: 100%; }
+      .source-inspect-bar .form-note { flex-basis: 100%; }
+      .source-inspect-panel { padding: 12px 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .source-inspect-option { transition: none; }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -143,7 +179,7 @@
                 <span class="step-num" aria-hidden="true">01</span>
                 <div class="step-heading">
                   <h2 id="step-source-title">输入源码 <span class="step-tag">真实 CMake 项目</span></h2>
-                  <p>提交源码后由后台执行真实的 CMake configure 与扫描；浏览器不会解析或编译你的工程。</p>
+                  <p>可先只读读取工程信息，选择 CMake preset 与多配置；提交源码后由后台执行真实的 CMake configure 与扫描，浏览器不会解析或编译你的工程。</p>
                 </div>
                 <span class="pill pill-idle" id="pill-source">待输入</span>
               </header>
@@ -178,11 +214,22 @@
                   </div>
                 </div>
 
+                <div class="source-inspect-bar">
+                  <button type="button" class="btn btn-secondary" id="btn-source-inspect" data-action="inspect-source" aria-controls="source-inspection">读取工程信息</button>
+                  <span class="form-note" id="source-inspect-note">只读预检：读取 CMakeLists 与 CMakePresets，不执行 CMake，也不会创建源码版本。</span>
+                </div>
+                <div id="source-inspection" class="source-inspect-panel" role="region" aria-label="工程信息读取结果" aria-busy="false" hidden></div>
+
                 <div class="field-grid two">
                   <div class="field">
                     <label for="source-preset">CMake preset <span class="optional">可选</span></label>
                     <input type="text" id="source-preset" class="mono-input" autocomplete="off" spellcheck="false" placeholder="例如 adm-core" aria-describedby="source-preset-hint">
-                    <p class="hint" id="source-preset-hint">会原样传给真实的 <code>cmake --preset</code>。留空时使用服务端默认配置；preset 不存在或工具链缺失会由服务端报错。</p>
+                    <p class="hint" id="source-preset-hint">可点击读取结果中的预设自动填入，也会原样传给真实的 <code>cmake --preset</code>。留空时使用服务端默认配置；preset 不存在或工具链缺失会由服务端报错。</p>
+                  </div>
+                  <div class="field">
+                    <label for="source-config-name">多配置选择<span class="optional">（可选）</span></label>
+                    <input type="text" id="source-config-name" class="mono-input" autocomplete="off" spellcheck="false" placeholder="单配置可留空；多配置请先读取后选择" aria-describedby="source-config-name-hint">
+                    <p class="hint" id="source-config-name-hint">仅多配置工程需要，从读取出的候选中选择；单配置忽略。可先点击「读取工程信息」，再点选候选配置，或手动填写工程实际存在的配置名。</p>
                   </div>
                   <div class="field">
                     <label for="source-display-name">显示名 <span class="optional">可选</span></label>

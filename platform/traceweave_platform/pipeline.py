@@ -6,7 +6,7 @@ storage and job layers remain importable and testable without it (tests inject a
 fake pipeline with the same three methods).
 
 Agreed interface:
-    scan_source(source_dir, *, preset=None, generated_at=None, build_dir=None) -> dict
+    scan_source(source_dir, *, preset=None, generated_at=None, config_name=None, build_dir=None) -> dict
     validate_requirements(files: Mapping[str, bytes]) -> dict
     build_evidence_bundle(*, source_dir: Path, scan: Mapping, requirement_files:
         Mapping[str, Path], out_dir: Path, project_name: str, baseline: str|None,
@@ -68,10 +68,11 @@ class RealPipeline:
         *,
         preset: Optional[str] = None,
         generated_at: Optional[str] = None,
+        config_name: Optional[str] = None,
     ) -> tuple[dict, dict]:
         module = _load_ingestion()
         try:
-            result = module.scan_source(Path(source_dir), preset=preset, generated_at=generated_at)
+            result = module.scan_source(Path(source_dir), preset=preset, generated_at=generated_at, config_name=config_name)
         except (KeyboardInterrupt, SystemExit):
             raise
         except BaseException as exc:

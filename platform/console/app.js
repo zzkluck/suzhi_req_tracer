@@ -54,6 +54,7 @@
     submitting: { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null },
     sourceMode: 'upload',
     sourceFile: null,
+    sourceInspect: { loading: false, loadingPreset: null, attempted: false, token: 0, root: null, resolved: null, resolvedPreset: null },
     reqFiles: { top: null, high: null, low: null, links: null },
     selection: { sourceId: null, snapshotId: null },
     selectionSig: { source: null, snapshot: null },
@@ -255,7 +256,7 @@
 
   // ── 错误与提示 ──────────────────────────────────────────────────────────
 
-  const ERROR_TITLES = { global: '加载失败', source: '源码提交失败', requirements: '需求快照操作失败', evidence: '证据模型操作失败' };
+  const ERROR_TITLES = { global: '加载失败', source: '源码操作失败', requirements: '需求快照操作失败', evidence: '证据模型操作失败' };
 
   function setError(scope, err, retry) {
     const message = errorText(err);
@@ -510,7 +511,9 @@
     resetRequirementForm();
     const pathEl = $('source-path'); if (pathEl) pathEl.value = '';
     const presetEl = $('source-preset'); if (presetEl) presetEl.value = '';
+    const configEl = $('source-config-name'); if (configEl) configEl.value = '';
     const dispEl = $('source-display-name'); if (dispEl) dispEl.value = '';
+    invalidateSourceInspection({ clearFields: true });
   }
 
   // ── 详情加载 ────────────────────────────────────────────────────────────
@@ -1732,6 +1735,7 @@
 
   function switchSourceTab(mode, options = {}) {
     if (mode !== 'upload' && mode !== 'path') return;
+    const changed = state.sourceMode !== mode;
     state.sourceMode = mode;
     for (const btn of document.querySelectorAll('[data-source-tab]')) {
       const on = btn.getAttribute('data-source-tab') === mode;
@@ -1742,6 +1746,10 @@
     const up = $('panel-upload'); const pa = $('panel-path');
     if (up) up.hidden = mode !== 'upload';
     if (pa) pa.hidden = mode !== 'path';
+    if (changed) {
+      invalidateSourceInspection({ clearFields: true });
+      if (state.errors.source) clearError('source');
+    }
   }
 
   function resetSourceFileInput() {
@@ -1752,6 +1760,7 @@
   }
 
   function onSourceFileChange(input) {
+    invalidateSourceInspection({ clearFields: true });
     const file = input.files && input.files[0] ? input.files[0] : null;
     state.sourceFile = file;
     const dz = $('source-dropzone'); const meta = $('source-archive-meta');
@@ -1763,6 +1772,382 @@
       if (meta) { meta.hidden = true; meta.innerHTML = ''; }
     }
     if (state.errors.source) clearError('source');
+  }
+
+  // ── 工程信息只读预检（source-inspections）────────────────────────────────
+
+  function sourceOriginLabel(origin) {
+    if (origin === 'archive') return '上传源码归档';
+    if (origin === 'source_path') return '服务器本地路径';
+    return origin ? String(origin) : '当前源码';
+  }
+
+  function configurationSourceLabel(source) {
+    switch (source) {
+      case 'preset-cache': return '候选来自预设 cacheVariables 中的 CMAKE_CONFIGURATION_TYPES';
+      case 'generator-default': return '候选来自生成器默认值，实际可用性以真实 configure 为准';
+      case 'single-config': return '构建类型来自单配置预设';
+      case 'unknown': return '无法从预设或生成器推断候选配置';
+      default: return '候选配置来源未说明';
+    }
+  }
+
+  function normalizeInspection(raw) {
+    const data = raw && typeof raw === 'object' ? raw : {};
+    return {
+      ...data,
+      presets: Array.isArray(data.presets) ? data.presets.filter((p) => p && typeof p === 'object') : [],
+      configurations: Array.isArray(data.configurations) ? data.configurations.filter((c) => c != null && c !== '').map((c) => String(c)) : [],
+    };
+  }
+
+  function syncSourceInspectButton() {
+    const btn = $('btn-source-inspect');
+    if (!btn) return;
+    const si = state.sourceInspect;
+    btn.disabled = !!si.loading;
+    btn.textContent = si.loading ? '正在读取…' : (si.attempted ? '重新读取' : '读取工程信息');
+    btn.setAttribute('aria-busy', si.loading ? 'true' : 'false');
+  }
+
+  function invalidateSourceInspection(options = {}) {
+    const si = state.sourceInspect;
+    si.token++;
+    si.loading = false;
+    si.loadingPreset = null;
+    si.attempted = false;
+    si.root = null;
+    si.resolved = null;
+    si.resolvedPreset = null;
+    if (options.clearFields) {
+      const presetEl = $('source-preset'); if (presetEl) presetEl.value = '';
+      const configEl = $('source-config-name'); if (configEl) configEl.value = '';
+    }
+    renderSourceInspection();
+    syncSourceInspectButton();
+  }
+
+  function inspectionSummaryHtml(data) {
+    const presetFile = data.presetFile && typeof data.presetFile === 'object' ? data.presetFile : {};
+    const hasCMakeLists = data.hasCMakeLists === true;
+    const presetError = data.presetError == null ? '' : String(data.presetError);
+    const version = presetFile.version;
+    const hasVersion = version != null && version !== '';
+    const cmakePill = hasCMakeLists
+      ? '<span class="pill pill-success">找到 CMakeLists.txt</span>'
+      : '<span class="pill pill-danger">未找到 CMakeLists.txt</span>';
+    let presetPill;
+    if (presetError) presetPill = '<span class="pill pill-danger">CMakePresets.json 读取失败</span>';
+    else if (presetFile.present === true) presetPill = `<span class="pill pill-neutral">CMakePresets.json${hasVersion ? ` · 版本 ${esc(version)}` : ' · 版本未知'}</span>`;
+    else presetPill = '<span class="pill pill-idle">未找到 CMakePresets.json</span>';
+    const meta = [];
+    const originLabel = sourceOriginLabel(data.origin);
+    const filename = data.filename == null ? '' : String(data.filename);
+    meta.push(`<div><dt>来源</dt><dd>${esc(originLabel)}${filename ? ` · ${esc(filename)}` : ''}</dd></div>`);
+    if (hasCMakeLists) meta.push(`<div><dt>CMakeLists 路径</dt><dd><code>${esc(data.cmakeListsPath || 'CMakeLists.txt')}</code></dd></div>`);
+    if (data.cmakeMinimumRequired) meta.push(`<div><dt>CMake 最低版本</dt><dd><code>${esc(data.cmakeMinimumRequired)}</code></dd></div>`);
+    if (data.unwrappedTopDirectory) meta.push(`<div><dt>已自动解包顶层目录</dt><dd><code>${esc(data.unwrappedTopDirectory)}</code></dd></div>`);
+    const hints = [];
+    if (!hasCMakeLists) hints.push('<p class="record-hint">未找到 CMakeLists.txt：请确认源码根层包含该文件，或工程位于归档的唯一顶层目录中；仍可查看预设信息。</p>');
+    if (presetError) hints.push(`<div class="record-error">${ICON_ALERT}<span>CMakePresets.json 错误：${esc(presetError)}</span></div>`);
+    else if (presetFile.present !== true) hints.push('<p class="record-hint">未找到 CMakePresets.json；可手动填写 CMake preset，或留空使用服务端默认配置。</p>');
+    return `<div class="source-inspect-head">
+        <div class="source-inspect-title">工程信息读取结果</div>
+        <div class="source-inspect-pills">${cmakePill}${presetPill}</div>
+      </div>
+      <dl class="meta-grid">${meta.join('')}</dl>
+      ${hints.join('')}`;
+  }
+
+  function inspectionPresetListHtml(data, si) {
+    const presets = Array.isArray(data.presets) ? data.presets.filter((p) => p && typeof p === 'object') : [];
+    if (!presets.length) {
+      if (!data.presetError && data.presetFile && data.presetFile.present === true) {
+        return '<p class="record-hint">CMakePresets.json 中没有可选的可见 configure preset；可手动填写 CMake preset。</p>';
+      }
+      return '';
+    }
+    const selectedName = si.loadingPreset || si.resolvedPreset || null;
+    const buttons = [];
+    for (const p of presets) {
+      const name = p.name == null ? '' : String(p.name);
+      if (!name) continue;
+      const displayName = p.displayName == null ? '' : String(p.displayName);
+      const description = p.description == null ? '' : String(p.description);
+      const generator = p.generator == null ? '' : String(p.generator);
+      const buildType = p.buildType == null ? '' : String(p.buildType);
+      const architecture = p.architecture == null ? '' : String(p.architecture);
+      const toolset = p.toolset == null ? '' : String(p.toolset);
+      const presetError = p.error == null ? '' : String(p.error);
+      const selected = selectedName === name;
+      const disabled = si.loading || !!presetError;
+      buttons.push(`<button type="button" class="source-inspect-option" data-action="select-source-preset" data-preset-name="${esc(name)}" aria-pressed="${selected ? 'true' : 'false'}" data-focus-key="inspect-preset-${esc(name)}"${disabled ? ' disabled' : ''}>
+          <span class="source-inspect-option-head">
+            <span class="source-inspect-option-name">${esc(name)}</span>
+            ${displayName && displayName !== name ? `<span class="source-inspect-option-display">${esc(displayName)}</span>` : ''}
+          </span>
+          <span class="source-inspect-option-meta">
+            <span>生成器：${esc(generator || '未指定（由 CMake 决定）')}</span>
+            <span>构建类型：${esc(buildType || '—')}</span>
+            ${architecture ? `<span>架构：${esc(architecture)}</span>` : ''}
+            ${toolset ? `<span>工具集：${esc(toolset)}</span>` : ''}
+          </span>
+          ${description ? `<span class="source-inspect-option-desc">${esc(description)}</span>` : ''}
+          ${presetError ? `<span class="source-inspect-option-error">预设不可用：${esc(presetError)}</span>` : ''}
+        </button>`);
+    }
+    if (!buttons.length) return '';
+    return `<div class="source-inspect-section">
+        <h3 class="source-inspect-section-title">发现的预设 <span class="count-badge">${buttons.length}</span></h3>
+        <p class="record-hint">点击一个预设，读取该预设的生成器与候选配置，并自动填入下方 CMake preset。</p>
+        <div class="source-inspect-options" role="group" aria-label="发现的 CMake 预设">${buttons.join('')}</div>
+      </div>`;
+  }
+
+  function inspectionResolvedHtml(data, si) {
+    if (!si.resolvedPreset || !data) return '';
+    const info = data.preset && typeof data.preset === 'object' ? data.preset : {};
+    const presetName = info.name != null && info.name !== '' ? String(info.name) : String(si.resolvedPreset);
+    const generator = data.generator != null && data.generator !== '' ? String(data.generator) : (info.generator != null && info.generator !== '' ? String(info.generator) : '');
+    const buildType = data.buildType != null && data.buildType !== '' ? String(data.buildType) : (info.buildType != null && info.buildType !== '' ? String(info.buildType) : '');
+    const isMulti = data.generatorMultiConfig === true;
+    const configurations = Array.isArray(data.configurations) ? data.configurations.filter((c) => c != null && c !== '').map((c) => String(c)) : [];
+    const configInput = $('source-config-name');
+    const currentConfig = configInput ? configInput.value.trim() : '';
+    const modePill = isMulti
+      ? '<span class="pill pill-neutral">多配置生成器</span>'
+      : `<span class="pill pill-neutral">${generator ? '单配置生成器' : '生成器未指定'}</span>`;
+    const needPill = isMulti && data.requiresConfigurationSelection === true ? '<span class="pill pill-warning">需选择配置</span>' : '';
+    const meta = [];
+    meta.push(`<div><dt>生成器</dt><dd>${generator ? `<code>${esc(generator)}</code>` : '未指定（由 CMake 决定）'}</dd></div>`);
+    if (buildType) meta.push(`<div><dt>构建类型</dt><dd><code>${esc(buildType)}</code></dd></div>`);
+    if (info.architecture) meta.push(`<div><dt>架构</dt><dd>${esc(info.architecture)}</dd></div>`);
+    if (info.toolset) meta.push(`<div><dt>工具集</dt><dd>${esc(info.toolset)}</dd></div>`);
+    if (info.displayName && String(info.displayName) !== presetName) meta.push(`<div><dt>显示名</dt><dd>${esc(info.displayName)}</dd></div>`);
+    let detailHtml;
+    if (isMulti) {
+      const configButtons = configurations.map((cfg) => {
+        const on = cfg === currentConfig;
+        return `<button type="button" class="btn btn-secondary btn-sm source-config-option" data-action="select-source-config" data-config-name="${esc(cfg)}" aria-pressed="${on ? 'true' : 'false'}" data-focus-key="inspect-config-${esc(cfg)}">${esc(cfg)}</button>`;
+      }).join('');
+      let hint;
+      if (configurations.length) {
+        hint = data.requiresConfigurationSelection === true
+          ? '请点击候选配置或手动填写下方“多配置选择”。多配置工程需要显式选择配置，留空不会自动猜测。'
+          : '请点击候选配置或手动填写下方“多配置选择”，显式确认本次扫描使用的配置。';
+      } else {
+        hint = '未能从预设或生成器推断候选配置；请手动填写工程实际配置名。多配置工程需要显式选择配置，留空不会自动猜测。';
+      }
+      detailHtml = `<div class="source-inspect-section">
+          <h3 class="source-inspect-section-title">候选配置 <span class="count-badge">${configurations.length}</span></h3>
+          ${configButtons ? `<div class="source-inspect-chips" role="group" aria-label="候选配置">${configButtons}</div>` : ''}
+          <p class="record-hint">${esc(hint)}</p>
+          ${configurations.length ? `<p class="record-hint">${esc(configurationSourceLabel(data.configurationsSource))}。</p>` : ''}
+        </div>`;
+    } else {
+      const hint = generator
+        ? '该预设使用单配置生成器：多配置选择可留空，单配置工程会忽略该字段。'
+        : '未检测到多配置生成器：多配置选择可留空。';
+      detailHtml = `<div class="source-inspect-section"><p class="record-hint">${esc(hint)}</p></div>`;
+    }
+    return `<div class="source-inspect-section">
+        <div class="source-inspect-head">
+          <h3 class="source-inspect-section-title">已选预设 <code>${esc(presetName)}</code></h3>
+          <div class="source-inspect-pills">${modePill}${needPill}</div>
+        </div>
+        <dl class="meta-grid">${meta.join('')}</dl>
+      </div>
+      ${detailHtml}`;
+  }
+
+  function sourceInspectionHtml() {
+    const si = state.sourceInspect;
+    if (si.loading && !si.root) {
+      return `<div class="source-inspect-head"><div class="source-inspect-title">工程信息读取结果</div></div>
+        <div class="job-panel source-inspect-loading" role="status"><div class="job-head"><span class="spinner" aria-hidden="true"></span><span class="job-message">正在读取工程信息（不执行 CMake）…</span></div></div>`;
+    }
+    if (!si.root && !si.resolved) return '';
+    const data = si.root || si.resolved;
+    let html = inspectionSummaryHtml(data);
+    html += inspectionPresetListHtml(data, si);
+    if (si.resolved && si.resolvedPreset) html += inspectionResolvedHtml(si.resolved, si);
+    if (si.loading && si.loadingPreset) {
+      html += `<div class="job-panel source-inspect-loading" role="status"><div class="job-head"><span class="spinner" aria-hidden="true"></span><span class="job-message">正在读取预设「${esc(si.loadingPreset)}」的生成器与候选配置…</span></div></div>`;
+    }
+    return html;
+  }
+
+  function renderSourceInspection() {
+    const panel = $('source-inspection');
+    if (!panel) return;
+    const html = sourceInspectionHtml();
+    panel.setAttribute('aria-busy', state.sourceInspect.loading ? 'true' : 'false');
+    if (!html) {
+      panel.hidden = true;
+      replaceHTML(panel, '');
+      return;
+    }
+    panel.hidden = false;
+    replaceHTML(panel, html);
+  }
+
+  function syncSourceConfigOptions() {
+    const input = $('source-config-name');
+    const value = input ? input.value.trim() : '';
+    for (const btn of document.querySelectorAll('[data-action="select-source-config"]')) {
+      const on = btn.getAttribute('data-config-name') === value;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('is-selected', on);
+    }
+  }
+
+  function onSourcePresetInput(input) {
+    const si = state.sourceInspect;
+    if (state.errors.source) clearError('source');
+    const value = input.value.trim();
+    const configEl = $('source-config-name');
+    if (si.loading && si.loadingPreset !== null && si.loadingPreset !== value) {
+      si.token++;
+      si.loading = false;
+      si.loadingPreset = null;
+      si.resolved = null;
+      si.resolvedPreset = null;
+      if (configEl) configEl.value = '';
+      renderSourceInspection();
+      syncSourceInspectButton();
+      return;
+    }
+    if (si.loading) return;
+    if (si.resolvedPreset !== value) {
+      if (configEl) configEl.value = '';
+      if (si.resolved) {
+        si.resolved = null;
+        si.resolvedPreset = null;
+        renderSourceInspection();
+      }
+    }
+  }
+
+  function selectSourcePreset(name) {
+    const value = typeof name === 'string' ? name.trim() : '';
+    if (!value || state.sourceInspect.loading) return;
+    const presetEl = $('source-preset');
+    const configEl = $('source-config-name');
+    const previousPreset = presetEl ? presetEl.value.trim() : '';
+    if (configEl && previousPreset !== value) configEl.value = '';
+    if (presetEl) presetEl.value = value;
+    inspectSource({ preset: value });
+  }
+
+  function selectSourceConfig(name) {
+    const value = typeof name === 'string' ? name : '';
+    if (!value) return;
+    const input = $('source-config-name');
+    if (!input) return;
+    input.value = value;
+    syncSourceConfigOptions();
+    if (state.errors.source) clearError('source');
+    announce(`已选择配置 ${value}。`);
+  }
+
+  async function inspectSource(options = {}) {
+    const si = state.sourceInspect;
+    if (si.loading) return;
+    const pid = state.selectedId;
+    if (!pid) return;
+    const requestedPreset = typeof options.preset === 'string' && options.preset.trim() ? options.preset.trim() : null;
+    clearError('source');
+    const body = {};
+    if (state.sourceMode === 'upload') {
+      const file = state.sourceFile;
+      if (!file) { showFormError('source', '请先选择源码归档文件（.zip / .tar.gz / .tgz / .tar）后再读取工程信息。'); const archiveEl = $('source-archive'); if (archiveEl) archiveEl.focus(); return; }
+      if (!/\.(zip|tar\.gz|tgz|tar)$/i.test(file.name)) { showFormError('source', '不支持的归档格式。请选择 .zip、.tar.gz、.tgz 或 .tar 文件后再读取工程信息。'); return; }
+      if (file.size === 0) { showFormError('source', '所选归档是空文件，请重新选择后再读取工程信息。'); return; }
+      if (file.size > 24 * 1024 * 1024) { showFormError('source', '归档超过 24 MiB 的浏览器上传上限，请改用「服务器本地路径」或减小归档体积后再读取工程信息。'); return; }
+    } else {
+      const pathEl = $('source-path');
+      const path = pathEl ? pathEl.value.trim() : '';
+      if (!path) { showFormError('source', '请填写服务器上的源码路径后再读取工程信息。'); if (pathEl) pathEl.focus(); return; }
+      body.sourcePath = path;
+    }
+    const token = ++si.token;
+    si.attempted = true;
+    si.loading = true;
+    si.loadingPreset = requestedPreset;
+    si.resolved = null;
+    si.resolvedPreset = null;
+    if (!requestedPreset) si.root = null;
+    syncSourceInspectButton();
+    renderSourceInspection();
+    announce(requestedPreset ? `正在读取预设「${requestedPreset}」的生成器与候选配置…` : '正在读取工程信息…');
+    if (state.sourceMode === 'upload') {
+      const file = state.sourceFile;
+      try {
+        body.archiveBase64 = await fileToBase64(file);
+        body.archiveFilename = file.name;
+      } catch (e) {
+        if (token !== si.token || state.selectedId !== pid) return;
+        si.loading = false;
+        si.loadingPreset = null;
+        renderSourceInspection();
+        syncSourceInspectButton();
+        showFormError('source', '读取本地归档失败，请重新选择文件后再试。');
+        return;
+      }
+      if (token !== si.token || state.selectedId !== pid) return;
+    }
+    if (requestedPreset) body.preset = requestedPreset;
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/source-inspections`, { method: 'POST', body });
+      if (token !== si.token || state.selectedId !== pid) return;
+      const inspection = res && res.inspection;
+      if (!inspection || typeof inspection !== 'object') {
+        throw new ApiError('服务端返回的工程信息格式异常，请确认后端版本与前端一致后重试。', 'BAD_RESPONSE', null, 0);
+      }
+      const data = normalizeInspection(inspection);
+      si.loading = false;
+      si.loadingPreset = null;
+      si.attempted = true;
+      if (requestedPreset) {
+        if (!si.root) si.root = data;
+        si.resolved = data;
+        si.resolvedPreset = requestedPreset;
+        const generator = data.generator || (data.preset && data.preset.generator) || '';
+        if (data.generatorMultiConfig === true) {
+          announce(data.configurations.length
+            ? `已读取预设 ${requestedPreset}：多配置生成器，发现 ${data.configurations.length} 个候选配置，请选择配置。`
+            : `已读取预设 ${requestedPreset}：多配置生成器，但未能推断候选配置，请手动填写配置名。`);
+        } else {
+          announce(`已读取预设 ${requestedPreset}：${generator ? '单配置生成器' : '未指定生成器'}，多配置选择可留空。`);
+        }
+      } else {
+        si.root = data;
+        si.resolved = null;
+        si.resolvedPreset = null;
+        const parts = [data.hasCMakeLists === true ? '找到 CMakeLists.txt' : '未找到 CMakeLists.txt'];
+        if (data.presetError) parts.push('CMakePresets.json 读取失败');
+        else if (data.presetFile && data.presetFile.present === true) parts.push(data.presets.length ? `发现 ${data.presets.length} 个预设` : '没有可选的可见预设');
+        else parts.push('未找到 CMakePresets.json');
+        announce(`工程信息读取完成：${parts.join('，')}。`);
+      }
+      renderSourceInspection();
+      syncSourceInspectButton();
+    } catch (err) {
+      if (token !== si.token || state.selectedId !== pid) return;
+      si.loading = false;
+      si.loadingPreset = null;
+      if (requestedPreset) {
+        si.resolved = null;
+        si.resolvedPreset = null;
+      } else {
+        si.root = null;
+        si.resolved = null;
+        si.resolvedPreset = null;
+      }
+      renderSourceInspection();
+      syncSourceInspectButton();
+      setError('source', err, () => inspectSource(requestedPreset ? { preset: requestedPreset } : {}));
+    }
   }
 
   // 读取为文本时保留文件开头的 UTF-8 BOM（U+FEFF）：DOORS 九列 CSV 的严格校验要求 BOM，
@@ -1799,9 +2184,11 @@
     } else {
       clearError('source');
       const preset = $('source-preset').value.trim();
+      const configName = $('source-config-name').value.trim();
       const displayName = $('source-display-name').value.trim();
       payload = {};
       if (preset) payload.preset = preset;
+      if (configName) payload.configName = configName;
       if (displayName) payload.displayName = displayName;
       if (state.sourceMode === 'upload') {
         const file = state.sourceFile;
@@ -1836,7 +2223,10 @@
       clearError('source');
       toast('已提交源码扫描任务，后台正在执行 CMake configure 与扫描。');
       if (res && res.job) trackJob(res.job);
-      if (!retry && state.sourceMode === 'upload') resetSourceFileInput();
+      if (!retry && state.sourceMode === 'upload') {
+        resetSourceFileInput();
+        invalidateSourceInspection({ clearFields: false });
+      }
       await refreshDetailSilent();
     } catch (err) {
       if (state.selectedId !== pid) return;
@@ -2109,6 +2499,12 @@
       selectProject(target.getAttribute('data-project-id'));
     } else if (action === 'submit-source') {
       submitSource();
+    } else if (action === 'inspect-source') {
+      inspectSource();
+    } else if (action === 'select-source-preset') {
+      selectSourcePreset(target.getAttribute('data-preset-name') || '');
+    } else if (action === 'select-source-config') {
+      selectSourceConfig(target.getAttribute('data-config-name') || '');
     } else if (action === 'submit-requirements') {
       submitRequirements();
     } else if (action === 'submit-evidence') {
@@ -2186,9 +2582,24 @@
     }
   }
 
+  function onDocumentInput(event) {
+    const t = event.target;
+    if (!t || !t.id) return;
+    if (t.id === 'source-path') {
+      invalidateSourceInspection({ clearFields: true });
+      if (state.errors.source) clearError('source');
+    } else if (t.id === 'source-preset') {
+      onSourcePresetInput(t);
+    } else if (t.id === 'source-config-name') {
+      syncSourceConfigOptions();
+      if (state.errors.source) clearError('source');
+    }
+  }
+
   function bindEvents() {
     document.addEventListener('click', onDocumentClick);
     document.addEventListener('change', onDocumentChange);
+    document.addEventListener('input', onDocumentInput);
     document.addEventListener('keydown', onDocumentKeydown);
     const form = $('new-project-form');
     if (form) form.addEventListener('submit', submitNewProject);
@@ -2232,6 +2643,8 @@
   function init() {
     bindEvents();
     switchSourceTab('upload');
+    renderSourceInspection();
+    syncSourceInspectButton();
     renderErrors();
     renderApp();
     loadProjects();

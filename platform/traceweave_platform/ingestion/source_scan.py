@@ -43,11 +43,18 @@ def scan_source(
     build_dir: "str | Path | None" = None,
     timeout: float = DEFAULT_SCAN_TIMEOUT,
     cmake: "str | None" = None,
+    config_name: "str | None" = None,
 ) -> Dict[str, Any]:
     """Scan a real CMake project and return a ``traceweave.project-scan/v1`` dict.
 
     Parameters are the agreed backend contract plus two optional tuning knobs:
     ``timeout`` (seconds, default 300) and ``cmake`` (executable override).
+    ``config_name`` explicitly selects one codemodel configuration for a
+    multi-config generator; it defaults to ``None`` and is never guessed.  A
+    single-configuration reply works without it.  A multi-configuration reply
+    without it fails with the importer's ``MULTI_CONFIG_REQUIRES_CONFIG``
+    (``details.available`` lists the advertised names), and an unknown explicit
+    name fails with ``UNKNOWN_CONFIG``.
 
     ``preset=None`` means "run CMake with its own default generator/settings",
     exactly like the existing importer CLI without ``--preset``.  No preset is
@@ -93,6 +100,7 @@ def scan_source(
                 generated_at=generated_at,
                 timeout=timeout_value,
                 cmake=cmake,
+                config_name=config_name,
             )
         except TraceWeaveImportError as exc:
             raise _translate_importer_error(exc) from None

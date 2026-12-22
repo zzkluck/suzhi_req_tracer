@@ -22,6 +22,7 @@ import os
 import shutil
 import stat
 import tarfile
+import uuid
 import zipfile
 from pathlib import Path
 from typing import Any, Optional
@@ -350,6 +351,173 @@ def extract_archive(archive: Path, filename: str, dest: Path, *, limits: Limits)
         raise
     except (OSError, EOFError, tarfile.TarError, zipfile.BadZipFile) as exc:
         raise ValidationError("归档解压失败", details={"reason": type(exc).__name__}) from None
+
+
+_UNWRAP_TEMP_PREFIX = ".traceweave-unwrap-"
+_REPARSE_POINT_FLAG = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+
+
+def _is_link_or_reparse_point(st: os.stat_result) -> bool:
+    """Return True for symbolic links and Windows reparse points (incl. junctions)."""
+
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    attributes = getattr(st, "st_file_attributes", 0)
+    return bool(attributes & _REPARSE_POINT_FLAG)
+
+
+def _is_plain_directory(path: Path) -> bool:
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    return stat.S_ISDIR(st.st_mode) and not _is_link_or_reparse_point(st)
+
+
+def _is_plain_file(path: Path) -> bool:
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    return stat.S_ISREG(st.st_mode) and not _is_link_or_reparse_point(st)
+
+
+def _new_unwrap_temp_name(dest: Path, reserved: set[str]) -> Optional[str]:
+    """Pick a collision-free hidden sibling name for the wrapper directory.
+
+    ``reserved`` holds the wrapper name and every child name: after the wrapper
+    is renamed away, a child is promoted to ``dest`` under its own name, so the
+    temporary name must not clash with any of them (case-insensitively on
+    Windows, where ``os.path.normcase`` folds case).
+    """
+
+    taken = {os.path.normcase(name) for name in reserved}
+    for _ in range(64):
+        candidate = _UNWRAP_TEMP_PREFIX + uuid.uuid4().hex
+        if os.path.normcase(candidate) in taken:
+            continue
+        if os.path.lexists(dest / candidate):
+            continue
+        return candidate
+    return None
+
+
+def _restore_after_failed_unwrap(dest: Path, temp: Path, wrapper_name: str, moved: list[str]) -> None:
+    """Undo a partially applied promotion; raise OSError only if rollback fails.
+
+    Nothing is ever deleted here: if a rename keeps failing, every file stays
+    either at the ``dest`` root or inside the hidden temporary directory.
+    """
+
+    wrapper = dest / wrapper_name
+    temp_exists = os.path.lexists(temp)
+    if not moved:
+        if temp_exists and not os.path.lexists(wrapper):
+            try:
+                os.rename(temp, wrapper)
+            except OSError as exc:
+                raise OSError(f"自动解包失败且无法恢复包装目录 {wrapper_name!r}: {exc}") from exc
+        return
+    problems: list[str] = []
+    if temp_exists:
+        for child_name in reversed(moved):
+            try:
+                os.rename(dest / child_name, temp / child_name)
+            except OSError as exc:
+                problems.append(f"{child_name}: {exc}")
+        if problems:
+            raise OSError("自动解包失败且回滚未完成；文件均保留在目标目录中: " + "; ".join(problems))
+        try:
+            os.rename(temp, wrapper)
+        except OSError as exc:
+            raise OSError(f"自动解包失败且无法恢复包装目录 {wrapper_name!r}: {exc}") from exc
+        return
+    # Defensive: the temporary directory vanished unexpectedly. Recreate the
+    # wrapper directory and move the already promoted children back into it.
+    try:
+        wrapper.mkdir()
+    except OSError as exc:
+        raise OSError(f"自动解包失败且无法恢复包装目录 {wrapper_name!r}: {exc}") from exc
+    for child_name in reversed(moved):
+        try:
+            os.rename(dest / child_name, wrapper / child_name)
+        except OSError as exc:
+            problems.append(f"{child_name}: {exc}")
+    if problems:
+        raise OSError("自动解包失败且回滚未完成；文件均保留在目标目录中: " + "; ".join(problems))
+
+
+def unwrap_single_top_directory(dest: Path) -> Optional[str]:
+    """Promote the contents of a sole wrapper directory directly into ``dest``.
+
+    A promotion happens only when all of the following hold:
+
+    * ``dest`` is a real directory;
+    * ``dest`` has exactly one top-level entry, which is a real directory
+      (symbolic links, Windows junctions and other reparse points are refused);
+    * that directory directly contains a regular ``CMakeLists.txt`` file;
+    * ``dest`` itself has no ``CMakeLists.txt`` entry.
+
+    The wrapper's children are then moved, unchanged, to ``dest`` — including
+    hidden entries and empty directories — and the original wrapper name is
+    returned.  Only one layer is ever removed: a nested directory is left as a
+    normal subdirectory and is never inspected recursively.  When the
+    conditions are not met nothing is touched and ``None`` is returned.
+
+    The wrapper is first renamed to a unique hidden sibling so that a child
+    having the same name as the wrapper can be promoted without clobbering
+    anything.  If a rename fails midway the moved children are put back; a
+    cleanly rolled back attempt returns ``None``.  ``OSError`` is raised only
+    when the rollback itself cannot complete, in which case no file has been
+    deleted and the surviving locations are named in the error.
+    """
+
+    dest = Path(dest)
+    if not _is_plain_directory(dest):
+        return None
+    try:
+        with os.scandir(dest) as iterator:
+            top_entries = [entry.name for entry in iterator]
+    except OSError:
+        return None
+    if len(top_entries) != 1:
+        return None
+    wrapper_name = top_entries[0]
+    wrapper = dest / wrapper_name
+    if not _is_plain_directory(wrapper):
+        return None
+    if os.path.lexists(dest / "CMakeLists.txt"):
+        return None
+    if not _is_plain_file(wrapper / "CMakeLists.txt"):
+        return None
+    try:
+        with os.scandir(wrapper) as iterator:
+            child_names = sorted(entry.name for entry in iterator)
+    except OSError:
+        return None
+    temp_name = _new_unwrap_temp_name(dest, {wrapper_name, *child_names})
+    if temp_name is None:
+        return None
+    temp = dest / temp_name
+    moved: list[str] = []
+    try:
+        os.rename(wrapper, temp)
+        for child_name in child_names:
+            os.rename(temp / child_name, dest / child_name)
+            moved.append(child_name)
+        with os.scandir(temp) as iterator:
+            if next(iterator, None) is not None:
+                raise OSError("包装目录在提升过程中发生了变化")
+        os.rmdir(temp)
+        return wrapper_name
+    except BaseException as exc:
+        try:
+            _restore_after_failed_unwrap(dest, temp, wrapper_name, moved)
+        except OSError as rollback_exc:
+            raise rollback_exc from exc
+        if isinstance(exc, OSError):
+            return None
+        raise
 
 
 def _skip_source_dir(name: str, path: str) -> bool:

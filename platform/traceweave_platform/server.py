@@ -554,6 +554,10 @@ class PlatformHandler(BaseHTTPRequestHandler):
                 body = self._read_json()
                 self._send_json(202, service.import_source(segments[2], body))
                 return
+            if action == "source-inspections":
+                body = self._read_json()
+                self._send_json(200, service.inspect_source(segments[2], body))
+                return
             if action == "requirement-snapshots":
                 body = self._read_json()
                 self._send_json(201, service.import_requirement_snapshot(segments[2], body))

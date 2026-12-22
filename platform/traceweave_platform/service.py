@@ -26,6 +26,7 @@ from .archive import (
     remove_tree,
     require_archive_kind,
     tree_digest,
+    unwrap_single_top_directory,
 )
 from .config import PlatformConfig
 from .coverage import CoverageError, derive_coverage_workbench
@@ -46,6 +47,7 @@ from .review_package import (
     build_review_package,
     review_package_filename,
 )
+from .source_inspection import inspect_project_tree
 from .storage import Storage
 from .util import (
     atomic_write_bytes,
@@ -311,6 +313,7 @@ def _public_source(row: Mapping[str, Any]) -> dict[str, Any]:
         "sha256": row["sha256"],
         "sizeBytes": int(row["size_bytes"] or 0),
         "preset": row["preset"],
+        "configName": row["config_name"] if "config_name" in row.keys() else None,
         "buildType": row["build_type"],
         "generator": row["generator"],
         "cmakeVersion": row["cmake_version"],
@@ -768,6 +771,87 @@ class PlatformService:
             return resolved
         raise ValidationError("sourcePath 不在允许的源码根目录白名单内", details={"reason": "outside_allowed_roots"})
 
+    def inspect_source(self, pid: str, body: Any) -> dict[str, Any]:
+        """Read-only first step of the CMake import wizard.
+
+        Stages a private temporary copy of the archive/source directory, parses
+        CMakeLists/CMakePresets statically and returns choices.  It executes
+        no CMake code, persists no revision and writes no audit entry.
+        """
+
+        data = require_object(body)
+        self._ensure_project(pid)
+        has_path = data.get("sourcePath") is not None
+        has_archive = data.get("archiveBase64") is not None
+        if has_path == has_archive:
+            raise ValidationError("必须且只能提供 sourcePath 或 archiveBase64 之一")
+        raw_preset = data.get("preset")
+        preset_for_inspection: Optional[str] = None
+        if raw_preset is not None:
+            preset_for_inspection = clean_text(
+                raw_preset, "preset", required=True, max_len=64, allow_newlines=False
+            )
+            assert preset_for_inspection is not None
+            if not re.fullmatch(r"[A-Za-z0-9_.:-]+", preset_for_inspection):
+                raise ValidationError("preset 只能包含字母、数字、下划线、点、冒号或连字符")
+        token = secrets.token_hex(8)
+        staging = self._tmp_dir / f"inspect-{token}"
+        archive_temp = self._tmp_dir / f"inspect-input-{token}.bin"
+        try:
+            if has_path:
+                source_resolved = self._resolve_allowed_source_path(data.get("sourcePath"))
+                origin = "source_path"
+                filename = source_resolved.name or "source"
+                copy_source_tree(source_resolved, staging, limits=self.config.limits)
+            else:
+                raw_b64 = data.get("archiveBase64")
+                if not isinstance(raw_b64, str):
+                    raise ValidationError("archiveBase64 必须是 base64 字符串")
+                archive_filename = clean_filename(data.get("archiveFilename"), "archiveFilename")
+                require_archive_kind(archive_filename)
+                try:
+                    cleaned = "".join(raw_b64.split())
+                    archive_bytes = base64.b64decode(cleaned, validate=True)
+                except (binascii.Error, ValueError):
+                    raise ValidationError("archiveBase64 不是合法的 base64 数据") from None
+                if not archive_bytes:
+                    raise ValidationError("归档内容为空")
+                if len(archive_bytes) > self.config.limits.max_upload_bytes:
+                    raise PlatformError(
+                        f"归档大小超过上限（最多 {self.config.limits.max_upload_bytes} 字节）",
+                        code="PAYLOAD_TOO_LARGE",
+                        status=413,
+                        details={"limit": self.config.limits.max_upload_bytes},
+                    )
+                atomic_write_bytes(archive_temp, archive_bytes)
+                extract_archive(archive_temp, archive_filename, staging, limits=self.config.limits)
+                origin = "archive"
+                filename = archive_filename
+            unwrapped = unwrap_single_top_directory(staging)
+            try:
+                info = inspect_project_tree(staging, preset=preset_for_inspection)
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                message = getattr(exc, "message", None)
+                if isinstance(code, str) and isinstance(message, str) and message:
+                    details = dict(getattr(exc, "details", None) or {})
+                    details.setdefault("upstreamCode", code)
+                    raise ValidationError(message, details=details) from None
+                raise
+            inspection = {
+                **info,
+                "origin": origin,
+                "filename": filename,
+                "unwrappedTopDirectory": unwrapped,
+            }
+            return {"inspection": inspection}
+        finally:
+            remove_tree(staging)
+            try:
+                archive_temp.unlink(missing_ok=True)
+            except OSError:
+                pass
+
     def import_source(self, pid: str, body: Any) -> dict[str, Any]:
         data = require_object(body)
         actor = clean_actor(data.get("actor"))
@@ -786,6 +870,11 @@ class PlatformService:
             if not re.fullmatch(r"[A-Za-z0-9_.:-]+", preset_for_scan):
                 raise ValidationError("preset 只能包含字母、数字、下划线、点、冒号或连字符")
         preset_stored = preset_for_scan or SOURCE_PRESET_NAME
+        raw_config_name = data.get("configName")
+        config_name: Optional[str] = None
+        if raw_config_name is not None:
+            config_name = clean_text(raw_config_name, "configName", required=True, max_len=128, allow_newlines=False)
+            assert config_name is not None
         self._ensure_project(pid)
         now = utc_now()
         blobs_dir = self._blobs_dir
@@ -849,11 +938,11 @@ class PlatformService:
                 filled_filename = archive_filename
             jid = self._new_job(conn, pid, "source_scan", payload, now)
             conn.execute(
-                "INSERT INTO source_revisions (id, project_id, status, display_name, filename, sha256, size_bytes, preset, "
+                "INSERT INTO source_revisions (id, project_id, status, display_name, filename, sha256, size_bytes, preset, config_name, "
                 "created_at, updated_at, error, snapshot_rel, source_root, origin, archive_sha256, raw_rel, job_id) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
-                    sid, pid, "queued", display_name, filled_filename, sha, size_bytes, preset_stored,
+                    sid, pid, "queued", display_name, filled_filename, sha, size_bytes, preset_stored, config_name,
                     now, now, None, snapshot_rel, source_root_str, origin, archive_sha if origin == "archive" else None,
                     raw_rel, jid,
                 ),
@@ -866,6 +955,8 @@ class PlatformService:
                 detail.update({"sourceRoot": source_root_str})
             if preset_for_scan:
                 detail["preset"] = preset_for_scan
+            if config_name:
+                detail["configName"] = config_name
             self._audit(conn, pid, "source_import_started", detail, actor, ts=now)
             self._touch_project(conn, pid, now)
             src_row = conn.execute("SELECT * FROM source_revisions WHERE id=?", (sid,)).fetchone()
@@ -1140,6 +1231,7 @@ class PlatformService:
         scan_path = self.data_dir / "projects" / pid / "source-revisions" / sid / "scan.json"
         staging = self._tmp_dir / f"src-{sid}-{secrets.token_hex(6)}"
         published = False
+        unwrapped_root: Optional[str] = None
         try:
             staging.mkdir(parents=True, exist_ok=False)
             if rev["origin"] == "archive":
@@ -1152,6 +1244,9 @@ class PlatformService:
                 source_root = self._resolve_allowed_source_path(rev["source_root"])
                 self._progress(job["id"], 25, "正在复制源码快照")
                 copy_source_tree(source_root, staging, limits=self.config.limits)
+            unwrapped_root = unwrap_single_top_directory(staging)
+            if unwrapped_root is not None:
+                self._progress(job["id"], 35, f"已自动去掉单层顶层目录 {unwrapped_root}，继续扫描源码")
             snapshot_digest = tree_digest(staging)
             snapshot_bytes = 0
             for base_dir, _dirs, names in os.walk(staging):
@@ -1169,7 +1264,11 @@ class PlatformService:
             self._progress(job["id"], 45, "正在执行 CMake 源码扫描")
             preset = rev["preset"]
             scan_preset = None if preset in (None, "", SOURCE_PRESET_NAME) else preset
-            scan, info = self.pipeline.scan_source(final_dir, preset=scan_preset, generated_at=None)
+            scan_config = rev["config_name"]
+            scan_kwargs: dict[str, Any] = {"preset": scan_preset, "generated_at": None}
+            if scan_config is not None:
+                scan_kwargs["config_name"] = scan_config
+            scan, info = self.pipeline.scan_source(final_dir, **scan_kwargs)
             if not isinstance(scan, Mapping):
                 raise IngestionError("源码扫描未返回有效结果")
             scan = dict(scan)
@@ -1201,7 +1300,14 @@ class PlatformService:
                 self._touch_project(conn, pid, now)
                 self._audit(
                     conn, pid, "source_scanned",
-                    {"sourceRevisionId": sid, "targetsIncluded": summary["targetsIncluded"], "targetsTotal": summary["targetsTotal"]},
+                    {
+                        "sourceRevisionId": sid,
+                        "targetsIncluded": summary["targetsIncluded"],
+                        "targetsTotal": summary["targetsTotal"],
+                        **({"preset": scan_preset} if scan_preset else {}),
+                        **({"configName": scan_config} if scan_config else {}),
+                        **({"unwrappedRoot": unwrapped_root} if unwrapped_root else {}),
+                    },
                     "system", ts=now,
                 )
             published = False  # committed; artifact now belongs to a ready revision

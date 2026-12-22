@@ -108,10 +108,16 @@ class FakePipeline:
         *,
         preset: Optional[str] = None,
         generated_at: Optional[str] = None,
+        config_name: Optional[str] = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         source_dir = Path(source_dir)
         with self.lock:
-            self.scan_calls.append({"sourceDir": source_dir, "preset": preset, "generatedAt": generated_at})
+            self.scan_calls.append({
+                "sourceDir": source_dir,
+                "preset": preset,
+                "generatedAt": generated_at,
+                "configName": config_name,
+            })
         if self.scan_gate is not None:
             self.blocked.set()
             self.scan_gate.wait(5)

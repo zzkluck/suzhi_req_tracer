@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional, Sequence
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS source_revisions (
     sha256 TEXT NOT NULL DEFAULT '',
     size_bytes INTEGER NOT NULL DEFAULT 0,
     preset TEXT,
+    config_name TEXT,
     build_type TEXT,
     generator TEXT,
     cmake_version TEXT,
@@ -151,6 +152,10 @@ class Storage:
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._conn.execute("PRAGMA busy_timeout=30000")
             self._conn.executescript(SCHEMA)
+            # Forward-only additive migration for data dirs created by schema v1.
+            columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(source_revisions)")}
+            if "config_name" not in columns:
+                self._conn.execute("ALTER TABLE source_revisions ADD COLUMN config_name TEXT")
             self._conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
             try:
                 os.chmod(self.db_path, 0o600)
