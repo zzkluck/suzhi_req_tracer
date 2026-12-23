@@ -4,7 +4,18 @@
 
 面向 **DO-178C Level C 语境、气隙内网** 的 LLR ↔ 源代码**声明式追溯证据平台**：DOORS 管需求、Git/CI 管代码事实，TraceWeave 只做离线证据编译与只读审阅。`@satisfies` 是人工声明线索，**不是验证证明**；标注覆盖率不是验证覆盖，更不是适航符合性结论。
 
-> **当前首选交付是内部试用候选 rc2（`ssy-traceweave-0.1.0-rc2`，非认证正式版），不是认证产品。** rc1（`ssy-traceweave-0.1.0-rc1`）作为**历史冻结候选**原样保留、仍可下载（不重建/不覆盖）；新试用首选 rc2。演示与实测均为**合成/研究数据**；**真实 IBM Rational DOORS 8.3/9.2 尚未接入**，DXL 模板与 PowerShell/任务计划导出代理未实机验证，工具未获 DO-330 资格/任何 TQL；rc1/rc2 的 R4 后新增工作流仍属 DRAFT/原型，不构成资格范围扩展。详见下方“关键边界”和“R4 后新增工作流”。
+## 平台自管理默认基线（r8，当前开发主线）
+
+TraceWeave 现在**用自己管理自己的需求、代码锚点和真实 CI 验证结果**作为默认内置项目，而不是以合成 ADM 演示作为默认体验。定位仍是**内部工程工具**：不主张 DO-330、DO-178C 或任何 TQL/工具资格符合性，不构成认证、独立验证或适航批准材料。
+
+- **随包只读基线**：`builtin/self_project/` 由真实平台 ingestion/engine/hierarchy 管线从 Git 受控数据生成；服务首次启动自动种入 `prj_builtin_self`（内置只读），项目中心默认选中它，旗舰 `/studio/{pid}/` 展示同一真实模型。内置项目禁止服务端写入；可点“复制为我的项目”得到可写深拷贝。旧用户项目/审计不被覆写，旧库自动迁移。
+- **需求基线**：`requirements/self/` 使用简化两列 `ID,Content` 的 TOP 9 / HLR 31 / LLR 169，以及旧格式三列 `links.csv` 200 条（9→31→169 全连接）；分类与逐条理由见 [docs/self/TRACEABILITY.md](docs/self/TRACEABILITY.md)、[docs/self/GAP-REGISTER.md](docs/self/GAP-REGISTER.md)。分类为正常 Python 已实现 119、`【前端验证未接入】`、`【计划】`、`【非目标·未来资格】`、`【待验证债务】`；未完成闭环的项保留为显式缺口，不删除有效锚点/测试凑比例。
+- **两种口径分开**：Python/JS/TS 生产代码 `@satisfies` 只计**实现锚定**；测试代码 `@verifies` 与真实 GitHub Actions JUnit 结果只计**CI 验证**，绝不进入 `codeLocations` 或提高实现覆盖率。仅 `passed` 计入通过；failed/error/skipped/缺失/仅静态映射均不算通过，整体绿色但运行不完整也会显示 failed/incomplete/pending。
+- **自报工件信任边界**：工作流输出机器可读 `junit-python.xml` + `verification-metadata.json`（含规范化 self-input `sourceDigest`、提交/工作流/运行器来源）；平台严格解析 XML、限长/禁 DTD、核对 SHA-256 与源码快照摘要、去重并保留原始不可变报告；只在构建证据时显式绑定报告并归一化进 trace model/coverage/审阅包。平台**不验证报告签发者或执行独立性**，`signatureVerified=false`，不是 TQL-5 或独立验证证据。
+- **当前自管理范围与缺口**：已打通 Python CI 真实验证 + Python/JS/TS 多语言静态锚点 + 平台导入/只读内置/复制/覆盖/审阅包/前端独立展示；Studio `@satisfies` 目前未逐条建立、前端自动化结果未进入该验证口径，GTest 可选执行域与旧 ADM onboarding 仅作非默认参考/历史回归夹具保留。目标“Python 已实现 LLR 中约 70% 同时具备生产锚点与真实 CI passed 验证”以实际生成的只读基线和 CI 工件为准；r8 实际为正常 Python 119/119 同时有锚点且 CI passed（全 169 条 LLR 的实现/通过口径均为 70.41%），剩余 50 条为显式不计入的缺口；见 [docs/self/VALIDATION-r8.md](docs/self/VALIDATION-r8.md) 与随包 `SELF-MANAGEMENT.md`。
+- **从 Git 重建**：`python tools/self_baseline/build.py --junit <下载的 junit-python.xml> --metadata <下载的 verification-metadata.json>`（或 `--work-dir` 指定临时目录）校验 CI `sourceDigest` 与冻结输入一致后，经真实管线生成 `builtin/self_project/`；前端内嵌数据由生成器同步到 `studio/src/data/` 后重建 `studio/dist`。**不要手改生成证据或伪造报告**。
+
+> **历史内网试用候选（rc1/rc2，非当前自管理默认）**：rc2（`ssy-traceweave-0.1.0-rc2`）与 rc1（`ssy-traceweave-0.1.0-rc1`）作为历史冻结候选原样保留、仍可下载，不重建/不覆盖；其内容以合成 ADM 演示/研究数据为主，仅作旧版参考与回归附录。**真实 IBM Rational DOORS 8.3/9.2 尚未接入**，DXL 模板与 PowerShell/任务计划导出代理未实机验证；旧 rc 的 DRAFT/原型不构成资格范围扩展。下方 rc1/rc2、旧 GTest/研究/资格材料均为历史组件说明，不覆盖上面的 r8 自管理默认口径。详见“关键边界”和“R4 后新增工作流”。
 
 > [!IMPORTANT]
 > **GitHub 协作与仓库范围（先读）**：Git 追踪的是 rc2 正式源码、测试、文档、可复现配置与小型冻结 demo/证据输入。**`release/**` 归档/解压副本、`node_modules/**`、`studio/dist/**`、`web/dist/**`、VSIX、`.vscode-test/**`、`scale_lab/build/**`、原始红队快照 `verification/**` 等不入库**：冻结离线包走 **GitHub Releases**（由维护者上传，当前尚未创建），指纹与步骤见 [docs/releases/README.md](docs/releases/README.md)。本仓库默认应建为**私有**；分支保护、邀请协作者与首次 push 见 [CONTRIBUTING.md](CONTRIBUTING.md)、[docs/operations/git-and-github-workflow.md](docs/operations/git-and-github-workflow.md)；目录地图、忽略/清理/重建见 [docs/operations/workspace-and-git.md](docs/operations/workspace-and-git.md)；漏洞/敏感数据见 [SECURITY.md](SECURITY.md)。
@@ -46,7 +57,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 
 **历史冻结（rc1，仍可下载，不重建/不覆盖）**：历史发布资产 `release/ssy-traceweave-0.1.0-rc1.zip`（48,518,411 B，SHA-256 `756347d0aed7a6ca9935b4462f888a99b0b5169fbb979a13878e9e9f617d42e2`）；tar.gz 48,096,062 B，SHA-256 `3373aa480c830c869e3246eee178ab3a9f9b3fd712dfae3dc39b307b918bb508`；`builtAtUtc 2026-12-17T08:19:38Z`；指南 1,375,862 B，SHA-256 `ab8685a45abf732609ce36347faba1a3d870c0f73951212c77dc4c82e2261bdd`（获取与校验见 [docs/releases/v0.1.0-rc1.md](docs/releases/v0.1.0-rc1.md)；作者机历史原件 `release/history/rc1/README.md` 本地保留、不入库；根旧 [DEPLOYMENT-AND-USAGE-GUIDE.html](DEPLOYMENT-AND-USAGE-GUIDE.html) 仍为 rc1 历史指南，不是 rc2）。
 
-### 1. 旗舰离线界面（推荐先看）
+### 1. 历史 rc2 旗舰离线界面（合成 ADM 参考，非自管理默认）
 
 现行旗舰是 `studio/**` 的 **Quiet Precision** 浅色工作台（**rc2 当前**；五导航：总览 / 追溯工作台 / 覆盖与缺口 / 证据报告 / **聚焦追溯** +「导入项目」；rc1 的旧「需求全景」四列 24 节点图已撤下）：
 

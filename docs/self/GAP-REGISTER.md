@@ -1,5 +1,7 @@
 # 缺口登记（GAP-REGISTER）
 
+> **r8 结果**：实际生成的只读基线与全绿 CI 验证记录见 [VALIDATION-r8.md](VALIDATION-r8.md)。119 条正常 Python LLR 均已映射到真实通过的 CI 用例；本登记中的 50 条缺口仍为显式不通过/不计入项。计算口径以实际模型 `stats`、`verification.summary` 和 CI metadata 为准，不因部分新能力代码落地而自动转为通过。
+
 > 状态快照：2026-12-22，基线提交 `adbbfc5`（main）之上。与 [TRACEABILITY.md](TRACEABILITY.md) 配套；标签与 LLR 数量由 `.local/self_req_build` 自检脚本核对。
 > 本文件如实登记**计划项、非目标·未来资格、前端验证未接入、登记待验证债务**及理由，并给出预计缺口规模供内置自管理项目/审阅展示使用；它不是质量评分、合规率或认证证据。
 
@@ -143,4 +145,3 @@
 - 新增计划项：在 LLR.csv 追加带 `【计划】` 的条目并连到相应 HLR，同步登记本文件与统计；实现落地后按 TRACEABILITY §6.4 转类。
 - 新增待验证债务/非目标：必须写清具体缺口与理由，不使用空泛标签；不得把已有正常 Python 条目随意改标为缺口以压低或抬高比例。
 - 本文件与 TRACEABILITY、LLR.csv、DO330-TAILORING 同提交更新；每次更新运行 `.local/self_req_build/check.py` 核对计数、标签与链接。
-

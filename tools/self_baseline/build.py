@@ -19,10 +19,12 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
+import tarfile
 import tempfile
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -123,17 +125,60 @@ def _write_file(path: Path, data: bytes) -> None:
     path.write_bytes(data)
 
 
+def _materialize_committed_tree(repo_root: Path, work_dir: Path) -> tuple[Path, str]:
+    """Extract the committed ``HEAD`` tree bytes used by CI, independent of CRLF.
+
+    CI checks out exact Git blobs. A Windows workstation can have CRLF bytes in
+    its working tree for the same files, so digesting ``repo_root`` directly
+    would falsely reject a real CI report. ``git archive`` materializes the
+    committed blobs, and the digest is computed over that frozen tree.
+    """
+
+    try:
+        head = subprocess.run(
+            ["git", "-C", str(repo_root), "rev-parse", "--verify", "HEAD^{commit}"],
+            check=True, capture_output=True, text=True, encoding="utf-8",
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise BuildError("cannot resolve committed Git HEAD for self snapshot") from exc
+    if len(head) != 40 or any(ch not in "0123456789abcdef" for ch in head):
+        raise BuildError("committed Git HEAD is not a 40-character lowercase SHA-1")
+    archive = work_dir / "committed-tree.tar"
+    try:
+        subprocess.run(
+            ["git", "-C", str(repo_root), "archive", "--format=tar", f"--output={archive}", head],
+            check=True, capture_output=True, text=True, encoding="utf-8",
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise BuildError("cannot materialize committed Git tree with git archive") from exc
+    tree = work_dir / "committed-tree"
+    tree.mkdir()
+    try:
+        with tarfile.open(archive, "r:") as handle:
+            for member in handle.getmembers():
+                pure = PurePosixPath(member.name)
+                if pure.is_absolute() or ".." in pure.parts or not pure.parts:
+                    raise BuildError(f"unsafe Git archive member: {member.name!r}")
+                target = tree.joinpath(*pure.parts)
+                if member.isdir():
+                    target.mkdir(parents=True, exist_ok=True)
+                elif member.isfile():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    extracted = handle.extractfile(member)
+                    if extracted is None:
+                        raise BuildError(f"cannot read Git archive member: {member.name!r}")
+                    target.write_bytes(extracted.read())
+                else:
+                    raise BuildError(f"unsupported Git archive member type: {member.name!r}")
+    except (OSError, tarfile.TarError) as exc:
+        raise BuildError("cannot extract committed Git tree") from exc
+    return tree, head
+
+
 def generate(*, junit_path: Path, metadata_path: Path, out_dir: Path, work_dir: Path) -> dict[str, Any]:
     repo_root = ROOT.resolve()
     junit_bytes = junit_path.read_bytes()
     metadata = _read_json(metadata_path)
-    expected_digest = source_digest(repo_root)
-    declared_digest = metadata.get("sourceDigest")
-    if declared_digest != expected_digest:
-        raise BuildError(
-            "CI metadata sourceDigest does not match the frozen self-input tree: "
-            f"declared={declared_digest!r} actual={expected_digest!r}. Re-run CI on the final source."
-        )
     built = build_verification_run(junit_bytes, metadata)
     run = built["run"]
     metadata_bytes = built["metadataBytes"]
@@ -161,10 +206,19 @@ def generate(*, junit_path: Path, metadata_path: Path, out_dir: Path, work_dir: 
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
     try:
+        frozen_tree, head = _materialize_committed_tree(repo_root, work_dir)
+        expected_digest = source_digest(frozen_tree)
+        declared_digest = metadata.get("sourceDigest")
+        if declared_digest != expected_digest:
+            raise BuildError(
+                "CI metadata sourceDigest does not match committed HEAD self inputs: "
+                f"declared={declared_digest!r} committed={expected_digest!r} commit={head!r}. "
+                "Commit the final self inputs and run CI on that commit."
+            )
         source_dir = staging / "source"
-        snapshot_files(repo_root, source_dir)
-        if source_digest(repo_root) != expected_digest:
-            raise BuildError("self-input files changed while generating the baseline; freeze inputs and rerun")
+        snapshot_files(frozen_tree, source_dir)
+        if source_digest(frozen_tree) != expected_digest:
+            raise BuildError("committed self inputs changed while generating the baseline")
         scan = build_scan(source_dir, generated_at=generated_at)
         scan_bytes = (json.dumps(scan, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         _write_file(staging / "scan.json", scan_bytes)
@@ -172,10 +226,10 @@ def generate(*, junit_path: Path, metadata_path: Path, out_dir: Path, work_dir: 
         # Raw simplified/legacy requirements are canonicalized through the same
         # normalizer the live platform uses before storage.
         raw_requirements = {
-            "top": (repo_root / "requirements/self/TOP.csv").read_bytes(),
-            "high": (repo_root / "requirements/self/HLR.csv").read_bytes(),
-            "low": (repo_root / "requirements/self/LLR.csv").read_bytes(),
-            "links": (repo_root / "requirements/self/links.csv").read_bytes(),
+            "top": (frozen_tree / "requirements/self/TOP.csv").read_bytes(),
+            "high": (frozen_tree / "requirements/self/HLR.csv").read_bytes(),
+            "low": (frozen_tree / "requirements/self/LLR.csv").read_bytes(),
+            "links": (frozen_tree / "requirements/self/links.csv").read_bytes(),
         }
         normalized = normalize_requirement_inputs(raw_requirements)
         canonical_files: dict[str, bytes] = normalized["files"]

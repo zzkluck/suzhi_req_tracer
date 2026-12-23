@@ -1,0 +1,956 @@
+{
+  "schemaVersion": "traceweave.project-scan/v1",
+  "generatedAt": "2026-12-23T05:14:32.477Z",
+  "project": {
+    "name": "TraceWeave 平台自管理基线（内置）",
+    "description": "平台自管理代码/测试快照（离线基线，无 CMake configure）",
+    "sourceDir": "."
+  },
+  "cmake": {
+    "version": null,
+    "generator": "self-managed-source-snapshot",
+    "buildType": null,
+    "preset": null
+  },
+  "summary": {
+    "targetsTotal": 0,
+    "targetsIncluded": 0,
+    "translationUnits": 0,
+    "headers": 0,
+    "generated": 0,
+    "excluded": 0,
+    "uniqueSourceFiles": 93
+  },
+  "sources": [
+    {
+      "file": "engine/tests/support.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/support_gtest.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_build_model.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_catalog.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_cli_exports.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_engine_contract_regressions.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_gtest_cli.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_gtest_domain.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_gtest_scan.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_gtest_xml.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_polyglot_annotations.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_redteam_regressions.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_requirements.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_scanner.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_self_digest.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_verification_model.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/tests/test_verify.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "engine/traceweave_engine/__init__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/__main__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/builder.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/catalog.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/cli.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/config.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/cscan.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/errors.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/exporters.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/__init__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/cli.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/common.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/domain.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/registry.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/report.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/scan.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/verify_domain.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/gtest/xmlimport.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/modelio.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/models.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/polyglot.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/requirements.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/self_digest.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/verification.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "engine/traceweave_engine/verify.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tests/_support.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "hierarchy/tests/test_build.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "hierarchy/tests/test_demo_and_docs.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "hierarchy/tests/test_diagnostics_and_failures.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "hierarchy/tests/test_related.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "hierarchy/tests/test_verify_and_io.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/__init__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/__main__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/cli.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/csvio.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/export.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/io_utils.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/model.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "hierarchy/tw_hierarchy/related.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "packaging/platform_pilot/build_pilot.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "packaging/platform_pilot/templates/tools/pilot_launcher.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "packaging/platform_pilot/templates/tools/pilot_selfcheck.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "packaging/platform_pilot/tests/__init__.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "packaging/platform_pilot/tests/builtin_fixture.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "packaging/platform_pilot/tests/package_fixture.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "packaging/platform_pilot/tests/test_pilot.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/console/app.js",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/console/index.html",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:not-production-source"
+    },
+    {
+      "file": "platform/console/styles.css",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:not-production-source"
+    },
+    {
+      "file": "platform/tests/__init__.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/e2e/real_acceptance.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/e2e/review_package_acceptance.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/fakes.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/ingestion/test_ingestion.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/ingestion/test_ingestion_contracts.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/ingestion/test_pipeline_adapter.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/security_audit/__init__.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/security_audit/_support.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/security_audit/test_archive_upload.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/security_audit/test_content_injection.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/security_audit/test_http_surface.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/security_audit/test_real_integration.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/security_audit/test_storage_concurrency.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_archive_single_root.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_builtin_project.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_core_service_contracts.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_coverage.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_coverage_cache.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_diffing.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_import_wizard.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_multiconfig_ingestion.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_platform.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_platform_security_lifecycle.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_review_package.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_simplified_requirements.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/tests/test_verification_reports.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "platform/traceweave_platform/__init__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/__main__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/archive.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/builtin.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/cli.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/config.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/coverage.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/diffing.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/errors.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/ingestion/__init__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/ingestion/_frozen.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/ingestion/build.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/ingestion/errors.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/ingestion/requirements.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/ingestion/simplified.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/ingestion/source_scan.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/jobs.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/pipeline.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/review_package.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/server.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/service.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/source_inspection.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/storage.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/util.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "platform/traceweave_platform/verification.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/tests/test_importer.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "project_import/tests/test_preset_inheritance.py",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:test"
+    },
+    {
+      "file": "project_import/traceweave_import/__init__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/__main__.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/cli.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/cmake_api.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/demo.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/errors.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/evidence.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/presets.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "project_import/traceweave_import/scan.py",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "requirements/self/HLR.csv",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:not-production-source"
+    },
+    {
+      "file": "requirements/self/links.csv",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:not-production-source"
+    },
+    {
+      "file": "requirements/self/LLR.csv",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:not-production-source"
+    },
+    {
+      "file": "requirements/self/TOP.csv",
+      "included": false,
+      "scope": "excluded",
+      "reason": "excluded:not-production-source"
+    },
+    {
+      "file": "studio/src/App.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/components/CodeViewer.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/components/CommandPalette.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/components/Header.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/components/Icons.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/components/Verification.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/components/VerificationCoverage.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/data/focusModel.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/data/hierarchy.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/data/model.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/data/onboarding.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/data/session.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/data/verification.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/main.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/types.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/views/Coverage.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/views/EvidenceReport.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/views/Lineage.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/views/Overview.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/views/ProjectImport.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/views/Studio.tsx",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    },
+    {
+      "file": "studio/src/vite-env.d.ts",
+      "included": true,
+      "scope": "production",
+      "generated": false
+    }
+  ]
+}

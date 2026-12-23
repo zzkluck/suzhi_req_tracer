@@ -1,5 +1,7 @@
 # TraceWeave 平台自管理需求基线 · 追溯指南（TRACEABILITY）
 
+> **r8 实际验证结果**：本文件的 119 条正常 Python LLR 已在 r8 冻结基线中全部建立真实生产 `@satisfies` 与 CI passed `@verifies` 映射；其余 50 条保持显式缺口、不计通过。实际比例、真实 run 工件哈希与限制见 [VALIDATION-r8.md](VALIDATION-r8.md)。下文分类表为生成标注前冻结的分类基线，不追改历史口径。
+
 > 状态快照：2026-12-22，基线提交 `adbbfc5`（main）之上编写；本目录为新建，不改动代码、测试或其他文档。
 > 定位：TraceWeave 是**内部工程工具**，本基线不主张 DO-330/TQL 资格信用；生命周期与证据组织仅参照 DO-330 裁剪。资格边界见 [DO330-TAILORING.md](DO330-TAILORING.md)，缺口与待验证债务见 [GAP-REGISTER.md](GAP-REGISTER.md)。
 
@@ -377,4 +379,3 @@ PYTHONPATH=platform python -c "from pathlib import Path; from traceweave_platfor
 - 每条 LLR 单一职责、可验证、不空泛；正常 Python 条目不得带缺口标签；带标签条目须在 GAP-REGISTER 有对应理由。
 - 能力状态变化（实现落地/回退、前端验证接入、债务关闭）时同步更新 LLR 标签、GAP-REGISTER、本文件统计与自检输出；`docs/self` 与 `requirements/self` 同提交维护。
 - 本文件是内部追溯与标注指南，不是认证/批准记录，也不是 DO-330 符合性矩阵；资格相关声明以 DO330-TAILORING 为准。
-

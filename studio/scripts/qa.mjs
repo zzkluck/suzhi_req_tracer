@@ -285,15 +285,22 @@ await page.route('**/trace-model.json', async (route) => {
   await route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(fixture) });
 });
 
+// A same-document hash change (e.g. #/studio/REQ-3 -> #/studio/REQ-4) does NOT
+// reload the page or re-fetch trace-model.json, so it would silently keep the
+// previous scenario's routed fixture. Every fixture load uses a unique query
+// string to force a real document navigation + fresh model fetch.
+let navigationSeq = 0;
 async function freshWith(model, hash = '') {
   fixture = model;
-  await page.goto(`${BASE}${hash}`, { waitUntil: 'networkidle' });
+  navigationSeq += 1;
+  await page.goto(`${BASE}?qa=${navigationSeq}${hash}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.app-shell', { timeout: 15000 });
   await page.waitForTimeout(80);
 }
 async function freshReal() {
   fixture = null;
-  await page.goto(BASE, { waitUntil: 'networkidle' });
+  navigationSeq += 1;
+  await page.goto(`${BASE}?qa=${navigationSeq}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.app-shell', { timeout: 15000 });
   await page.waitForTimeout(80);
 }
@@ -309,7 +316,7 @@ const noTests = buildFixture('no-tests');
 await scenario('1 · 默认真实产物：平台自管理落地，不以旧 ADM 演示为主', async () => {
   await freshReal();
   check('默认落地为总览且加载真实 dist 快照', await page.locator('.overview-view').isVisible());
-  const body = cleanText(page.locator('.overview-view'));
+  const body = await cleanText(page.locator('.overview-view'));
   check('默认无旧 ADM 合成演示徽标/项目名', (await page.locator('.demo-pill, .meta-chip-demo').count()) === 0 && !body.includes('ADM 大气数据监控器（合成演示）'), body.slice(0, 120));
   check('总览默认显示 CI 验证卡片（有报告或有静态映射/未采集均为独立区域）', (await page.locator('[data-verification-card]').count()) === 1);
   check('旧 ADM onboarding 入口明确标为参考而非默认导入', (await page.locator('.import-trigger.is-legacy').count()) === 1 && (await cleanText(page.locator('.import-trigger'))).includes('旧 ADM 参考'));
@@ -325,10 +332,10 @@ await scenario('2 · 总览 CI 验证卡片：collected 统计、颜色语义与
   check('仅通过计数为绿色，失败红、待验证琥珀、未映射非绿', (await card.locator('[data-verify-count="passed"]').getAttribute('class')).includes('is-passed') && (await card.locator('[data-verify-count="failed"]').getAttribute('class')).includes('is-failed') && (await card.locator('[data-verify-count="pending"]').getAttribute('class')).includes('is-pending') && !(await card.locator('[data-verify-count="unmapped"]').getAttribute('class')).includes('is-passed'));
   check('整体运行结论为 failed（红色）', (await card.locator('[data-overall-verification-status]').getAttribute('data-overall-verification-status')) === 'failed' && (await card.locator('[data-overall-verification-status]').getAttribute('class')).includes('verify-tone-failed'));
   const text = await cleanText(card);
-  check('待验证子项标明未运行/跳过数', text.includes('未运行 1') && text.includes('含错误'), text.match(/待验证.{0,30}/)?.[0] || '');
+  check('待验证子项标明未运行/跳过数与含错误说明', text.includes('未运行 1') && text.includes('其中错误 1'), text.match(/待验证.{0,40}/)?.[0] || '');
   check('卡片明示自报、不验证签发者/独立性、非 TQL-5 与不等同已通过', text.includes('CI 自报结果') && text.includes('不验证签发者或独立性') && text.includes('非 TQL-5'));
   check('卡片不显示 0% 通过率', !text.includes('0%'));
-  check('运行来源/工作流/提交可见', text.includes('ci-self-report') && text.includes('self-ci') && text.includes('1234567890ab'));
+  check('运行来源/工作流/运行号/报告时间可见（提交短哈希在覆盖明细与报告中展示）', text.includes('ci-self-report') && text.includes('self-ci') && text.includes('#42') && text.includes('2026-12-22 12:00:00 UTC'), text.match(/ci-self-report.{0,70}/)?.[0] || '');
 });
 
 await scenario('3 · 旧模型/无报告：未采集为中性，不显示通过、绿色或 0%', async () => {
@@ -460,7 +467,8 @@ await scenario('9 · 覆盖与缺口：实现锚定与 CI 验证双口径分离�
   await page.waitForTimeout(60);
   const firstRow = ver.locator('[data-verification-row="REQ-2"]');
   check('验证行展示映射测试与用例计数', (await cleanText(firstRow)).includes('2 个测试') && (await cleanText(firstRow)).includes('通过 1') && (await cleanText(firstRow)).includes('失败 1'));
-  check('信任边界在验证卡片底部可见', (await cleanText(ver)).includes('CI 自报结果') && (await cleanText(ver)).includes('不验证签发者') && (await cleanText(ver)).includes('非 TQL-5'));
+  check('信任边界在验证卡片底部可见', (await cleanText(ver)).includes('CI 自报结果') && (await cleanText(ver)).includes('未验证签发者、提交来源或测试独立性') && (await cleanText(ver)).includes('非 TQL-5'));
+  check('覆盖明细的运行来源行包含来源/工作流/短提交', (await cleanText(ver)).includes('ci-self-report') && (await cleanText(ver)).includes('self-ci') && (await cleanText(ver)).includes('1234567890…345678'));
   const downloadPromise = page.waitForEvent('download');
   await ver.locator('[data-action="export-verification-csv"]').click();
   const download = await downloadPromise;
@@ -497,6 +505,7 @@ await scenario('11 · 证据报告：验证摘要/独立 CSV，20 列原矩阵�
   let text = await cleanText(sec);
   check('报告含独立 CI 验证摘要区（collected）', (await sec.count()) === 1 && (await sec.getAttribute('data-verification-state')) === 'collected' && text.includes('CI 验证结果（独立口径）'));
   check('报告验证摘要：整体 failed、映射/通过/失败/待验证统计与信任边界', (await sec.locator('[data-overall-verification-status]').getAttribute('data-overall-verification-status')) === 'failed' && text.includes('映射需求') && text.includes('通过') && text.includes('失败') && text.includes('待验证') && text.includes('未映射') && text.includes('CI 自报结果') && text.includes('非 TQL-5'));
+  check('报告验证摘要显示运行来源/工作流/短提交/报告摘要哈希', text.includes('ci-self-report') && text.includes('self-ci') && text.includes('1234567890…345678') && text.includes('报告摘要') && text.includes('aaaaaaaaaaaa…aaaaaaaa'));
   check('需关注表仅含失败/待验证需求（REQ-2/3/4/6），不含通过与未映射', JSON.stringify(await sec.locator('[data-report-verification-row]').evaluateAll((els) => els.map((el) => el.getAttribute('data-report-verification-row')))) === JSON.stringify(['REQ-2', 'REQ-6', 'REQ-3', 'REQ-4']));
   check('需关注表预览包含失败/跳过/错误/未运行用例标识与状态', text.includes('t-fail-1') && text.includes('t-skip-1') && text.includes('错误') && text.includes('未运行') && text.includes('已跳过'));
 
@@ -512,7 +521,19 @@ await scenario('11 · 证据报告：验证摘要/独立 CSV，20 列原矩阵�
   await page.locator('[data-action="export-verification-csv"]').click();
   const verDown = await verDl;
   const verRows = parseCsv(fs.readFileSync(await verDown.path(), 'utf8'));
-  check('报告导出独立验证 CSV：9 列、7 条记录、含消息有界截断说明', /_ci-verification\.csv$/.test(verDown.suggestedFilename()) && JSON.stringify(verRows[0]) === JSON.stringify(VERIFICATION_HEADER) && verRows.length === 8 && verRows.some((row) => row[0] === 'REQ-2' && row[5] === 'failed' && row[7].length <= 600) && verRows.some((row) => row[8].includes('CI self-reported')));
+  // Adapter contract: message is bounded as slice(0, 600) + one ellipsis suffix (≤601
+  // UTF-16 code units). The fixture message starts with '=' to exercise the spreadsheet
+  // formula-injection guard, which prepends one apostrophe, so the parsed CSV cell is
+  // at most 602 units and begins with "'=cmd". Keep bounded-message source/digest stable.
+  check(
+    '报告导出独立验证 CSV：9 列、7 条记录、含消息有界截断说明（≤601 消息字符 + 公式防护前缀）',
+    /_ci-verification\.csv$/.test(verDown.suggestedFilename()) &&
+      JSON.stringify(verRows[0]) === JSON.stringify(VERIFICATION_HEADER) &&
+      verRows.length === 8 &&
+      verRows.some((row) => row[0] === 'REQ-2' && row[3] === 't-fail-1' && row[5] === 'failed' && row[7].startsWith("'=cmd") && row[7].length <= 602 && row[7].endsWith('…')) &&
+      verRows.some((row) => row[0] === 'REQ-5' && row[2] === 'unmapped') &&
+      verRows.slice(1).every((row) => row[8].includes('CI self-reported')),
+  );
 });
 
 await scenario('12 · 证据报告：旧模型/无映射为中性未采集，不提供验证 CSV', async () => {
