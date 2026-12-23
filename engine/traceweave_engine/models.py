@@ -44,7 +44,10 @@ class DoorsReadResult:
 
 
 def coverage_percentage(covered: int, total: int) -> float:
-    """Coverage percentage rounded half-up to one decimal; 0.0 when there are no requirements."""
+    """Coverage percentage rounded half-up to one decimal; 0.0 when there are no requirements.
+
+    @satisfies TW-LLR-153
+    """
     if total <= 0:
         return 0.0
     value = (Decimal(covered) * Decimal(100) / Decimal(total)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)

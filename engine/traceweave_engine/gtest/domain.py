@@ -72,6 +72,10 @@ def _template_sort_key(template: Dict[str, Any]) -> Tuple[Any, ...]:
 
 # --------------------------------------------------------------------------- projection
 def _base_execution_state(cases: Sequence[Dict[str, Any]]) -> str:
+    """Derive one LLR execution state from its expected-instance cases by priority.
+
+    @satisfies TW-LLR-167
+    """
     if not cases:
         return "no_tests"
     outcomes = [case["outcome"] for case in cases]
@@ -87,10 +91,20 @@ def _base_execution_state(cases: Sequence[Dict[str, Any]]) -> str:
 
 
 def _accepted_runs(test_runs: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Return only runs explicitly marked accepted; rejected evidence never feeds projection.
+
+    @satisfies TW-LLR-165
+    @satisfies TW-LLR-166
+    """
     return [run for run in test_runs if isinstance(run, dict) and run.get("accepted") is True]
 
 
 def choose_latest_accepted_run(test_runs: Sequence[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Pick the accepted run with the latest ``startedAt`` (ties by ``runId``).
+
+    @satisfies TW-LLR-165
+    @satisfies TW-LLR-166
+    """
     accepted = _accepted_runs(test_runs)
     if not accepted:
         return None
@@ -106,6 +120,9 @@ def compute_projection(
     primary_run_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Derive ``projection`` + per-LLR ``requirementStates`` for one selected run.
+
+    @satisfies TW-LLR-166
+    @satisfies TW-LLR-167
 
     Selection: the explicit ``primary_run_id`` (must name an accepted run), else
     the accepted run with the latest ``startedAt`` (ties by runId).  The default
@@ -200,7 +217,10 @@ def compute_stats_tests(
     test_cases: Sequence[Dict[str, Any]],
     test_runs: Sequence[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    """Derive ``stats.tests`` from the stored test-domain arrays."""
+    """Derive ``stats.tests`` from the stored test-domain arrays.
+
+    @satisfies TW-LLR-168
+    """
     state_counts = {state: 0 for state in REQUIREMENT_STATES}
     for state in tests_section.get("requirementStates", []):
         name = state.get("executionState")
@@ -228,6 +248,10 @@ def compute_stats_tests(
 def derive_orphan_links(
     source_templates: Sequence[Dict[str, Any]], requirement_ids: Iterable[str]
 ) -> List[Dict[str, Any]]:
+    """Collect verification declarations whose requirement id is outside the snapshot.
+
+    @satisfies TW-LLR-163
+    """
     known = set(requirement_ids)
     links: List[Dict[str, Any]] = []
     for template in source_templates:
@@ -246,6 +270,10 @@ def derive_orphan_links(
 
 
 def derive_unmapped_templates(source_templates: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """List source templates that carry no verification declaration.
+
+    @satisfies TW-LLR-166
+    """
     return [
         {"templateKey": template["templateKey"], "reason": "no_verifies_annotation"}
         for template in source_templates
@@ -267,6 +295,10 @@ def assemble_test_domain(
     primary_run_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Reconcile scanned templates, registered instances and imported runs.
+
+    @satisfies TW-LLR-163
+    @satisfies TW-LLR-166
+    @satisfies TW-LLR-167
 
     ``run_inputs`` is a list of ``{"run": <canonical testRun>, "registry":
     <parse_gtest_list_tests result>}``.  Pure function: does not touch the disk.
@@ -496,6 +528,9 @@ def build_gtest_model(
     excluded_dirs: Optional[Iterable[str]] = None,
 ) -> Dict[str, Any]:
     """Build a test-augmented model from a verified base model and on-disk evidence.
+
+    @satisfies TW-LLR-168
+    @satisfies TW-LLR-169
 
     Fatal input problems raise :class:`ConfigError` / :class:`InputError`; per-run
     evidence problems stay structured in the returned model (``accepted=false``,

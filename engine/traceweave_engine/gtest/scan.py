@@ -46,6 +46,8 @@ _ID_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s+\([^()\r\n]*\))?$")
 def template_key(repo_key: str, rel_path: str, suite: str, name: str) -> str:
     """Deterministic platform-surrogate identity for one source template.
 
+    @satisfies TW-LLR-163
+
     The material is the same as the research prototype (``tw.gtest-template/1``)
     so keys are stable across products; callers must NOT present ``twtc_*`` as an
     authority-issued verification case id.
@@ -55,7 +57,10 @@ def template_key(repo_key: str, rel_path: str, suite: str, name: str) -> str:
 
 
 def _doc_groups(comments: Sequence[Comment]) -> List[CommentGroup]:
-    """Collect only documentation comments; contiguous doc line comments merge."""
+    """Collect only documentation comments; contiguous doc line comments merge.
+
+    @satisfies TW-LLR-162
+    """
     groups: List[CommentGroup] = []
     for comment in comments:
         if not comment.doc:
@@ -73,7 +78,10 @@ def _doc_groups(comments: Sequence[Comment]) -> List[CommentGroup]:
 
 
 def _find_macros(lexed: Any) -> List[Dict[str, Any]]:
-    """Token-level detection of ``TEST|TEST_F|TEST_P (Suite, Name) {`` macro heads."""
+    """Token-level detection of ``TEST|TEST_F|TEST_P (Suite, Name) {`` macro heads.
+
+    @satisfies TW-LLR-162
+    """
     tokens = lexed.tokens
     found: List[Dict[str, Any]] = []
     total = len(tokens)
@@ -107,6 +115,10 @@ def _find_macros(lexed: Any) -> List[Dict[str, Any]]:
 
 
 def _parse_doc_tags(group: CommentGroup, rel_path: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Parse verification tags from one doc comment group; malformed values never form relations.
+
+    @satisfies TW-LLR-162
+    """
     tags: List[Dict[str, Any]] = []
     issues: List[Dict[str, Any]] = []
     for line_no, content in _content_lines(group):
@@ -144,6 +156,10 @@ def scan_source_text(
     text: str, rel_path: str, repo_key: str, source_sha256_hex: str
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Scan one decoded, LF-normalised source file.
+
+    @satisfies TW-LLR-162
+    @satisfies TW-LLR-163
+    @satisfies TW-LLR-169
 
     Returns ``(templates, issues)``; never raises on malformed C/C++ text.
     """
@@ -239,7 +255,10 @@ def scan_source_text(
 
 
 def duplicate_template_issues(templates: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Same ``Suite.Name`` declared more than once among non-parameterised templates."""
+    """Same ``Suite.Name`` declared more than once among non-parameterised templates.
+
+    @satisfies TW-LLR-162
+    """
     counts: Dict[str, int] = {}
     for template in templates:
         if template.get("registration") in ("TEST", "TEST_F"):
@@ -264,6 +283,10 @@ def duplicate_template_issues(templates: Iterable[Dict[str, Any]]) -> List[Dict[
 
 
 def _resolve_source_dirs(workspace: Path, test_source_dirs: Optional[Sequence[str]]) -> List[Tuple[str, Path]]:
+    """Resolve and validate ``--test-source-dir`` roots inside the workspace.
+
+    @satisfies TW-LLR-162
+    """
     requested = list(test_source_dirs) if test_source_dirs else ["."]
     resolved: List[Tuple[str, Path]] = []
     seen = set()
@@ -302,6 +325,9 @@ def scan_workspace_sources(
     excluded_dirs: Optional[Iterable[str]] = None,
 ) -> Dict[str, Any]:
     """Scan GTest test sources under ``workspace`` (read-only, no symlink following).
+
+    @satisfies TW-LLR-162
+    @satisfies TW-LLR-163
 
     Returns ``{"templates": [...], "sourceFiles": [...], "issues": [...],
     "sourceRoots": [...]}`` where every path is workspace-relative POSIX.

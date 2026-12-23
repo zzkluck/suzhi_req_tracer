@@ -179,6 +179,10 @@ class IngestionErrorTests(unittest.TestCase):
         self.assertIsNone(IngestionError("X", "no details").details)
 
     def test_derive_pattern_is_generic_not_hardcoded(self) -> None:
+        """Derive escaped templates, alternations and literal fallbacks from IDs.
+
+        @verifies TW-LLR-055
+        """
         self.assertEqual(derive_id_pattern(["ACME-SRS-001", "ACME-SRS-002"]), r"ACME-SRS-\d+")
         # Template-based (trailing digit run) rather than a too-narrow literal
         # common-prefix: both 0100 and 101 belong to the same ACME-HLR family.
@@ -200,6 +204,11 @@ class IngestionErrorTests(unittest.TestCase):
 
 class ValidateRequirementsTests(unittest.TestCase):
     def test_valid_real_adm_snapshots(self) -> None:
+        """Real legacy nine-column snapshots validate and derive their ID pattern.
+
+        @verifies TW-LLR-054
+        @verifies TW-LLR-055
+        """
         files = {
             "top": (_REPO_ROOT / "examples/multi-level-adm/requirements/TOP_Snapshot.doors.csv").read_bytes(),
             "high": (_REPO_ROOT / "examples/multi-level-adm/requirements/HLR_Snapshot.doors.csv").read_bytes(),
@@ -213,6 +222,11 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(result["warnings"], [])
 
     def test_valid_non_ssy_acme_snapshots(self) -> None:
+        """Legacy snapshots with non-SSY IDs derive a generic pattern, not SSY.
+
+        @verifies TW-LLR-054
+        @verifies TW-LLR-055
+        """
         result = validate_requirements(_acme_requirement_bytes())
         self.assertEqual(result["counts"], {"top": 1, "high": 2, "low": 3, "links": 4})
         self.assertEqual(result["idPattern"], r"ACME-SRS-\d+")
@@ -225,6 +239,10 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(files, before)
 
     def test_wrong_columns_in_low_reports_row_details(self) -> None:
+        """Legacy LLR validator reports row/field counts without echoing cells.
+
+        @verifies TW-LLR-054
+        """
         files = _acme_requirement_bytes()
         short_row = _acme_low_row("ACME-SRS-001", "Increment", "x", 1)[:8]
         files["low"] = render_doors_snapshot(list(SNAPSHOT_HEADER), [short_row])
@@ -257,6 +275,10 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(err.details["actual"], 8)
 
     def test_low_without_bom_or_with_wrong_field_count(self) -> None:
+        """Legacy LLR snapshots require the BOM and canonical nine-column header.
+
+        @verifies TW-LLR-054
+        """
         files = _acme_requirement_bytes()
         files["low"] = files["low"][len(_BOM):]
         with self.assertRaises(IngestionError) as ctx:
@@ -266,6 +288,11 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(ctx.exception.details["column"], "header")
 
     def test_duplicate_id_within_low(self) -> None:
+        """Duplicate LLR IDs are rejected with role, row and firstRow details.
+
+        @verifies TW-LLR-052
+        @verifies TW-LLR-054
+        """
         files = _acme_requirement_bytes()
         rows = [
             _acme_low_row("ACME-SRS-001", "A", "A text", 1),
@@ -282,6 +309,10 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(err.details["column"], "ID")
 
     def test_cross_layer_id_collision_is_rejected(self) -> None:
+        """An ID reused across TOP/HLR/LLR reports firstRole and firstRow.
+
+        @verifies TW-LLR-052
+        """
         files = _acme_requirement_bytes()
         # Make the TOP snapshot reuse an ID that the LOW snapshot already owns.
         top_row = ["ACME-SRS-001", "Collision", "Same ID as low requirement.", "/Acme/Top", "1.0", "10", "T-1", "Draft", "1700000000"]
@@ -296,6 +327,10 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(err.details["firstRow"], 2)
 
     def test_links_missing_required_column(self) -> None:
+        """Legacy trace links require SourceID, TargetID and Relation columns.
+
+        @verifies TW-LLR-054
+        """
         files = _acme_requirement_bytes()
         files["links"] = _BOM + b"LinkID,SourceID,TargetID,Status\r\nLNK-1,ACME-TOP-001,ACME-HLR-001,active\r\n"
         with self.assertRaises(IngestionError) as ctx:
@@ -308,6 +343,10 @@ class ValidateRequirementsTests(unittest.TestCase):
         self.assertEqual(err.details["missingColumns"], ["Relation"])
 
     def test_strict_top_snapshot_rejects_bad_values(self) -> None:
+        """Strict legacy TOP snapshots reject non-conforming value rules.
+
+        @verifies TW-LLR-054
+        """
         files = _acme_requirement_bytes()
         bad = ["ACME-TOP-001", "Title", "Text", "RelativeModule", "1.0", "10", "T-1", "Draft", "1700000000"]
         files["top"] = render_doors_snapshot(list(SNAPSHOT_HEADER), [bad])
@@ -436,6 +475,10 @@ class BuildEvidenceBundleAdmTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_summary_matches_real_model_statistics(self) -> None:
+        """Build summary passes through project name, baseline, time and pattern.
+
+        @verifies TW-LLR-060
+        """
         self.assertEqual(
             {key: self.summary[key] for key in ("requirements", "covered", "gaps", "coveragePct", "validLocations", "orphanReferences", "totalAnnotations", "issues")},
             {
@@ -470,6 +513,10 @@ class BuildEvidenceBundleAdmTests(unittest.TestCase):
             self.assertEqual(self.summary["levels"][key], hstats[key])
 
     def test_outputs_files_and_no_demo_or_absolute_paths(self) -> None:
+        """Published output is exactly the three model files with no temp paths.
+
+        @verifies TW-LLR-059
+        """
         self.assertEqual(sorted(p.name for p in self.out.iterdir()), sorted([BASE_FILENAME, EXTENDED_FILENAME, OVERLAY_FILENAME]))
         self.assertIs(self.base["demo"], False)
         self.assertIs(self.extended["demo"], False)
@@ -518,6 +565,10 @@ class BuildEvidenceBundleAdmTests(unittest.TestCase):
         })
 
     def test_existing_nonempty_out_dir_is_never_overwritten(self) -> None:
+        """A non-empty output directory is refused without touching its files.
+
+        @verifies TW-LLR-059
+        """
         with tempfile.TemporaryDirectory(prefix="tw-test-existing-") as tmp:
             out = Path(tmp) / "bundle"
             out.mkdir()
@@ -746,6 +797,10 @@ class FailureIsolationTests(unittest.TestCase):
             self.assertEqual(err.details["role"], "high")
 
     def test_malformed_requirement_csv_is_rejected_before_build(self) -> None:
+        """Malformed legacy LLR bytes are rejected before any build staging.
+
+        @verifies TW-LLR-054
+        """
         with tempfile.TemporaryDirectory(prefix="tw-test-neg-") as tmp:
             reqs = dict(self.real_reqs)
             bad_low = Path(tmp) / "bad-low.doors.csv"
@@ -759,6 +814,10 @@ class FailureIsolationTests(unittest.TestCase):
             self.assertEqual(err.details["column"], "header")
 
     def test_engine_timeout_leaves_no_output_or_temp_stage(self) -> None:
+        """Engine CLI timeout raises a stable IngestionError and cleans staging.
+
+        @verifies TW-LLR-058
+        """
         before = set(Path(tempfile.gettempdir()).glob("tw-ingest-build-*"))
         with tempfile.TemporaryDirectory(prefix="tw-test-neg-") as tmp:
             with self.assertRaises(IngestionError) as ctx:
@@ -769,6 +828,10 @@ class FailureIsolationTests(unittest.TestCase):
         self.assertEqual(after, before)
 
     def test_invalid_generated_at_and_project_name(self) -> None:
+        """Invalid generatedAt or blank project name fail before producing output.
+
+        @verifies TW-LLR-060
+        """
         with tempfile.TemporaryDirectory(prefix="tw-test-neg-") as tmp:
             with self.assertRaises(IngestionError) as ctx:
                 self._call(Path(tmp), generated_at="not-a-timestamp")

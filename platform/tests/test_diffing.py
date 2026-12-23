@@ -173,6 +173,8 @@ class RealDemoIdenticalTests(unittest.TestCase):
         self.assertIs(diff_models, diffing.derive_baseline_diff)
 
     def test_extended_counts_are_not_double_counted_from_embedded_base(self):
+        """@verifies TW-LLR-018"""
+
         # The extended fixture carries both base requirements (LLR, no level)
         # and hierarchy.requirements (24 entries).  Overlay is authoritative.
         self.assertEqual(len(EXTENDED_MODEL["requirements"]), 12)
@@ -182,6 +184,8 @@ class RealDemoIdenticalTests(unittest.TestCase):
         self.assertEqual(diff["old"]["scope"]["levels"], ["TOP", "HLR", "LLR"])
 
     def test_base_identical_zero_but_hierarchy_dimension_explicitly_unavailable(self):
+        """@verifies TW-LLR-019"""
+
         diff = derive_baseline_diff(clone(BASE_MODEL), clone(BASE_MODEL))
         self.assertIs(diff["comparable"], True)
         assert_zero_summary(self, diff)
@@ -212,6 +216,8 @@ class RealDemoIdenticalTests(unittest.TestCase):
 
 class ScopeAndHierarchyAvailabilityTests(unittest.TestCase):
     def test_base_to_extended_marks_scope_mismatch_and_withholds_link_counts(self):
+        """@verifies TW-LLR-019"""
+
         diff = derive_baseline_diff(clone(BASE_MODEL), clone(EXTENDED_MODEL))
         self.assertIs(diff["comparable"], True)
         self.assertEqual(diff["old"]["scope"], {"levels": ["LLR"], "hasHierarchy": False})
@@ -244,6 +250,8 @@ class ScopeAndHierarchyAvailabilityTests(unittest.TestCase):
         self.assertIs(diff["suspectCandidates"]["coverage"]["hierarchyLinksAnalyzed"], False)
 
     def test_extended_to_base_is_symmetric_scope_removal_without_false_links(self):
+        """@verifies TW-LLR-019"""
+
         diff = derive_baseline_diff(clone(EXTENDED_MODEL), clone(BASE_MODEL))
         self.assertEqual(diff["summary"]["requirementsAdded"], 0)
         self.assertEqual(diff["summary"]["requirementsRemoved"], 12)
@@ -282,6 +290,8 @@ class ScopeAndHierarchyAvailabilityTests(unittest.TestCase):
         self.assertIn("new levels: HLR", diff["warnings"][0]["message"])
 
     def test_hierarchy_overlay_is_authoritative_over_embedded_base_copy(self):
+        """@verifies TW-LLR-018"""
+
         old = clone(EXTENDED_MODEL)
         new = clone(EXTENDED_MODEL)
         # Change only the embedded base copy, which is shadowed by the overlay.
@@ -291,6 +301,8 @@ class ScopeAndHierarchyAvailabilityTests(unittest.TestCase):
         self.assertEqual(diff["requirements"]["changed"], [])
 
     def test_any_level_names_and_prefixes_work_without_hardcoding(self):
+        """@verifies TW-LLR-018"""
+
         old = minimal_model(
             [
                 {"id": "ZZ-ROOT-9", "level": "SYS", "title": "根需求", "text": "系统应处理数据。"},
@@ -330,6 +342,8 @@ class ScopeAndHierarchyAvailabilityTests(unittest.TestCase):
         self.assertEqual(items[2]["direction"], "requirement-to-code")
 
     def test_minimal_empty_base_model_is_valid_zero_diff(self):
+        """@verifies TW-LLR-018"""
+
         model = {"requirements": [], "codeLocations": []}
         diff = derive_baseline_diff(model, model)
         assert_zero_summary(self, diff)
@@ -346,6 +360,10 @@ class RequirementComparisonTests(unittest.TestCase):
         self.new = clone(EXTENDED_MODEL)
 
     def test_title_change_records_old_new_and_triggers_both_related_edges(self):
+        """@verifies TW-LLR-019
+        @verifies TW-LLR-020
+        """
+
         hierarchy_requirement(self.new, "SSY-HLR-001")["title"] = "新的标题"
         diff = derive_baseline_diff(self.old, self.new)
         self.assertEqual(diff["summary"]["requirementsAdded"], 0)
@@ -382,6 +400,10 @@ class RequirementComparisonTests(unittest.TestCase):
         self.assertEqual([i["id"] for i in items], ["suspect-0001", "suspect-0002", "suspect-0003"])
 
     def test_text_change_triggers_incoming_hierarchy_edge_and_code_location(self):
+        """@verifies TW-LLR-019
+        @verifies TW-LLR-020
+        """
+
         hierarchy_requirement(self.new, "SSY-LLR-001")["text"] = "修订后的陈述"
         diff = derive_baseline_diff(self.old, self.new)
         changed = diff["requirements"]["changed"][0]
@@ -408,6 +430,10 @@ class RequirementComparisonTests(unittest.TestCase):
         self.assertEqual(code_item["relationKey"], '["SSY-LLR-001","src/adm_input.c","adm_timestamp_is_fresh","@satisfies"]')
 
     def test_multiple_substantive_fields_combine_in_one_change_and_one_trigger_per_relation(self):
+        """@verifies TW-LLR-019
+        @verifies TW-LLR-020
+        """
+
         req = hierarchy_requirement(self.new, "SSY-LLR-001")
         req["title"] = "新标题"
         req["text"] = "新正文"
@@ -425,6 +451,10 @@ class RequirementComparisonTests(unittest.TestCase):
         self.assertEqual(diff["requirements"]["changed"][0]["title"], "新标题")
 
     def test_status_only_is_reported_but_never_triggers_suspect(self):
+        """@verifies TW-LLR-019
+        @verifies TW-LLR-020
+        """
+
         hierarchy_requirement(self.new, "SSY-LLR-001")["source"]["status"] = "Draft"
         diff = derive_baseline_diff(self.old, self.new)
         self.assertEqual(len(diff["requirements"]["changed"]), 1)
@@ -437,6 +467,10 @@ class RequirementComparisonTests(unittest.TestCase):
         self.assertEqual(diff["summary"]["totalChanges"], 1)
 
     def test_level_only_is_reported_but_never_triggers_suspect(self):
+        """@verifies TW-LLR-019
+        @verifies TW-LLR-020
+        """
+
         hierarchy_requirement(self.new, "SSY-LLR-001")["level"] = "HLR"
         diff = derive_baseline_diff(self.old, self.new)
         changed = diff["requirements"]["changed"][0]
@@ -458,6 +492,8 @@ class RequirementComparisonTests(unittest.TestCase):
         self.assertEqual(derive_baseline_diff(old, new2)["summary"]["totalChanges"], 0)
 
     def test_missing_field_is_distinct_from_empty_string(self):
+        """@verifies TW-LLR-019"""
+
         # title missing (reported as null) vs empty string is a real change.
         del self.old["hierarchy"]["requirements"][12]["title"]  # SSY-LLR-001
         hierarchy_requirement(self.new, "SSY-LLR-001")["title"] = ""
@@ -478,6 +514,8 @@ class RequirementComparisonTests(unittest.TestCase):
         self.assertIsNone(new2["hierarchy"]["requirements"][12]["text"])
 
     def test_typed_scalar_comparison_distinguishes_bool_int_and_float(self):
+        """@verifies TW-LLR-019"""
+
         for old_value, new_value in [(True, 1), (False, 0), (1, 1.0), (0, None), (None, ""), (1, "1")]:
             with self.subTest(old=old_value, new=new_value):
                 old = minimal_model([{"id": "T-1", "title": old_value, "text": "same"}], code_locations=[])
@@ -494,6 +532,8 @@ class RequirementComparisonTests(unittest.TestCase):
         self.assertEqual(derive_baseline_diff(old, clone(old))["summary"]["totalChanges"], 0)
 
     def test_crlf_only_changes_are_normalized_but_other_whitespace_is_not_trimmed(self):
+        """@verifies TW-LLR-019"""
+
         req = hierarchy_requirement(self.old, "SSY-LLR-001")
         req["text"] = "第一行\n第二行\n第三行"
         new_req = hierarchy_requirement(self.new, "SSY-LLR-001")
@@ -573,6 +613,10 @@ class LinkComparisonTests(unittest.TestCase):
         self.new = clone(EXTENDED_MODEL)
 
     def test_added_link_is_reported_and_never_suspect_even_when_endpoint_text_changes(self):
+        """@verifies TW-LLR-019
+        @verifies TW-LLR-020
+        """
+
         hierarchy_requirement(self.new, "SSY-HLR-001")["text"] = "正文变化"
         self.new["hierarchy"]["links"].append(
             {"id": "local-row-9999", "upstreamId": "SSY-TOP-001", "downstreamId": "SSY-HLR-001", "relation": "verifies", "status": "active"}
@@ -606,6 +650,8 @@ class LinkComparisonTests(unittest.TestCase):
         self.assertEqual(diff["links"]["changed"], [])
 
     def test_relation_type_change_is_old_key_removed_plus_new_key_added(self):
+        """@verifies TW-LLR-019"""
+
         hierarchy_link(self.new, "SSY-TOP-001", "SSY-HLR-001", "derives")["relation"] = "verifies"
         diff = derive_baseline_diff(self.old, self.new)
         self.assertEqual(diff["summary"]["linksAdded"], 1)
@@ -617,6 +663,8 @@ class LinkComparisonTests(unittest.TestCase):
         self.assertEqual(diff["summary"]["suspectCandidateCount"], 0)
 
     def test_direction_reversal_is_removed_plus_added_not_changed(self):
+        """@verifies TW-LLR-019"""
+
         link = hierarchy_link(self.new, "SSY-TOP-001", "SSY-HLR-002", "derives")
         link["upstreamId"], link["downstreamId"] = link["downstreamId"], link["upstreamId"]
         diff = derive_baseline_diff(self.old, self.new)
@@ -628,6 +676,8 @@ class LinkComparisonTests(unittest.TestCase):
         self.assertEqual(diff["summary"]["suspectCandidateCount"], 0)
 
     def test_link_status_change_same_key_is_changed_and_ineligible_until_active_again(self):
+        """@verifies TW-LLR-019"""
+
         link = hierarchy_link(self.new, "SSY-TOP-001", "SSY-HLR-001", "derives")
         link["status"] = "inactive"
         diff = derive_baseline_diff(self.old, self.new)
@@ -718,6 +768,8 @@ class CodeLocationComparisonTests(unittest.TestCase):
         self.new = clone(EXTENDED_MODEL)
 
     def test_line_number_uid_signature_and_evidence_only_changes_are_ignored(self):
+        """@verifies TW-LLR-019"""
+
         loc = code_location(self.new, "loc-0013")
         loc["anchorLine"] += 100
         loc["tagLine"] += 100
@@ -762,6 +814,8 @@ class CodeLocationComparisonTests(unittest.TestCase):
         self.assertNotIn("new_helper", [i["codeLocationRef"]["symbol"] for i in code_items])
 
     def test_code_anchor_symbol_or_file_or_tag_rename_is_removed_plus_added_not_changed(self):
+        """@verifies TW-LLR-019"""
+
         for field, new_value in [("symbol", "adm_timestamp_fresh_v2"), ("file", "src/adm_input_v2.c"), ("tag", "@verifies")]:
             with self.subTest(field=field):
                 self.new = clone(EXTENDED_MODEL)
@@ -786,6 +840,8 @@ class CodeLocationComparisonTests(unittest.TestCase):
         self.assertEqual(diff["summary"]["suspectCandidateCount"], 0)
 
     def test_status_change_same_anchor_is_changed_and_ineligible_for_suspect_in_either_version(self):
+        """@verifies TW-LLR-019"""
+
         code_location(self.new, "loc-0013")["status"] = "orphan"
         hierarchy_requirement(self.new, "SSY-LLR-001")["text"] = "正文变化"
         diff = derive_baseline_diff(self.old, self.new)
@@ -850,6 +906,8 @@ class MetadataOnlyAndNoiseTests(unittest.TestCase):
         self.assertEqual(diff["old"]["project"], diff["new"]["project"])
 
     def test_only_metadata_changes_produce_zero_changes_and_no_suspects(self):
+        """@verifies TW-LLR-019"""
+
         old = clone(EXTENDED_MODEL)
         new = clone(EXTENDED_MODEL)
         new["generatedAt"] = "2027-02-03T04:05:06Z"
@@ -971,6 +1029,8 @@ class OrderIndependenceDeterminismAndImmutabilityTests(unittest.TestCase):
         self.assertEqual(standalone, first["suspectCandidates"])
 
     def test_inputs_are_never_mutated_including_on_validation_failure(self):
+        """@verifies TW-LLR-018"""
+
         old, new = self._rich_pair()
         old_before = clone(old)
         new_before = clone(new)
@@ -1093,6 +1153,8 @@ class SuspectApiTests(unittest.TestCase):
         self.full_diff = derive_baseline_diff(self.old, self.new)
 
     def test_standalone_returns_only_suspect_candidates_and_accepts_matching_diff(self):
+        """@verifies TW-LLR-020"""
+
         standalone = derive_suspect_candidates(self.old, self.new)
         self.assertEqual(set(standalone), {"rulesVersion", "status", "note", "triggerFields", "rules", "coverage", "items"})
         self.assertEqual(standalone, self.full_diff["suspectCandidates"])
@@ -1101,6 +1163,8 @@ class SuspectApiTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in standalone["rules"]], ["hierarchy-link-endpoint-substantive-change", "code-location-requirement-substantive-change"])
 
     def test_supplied_diff_is_verified_not_trusted(self):
+        """@verifies TW-LLR-020"""
+
         tampered = clone(self.full_diff)
         tampered["summary"]["requirementsChanged"] = 0
         with self.assertRaises(DiffError) as ctx:
@@ -1127,6 +1191,8 @@ class SuspectApiTests(unittest.TestCase):
         self.assertEqual(self.full_diff["summary"]["requirementsChanged"], 1)  # supplied mapping untouched
 
     def test_diff_parameter_does_not_mutate_caller_mapping(self):
+        """@verifies TW-LLR-020"""
+
         supplied = clone(self.full_diff)
         before = clone(supplied)
         result = derive_suspect_candidates(self.old, self.new, diff=supplied)
@@ -1135,6 +1201,8 @@ class SuspectApiTests(unittest.TestCase):
         self.assertEqual(len(supplied["suspectCandidates"]["items"]), 2)
 
     def test_identical_models_with_matching_diff_have_no_items(self):
+        """@verifies TW-LLR-020"""
+
         d = derive_baseline_diff(self.old, self.old)
         out = derive_suspect_candidates(self.old, self.old, diff=d)
         self.assertEqual(out["items"], [])
@@ -1164,6 +1232,8 @@ class ValidationTests(unittest.TestCase):
             self.assertIn(exc.path, exc.message)
 
     def test_invalid_root_and_metadata(self):
+        """@verifies TW-LLR-018"""
+
         valid = self.base()
         for bad in (None, [], "text", 3, True):
             self.assert_code(bad, valid, "model-not-mapping", "old")
@@ -1177,6 +1247,8 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(derive_baseline_diff(weird, clone(weird))["summary"]["totalChanges"], 0)
 
     def test_invalid_requirements(self):
+        """@verifies TW-LLR-018"""
+
         valid = self.base()
         for requirements in (None, "x", {}, [1], [{}], [{"id": ""}], [{"id": "   "}], [{"id": 7}]):
             self.assert_code({**valid, "requirements": requirements}, clone(valid), "requirements-invalid" if not isinstance(requirements, list) else "requirement-invalid", "old.requirements")
@@ -1195,6 +1267,8 @@ class ValidationTests(unittest.TestCase):
             self.assert_code(bad_req, clone(valid), "non-finite-number", "old.requirements[0].title")
 
     def test_invalid_hierarchy_overlay_shapes(self):
+        """@verifies TW-LLR-018"""
+
         valid = self.base()
         for hierarchy, code in [
             ("x", "hierarchy-invalid"),
@@ -1214,6 +1288,10 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(diff["old"]["scope"], {"levels": ["TOP"], "hasHierarchy": True})
 
     def test_invalid_links(self):
+        """@verifies TW-LLR-018
+        @verifies TW-LLR-019
+        """
+
         valid = self.base()
         good = {"upstreamId": "A", "downstreamId": "B", "relation": "derives", "status": "active"}
         for bad_link in (1, {}, {"upstreamId": "A", "downstreamId": "B"}, {"upstreamId": "", "downstreamId": "B", "relation": "r"}, {"upstreamId": "A", "downstreamId": 3, "relation": "r"}, {"upstreamId": "A", "downstreamId": "B", "relation": "r", "status": {"x": 1}}):
@@ -1226,6 +1304,10 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(derive_baseline_diff(distinct, clone(distinct))["summary"]["totalChanges"], 0)
 
     def test_invalid_code_locations(self):
+        """@verifies TW-LLR-018
+        @verifies TW-LLR-019
+        """
+
         valid = self.base()
         good = {"requirementId": "A", "file": "a.c", "symbol": "fn", "tag": "@satisfies", "status": "linked"}
         for raw in (None, "x", {}):
@@ -1238,6 +1320,8 @@ class ValidationTests(unittest.TestCase):
         self.assert_code(dup, clone(valid), "code-location-key-duplicate", "old.codeLocations[1]")
 
     def test_new_side_errors_are_classified_and_no_partial_result_escapes(self):
+        """@verifies TW-LLR-018"""
+
         valid = self.base()
         bad_new = clone(valid)
         bad_new["requirements"].append(clone(bad_new["requirements"][0]))
@@ -1256,6 +1340,8 @@ class ValidationTests(unittest.TestCase):
             derive_suspect_candidates(old, new)
 
     def test_diff_error_is_stable_valueerror_subclass(self):
+        """@verifies TW-LLR-018"""
+
         try:
             derive_baseline_diff({}, {"requirements": [], "codeLocations": []})
         except DiffError as exc:
@@ -1321,6 +1407,8 @@ class CliTests(unittest.TestCase):
             self.assertEqual(json.loads(completed2.stdout), result)
 
     def test_cli_invalid_json_returns_2_without_writing_output(self):
+        """@verifies TW-LLR-020"""
+
         with tempfile.TemporaryDirectory() as tmp:
             old_path = Path(tmp) / "old.json"
             new_path = Path(tmp) / "new.json"
@@ -1339,6 +1427,8 @@ class CliTests(unittest.TestCase):
             self.assertFalse(out_path.exists())
 
     def test_cli_rejects_non_finite_json_numbers(self):
+        """@verifies TW-LLR-020"""
+
         with tempfile.TemporaryDirectory() as tmp:
             old_path = Path(tmp) / "old.json"
             new_path = Path(tmp) / "new.json"
@@ -1350,6 +1440,8 @@ class CliTests(unittest.TestCase):
             self.assertEqual(completed.stdout, "")
 
     def test_cli_refuses_to_overwrite_input_and_files_unchanged(self):
+        """@verifies TW-LLR-020"""
+
         with tempfile.TemporaryDirectory() as tmp:
             old_path = Path(tmp) / "old.json"
             new_path = Path(tmp) / "new.json"
@@ -1365,6 +1457,8 @@ class CliTests(unittest.TestCase):
             self.assertEqual(new_path.read_text(encoding="utf-8"), new_text)
 
     def test_cli_missing_input_reports_read_error(self):
+        """@verifies TW-LLR-020"""
+
         completed = self.run_cli("/definitely/not/here/old.json", "/definitely/not/here/new.json")
         self.assertEqual(completed.returncode, 2)
         self.assertIn("input-read-error", completed.stderr)

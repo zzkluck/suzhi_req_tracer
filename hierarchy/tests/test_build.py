@@ -34,6 +34,9 @@ class BuildHappyPathTests(unittest.TestCase):
         self.assertEqual(BASE_SHA256, "524f4012dea44ddfb15f29303382b0e8031c830174eea862dd10cd57fb716e39")
 
     def test_base_top_fields_preserved_verbatim_and_stats_unchanged(self):
+        """
+        @verifies TW-LLR-064
+        """
         stripped = {k: v for k, v in self.ext.items() if k != "hierarchy"}
         self.assertEqual(stripped, self.base)
         self.assertEqual(self.ext["schemaVersion"], "traceweave/v1")
@@ -46,6 +49,9 @@ class BuildHappyPathTests(unittest.TestCase):
         self.assertEqual(self.base["generatedAt"], "2026-12-17T04:53:14Z")
 
     def test_hierarchy_levels_fixed(self):
+        """
+        @verifies TW-LLR-061
+        """
         self.assertEqual(self.h["schemaVersion"], HIERARCHY_SCHEMA)
         self.assertEqual(self.h["tool"], {"name": "tw_hierarchy", "version": "1.0.0"})
         self.assertEqual(self.h["levels"], LEVELS)
@@ -54,6 +60,9 @@ class BuildHappyPathTests(unittest.TestCase):
         self.assertEqual([lvl["name"] for lvl in self.h["levels"]], ["顶层需求", "高级需求", "低级需求"])
 
     def test_requirement_counts_and_order(self):
+        """
+        @verifies TW-LLR-061
+        """
         ids = [r["id"] for r in self.h["requirements"]]
         self.assertEqual(len(ids), 24)
         self.assertEqual(len(set(ids)), 24)
@@ -70,6 +79,9 @@ class BuildHappyPathTests(unittest.TestCase):
             self.assertEqual(set(r), {"id", "level", "title", "text", "source"})
 
     def test_llr_nodes_equal_base_verbatim(self):
+        """
+        @verifies TW-LLR-061
+        """
         for base_req in self.base["requirements"]:
             node = self.req[base_req["id"]]
             self.assertEqual(node["level"], "LLR")
@@ -79,6 +91,9 @@ class BuildHappyPathTests(unittest.TestCase):
             self.assertEqual(node["source"]["file"], "requirements/LLR_Snapshot.doors.csv")
 
     def test_top_hlr_source_metadata_from_snapshot_rows(self):
+        """
+        @verifies TW-LLR-061
+        """
         top = self.req["SSY-TOP-001"]
         self.assertEqual(top["source"], {
             "kind": "doors",
@@ -124,6 +139,9 @@ class BuildHappyPathTests(unittest.TestCase):
             self.assertRegex(entry["sha256"], r"^[0-9a-f]{64}$")
 
     def test_link_normalization_as_exported_and_reversed(self):
+        """
+        @verifies TW-LLR-062
+        """
         self.assertEqual(len(self.links), 25)
         self.assertEqual([l["id"] for l in self.links], [f"link-{i:04d}" for i in range(1, 26)])
         self.assertEqual([l["sourceRow"] for l in self.links], list(range(2, 27)))
@@ -150,6 +168,9 @@ class BuildHappyPathTests(unittest.TestCase):
         self.assertEqual(rev_low["linkId"], "LNK-0022")
 
     def test_all_links_adjacent_upstream_to_downstream_and_keep_originals(self):
+        """
+        @verifies TW-LLR-062
+        """
         orders = {"TOP": 1, "HLR": 2, "LLR": 3}
         for l in self.links:
             self.assertEqual(l["origin"], "doors-trace-link")
@@ -182,6 +203,9 @@ class BuildHappyPathTests(unittest.TestCase):
 
     def test_many_to_many_mapping_and_complete_llr_parents(self):
         # Every LLR has at least one HLR parent; every TOP/HLR except the deliberate gap has children.
+        """
+        @verifies TW-LLR-062
+        """
         for i in range(1, 13):
             rid = f"SSY-LLR-{i:03d}"
             parents = self.idx[rid]["upstreamIds"]
@@ -238,6 +262,9 @@ class BuildHappyPathTests(unittest.TestCase):
             self.assertEqual(self.idx.keys(), {r["id"] for r in self.h["requirements"]})
 
     def test_intentional_trace_gap_only_hlr008(self):
+        """
+        @verifies TW-LLR-063
+        """
         self.assertEqual(self.h["traceGaps"], [{
             "requirementId": "SSY-HLR-008",
             "level": "HLR",
@@ -249,10 +276,16 @@ class BuildHappyPathTests(unittest.TestCase):
         self.assertEqual([g["requirementId"] for g in self.ext["gaps"]], ["SSY-LLR-008", "SSY-LLR-009"])
 
     def test_extended_model_passes_self_verification_and_base_compare(self):
+        """
+        @verifies TW-LLR-064
+        """
         self.assertEqual(verify_model(self.ext, base=self.base), [])
         self.assertEqual(verify_model(self.ext), [])
 
     def test_overlay_file_equals_hierarchy_object(self):
+        """
+        @verifies TW-LLR-064
+        """
         overlay = json.loads(OVERLAY.read_text(encoding="utf-8"))
         self.assertEqual(overlay, self.h)
         self.assertEqual(overlay["schemaVersion"], "traceweave.hierarchy/v1")
@@ -260,6 +293,9 @@ class BuildHappyPathTests(unittest.TestCase):
         self.assertEqual(len(overlay["requirements"]), 24)
 
     def test_deterministic_rebuild_same_bytes(self):
+        """
+        @verifies TW-LLR-064
+        """
         with temp_dir() as tmp:
             out1 = tmp / "a.json"
             out2 = tmp / "b.json"
@@ -279,12 +315,18 @@ class BuildHappyPathTests(unittest.TestCase):
         self.assertNotIn("importedAt", self.h)
 
     def test_compute_helpers_reproduce_stored_values(self):
+        """
+        @verifies TW-LLR-063
+        """
         reqs = self.h["requirements"]
         self.assertEqual(compute_index(reqs, self.links, self.ext["codeLocations"]), self.idx)
         self.assertEqual(compute_trace_gaps(reqs, self.links), self.h["traceGaps"])
         self.assertEqual(compute_stats(reqs, self.links, self.h["traceGaps"], self.h["issues"], 25), self.h["stats"])
 
     def test_link_csv_header_order_is_free(self):
+        """
+        @verifies TW-LLR-065
+        """
         with temp_dir() as tmp:
             reversed_header = list(reversed(LINK_HEADER))
             rows = []
@@ -306,6 +348,9 @@ class BuildHappyPathTests(unittest.TestCase):
             self.assertGreater(h["stats"]["traceGaps"], 0)
 
     def test_explicit_optional_columns_and_extra_column_ignored(self):
+        """
+        @verifies TW-LLR-065
+        """
         with temp_dir() as tmp:
             header = ["SourceID", "TargetID", "Relation", "Status", "LinkType", "MyCustom"]
             rows = [{"SourceID": "SSY-TOP-001", "TargetID": "SSY-HLR-001", "Relation": " derives ",

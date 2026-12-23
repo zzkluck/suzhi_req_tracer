@@ -64,6 +64,10 @@ class LinkDiagnosticsTests(unittest.TestCase):
         cls.tmp.__exit__(None, None, None)
 
     def test_messy_build_remains_self_consistent(self):
+        """
+        @verifies TW-LLR-062
+        @verifies TW-LLR-064
+        """
         self.assertEqual(verify_model(self.ext), [])
         self.assertEqual(self.h["stats"]["rawLinkRows"], 13)
         self.assertEqual(self.h["stats"]["links"], 6)
@@ -75,6 +79,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
         self.assertEqual([l["sourceRow"] for l in self.links], [2, 3, 10, 11, 13, 14])
 
     def test_every_diagnostic_code_severity_and_row(self):
+        """
+        @verifies TW-LLR-062
+        """
         got = [(i["id"], i["severity"], i["code"], i["line"]) for i in self.issues]
         self.assertEqual(got, [
             ("HIER-ISSUE-0001", "warning", "DUPLICATE_LINK", 4),
@@ -95,6 +102,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
             self.assertIsInstance(issue["targetId"], str)
 
     def test_duplicate_edge_points_to_first_and_is_not_admitted_twice(self):
+        """
+        @verifies TW-LLR-062
+        """
         dup1 = self.issues[0]
         dup2 = self.issues[6]
         self.assertEqual(dup1["duplicateOf"], "link-0001")
@@ -108,6 +118,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
         self.assertEqual(self.links[3]["relationLabel"], "派生分解")
 
     def test_skip_same_self_unknown_never_become_edges(self):
+        """
+        @verifies TW-LLR-062
+        """
         edges = {(l["upstreamId"], l["downstreamId"]) for l in self.links}
         self.assertNotIn(("SSY-TOP-001", "SSY-LLR-001"), edges)
         self.assertNotIn(("SSY-HLR-001", "SSY-HLR-002"), edges)
@@ -124,6 +137,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
         self.assertIn("same level", messages["SAME_LEVEL_LINK"])
 
     def test_reversed_row_normalized_and_original_direction_kept(self):
+        """
+        @verifies TW-LLR-062
+        """
         rev = self.links[1]
         self.assertEqual((rev["upstreamId"], rev["downstreamId"]), ("SSY-TOP-002", "SSY-HLR-001"))
         self.assertEqual(rev["rawDirection"], "reversed")
@@ -132,6 +148,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
         self.assertEqual(self.h["stats"]["reversedLinks"], 1)
 
     def test_duplicate_link_id_warning_keeps_edge_and_status_preserved(self):
+        """
+        @verifies TW-LLR-062
+        """
         last = self.issues[-1]
         self.assertEqual(last["severity"], "warning")
         self.assertEqual(last["duplicateOf"], "DUP")
@@ -144,6 +163,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
         self.assertEqual(kept["linkId"], "DUP")
 
     def test_gaps_reflect_only_admitted_edges(self):
+        """
+        @verifies TW-LLR-063
+        """
         gap_ids = [(g["requirementId"], g["missing"]) for g in self.h["traceGaps"]]
         self.assertIn(("SSY-HLR-003", "upstream"), gap_ids)
         self.assertIn(("SSY-HLR-003", "downstream"), gap_ids)
@@ -156,6 +178,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
         )
 
     def test_duplicate_across_raw_directions_is_detected(self):
+        """
+        @verifies TW-LLR-062
+        """
         with temp_dir() as tmp:
             rows = [
                 standard_row("SSY-TOP-001", "SSY-HLR-001", "derives"),
@@ -175,6 +200,9 @@ class LinkDiagnosticsTests(unittest.TestCase):
             self.assertEqual(verify_model(ext), [])
 
     def test_header_only_links_file_is_valid_zero_edge_graph(self):
+        """
+        @verifies TW-LLR-066
+        """
         with temp_dir() as tmp:
             p = write_links(tmp / "empty-links.csv", [])
             ext = build_extended_model(str(TOP), str(HIGH), str(BASE), str(p))
@@ -188,12 +216,18 @@ class LinkDiagnosticsTests(unittest.TestCase):
             self.assertEqual(verify_model(ext), [])
 
     def test_links_without_bom_accepted(self):
+        """
+        @verifies TW-LLR-065
+        """
         with temp_dir() as tmp:
             p = write_links(tmp / "nobom.csv", [standard_row("SSY-TOP-001", "SSY-HLR-001")], bom=False)
             ext = build_extended_model(str(TOP), str(HIGH), str(BASE), str(p))
             self.assertEqual(len(ext["hierarchy"]["links"]), 1)
 
     def test_fatal_contracts_never_leave_output(self):
+        """
+        @verifies TW-LLR-065
+        """
         with temp_dir() as tmp:
             out = tmp / "out.json"
             out.write_text("PREVIOUS GOOD OUTPUT", encoding="utf-8")
@@ -251,6 +285,9 @@ class SnapshotAndBaseContractTests(unittest.TestCase):
                 build_extended_model(str(top), str(high), str(base), str(links))
 
     def test_bad_snapshot_bytes_and_headers(self):
+        """
+        @verifies TW-LLR-065
+        """
         raw = TOP.read_bytes()
         self._expect_build_error(top_bytes=raw[3:])  # missing BOM
         self._expect_build_error(top_bytes=raw.replace(b"\r\n", b"\n"))  # LF-only
@@ -267,6 +304,10 @@ class SnapshotAndBaseContractTests(unittest.TestCase):
         self._expect_build_error(top_bytes=raw.replace(b'"Synthetic-Demo"', b'"Bad\x01Status"', 1))  # control in value
 
     def test_duplicate_ids_across_files_and_base_are_fatal(self):
+        """
+        @verifies TW-LLR-061
+        @verifies TW-LLR-065
+        """
         self._expect_build_error(high_bytes=HIGH.read_bytes().replace(b'"SSY-HLR-008"', b'"SSY-TOP-001"', 1))
         # HLR snapshot claims an existing base LLR ID.
         self._expect_build_error(high_bytes=HIGH.read_bytes().replace(b'"SSY-HLR-001"', b'"SSY-LLR-001"', 1))
@@ -294,10 +335,140 @@ class SnapshotAndBaseContractTests(unittest.TestCase):
         # requirement-less evidence is covered by platform/tests/test_simplified_requirements.py.
 
     def test_malformed_quoted_csv_field(self):
+        """
+        @verifies TW-LLR-065
+        """
         raw = TOP.read_bytes()
         # Turn the first data row into an unterminated quoted field.
         broken = raw.replace(b'"SSY-TOP-001"', b'"SSY-TOP-001', 1)
         self._expect_build_error(top_bytes=broken)
+
+    def test_rfc4180_quoted_fields_and_stable_error_locations(self):
+        """
+        @verifies TW-LLR-065
+        """
+        from tw_hierarchy.csvio import (
+            CsvContractError,
+            SNAPSHOT_HEADER,
+            parse_doors_snapshot,
+            parse_rfc4180_crlf,
+            parse_trace_links,
+        )
+
+        rows = parse_rfc4180_crlf('"a,b","say ""hi""","line1\r\nline2"\r\n', "quoted.csv")
+        self.assertEqual(rows, [["a,b", 'say "hi"', "line1\r\nline2"]])
+        # A quoted optional column may carry commas, doubled quotes and embedded CRLF.
+        data = (
+            "SourceID,TargetID,Relation,Note\r\n"
+            '"SSY-TOP-001","SSY-HLR-001","derives","comma, doubled ""quote"" and\r\nnewline"\r\n'
+        ).encode("utf-8")
+        parsed = parse_trace_links(data, "links.csv")
+        self.assertEqual(parsed["rows"], 1)
+        self.assertEqual(parsed["records"][0]["row"], 2)
+        self.assertEqual(parsed["records"][0]["raw"]["Note"], 'comma, doubled "quote" and\r\nnewline')
+        # Errors report stable row numbers but never echo sensitive field text.
+        secret = "SENSITIVE_SOURCE_BODY_9f3a"
+        row1 = ["SSY-TOP-001", "Title", secret, "/Module", "1.0", "1", "obj1", "Approved", "0"]
+        row2 = ["SSY-TOP-001", "Title2", "other", "/Module", "1.0", "2", "obj2", "Approved", "0"]
+
+        def quoted(values):
+            return '"' + '","'.join(values) + '"'
+
+        snapshot = (
+            b"\xef\xbb\xbf"
+            + (",".join(SNAPSHOT_HEADER) + "\r\n" + quoted(row1) + "\r\n" + quoted(row2) + "\r\n").encode("utf-8")
+        )
+        with self.assertRaises(CsvContractError) as caught:
+            parse_doors_snapshot(snapshot, "TOP.csv", level="TOP")
+        message = str(caught.exception)
+        self.assertIn("record 3", message)
+        self.assertIn("duplicate ID", message)
+        self.assertNotIn(secret, message)
+
+    def test_subset_builds_do_not_fabricate_missing_levels(self):
+        """
+        @verifies TW-LLR-066
+        """
+        from tw_hierarchy.csvio import SNAPSHOT_HEADER
+
+        header = b"\xef\xbb\xbf" + (",".join(SNAPSHOT_HEADER) + "\r\n").encode("utf-8")
+        with temp_dir() as tmp:
+            empty_top = tmp / "empty_top.csv"
+            empty_high = tmp / "empty_high.csv"
+            empty_links = tmp / "empty_links.csv"
+            empty_top.write_bytes(header)
+            empty_high.write_bytes(header)
+            empty_links.write_bytes(b"SourceID,TargetID,Relation\r\n")
+
+            # Only LLR: both snapshots are header-only placeholders; no TOP/HLR is invented.
+            only_llr = build_extended_model(str(empty_top), str(empty_high), str(BASE), str(empty_links))
+            h = only_llr["hierarchy"]
+            self.assertEqual([r["level"] for r in h["requirements"]], ["LLR"] * 12)
+            self.assertEqual((h["stats"]["top"], h["stats"]["high"], h["stats"]["low"]), (0, 0, 12))
+            self.assertEqual(
+                [(g["requirementId"], g["missing"]) for g in h["traceGaps"]],
+                [(f"SSY-LLR-{i:03d}", "upstream") for i in range(1, 13)],
+            )
+            self.assertEqual(verify_model(only_llr, allow_partial=True), [])
+            self.assertEqual(
+                only_llr,
+                build_extended_model(str(empty_top), str(empty_high), str(BASE), str(empty_links)),
+            )
+
+            # Only TOP/HLR: empty base requirements means no LLR is invented.
+            base = json.loads(BASE.read_text(encoding="utf-8"))
+            base["requirements"] = []
+            base["stats"] = dict(base["stats"], requirements=0)
+            empty_base = tmp / "empty_base.json"
+            empty_base.write_text(json.dumps(base, ensure_ascii=False), encoding="utf-8")
+            only_top_hlr = build_extended_model(str(TOP), str(HIGH), str(empty_base), str(empty_links))
+            h2 = only_top_hlr["hierarchy"]
+            self.assertEqual(sorted({r["level"] for r in h2["requirements"]}), ["HLR", "TOP"])
+            self.assertEqual((h2["stats"]["top"], h2["stats"]["high"], h2["stats"]["low"]), (4, 8, 0))
+            self.assertEqual(verify_model(only_top_hlr, allow_partial=True), [])
+            self.assertTrue(any("contains no LLR requirement" in e for e in verify_model(only_top_hlr)))
+
+            # Empty layer: all three inputs are empty; no requirement is fabricated.
+            empty = build_extended_model(str(empty_top), str(empty_high), str(empty_base), str(empty_links))
+            self.assertEqual(empty["hierarchy"]["requirements"], [])
+            self.assertEqual(empty["hierarchy"]["stats"]["requirements"], 0)
+            self.assertEqual(verify_model(empty, allow_partial=True), [])
+            self.assertTrue(any("non-empty array" in e for e in verify_model(empty)))
+
+    def test_legacy_three_column_links_preserve_unknown_relations(self):
+        """
+        @verifies TW-LLR-066
+        """
+        with temp_dir() as tmp:
+            p = write_links(
+                tmp / "legacy.csv",
+                [
+                    standard_row("SSY-TOP-001", "SSY-HLR-001", "custom-rel"),
+                    standard_row("SSY-HLR-001", "SSY-TOP-002", "custom-rel-2"),
+                    standard_row("SSY-HLR-001", "SSY-LLR-001", "custom-rel"),
+                ],
+                header=["SourceID", "TargetID", "Relation"],
+            )
+            ext = build_extended_model(str(TOP), str(HIGH), str(BASE), str(p))
+            h = ext["hierarchy"]
+            self.assertEqual([l["relation"] for l in h["links"]], ["custom-rel", "custom-rel-2", "custom-rel"])
+            self.assertEqual(
+                [l["relationLabel"] for l in h["links"]],
+                ["custom-rel", "custom-rel-2", "custom-rel"],
+            )
+            self.assertEqual(
+                [(l["upstreamId"], l["downstreamId"]) for l in h["links"]],
+                [
+                    ("SSY-TOP-001", "SSY-HLR-001"),
+                    ("SSY-TOP-002", "SSY-HLR-001"),
+                    ("SSY-HLR-001", "SSY-LLR-001"),
+                ],
+            )
+            self.assertEqual(h["links"][1]["rawSourceId"], "SSY-HLR-001")
+            self.assertEqual(h["links"][1]["rawTargetId"], "SSY-TOP-002")
+            self.assertEqual(h["links"][1]["rawDirection"], "reversed")
+            self.assertEqual(h["issues"], [])
+            self.assertEqual(verify_model(ext), [])
 
 
 if __name__ == "__main__":

@@ -29,6 +29,10 @@ class ContractShapeTests(unittest.TestCase):
         self.model = build_files(self.files)
 
     def test_top_level_contract_keys_and_values(self):
+        """Verify top level contract keys and values.
+
+        @verifies TW-LLR-152
+        """
         model = self.model
         self.assertEqual(
             list(model.keys()),
@@ -60,6 +64,10 @@ class ContractShapeTests(unittest.TestCase):
         self.assertNotIn("demo", model)
 
     def test_sources_entries_and_sha256_are_exact_original_bytes(self):
+        """Verify sources entries and sha256 are exact original bytes.
+
+        @verifies TW-LLR-150
+        """
         model = self.model
         snapshot = model["sources"]["doorsSnapshots"][0]
         raw_csv = self.files["requirements/LLR_Snapshot.doors.csv"].encode("utf-8")
@@ -79,6 +87,10 @@ class ContractShapeTests(unittest.TestCase):
         self.assertEqual(model["codeContents"]["src/empty.c"], self.files["src/empty.c"])
 
     def test_requirement_entries_preserve_source_fields(self):
+        """Verify requirement entries preserve source fields.
+
+        @verifies TW-LLR-150
+        """
         model = self.model
         self.assertEqual([r["id"] for r in model["requirements"]], ["SSY-LLR-001", "SSY-LLR-002", "SSY-LLR-003"])
         first = model["requirements"][0]
@@ -98,6 +110,10 @@ class ContractShapeTests(unittest.TestCase):
         })
 
     def test_code_location_key_order_and_types(self):
+        """Verify code location key order and types.
+
+        @verifies TW-LLR-147
+        """
         loc = self.model["codeLocations"][0]
         self.assertEqual(
             list(loc.keys()),
@@ -116,6 +132,11 @@ class ContractShapeTests(unittest.TestCase):
             self.assertGreaterEqual(loc[key], 1)
 
     def test_stats_gaps_orphans_and_issue_views(self):
+        """Verify stats gaps orphans and issue views.
+
+        @verifies TW-LLR-153
+        @verifies TW-LLR-154
+        """
         model = self.model
         self.assertEqual(model["stats"], {
             "requirements": 3,
@@ -156,6 +177,10 @@ class ContractShapeTests(unittest.TestCase):
             self.assertEqual(model["stats"]["coveragePct"], 0.0)
 
     def test_demo_marker_only_on_explicit_request(self):
+        """Verify demo marker only on explicit request.
+
+        @verifies TW-LLR-152
+        """
         files = {"a.c": "/** @satisfies SSY-LLR-001 */\nint f(void);\n"}
         self.assertNotIn("demo", build_files(files, demo=False))
         with_demo = build_files(files, demo=True)
@@ -184,6 +209,11 @@ class OrderingAndDeterminismTests(unittest.TestCase):
         }
 
     def test_sources_requirements_and_locations_follow_stable_source_order(self):
+        """Verify sources requirements and locations follow stable source order.
+
+        @verifies TW-LLR-147
+        @verifies TW-LLR-150
+        """
         model = build_files(self._fixture())
         self.assertEqual([entry["file"] for entry in model["sources"]["doorsSnapshots"]], ["requirements/ears.doors.csv", "requirements/llr.doors.csv"])
         self.assertEqual([entry["file"] for entry in model["sources"]["codeFiles"]], ["include/mid.hpp", "src/alpha.c", "src/zeta.c"])
@@ -202,6 +232,10 @@ class OrderingAndDeterminismTests(unittest.TestCase):
         self.assertEqual(model["stats"]["covered"], 4)
 
     def test_identical_inputs_produce_byte_identical_model_with_fixed_time(self):
+        """Verify identical inputs produce byte identical model with fixed time.
+
+        @verifies TW-LLR-152
+        """
         deterministic_config = EngineConfig(name="deterministic-fixture")
         first = build_files(self._fixture(), config=deterministic_config)
         # Different insertion order into a different temp directory: model must be identical.
@@ -211,6 +245,10 @@ class OrderingAndDeterminismTests(unittest.TestCase):
         self.assertEqual(first, second)
 
     def test_repeated_builds_on_same_directory_only_vary_generated_at(self):
+        """Verify repeated builds on same directory only vary generated at.
+
+        @verifies TW-LLR-152
+        """
         with __import__("tempfile").TemporaryDirectory() as tmp:
             from pathlib import Path
 
@@ -229,6 +267,10 @@ class OrderingAndDeterminismTests(unittest.TestCase):
 
 class ScanningPolicyTests(unittest.TestCase):
     def test_excluded_directories_binary_files_and_unknown_extensions_are_skipped(self):
+        """Verify excluded directories binary files and unknown extensions are skipped.
+
+        @verifies TW-LLR-151
+        """
         requirement = standard_csv(["SSY-LLR-001"])
         source = "/** @satisfies SSY-LLR-001 */\nint kept(void);\n"
         files = {
@@ -253,19 +295,33 @@ class ScanningPolicyTests(unittest.TestCase):
         self.assertEqual(model["stats"]["issues"], 0)
 
     def test_all_default_extensions_are_scanned_with_expected_language(self):
-        files = {"src/f" + ext: f"/** @satisfies SSY-LLR-001 */\nint f_{ext[1:]}(void);\n" for ext in DEFAULT_EXTENSIONS}
+        def sample(ext: str) -> str:
+            language = DEFAULT_EXTENSIONS[ext]
+            name = "f_" + ext[1:]
+            if language == "python":
+                return f'"""@satisfies SSY-LLR-001"""\ndef {name}():\n    pass\n'
+            if language in ("javascript", "typescript"):
+                return f"/** @satisfies SSY-LLR-001 */\nfunction {name}() {{}}\n"
+            return f"/** @satisfies SSY-LLR-001 */\nint {name}(void);\n"
+
+        files = {"src/f" + ext: sample(ext) for ext in DEFAULT_EXTENSIONS}
         # Each file has unique symbol because extension used in its name.
         model = build_files(files)
         languages = {entry["file"]: entry["language"] for entry in model["sources"]["codeFiles"]}
-        self.assertEqual(len(languages), 8)
+        self.assertEqual(len(languages), len(DEFAULT_EXTENSIONS))
         for ext, expected in DEFAULT_EXTENSIONS.items():
             self.assertEqual(languages["src/f" + ext], expected)
         self.assertEqual(model["stats"]["validLocations"], 0)
         self.assertEqual(model["stats"]["requirements"], 0)
-        self.assertEqual(model["stats"]["orphanReferences"], 8)
-        self.assertEqual(model["stats"]["totalAnnotations"], 8)
+        self.assertEqual(model["stats"]["orphanReferences"], len(DEFAULT_EXTENSIONS))
+        self.assertEqual(model["stats"]["totalAnnotations"], len(DEFAULT_EXTENSIONS))
 
     def test_invalid_utf8_code_file_reports_error_and_is_not_listed(self):
+        """Verify invalid utf8 code file reports error and is not listed.
+
+        @verifies TW-LLR-150
+        @verifies TW-LLR-151
+        """
         files = {
             "requirements/llr.doors.csv": standard_csv(["SSY-LLR-001"]),
             "src/bad.c": b"int bad;\xff\xfe\n",
@@ -279,6 +335,10 @@ class ScanningPolicyTests(unittest.TestCase):
         self.assertEqual(model["stats"]["validLocations"], 1)
 
     def test_malformed_doors_snapshot_yields_error_issues_and_still_lists_source(self):
+        """Verify malformed doors snapshot yields error issues and still lists source.
+
+        @verifies TW-LLR-150
+        """
         files = {
             "requirements/a.doors.csv": (HEADER + "\r\n,Missing id,text\r\nSSY-LLR-001,Keep,text,M,V,001,002,A,2026\r\n").encode("utf-8"),
             "requirements/b.doors.csv": b"Title,Text\r\nNo,Id\r\n",
@@ -294,6 +354,10 @@ class ScanningPolicyTests(unittest.TestCase):
 
 class DuplicateAndIssueTests(unittest.TestCase):
     def test_duplicate_requirement_id_keeps_first_and_reports_issue(self):
+        """Verify duplicate requirement id keeps first and reports issue.
+
+        @verifies TW-LLR-150
+        """
         csv = csv_text([
             "SSY-LLR-001,First title,First text,M,V,0001,0011,Approved,2026",
             "SSY-LLR-001,Second title,Second text,M,V,0002,0012,Draft,2026",
@@ -316,6 +380,10 @@ class DuplicateAndIssueTests(unittest.TestCase):
         self.assertEqual(model["stats"]["issues"], 1)
 
     def test_duplicate_across_files_and_markdown_is_reported_against_later_source(self):
+        """Verify duplicate across files and markdown is reported against later source.
+
+        @verifies TW-LLR-150
+        """
         files = {
             "requirements/a.doors.csv": standard_csv(["SSY-LLR-001"]),
             "requirements/b.doors.csv": standard_csv(["SSY-LLR-001", "SSY-LLR-002"]),
@@ -331,6 +399,10 @@ class DuplicateAndIssueTests(unittest.TestCase):
         self.assertIn("first definition at requirements/a.doors.csv:2", duplicates[0]["message"])
 
     def test_issues_are_sorted_and_have_sequential_ids(self):
+        """Verify issues are sorted and have sequential ids.
+
+        @verifies TW-LLR-154
+        """
         csv = csv_text([
             "SSY-LLR-001,First,Text,M,V,001,011,A,2026",
             "SSY-LLR-001,Duplicate,Text,M,V,002,012,A,2026",
@@ -355,6 +427,10 @@ class DuplicateAndIssueTests(unittest.TestCase):
 
 class CoverageMathTests(unittest.TestCase):
     def test_coverage_percentage_rounds_half_up_to_one_decimal(self):
+        """Verify coverage percentage rounds half up to one decimal.
+
+        @verifies TW-LLR-153
+        """
         self.assertEqual(coverage_percentage(0, 0), 0.0)
         self.assertEqual(coverage_percentage(0, 5), 0.0)
         self.assertEqual(coverage_percentage(5, 5), 100.0)
@@ -365,6 +441,10 @@ class CoverageMathTests(unittest.TestCase):
         self.assertEqual(coverage_percentage(1, 8), 12.5)
 
     def test_gap_reason_and_titles_come_from_requirement(self):
+        """Verify gap reason and titles come from requirement.
+
+        @verifies TW-LLR-153
+        """
         model = scan_source("int nothing(void);\n", ids=["SSY-LLR-001"])
         self.assertEqual(model["gaps"], [{"requirementId": "SSY-LLR-001", "title": "Title SSY-LLR-001", "reason": "no-code-anchor"}])
         self.assertEqual(model["stats"]["coveragePct"], 0.0)

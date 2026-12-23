@@ -1,14 +1,26 @@
 import { useState } from 'react';
-import type { ToastMessage, TraceModel } from '../types';
+import type { Requirement, ToastMessage, TraceModel } from '../types';
 import {
   displayTimestamp,
   getLinkedLocations,
+  getModelSources,
   isDemoModel,
   ordinalFromId,
   shortHash,
   triggerCsvDownload,
 } from '../data/model';
+import {
+  boundedVerificationMessage,
+  getVerificationIndex,
+  triggerVerificationCsvDownload,
+  type RequirementVerification,
+} from '../data/verification';
 import { BrandMark, Icon } from '../components/Icons';
+import { CaseStatusBadge, OverallStatusChip, VerificationBadge, VerificationTrust } from '../components/Verification';
+
+/** Keep the printable report bounded even when a huge run maps hundreds of tests. */
+const REPORT_VERIFY_ROWS = 20;
+const REPORT_VERIFY_TESTS_PER_ROW = 3;
 
 /**
  * 证据报告 — a document-first, print-friendly evidence summary with explicit
@@ -23,30 +35,85 @@ export function EvidenceReport({
 }) {
   const [showFull, setShowFull] = useState(false);
   const { stats } = model;
-  const snapshot = model.sources.doorsSnapshots[0];
+  const modelSources = getModelSources(model);
+  const snapshot = modelSources.doorsSnapshots[0];
   const isDemo = isDemoModel(model);
   const sourceRows = [
-    ...model.sources.doorsSnapshots.map((item) => ({
+    ...modelSources.doorsSnapshots.map((item) => ({
       file: item.file,
       hash: item.sha256,
       kind: 'DOORS',
     })),
-    ...model.sources.codeFiles.map((item) => ({
+    ...modelSources.codeFiles.map((item) => ({
       file: item.file,
       hash: item.sha256,
       kind: (item.language ?? 'c').toUpperCase(),
     })),
-    ...model.sources.markdownDocuments.map((item) => ({
+    ...modelSources.markdownDocuments.map((item) => ({
       file: item.file,
       hash: item.sha256,
       kind: 'MD',
     })),
+    ...modelSources.verificationFiles.map((item) => ({
+      file: item.file,
+      hash: item.sha256,
+      kind: 'VERIFY',
+    })),
   ];
   const matrixRows = stats.validLocations + stats.gaps + stats.orphanReferences;
+  const toolName = model.tool?.name || 'TraceWeave';
+  const toolVersion = model.tool?.version || '—';
+  const projectName = model.project?.name || '未命名项目';
+  const baseline = model.project?.baseline || '—';
+  const generatedAt = displayTimestamp(model.generatedAt);
+  const snapshotDate = model.project?.snapshotDate || '—';
+
+  // Independent verification domain: summary + bounded attention rows. It never
+  // changes the 20-column traceability matrix or any implementation coverage number.
+  const verification = getVerificationIndex(model);
+  const verifySummary = verification.summary;
+  const verifyRun = verification.run;
+  const requirementById = new Map(model.requirements.map((requirement) => [requirement.id, requirement] as const));
+  const verifyAttention: Array<{ requirement: Requirement; record: RequirementVerification }> = [];
+  for (const id of [
+    ...verifySummary.failedRequirements,
+    ...verifySummary.pendingRequirements,
+    ...verifySummary.notRunRequirements,
+  ]) {
+    const requirement = requirementById.get(id);
+    const record = verification.byRequirement.get(id);
+    if (requirement && record) verifyAttention.push({ requirement, record });
+  }
+  const verifyAttentionShown = verifyAttention.slice(0, REPORT_VERIFY_ROWS);
+  const verifyRunLabel = [
+    verifyRun.producer || verifyRun.source,
+    verifyRun.workflow,
+    verifyRun.runId ? `#${verifyRun.runId}${verifyRun.runAttempt ? `.${verifyRun.runAttempt}` : ''}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const verifyCommit = verifyRun.commit
+    ? verifyRun.commit.length > 20
+      ? shortHash(verifyRun.commit, 10, 6)
+      : verifyRun.commit
+    : '';
 
   const exportMatrix = () => {
     const filename = triggerCsvDownload(model);
     onNotify('追溯矩阵已导出', `${filename} · ${matrixRows} 行记录（含缺口与孤立引用）`, 'success');
+  };
+
+  const exportVerification = () => {
+    const result = triggerVerificationCsvDownload(model);
+    if (!result) {
+      onNotify('CI 验证结果未采集', '当前快照没有可导出的 CI 验证结果；20 列追溯矩阵仍可单独导出。', 'info');
+      return;
+    }
+    onNotify(
+      'CI 验证 CSV 已导出',
+      `${result.filename} · ${result.rows} 行记录（独立附件，不改变 20 列追溯矩阵）`,
+      'success',
+    );
   };
 
   const printReport = () => {
@@ -71,6 +138,21 @@ export function EvidenceReport({
               <Icon name="download" size={16} />
               导出追溯矩阵 CSV
             </button>
+            <button
+              type="button"
+              className="btn btn-secondary report-action-btn"
+              onClick={exportVerification}
+              disabled={!verification.collected}
+              data-action="export-verification-csv"
+              title={
+                verification.collected
+                  ? '导出独立的 CI 验证 CSV；原有 20 列追溯矩阵保持不变'
+                  : '当前快照未采集 CI 验证结果，无可导出的验证数据'
+              }
+            >
+              <Icon name="download" size={16} />
+              导出 CI 验证 CSV
+            </button>
           </div>
         </header>
 
@@ -91,12 +173,12 @@ export function EvidenceReport({
           <div className="report-body">
             <header className="report-cover">
               <div className="report-cover-main">
-                <h2>{model.project.name}</h2>
-                <p>需求—代码追溯证据摘要 <span>·</span> 生成于 {displayTimestamp(model.generatedAt)}</p>
+                <h2>{projectName}</h2>
+                <p>需求—代码追溯证据摘要 <span>·</span> 生成于 {generatedAt}</p>
               </div>
               <div className="report-cover-baseline">
                 <span>基线</span>
-                <strong>{model.project.baseline}</strong>
+                <strong>{baseline}</strong>
                 <small>{isDemo ? 'DO-178C Level C 风格 · 合成演示' : '本地导入 · 非认证证据'}</small>
               </div>
             </header>
@@ -104,7 +186,7 @@ export function EvidenceReport({
             <dl className="report-meta-strip">
               <div>
                 <dt>引擎</dt>
-                <dd>{model.tool.name} <span>v{model.tool.version}</span></dd>
+                <dd>{toolName} <span>v{toolVersion}</span></dd>
               </div>
               <div>
                 <dt>DOORS 离线快照</dt>
@@ -112,7 +194,7 @@ export function EvidenceReport({
               </div>
               <div>
                 <dt>快照日期</dt>
-                <dd>{model.project.snapshotDate}</dd>
+                <dd>{snapshotDate}</dd>
               </div>
               <div>
                 <dt>Schema</dt>
@@ -127,7 +209,7 @@ export function EvidenceReport({
             <section className="report-summary" aria-labelledby="report-summary-title">
               <div className="report-section-head">
                 <h3 id="report-summary-title">结论摘要</h3>
-                <span>范围：{stats.requirements} 条 LLR · {model.sources.codeFiles.length} 个源码文件 · {stats.totalAnnotations} 条 @satisfies 标注</span>
+                <span>范围：{stats.requirements} 条 LLR · {modelSources.codeFiles.length} 个源码文件 · {stats.totalAnnotations} 条 @satisfies 标注</span>
               </div>
               <div className="report-metrics">
                 <div className="report-metric report-metric-primary">
@@ -172,6 +254,203 @@ export function EvidenceReport({
                   : '本报告由当前项目快照生成，为本地导入的非认证证据，不构成符合性、审定或认证证据。'}
               </p>
             </div>
+
+            <section
+              className="report-verification"
+              aria-labelledby="report-verification-title"
+              data-report-verification
+              data-verification-state={verification.collected ? 'collected' : 'not-collected'}
+            >
+              <div className="report-section-head">
+                <h3 id="report-verification-title">CI 验证结果（独立口径）</h3>
+                <span>
+                  {verification.collected
+                    ? `@verifies · ${verifySummary.mappedRequirements} / ${verifySummary.totalRequirements} 条需求有映射 · 自报结果`
+                    : '@verifies · 未采集'}
+                </span>
+              </div>
+
+              {!verification.collected ? (
+                <div className="report-verify-panel is-neutral" data-verification-empty="not-collected">
+                  <div className="report-verify-top">
+                    <span className="verify-empty-mark">未采集</span>
+                    <p className="report-verify-empty-title">未采集 CI 验证结果</p>
+                  </div>
+                  <p className="report-verify-empty-copy">
+                    {verification.present
+                      ? verification.links.length > 0
+                        ? `当前快照仅包含 ${verification.links.length} 条静态 @verifies 映射，尚未附带 CI 运行结果。`
+                        : '当前快照标记为未采集 CI 验证结果：没有附带运行结果，也没有有效 @verifies 映射（可能存在无效或孤立的 @verifies 标注）。'
+                      : '当前快照未包含 CI 验证结果（旧模型或尚未导入 CI 报告）。'}
+                    未采集不等于通过；本报告不显示绿色通过状态或通过率。上方实现锚定与标注覆盖率口径不受影响。
+                  </p>
+                  <VerificationTrust compact />
+                </div>
+              ) : (
+                <div className="report-verify-panel">
+                  <div className="report-verify-top">
+                    <OverallStatusChip status={verification.overallStatus} />
+                    <span className="report-verify-run">
+                      {verifyRunLabel || 'CI 报告'}
+                      {verifyRun.repository ? (
+                        <>
+                          {' · '}
+                          <code>{verifyRun.repository}</code>
+                        </>
+                      ) : null}
+                      {verifyCommit ? (
+                        <>
+                          {' · '}commit <code title={verifyRun.commit}>{verifyCommit}</code>
+                        </>
+                      ) : null}
+                      {verifyRun.reportedAt ? ` · ${displayTimestamp(verifyRun.reportedAt)}` : ''}
+                      {verifyRun.reportSha256 ? (
+                        <>
+                          {' · '}报告摘要 <code title={verifyRun.reportSha256}>{shortHash(verifyRun.reportSha256, 12, 8)}</code>
+                        </>
+                      ) : null}
+                    </span>
+                  </div>
+
+                  <div className="report-verify-stats">
+                    <div className="report-verify-stat">
+                      <span className="report-verify-stat-label">映射需求</span>
+                      <div className="report-verify-stat-value">
+                        {verifySummary.mappedRequirements}
+                        <small>/ {verifySummary.totalRequirements} 条</small>
+                      </div>
+                      <span className="report-verify-stat-sub">存在 @verifies 映射或结果</span>
+                    </div>
+                    <div className="report-verify-stat">
+                      <span className="report-verify-stat-label">通过（passed）</span>
+                      <div className={`report-verify-stat-value ${verifySummary.passed > 0 ? 'is-passed' : 'is-zero'}`}>
+                        {verifySummary.passed}
+                        <small>条需求</small>
+                      </div>
+                      <span className="report-verify-stat-sub">仅全部映射用例 passed 才计入</span>
+                    </div>
+                    <div className="report-verify-stat">
+                      <span className="report-verify-stat-label">失败</span>
+                      <div className={`report-verify-stat-value ${verifySummary.failed > 0 ? 'is-failed' : 'is-zero'}`}>
+                        {verifySummary.failed}
+                        <small>条需求</small>
+                      </div>
+                      <span className="report-verify-stat-sub">含 failed / error 用例</span>
+                    </div>
+                    <div className="report-verify-stat">
+                      <span className="report-verify-stat-label">待验证</span>
+                      <div className={`report-verify-stat-value ${verifySummary.pending > 0 ? 'is-pending' : 'is-zero'}`}>
+                        {verifySummary.pending}
+                        <small>条需求</small>
+                      </div>
+                      <span className="report-verify-stat-sub">
+                        {verifySummary.pendingNotRun > 0
+                          ? `其中未运行 ${verifySummary.pendingNotRun}${verifySummary.pendingSkipped > 0 ? ` · 跳过 ${verifySummary.pendingSkipped}` : ''}`
+                          : verifySummary.pendingSkipped > 0
+                            ? `其中跳过 ${verifySummary.pendingSkipped}`
+                            : '未运行 / 跳过不计通过'}
+                      </span>
+                    </div>
+                    <div className="report-verify-stat">
+                      <span className="report-verify-stat-label">未映射</span>
+                      <div className={`report-verify-stat-value ${verifySummary.unmapped > 0 ? '' : 'is-zero'}`}>
+                        {verifySummary.unmapped}
+                        <small>条需求</small>
+                      </div>
+                      <span className="report-verify-stat-sub">无 @verifies 映射，不算通过</span>
+                    </div>
+                  </div>
+
+                  <p className="report-verify-cases">
+                    {verifySummary.casesTotal > 0 ? (
+                      <>
+                        <strong>用例 {verifySummary.casesTotal}</strong>
+                        {'：'}通过 {verifySummary.casesPassed} · 失败 {verifySummary.casesFailed}
+                        {verifySummary.casesError > 0 ? `（含错误 ${verifySummary.casesError}）` : ''} · 跳过 {verifySummary.casesSkipped}
+                        {verifySummary.casesUnknown > 0 ? ` · 状态未知 ${verifySummary.casesUnknown}` : ''}
+                        {verifySummary.unmappedCases > 0 ? ` · 未映射用例 ${verifySummary.unmappedCases}` : ''}
+                        {'。'}仅 passed 计为通过；失败、待验证、未运行、跳过与未映射均不计为通过。
+                      </>
+                    ) : (
+                      '本次 CI 报告未包含测试用例结果；不计为通过。'
+                    )}
+                  </p>
+
+                  {verifyAttentionShown.length > 0 ? (
+                    <>
+                      <table className="report-verify-table">
+                        <thead>
+                          <tr>
+                            <th className="rv-object">需关注需求</th>
+                            <th className="rv-status">CI 验证状态</th>
+                            <th>映射用例与执行结果（有界预览）</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {verifyAttentionShown.map(({ requirement, record }) => {
+                            const previewTests = record.tests.slice(0, REPORT_VERIFY_TESTS_PER_ROW);
+                            const remainingTests = record.tests.length - previewTests.length;
+                            return (
+                              <tr key={requirement.id} data-report-verification-row={requirement.id}>
+                                <td className="rv-object report-verify-object">
+                                  <strong>{requirement.id}</strong>
+                                  <span>{requirement.title}</span>
+                                </td>
+                                <td className="rv-status">
+                                  <VerificationBadge status={record.status} />
+                                </td>
+                                <td>
+                                  <div className="report-verify-tests">
+                                    {previewTests.map((test) => (
+                                      <div key={test.key} className="report-verify-test">
+                                        <CaseStatusBadge outcome={test.outcome} rawStatus={test.rawStatus} />
+                                        <code title={test.testId}>{test.testId}</code>
+                                        <span className="report-verify-test-name">{test.name}</span>
+                                        {test.message && (
+                                          <span className="report-verify-test-msg" title={test.message}>
+                                            — {boundedVerificationMessage(test.message, 140).text}
+                                          </span>
+                                        )}
+                                      </div>
+                                    ))}
+                                    {record.tests.length === 0 && (
+                                      <span className="report-verify-test-msg">
+                                        {record.summaryOnly ? '摘要给出状态，未提供逐用例明细。' : '无逐用例明细。'}
+                                      </span>
+                                    )}
+                                    {remainingTests > 0 && (
+                                      <span className="report-verify-test-msg">
+                                        另有 {remainingTests} 个映射用例，逐用例耗时/消息见验证 CSV。
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                      {verifyAttention.length > verifyAttentionShown.length && (
+                        <p className="report-verify-more">
+                          仅预览前 {REPORT_VERIFY_ROWS} 条需关注需求（共 {verifyAttention.length} 条）；完整逐用例结果请导出 CI 验证 CSV。
+                        </p>
+                      )}
+                    </>
+                  ) : verifySummary.mappedRequirements === 0 ? (
+                    <p className="report-verify-empty-copy" data-verification-empty="no-mapped-requirements">
+                      本次报告已采集运行，但没有映射到需求的用例
+                      {verifySummary.casesTotal > 0 ? `（另有 ${verifySummary.unmappedCases} 个未映射用例）` : ''}
+                      ；不计为通过，也不换算通过率。
+                    </p>
+                  ) : (
+                    <p className="report-verify-empty-copy" data-verification-empty="all-mapped-passed">
+                      已映射需求在本次运行中全部通过（passed）；未映射的 {verifySummary.unmapped} 条需求仍不计为通过。
+                    </p>
+                  )}
+                  <VerificationTrust />
+                </div>
+              )}
+            </section>
 
             <div className="report-lower">
               <section className="report-issues" aria-labelledby="report-issues-title">
@@ -279,14 +558,14 @@ export function EvidenceReport({
                       <span className={`report-source-kind ${source.kind === 'DOORS' ? 'kind-doors' : ''}`}>{source.kind}</span>
                       <code className="report-source-file">{source.file}</code>
                       <span className="report-source-dots" aria-hidden="true" />
-                      <code className="report-source-hash" title={`SHA-256 ${source.hash}`}>{shortHash(source.hash, 8, 6)}</code>
+                      <code className="report-source-hash" title={source.hash ? `SHA-256 ${source.hash}` : '未提供哈希'}>{source.hash ? shortHash(source.hash, 8, 6) : '—'}</code>
                     </li>
                   ))}
                 </ul>
                 {snapshot && (
                   <div className="report-dots-hash">
                     <span>DOORS SHA-256</span>
-                    <code>{snapshot.sha256}</code>
+                    <code>{snapshot.sha256 || '未提供哈希'}</code>
                   </div>
                 )}
               </section>
@@ -298,13 +577,13 @@ export function EvidenceReport({
                   ? '合成演示 · 非真实航电软件 · 仅用于工具验证，不构成适航或认证证据'
                   : '当前项目快照 · 本地导入 · 非认证证据 · 不构成适航或认证证据'}
               </span>
-              <span>{model.tool.name} v{model.tool.version} · {displayTimestamp(model.generatedAt)}</span>
+              <span>{toolName} v{toolVersion} · {generatedAt}</span>
             </footer>
           </div>
         </article>
 
         <p className="overview-foot report-page-foot">
-          口径：仅统计可解析到当前基线需求快照的有效 <code>@satisfies</code> 标注；缺口与孤立引用单列，不计入有效覆盖。导出文件与报告展示的内容均来自同一离线快照。
+          口径：仅统计可解析到当前基线需求快照的有效 <code>@satisfies</code> 标注；缺口与孤立引用单列，不计入有效覆盖。CI 验证（<code>@verifies</code>）为独立口径，仅在上节与可选的验证 CSV 附件中展示，不参与标注覆盖率。导出文件与报告展示的内容均来自同一离线快照。
         </p>
       </div>
     </main>

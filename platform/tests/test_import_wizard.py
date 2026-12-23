@@ -93,6 +93,11 @@ class SourceWizardTests(unittest.TestCase):
         }
 
     def test_inspection_is_readonly_lists_presets_and_configurations(self) -> None:
+        """@verifies TW-LLR-044
+        @verifies TW-LLR-045
+        @verifies TW-LLR-046
+        """
+
         archive64 = zip_entries(self._preset_files(), "RealProject/")
         before = self.service.get_audit(self.pid, 100)
         info = self.service.inspect_source(self.pid, {
@@ -155,6 +160,8 @@ class SourceWizardTests(unittest.TestCase):
         self.assertEqual(detail["sourceRevisions"], [])
 
     def test_explicit_config_name_is_persisted_passed_and_audited(self) -> None:
+        """@verifies TW-LLR-047"""
+
         archive64 = zip_entries(CMAKE_SOURCE)
         imported = self.service.import_source(self.pid, {
             "archiveBase64": archive64,
@@ -180,6 +187,8 @@ class SourceWizardTests(unittest.TestCase):
         self.assertEqual(started["detail"].get("configName"), "Debug")
 
     def test_no_config_name_stays_unset_for_single_config_projects(self) -> None:
+        """@verifies TW-LLR-047"""
+
         imported = self.service.import_source(self.pid, {
             "archiveBase64": zip_entries(CMAKE_SOURCE),
             "archiveFilename": "plain.zip",
@@ -195,6 +204,8 @@ class SourceWizardTests(unittest.TestCase):
             })
 
     def test_folder_wrapped_archive_is_unwrapped_before_scan(self) -> None:
+        """@verifies TW-LLR-041"""
+
         archive64 = zip_entries(self._preset_files(), "CMakeProject/")
         imported = self.service.import_source(self.pid, {
             "archiveBase64": archive64,
@@ -214,6 +225,8 @@ class SourceWizardTests(unittest.TestCase):
         self.assertEqual(scanned["detail"].get("unwrappedRoot"), "CMakeProject")
 
     def test_existing_v1_database_migrates_config_name_additively(self) -> None:
+        """@verifies TW-LLR-047"""
+
         old = self.root / "old-data"
         old.mkdir()
         db = old / "platform.sqlite3"
@@ -231,7 +244,7 @@ class SourceWizardTests(unittest.TestCase):
             columns = {row["name"] for row in storage.query_all("PRAGMA table_info(source_revisions)")}
             self.assertIn("config_name", columns)
             version_row = storage.query_one("PRAGMA user_version")
-            self.assertEqual(version_row[0], 2)
+            self.assertEqual(version_row[0], 3)
         finally:
             storage.close()
         reopened = Storage(old)

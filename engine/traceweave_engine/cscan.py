@@ -7,11 +7,9 @@ attached to the next code declaration by a token-level declaration reader that
 understands functions (definitions and prototypes), variables, typedefs,
 struct/union/enum/class definitions and ``#define`` macros.
 
-Relevant labels inside *any* comment (doc or ordinary) are::
-
-    @satisfies
-    \\satisfies
-    at satisfies
+Relevant labels inside *any* comment (doc or ordinary) are the three Doxygen
+spellings of the satisfies label -- at-sign, backslash, and ``at satisfies``
+(exact patterns live in ``TAG_PATTERN`` below).
 
 The value is the remainder of that physical comment line up to the next label.
 Whitespace, commas and semicolons may separate several IDs.  One block may carry
@@ -111,6 +109,9 @@ def lex_c(source: str) -> LexResult:
     The scanner is lenient with malformed C: unterminated comments run to EOF and
     are recorded in ``unterminated_comments`` for a warning; unterminated string
     and character literals stop at the newline.  It never raises on source text.
+
+    @satisfies TW-LLR-145
+    @satisfies TW-LLR-149
     """
     result = LexResult()
     text = source
@@ -254,7 +255,10 @@ class CommentGroup:
 
 
 def group_comments(comments: Sequence[Comment]) -> List[CommentGroup]:
-    """Merge contiguous ``//`` comments into groups; each block comment stays one group."""
+    """Merge contiguous ``//`` comments into groups; each block comment stays one group.
+
+    @satisfies TW-LLR-145
+    """
     groups: List[CommentGroup] = []
     for comment in comments:
         if (
@@ -339,6 +343,8 @@ def extract_annotations(group: CommentGroup, id_pattern: re.Pattern[str]) -> Gro
     recognised label (so ``@satisfies A @satisfies B`` on one line is two tags).
     Only ID tokens in that value are consequential; other words are ignored when
     at least one valid ID exists.
+
+    @satisfies TW-LLR-146
     """
     out = GroupAnnotations()
     finder = _id_finder(id_pattern)
@@ -779,6 +785,8 @@ def _valid_declaration_prefix(tokens: Sequence[Token], start: int, end: int) -> 
     pointer declaration if ``a`` names a type) cannot be resolved without a
     type table; ambiguous token sequences are treated as declarations only
     when they really match declaration grammar.
+
+    @satisfies TW-LLR-148
     """
     if end <= start:
         return False
@@ -900,6 +908,8 @@ def parse_declaration(tokens: Sequence[Token], source: str, start: int, source_l
     Returns None when the token stream at ``start`` does not look like a
     declaration this small reader can name.  The caller reports such an
     annotation as unattached.
+
+    @satisfies TW-LLR-147
     """
     if source_lines is None:
         source_lines = source.split("\n")

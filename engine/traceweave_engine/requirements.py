@@ -74,7 +74,10 @@ def _bounded_finder(pattern: re.Pattern[str]) -> re.Pattern[str]:
 
 
 def parse_doors_csv(raw: bytes, rel_file: str, id_pattern: re.Pattern[str]) -> DoorsReadResult:
-    """Parse one ``*.doors.csv`` byte string into requirements and diagnostics."""
+    """Parse one ``*.doors.csv`` byte string into requirements and diagnostics.
+
+    @satisfies TW-LLR-150
+    """
     result = DoorsReadResult(sha256=sha256_bytes(raw))
     csv.field_size_limit(10_000_000)
     try:
@@ -275,6 +278,8 @@ def parse_markdown_requirements(raw: bytes, rel_file: str, id_pattern: re.Patter
     the text up to the next heading whose level is less than or equal to the LLR
     heading's level; deeper headings (including fenced blocks inside the body) are
     kept verbatim as part of the body.
+
+    @satisfies TW-LLR-150
     """
     issues: List[IssueDraft] = []
     try:

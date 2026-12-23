@@ -48,7 +48,10 @@ def json_dumps(value: Any) -> str:
 
 
 def atomic_write_bytes(path: Path, data: bytes) -> None:
-    """Write bytes to a sibling temp file and atomically rename into place."""
+    """Write bytes to a sibling temp file, fsync, and atomically rename into place.
+
+    @satisfies TW-LLR-119
+    """
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -68,6 +71,11 @@ def atomic_write_bytes(path: Path, data: bytes) -> None:
 
 
 def atomic_write_json(path: Path, value: Any) -> None:
+    """Atomically publish a deterministic JSON file through the temp-file helper.
+
+    @satisfies TW-LLR-119
+    """
+
     atomic_write_bytes(path, json.dumps(value, ensure_ascii=False, indent=2).encode("utf-8"))
 
 
@@ -81,7 +89,11 @@ def require_object(body: Any, what: str = "请求体") -> dict[str, Any]:
 
 
 def clean_actor(value: Any) -> str:
-    """Single-user Phase 1 only records an actor name; it performs no auth."""
+    """Single-user Phase 1 only records an actor name; it performs no auth.
+
+    @satisfies TW-LLR-116
+    @satisfies TW-LLR-120
+    """
 
     if value is None:
         return "local-user"
@@ -103,7 +115,10 @@ def clean_text(
     default: Optional[str] = None,
     allow_newlines: bool = True,
 ) -> Optional[str]:
-    """Validate and trim a user-supplied string field."""
+    """Validate and trim a user-supplied string field.
+
+    @satisfies TW-LLR-120
+    """
 
     if value is None:
         if required:
@@ -127,6 +142,11 @@ def clean_text(
 
 
 def clean_filename(value: Any, field: str, *, default: Optional[str] = None, max_len: int = 255) -> str:
+    """Validate a plain file name, rejecting separators and control characters.
+
+    @satisfies TW-LLR-120
+    """
+
     if value is None:
         if default is None:
             raise ValidationError(f"{field} 为必填项")
@@ -146,7 +166,10 @@ def name_key(name: str) -> str:
 
 
 def safe_relpath_under(root: Path, rel: str) -> Optional[Path]:
-    """Resolve a stored relative path under root, refusing escapes."""
+    """Resolve a stored relative path under root, refusing escapes.
+
+    @satisfies TW-LLR-124
+    """
 
     root = Path(root).resolve()
     candidate = (root / rel).resolve()

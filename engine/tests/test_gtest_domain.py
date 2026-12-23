@@ -68,6 +68,11 @@ class RealRunProjectionTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_basic_run_projection_matches_05_states(self):
+        """GTest template/instance reconciliation and projection: Basic run projection matches the five expected states.
+
+        @verifies TW-LLR-166
+        @verifies TW-LLR-167
+        """
         self.assertEqual(state_map(self.model), STATES_BASIC)
         projection = self.model["tests"]["projection"]
         self.assertEqual(projection["status"], "available")
@@ -77,6 +82,11 @@ class RealRunProjectionTests(unittest.TestCase):
         self.assertIn("not verification", projection["meaning"])
 
     def test_expected_counts_and_case_outcomes(self):
+        """GTest template/instance reconciliation and projection: Expected counts and case outcomes.
+
+        @verifies TW-LLR-166
+        @verifies TW-LLR-167
+        """
         expected_counts = {"SSY-LLR-003": 4, "SSY-LLR-004": 1, "SSY-LLR-005": 2, "SSY-LLR-006": 2, "SSY-LLR-007": 1, "SSY-LLR-008": 0}
         self.assertEqual({s["requirementId"]: s["expectedCount"] for s in self.model["tests"]["requirementStates"]}, expected_counts)
         outcomes_003 = {case["outcome"] for case in state(self.model, "SSY-LLR-003")["cases"]}
@@ -91,6 +101,11 @@ class RealRunProjectionTests(unittest.TestCase):
         self.assertEqual(state(self.model, "SSY-LLR-008")["linkedTemplateKeys"], [])
 
     def test_linked_templates_and_cases_cover_test_p_instances(self):
+        """GTest template/instance reconciliation and projection: Linked templates and cases cover TEST_P instances.
+
+        @verifies TW-LLR-163
+        @verifies TW-LLR-166
+        """
         state_003 = state(self.model, "SSY-LLR-003")
         self.assertEqual(len(state_003["linkedTemplateKeys"]), 3)
         test_p = next(t for t in self.model["tests"]["sourceTemplates"] if t["registration"] == "TEST_P")
@@ -101,6 +116,10 @@ class RealRunProjectionTests(unittest.TestCase):
         ])
 
     def test_test_cases_registry_join_fields(self):
+        """GTest template/instance reconciliation and projection: Test cases registry join fields.
+
+        @verifies TW-LLR-163
+        """
         cases = self.model["testCases"]
         self.assertEqual(len(cases), 9)
         self.assertEqual(cases, sorted(cases, key=lambda c: (c["binarySha256"], c["fullName"])))
@@ -121,10 +140,19 @@ class RealRunProjectionTests(unittest.TestCase):
         self.assertIn("GetParam() = 0", next(c for c in cases if c["fullName"] == "BoundaryValues/ParamAltitude.ClampHonorsBoundaries/Bound0")["listComment"])
 
     def test_registered_instances_are_not_duplicated_by_multiple_runs_of_same_binary(self):
+        """GTest template/instance reconciliation and projection: Registered instances are not duplicated by multiple runs of same binary.
+
+        @verifies TW-LLR-163
+        @verifies TW-LLR-166
+        """
         self.assertEqual(len(self.model["testRuns"]), 4)
         self.assertEqual(len(self.model["testCases"]), 9)
 
     def test_stats_tests_exact(self):
+        """GTest template/instance reconciliation and projection: stats.tests matches the exact expected summary.
+
+        @verifies TW-LLR-168
+        """
         expected = {
             "collectionStatus": "complete",
             "templates": 8,
@@ -144,6 +172,10 @@ class RealRunProjectionTests(unittest.TestCase):
         self.assertEqual(list(self.model["stats"]), ["requirements", "covered", "gaps", "coveragePct", "validLocations", "orphanReferences", "totalAnnotations", "issues", "tests"])
 
     def test_v1_implementation_statistics_and_arrays_are_unchanged(self):
+        """GTest template/instance reconciliation and projection: v1 implementation statistics and arrays are unchanged.
+
+        @verifies TW-LLR-168
+        """
         base = build_base(prepare_workspace(self.root / "basic-base"), demo=True)
         augmented = self.model
         for key in ("requirements", "codeLocations", "issues", "gaps", "orphans", "sources"):
@@ -159,6 +191,10 @@ class RealRunProjectionTests(unittest.TestCase):
         self.assertEqual(augmented["orphans"], base["orphans"])
 
     def test_tests_issue_is_only_unmapped_warning_for_demo(self):
+        """GTest template/instance reconciliation and projection: Test-domain issue is only an unmapped warning for the demo.
+
+        @verifies TW-LLR-166
+        """
         issues = self.model["tests"]["issues"]
         self.assertEqual([(i["code"], i["severity"]) for i in issues], [("TW-TEST-UNMAPPED", "warning")])
         self.assertEqual(issues[0]["subject"]["test"], "UnannotatedTest.PassesButHasNoVerificationAnnotation")
@@ -167,6 +203,10 @@ class RealRunProjectionTests(unittest.TestCase):
         ])
 
     def test_test_runs_summary_and_repeat_warning(self):
+        """GTest template/instance reconciliation and projection: Test runs summary and repeat warning.
+
+        @verifies TW-LLR-165
+        """
         runs = {run["runId"]: run for run in self.model["testRuns"]}
         self.assertEqual(runs[PRIMARY_BASIC]["summary"]["passed"], 6)
         self.assertEqual(runs[PRIMARY_FILTERED]["filter"], "AltitudeTest.*")
@@ -184,6 +224,11 @@ class RealRunProjectionTests(unittest.TestCase):
         self.assertEqual(json.dumps(again, ensure_ascii=False, indent=2), json.dumps(self.model, ensure_ascii=False, indent=2))
 
     def test_real_imports_freshness_and_source_snapshot(self):
+        """GTest template/instance reconciliation and projection: Real imports record freshness and the source snapshot.
+
+        @verifies TW-LLR-165
+        @verifies TW-LLR-166
+        """
         basic = import_real_run("basic_run")
         self.assertEqual(basic["binding"]["freshness"], "current")
         self.assertTrue(all(run["accepted"] for run in self.model["testRuns"]))
@@ -200,6 +245,11 @@ class OtherRunProjectionTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_filtered_run_cannot_count_missing_tests_as_passed(self):
+        """GTest template/instance reconciliation and projection: Filtered run cannot count missing tests as passed.
+
+        @verifies TW-LLR-166
+        @verifies TW-LLR-167
+        """
         model = build_demo_model(self.root / "filtered", primary=PRIMARY_FILTERED)
         self.assertEqual(state_map(model), {
             "SSY-LLR-003": "incomplete", "SSY-LLR-004": "all_passed", "SSY-LLR-005": "notrun",
@@ -215,6 +265,11 @@ class OtherRunProjectionTests(unittest.TestCase):
         self.assertEqual(model["tests"]["projection"]["selectedRunId"], PRIMARY_FILTERED)
 
     def test_repeat_run_single_xml_entry_is_not_two_passes(self):
+        """GTest template/instance reconciliation and projection: Repeat run single XML entry is not two passes.
+
+        @verifies TW-LLR-166
+        @verifies TW-LLR-167
+        """
         model = build_demo_model(self.root / "repeat", primary=PRIMARY_REPEAT)
         self.assertEqual(state_map(model), {
             "SSY-LLR-003": "incomplete", "SSY-LLR-004": "notrun", "SSY-LLR-005": "notrun",
@@ -230,6 +285,10 @@ class OtherRunProjectionTests(unittest.TestCase):
         self.assertEqual(run["summary"]["passed"], 1)
 
     def test_disabled_enabled_run_makes_disabled_case_actually_passed(self):
+        """GTest template/instance reconciliation and projection: Disabled-enabled run makes the disabled case actually passed.
+
+        @verifies TW-LLR-167
+        """
         model = build_demo_model(self.root / "disabled", primary=PRIMARY_DISABLED)
         self.assertEqual(state_map(model), {
             "SSY-LLR-003": "all_passed", "SSY-LLR-004": "all_passed", "SSY-LLR-005": "failed",
@@ -242,6 +301,10 @@ class OtherRunProjectionTests(unittest.TestCase):
         self.assertEqual(run["summary"]["passed"], 7)
 
     def test_default_selection_is_latest_accepted_run(self):
+        """GTest template/instance reconciliation and projection: Default selection is latest accepted run.
+
+        @verifies TW-LLR-166
+        """
         model = build_demo_model(self.root / "latest", primary=None)
         projection = model["tests"]["projection"]
         self.assertEqual(projection["selectedRunId"], PRIMARY_REPEAT)
@@ -249,6 +312,11 @@ class OtherRunProjectionTests(unittest.TestCase):
         self.assertEqual(state_map(model)["SSY-LLR-004"], "notrun")
 
     def test_stale_commit_marks_states_stale_but_no_tests_stays_no_tests(self):
+        """GTest template/instance reconciliation and projection: Stale commit marks states stale but no tests stays no tests.
+
+        @verifies TW-LLR-166
+        @verifies TW-LLR-167
+        """
         model = build_demo_model(self.root / "stale", primary=PRIMARY_BASIC, commit="1" * 40)
         self.assertEqual(model["tests"]["collection"]["commit"], "1" * 40)
         self.assertTrue(all(run["accepted"] for run in model["testRuns"]))
@@ -261,6 +329,11 @@ class OtherRunProjectionTests(unittest.TestCase):
         self.assertEqual(model["stats"]["tests"]["requirementStates"]["all_passed"], 0)
 
     def test_no_accepted_run_gives_no_projection_states(self):
+        """GTest template/instance reconciliation and projection: No accepted run gives no projection states.
+
+        @verifies TW-LLR-165
+        @verifies TW-LLR-166
+        """
         manifest = load_demo_manifest("basic_run")
         manifest["filter"] = "Wrong.*"
         bad_manifest = write_json(self.root / "bad.manifest.json", manifest)
@@ -282,6 +355,11 @@ class OtherRunProjectionTests(unittest.TestCase):
         self.assertEqual(verify_model(model), [])
 
     def test_two_binaries_are_joined_by_binary_and_fullname(self):
+        """GTest template/instance reconciliation and projection: Two binaries are joined by binary and fullname.
+
+        @verifies TW-LLR-163
+        @verifies TW-LLR-166
+        """
         manifest2 = load_demo_manifest("basic_run")
         manifest2["binarySha256"] = "b" * 64
         manifest2["runId"] = "other-binary-run"
@@ -333,6 +411,10 @@ class OrphanAndMappingTests(unittest.TestCase):
         return ws
 
     def test_unknown_llr_becomes_explicit_orphan_error_and_partial_collection(self):
+        """GTest template/instance reconciliation and projection: Unknown LLR becomes explicit orphan error and partial collection.
+
+        @verifies TW-LLR-163
+        """
         ws = self._workspace({"tests/a.cpp": "/// @verifies SSY-LLR-999\nTEST(OrphanSuite, UsesUnknown) {}\n/// @verifies SSY-LLR-001\nTEST(GoodSuite, Works) {}\n"})
         base = build_model(ws, base_config(), generated_at="2026-12-17T00:00:00Z")
         model = build_gtest_model(base, ws, [], "REPO", COMMIT, snapshot_id="s", collected_at="2026-12-17T00:00:00Z", test_source_dirs=["tests"])
@@ -354,6 +436,11 @@ class OrphanAndMappingTests(unittest.TestCase):
         self.assertEqual(tests["sourceTemplates"][1]["requirementIds"], ["SSY-LLR-001"])
 
     def test_unknown_llr_with_real_run_does_not_affect_known_llr_states(self):
+        """GTest template/instance reconciliation and projection: Unknown LLR with real run does not affect known LLR states.
+
+        @verifies TW-LLR-163
+        @verifies TW-LLR-166
+        """
         ws = prepare_workspace(self.root / "ws2")
         (ws / "tests" / "gtest" / "orphan_extra.cpp").write_text("/// @verifies SSY-LLR-999\nTEST(OrphanExtra, Unknown) {}\n", encoding="utf-8")
         base = build_base(ws)
@@ -372,6 +459,10 @@ class OrphanAndMappingTests(unittest.TestCase):
         return path
 
     def test_registered_instance_without_source_template_is_error_and_kept(self):
+        """GTest template/instance reconciliation and projection: Registered instance without source template is error and kept.
+
+        @verifies TW-LLR-166
+        """
         registry = self._modified_registry("ghost.txt", lambda t: t + "GhostSuite.\n  GhostCase\n")
         specs = [spec(DEMO_INPUT / f"{n}.xml", DEMO_INPUT / "manifests" / f"{n}.manifest.json", registry) for n in RUN_NAMES]
         model = build_demo_model(self.root / "ghost", primary=PRIMARY_BASIC, specs=specs)
@@ -387,6 +478,10 @@ class OrphanAndMappingTests(unittest.TestCase):
         self.assertEqual(verify_model(model), [])
 
     def test_template_without_registered_instance_and_result_not_registered(self):
+        """GTest template/instance reconciliation and projection: Template without registered instance and result not registered.
+
+        @verifies TW-LLR-166
+        """
         registry = self._modified_registry("no_unannotated.txt", lambda t: t.replace("UnannotatedTest.\n  PassesButHasNoVerificationAnnotation\n", ""))
         specs = [spec(DEMO_INPUT / f"{n}.xml", DEMO_INPUT / "manifests" / f"{n}.manifest.json", registry) for n in RUN_NAMES]
         model = build_demo_model(self.root / "noinst", primary=PRIMARY_BASIC, specs=specs)
@@ -399,6 +494,10 @@ class OrphanAndMappingTests(unittest.TestCase):
         self.assertEqual(verify_model(model), [])
 
     def test_ambiguous_test_p_template_is_error_and_not_assigned(self):
+        """GTest template/instance reconciliation and projection: Ambiguous TEST_P template is error and not assigned.
+
+        @verifies TW-LLR-163
+        """
         ws = prepare_workspace(self.root / "amb")
         (ws / "tests" / "gtest" / "second_param.cpp").write_text("TEST_P(ParamAltitude, ClampHonorsBoundaries) {}\n", encoding="utf-8")
         base = build_base(ws)
@@ -417,6 +516,11 @@ class OrphanAndMappingTests(unittest.TestCase):
         self.assertEqual(verify_model(model), [])
 
     def test_inconsistent_registry_across_runs_same_binary_is_error(self):
+        """GTest template/instance reconciliation and projection: Inconsistent registry across runs same binary is error.
+
+        @verifies TW-LLR-163
+        @verifies TW-LLR-166
+        """
         original_specs = demo_run_specs(["basic_run"])
         registry = self._modified_registry("inconsistent.txt", lambda t: t.replace("UnannotatedTest.\n  PassesButHasNoVerificationAnnotation\n", ""))
         filtered_spec = spec(DEMO_INPUT / "filtered_run.xml", DEMO_INPUT / "manifests/filtered_run.manifest.json", registry)
@@ -438,10 +542,19 @@ class BuildGuardsAndReportTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_build_rejects_base_model_with_test_keys(self):
+        """GTest template/instance reconciliation and projection: Build rejects base model with test keys.
+
+        @verifies TW-LLR-168
+        """
         with self.assertRaises(ConfigError):
             build_gtest_model(self.model, prepare_workspace(self.root / "x"), [], "R", COMMIT, collected_at="2026-12-17T00:00:00Z")
 
     def test_build_rejects_bad_commit_repo_primary_and_collected_at(self):
+        """GTest template/instance reconciliation and projection: Build rejects bad commit, repo key, primary run and collectedAt.
+
+        @verifies TW-LLR-165
+        @verifies TW-LLR-166
+        """
         ws = prepare_workspace(self.root / "ws-guard")
         base = build_base(ws)
         kwargs = dict(snapshot_id="s", collected_at="2026-12-17T00:00:00Z", test_source_dirs=["tests/gtest"])
@@ -455,6 +568,10 @@ class BuildGuardsAndReportTests(unittest.TestCase):
             build_gtest_model(base, ws, [], "R", COMMIT, snapshot_id="s", collected_at="not-a-time", test_source_dirs=["tests/gtest"])
 
     def test_report_markdown_has_states_and_disclaimer_but_no_verdict(self):
+        """GTest template/instance reconciliation and projection: Markdown report has states and disclaimer but no verdict.
+
+        @verifies TW-LLR-169
+        """
         text = build_gtest_markdown(self.model)
         for rid, exec_state in STATES_BASIC.items():
             self.assertIn(rid, text)
@@ -479,6 +596,10 @@ class VerifyTamperTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_untampered_model_passes(self):
+        """GTest template/instance reconciliation and projection: Untampered model passes verification.
+
+        @verifies TW-LLR-168
+        """
         self.assertEqual(verify_model(self.model), [])
 
     def _mutations(self):
@@ -524,6 +645,13 @@ class VerifyTamperTests(unittest.TestCase):
         ]
 
     def test_each_tamper_is_rejected(self):
+        """GTest template/instance reconciliation and projection: Each tamper is rejected by verification.
+
+        @verifies TW-LLR-166
+        @verifies TW-LLR-167
+        @verifies TW-LLR-168
+        @verifies TW-LLR-169
+        """
         for name, mutate in self._mutations():
             with self.subTest(name=name):
                 tampered = copy.deepcopy(self.model)
@@ -533,6 +661,10 @@ class VerifyTamperTests(unittest.TestCase):
                 self.assertTrue(all(isinstance(e, str) for e in errors))
 
     def test_missing_one_test_domain_key_is_error(self):
+        """GTest template/instance reconciliation and projection: Missing one test domain key is error.
+
+        @verifies TW-LLR-168
+        """
         for key in ("tests", "testCases", "testRuns"):
             with self.subTest(key=key):
                 tampered = copy.deepcopy(self.model)
@@ -541,6 +673,10 @@ class VerifyTamperTests(unittest.TestCase):
                 self.assertTrue(any("must be present together" in e for e in errors), errors)
 
     def test_malformed_optional_domain_never_crashes_verify(self):
+        """GTest template/instance reconciliation and projection: Malformed optional domain never crashes verify.
+
+        @verifies TW-LLR-168
+        """
         paths = [
             ["tests"],
             ["tests", "collection"],

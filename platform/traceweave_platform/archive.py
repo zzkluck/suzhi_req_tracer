@@ -65,7 +65,10 @@ _CHUNK = 256 * 1024
 
 
 def archive_kind(filename: str) -> Optional[str]:
-    """Return ``zip`` / ``tar`` for a supported filename, else ``None``."""
+    """Return ``zip`` / ``tar`` for a supported filename, else ``None``.
+
+    @satisfies TW-LLR-038
+    """
 
     if not isinstance(filename, str):
         return None
@@ -77,6 +80,11 @@ def archive_kind(filename: str) -> Optional[str]:
 
 
 def require_archive_kind(filename: str) -> str:
+    """Require a supported archive extension or raise a 400 validation error.
+
+    @satisfies TW-LLR-038
+    """
+
     kind = archive_kind(filename)
     if kind is None:
         raise ValidationError(
@@ -87,7 +95,10 @@ def require_archive_kind(filename: str) -> str:
 
 
 def _bad_name(name: Any) -> Optional[str]:
-    """Validate one archive member name; return normalised posix path or None."""
+    """Validate one archive member name; return normalised posix path or None.
+
+    @satisfies TW-LLR-039
+    """
 
     if not isinstance(name, str) or not name:
         raise ValidationError("归档包含空文件名")
@@ -110,6 +121,11 @@ def _bad_name(name: Any) -> Optional[str]:
 
 
 def _skip_enabled(parts: list[str], cache_dirs: frozenset[str]) -> bool:
+    """Return True when an archive path is VCS metadata, cache or a CMake build tree.
+
+    @satisfies TW-LLR-040
+    """
+
     for part in parts:
         if part in SKIP_DIR_NAMES or part.startswith("cmake-build-"):
             return True
@@ -165,6 +181,13 @@ def _mkdir_member(root: Path, rel: str) -> None:
 
 
 def _extract_zip(archive: Path, dest: Path, *, limits: Limits) -> dict[str, Any]:
+    """Safely extract a ZIP member-by-member, rejecting unsafe entries and enforcing limits.
+
+    @satisfies TW-LLR-039
+    @satisfies TW-LLR-040
+    @satisfies TW-LLR-050
+    """
+
     try:
         zf = zipfile.ZipFile(archive, "r")
     except (zipfile.BadZipFile, OSError) as exc:
@@ -251,6 +274,13 @@ def _extract_zip(archive: Path, dest: Path, *, limits: Limits) -> dict[str, Any]
 
 
 def _extract_tar(archive: Path, dest: Path, *, limits: Limits) -> dict[str, Any]:
+    """Safely extract a TAR archive, rejecting links/devices/traversal and enforcing limits.
+
+    @satisfies TW-LLR-039
+    @satisfies TW-LLR-040
+    @satisfies TW-LLR-050
+    """
+
     try:
         tf = tarfile.open(archive, mode="r:*")
     except (tarfile.TarError, OSError, EOFError) as exc:
@@ -338,7 +368,11 @@ def _extract_tar(archive: Path, dest: Path, *, limits: Limits) -> dict[str, Any]
 
 
 def extract_archive(archive: Path, filename: str, dest: Path, *, limits: Limits) -> dict[str, Any]:
-    """Extract a zip/tar archive safely into an empty/new ``dest`` directory."""
+    """Extract a zip/tar archive safely into an empty/new ``dest`` directory.
+
+    @satisfies TW-LLR-039
+    @satisfies TW-LLR-112
+    """
 
     kind = require_archive_kind(filename)
     dest = Path(dest)
@@ -389,6 +423,8 @@ def _new_unwrap_temp_name(dest: Path, reserved: set[str]) -> Optional[str]:
     is renamed away, a child is promoted to ``dest`` under its own name, so the
     temporary name must not clash with any of them (case-insensitively on
     Windows, where ``os.path.normcase`` folds case).
+
+    @satisfies TW-LLR-041
     """
 
     taken = {os.path.normcase(name) for name in reserved}
@@ -407,6 +443,8 @@ def _restore_after_failed_unwrap(dest: Path, temp: Path, wrapper_name: str, move
 
     Nothing is ever deleted here: if a rename keeps failing, every file stays
     either at the ``dest`` root or inside the hidden temporary directory.
+
+    @satisfies TW-LLR-041
     """
 
     wrapper = dest / wrapper_name
@@ -470,6 +508,8 @@ def unwrap_single_top_directory(dest: Path) -> Optional[str]:
     cleanly rolled back attempt returns ``None``.  ``OSError`` is raised only
     when the rollback itself cannot complete, in which case no file has been
     deleted and the surviving locations are named in the error.
+
+    @satisfies TW-LLR-041
     """
 
     dest = Path(dest)
@@ -521,6 +561,11 @@ def unwrap_single_top_directory(dest: Path) -> Optional[str]:
 
 
 def _skip_source_dir(name: str, path: str) -> bool:
+    """Return True for skipped VCS/cache/build directories during source copying.
+
+    @satisfies TW-LLR-040
+    """
+
     if name in SKIP_DIR_NAMES or name.startswith("cmake-build-"):
         return True
     try:
@@ -535,6 +580,9 @@ def copy_source_tree(source_root: Path, dest: Path, *, limits: Limits) -> dict[s
     Symlinks and special files are never followed or copied; they are counted as
     skipped.  The caller is responsible for having checked that ``source_root``
     is an allowed real directory.  Limits are enforced during the copy.
+
+    @satisfies TW-LLR-043
+    @satisfies TW-LLR-050
     """
 
     source_root = Path(source_root)
@@ -614,7 +662,10 @@ def copy_source_tree(source_root: Path, dest: Path, *, limits: Limits) -> dict[s
 
 
 def tree_digest(root: Path) -> str:
-    """Deterministic digest over relative paths and file content hashes."""
+    """Deterministic digest over relative paths and file content hashes.
+
+    @satisfies TW-LLR-043
+    """
 
     root = Path(root)
     digest = hashlib.sha256()

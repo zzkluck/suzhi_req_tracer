@@ -68,14 +68,15 @@ export function Header({
         <div className="topbar-tools">
           <button
             type="button"
-            className={`import-trigger ${view === 'import' ? 'is-active' : ''}`}
+            className={`import-trigger is-legacy ${view === 'import' ? 'is-active' : ''}`}
             onClick={() => onNavigate('import')}
-            aria-label="导入项目 · CMake 项目与 DOORS 交接"
+            aria-label="旧 ADM 合成示例（非默认参考）· CMake 与 DOORS 交接"
             aria-current={view === 'import' ? 'page' : undefined}
+            title="旧 ADM 非默认参考夹具；不读取当前自管理项目数据"
             data-nav="import"
           >
             <Icon name="import" size={15} />
-            <span>导入项目</span>
+            <span>旧 ADM 参考</span>
           </button>
           <button
             type="button"

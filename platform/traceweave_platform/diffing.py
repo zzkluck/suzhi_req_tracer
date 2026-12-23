@@ -99,6 +99,8 @@ def _normalize_newlines(value: Any) -> Any:
     Only CRLF and lone CR become LF.  Leading/trailing whitespace, Unicode
     normalization and every other string transformation are deliberately
     left alone: this is not a fuzzy text matcher.
+
+    @satisfies TW-LLR-019
     """
 
     if isinstance(value, str):
@@ -124,7 +126,10 @@ def _require_nonempty_string(value: Any, code: str, path: str, what: str) -> str
 
 
 def _typed_equal(left: Any, right: Any) -> bool:
-    """Type-tagged equality over JSON scalars: True != 1 and 1 != 1.0."""
+    """Type-tagged equality over JSON scalars: True != 1 and 1 != 1.0.
+
+    @satisfies TW-LLR-019
+    """
 
     return type(left) is type(right) and left == right
 
@@ -159,6 +164,12 @@ def _requirement_status(raw: Mapping, path: str) -> Any:
 
 
 def _canonical_requirement(raw: Any, path: str, *, overlay: bool) -> Dict[str, Any]:
+    """Validate and project title/text/status/level, treating base rows as LLR.
+
+    @satisfies TW-LLR-018
+    @satisfies TW-LLR-019
+    """
+
     if not isinstance(raw, Mapping):
         _fail("requirement-invalid", path, "requirement must be a mapping")
     req_id = _require_nonempty_string(raw.get("id"), "requirement-invalid", path + ".id", "id")
@@ -187,6 +198,11 @@ def _canonical_requirement(raw: Any, path: str, *, overlay: bool) -> Dict[str, A
 
 
 def _canonical_link(raw: Any, path: str) -> Dict[str, Any]:
+    """Validate the (upstreamId, downstreamId, relation) link identity fields.
+
+    @satisfies TW-LLR-019
+    """
+
     if not isinstance(raw, Mapping):
         _fail("link-invalid", path, "link must be a mapping")
     upstream = _require_nonempty_string(
@@ -204,6 +220,11 @@ def _canonical_link(raw: Any, path: str) -> Dict[str, Any]:
 
 
 def _canonical_code_location(raw: Any, path: str) -> Dict[str, Any]:
+    """Validate the (requirementId, file, symbol, tag) code-anchor identity fields.
+
+    @satisfies TW-LLR-019
+    """
+
     if not isinstance(raw, Mapping):
         _fail("code-location-invalid", path, "code location must be a mapping")
     requirement_id = _require_nonempty_string(
@@ -229,7 +250,11 @@ def _canonical_code_location(raw: Any, path: str) -> Dict[str, Any]:
 
 
 def _canonicalize(model: Any, side: str) -> Dict[str, Any]:
-    """Validate one whole snapshot before any output is produced."""
+    """Validate one whole snapshot before any output is produced.
+
+    @satisfies TW-LLR-018
+    @satisfies TW-LLR-019
+    """
 
     if not isinstance(model, Mapping):
         _fail("model-not-mapping", side, "model must be a mapping (JSON object)")
@@ -402,6 +427,11 @@ def _meta(snapshot: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _diff_requirements(old_snap: Mapping[str, Any], new_snap: Mapping[str, Any]) -> Dict[str, Any]:
+    """Report added/removed/changed requirements over the canonical projections.
+
+    @satisfies TW-LLR-019
+    """
+
     old_reqs = old_snap["requirements"]
     new_reqs = new_snap["requirements"]
     old_ids = set(old_reqs)
@@ -432,6 +462,11 @@ def _diff_requirements(old_snap: Mapping[str, Any], new_snap: Mapping[str, Any])
 
 
 def _diff_links(old_snap: Mapping[str, Any], new_snap: Mapping[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    """Diff links by triple key and mark missing hierarchy as not-comparable/not-present.
+
+    @satisfies TW-LLR-019
+    """
+
     warnings: List[Dict[str, str]] = []
     both = old_snap["has_hierarchy"] and new_snap["has_hierarchy"]
     if both:
@@ -501,6 +536,11 @@ def _diff_links(old_snap: Mapping[str, Any], new_snap: Mapping[str, Any]) -> Tup
 
 
 def _diff_code_locations(old_snap: Mapping[str, Any], new_snap: Mapping[str, Any]) -> Dict[str, Any]:
+    """Diff code anchors by quadruple key, reporting added/removed/status changes.
+
+    @satisfies TW-LLR-019
+    """
+
     old_locs = old_snap["code_locations"]
     new_locs = new_snap["code_locations"]
     old_keys = set(old_locs)
@@ -637,6 +677,11 @@ def _suspect_candidates(
     new_snap: Mapping[str, Any],
     substantive_changes: Mapping[str, Sequence[str]],
 ) -> Dict[str, Any]:
+    """Build unconfirmed machine candidates from title/text changes only.
+
+    @satisfies TW-LLR-020
+    """
+
     hierarchy_analyzed = old_snap["has_hierarchy"] and new_snap["has_hierarchy"]
     raw_items: List[Tuple[int, Tuple[str, ...], Dict[str, Any]]] = []
 
@@ -765,6 +810,10 @@ def derive_baseline_diff(old_model: Mapping[str, Any], new_model: Mapping[str, A
     Validation covers both complete models before any result is assembled, so
     an invalid input always raises :class:`DiffError` (a ``ValueError``) and
     never yields a partial diff.
+
+    @satisfies TW-LLR-018
+    @satisfies TW-LLR-019
+    @satisfies TW-LLR-020
     """
 
     old_snap = _canonicalize(old_model, "old")
@@ -872,6 +921,8 @@ def derive_suspect_candidates(
     :class:`DiffError` with code ``diff-mismatch``.  The supplied mapping is
     never modified.  Suspects are derived only from explicit relations present
     in both snapshots and title/text changes; they are unconfirmed candidates.
+
+    @satisfies TW-LLR-020
     """
 
     computed = derive_baseline_diff(old_model, new_model)
@@ -905,6 +956,11 @@ diff_models = derive_baseline_diff
 
 
 def _reject_json_constant(token: str) -> Any:
+    """Reject NaN/Infinity tokens during strict JSON parsing.
+
+    @satisfies TW-LLR-020
+    """
+
     raise DiffError("non-finite-number", f"non-finite JSON number {token!r} is not accepted")
 
 
@@ -934,6 +990,11 @@ def _same_file(candidate: Path, existing: Path) -> bool:
 
 
 def _write_atomic(target: Path, text: str) -> None:
+    """Atomically write diff output via a same-directory temp file and replace.
+
+    @satisfies TW-LLR-020
+    """
+
     parent = target.parent if str(target.parent) else Path(".")
     temp_name: Optional[str] = None
     try:
@@ -979,7 +1040,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """CLI entry point.  Returns 0 on success, 2 on invalid input or I/O error."""
+    """CLI entry point.  Returns 0 on success, 2 on invalid input or I/O error.
+
+    @satisfies TW-LLR-020
+    """
 
     args = _build_parser().parse_args(argv)
     try:

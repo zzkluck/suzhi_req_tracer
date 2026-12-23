@@ -3,6 +3,8 @@ import type { ImportSession, ToastMessage, ViewId } from '../types';
 import {
   HANDOFFS,
   HANDOFF_GUIDES,
+  ONBOARDING_LEGACY_ADM,
+  ONBOARDING_LEGACY_LABEL,
   onboardingDemo,
   type DispositionOption,
   type DoorsHandoff,
@@ -298,7 +300,11 @@ export function ProjectImport({
     resetForPreset(first.name);
     onSessionChange((previous) => ({ ...previous, presetName: first.name, stage: 'scan', activeCategory: 'unknown_reference', reviews: {}, fileFilter: 'all', expandedFile: null }));
     setCandidateMessage(null);
-    onNotify('已重新载入合成 CMake 演示项目', '本地 Import Helper 真实扫描快照 · examples/cmake-adm · 3 个配置', 'info');
+    onNotify(
+      '已重新载入旧 ADM 合成示例（非默认参考）',
+      '旧 ADM 参考夹具 · examples/cmake-adm · 3 个配置 · 不读取当前项目数据',
+      'info',
+    );
     window.requestAnimationFrame(() => viewRef.current?.scrollTo({ top: 0 }));
   };
 
@@ -462,32 +468,40 @@ export function ProjectImport({
       <div className="import-container">
         <header className="import-heading">
           <div className="import-heading-main">
-            <h1>导入 CMake 项目</h1>
-            <p>按真实构建配置确定源码证据范围，再把需要人工处理的需求变更交给 DOORS。</p>
+            <h1>旧 ADM 参考：导入与 DOORS 交接</h1>
+            <p>旧 ADM 合成示例（非默认）：按构建配置确定源码证据范围，再把需要人工处理的需求变更交给 DOORS 的交接参考。</p>
           </div>
-          <div className="import-helper-line" aria-label="本地 Import Helper 扫描">
-            <span className="import-helper-badge"><Icon name="check" size={13} strokeWidth={2} />本地 Import Helper 已完成真实扫描</span>
-            <span className="import-helper-note">合成示例 examples/cmake-adm</span>
+          <div className="import-helper-line" aria-label="旧 ADM 参考夹具扫描">
+            <span className="import-helper-badge"><Icon name="check" size={13} strokeWidth={2} />旧 ADM 夹具已有本地 Import Helper 扫描</span>
+            <span className="import-helper-note">旧 ADM 合成示例 · 非默认 · examples/cmake-adm</span>
           </div>
         </header>
+
+        <div className="import-legacy-banner" role="note" data-import-legacy={ONBOARDING_LEGACY_ADM ? 'adm' : 'none'}>
+          <span className="import-legacy-tag">{ONBOARDING_LEGACY_LABEL}</span>
+          <p>
+            <strong>本页已不是旗舰默认体验。</strong>
+            默认的总览、追溯工作台、覆盖与缺口、证据报告读取平台自管理的当前项目快照；此页仅保留旧 ADM 合成 CMake 与 DOORS 交接夹具作为回归参考，<strong>不读取当前项目数据</strong>，也不代表平台自管理项目的导入流程。
+          </p>
+        </div>
 
         {stage === 'scan' && <section className="import-sourcebar" aria-label="项目来源与诚实说明">
           <span className="import-source-icon"><Icon name="folder" size={19} /></span>
           <div className="import-source-copy">
             <div className="import-source-title">
-              <strong>{onboardingDemo.project.displayName || onboardingDemo.project.name || 'ADM CMake 示例项目'}</strong>
+              <strong>{onboardingDemo.project.displayName || onboardingDemo.project.name || '旧 ADM CMake 合成示例（非默认）'}</strong>
               <code>{onboardingDemo.sourceRoot}</code>
               <span className="import-scope-chip">{presetName}</span>
               <span className="import-scope-chip import-scope-chip-neutral">{preset.buildType}</span>
             </div>
             <p>
-              <strong>浏览器页面不直接执行 CMake。</strong>
-              本页读取的是本地 Import Helper 对合成示例运行 CMake File API 的真实扫描产物；真实项目须在受控本机或 CI 中运行 helper 后再查看快照，不会因上传文件而在后台扫描。
+              <strong>旧 ADM 参考夹具，非默认。</strong>
+              本页读取的是本地 Import Helper 对旧 ADM 合成示例运行 CMake File API 的扫描产物；真实自管理项目须在受控本机或 CI 中运行 helper 后再查看快照，不会因上传文件而在后台扫描。
             </p>
           </div>
           <button type="button" className="btn btn-secondary btn-sm import-reload-btn" onClick={reloadDemo} data-action="reload-demo">
             <Icon name="refresh" size={14} />
-            加载合成演示项目
+            重新载入旧 ADM 示例（非默认）
           </button>
         </section>}
 
@@ -1080,7 +1094,7 @@ export function ProjectImport({
         )}
 
         <footer className="overview-foot import-page-foot">
-          <span>Quiet Precision · 合成演示数据，非真实航电软件，不构成适航或认证证据。</span>
+          <span>Quiet Precision · 旧 ADM 合成参考示例（非默认）· 非真实航电软件，不构成适航或认证证据；默认体验为平台自管理项目与独立 CI 验证口径。</span>
           <button type="button" className="text-btn import-back-overview" onClick={() => onNavigate('overview')}>返回总览</button>
         </footer>
       </div>
@@ -1098,7 +1112,7 @@ export function ProjectImport({
               <div>
                 <span className="import-handoff-eyebrow"><Icon name="shield" size={15} />DOORS 处理指引</span>
                 <h2 id="imp-guide-title">{presetName} · 交接与人工处理说明</h2>
-                <p>来源：本地 doors-handoff 生成器的真实 instructions 文档。平台不自动写回 DOORS。</p>
+                <p>来源：旧 ADM 参考夹具中 doors-handoff 生成器的 instructions 文档（非默认示例）。平台不自动写回 DOORS。</p>
               </div>
               <button type="button" className="icon-btn imp-guide-close" onClick={() => setGuideOpen(false)} aria-label="关闭处理指引">✕</button>
             </header>
@@ -1106,7 +1120,7 @@ export function ProjectImport({
               <pre>{guide || guidanceText}</pre>
             </div>
             <footer className="imp-guide-dialog-foot">
-              <span>本地只读文档 · 仅合成演示</span>
+              <span>本地只读文档 · 旧 ADM 非默认参考</span>
               <div>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => setGuideOpen(false)}>关闭</button>
                 <button type="button" className="btn btn-primary btn-sm" onClick={downloadGuide}><Icon name="download" size={14} />下载 Markdown 指引</button>

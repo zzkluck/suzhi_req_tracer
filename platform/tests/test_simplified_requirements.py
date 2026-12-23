@@ -22,6 +22,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class SimplifiedRequirementValidationTests(unittest.TestCase):
     def test_only_low_with_id_content_and_quoted_multiline_fields(self) -> None:
+        """Parse RFC4180 quoted simplified rows and normalize them to nine columns.
+
+        @verifies TW-LLR-051
+        """
         raw = (
             b"ID,Content\n"
             b'REQ-001,"Comma, inside"\n'
@@ -43,6 +47,11 @@ class SimplifiedRequirementValidationTests(unittest.TestCase):
             self.assertIn(role, normalized["omittedRoles"])
 
     def test_any_combination_of_roles_is_accepted(self) -> None:
+        """Accept BOM/LF/CRLF, mixed-case extra headers and any role subset.
+
+        @verifies TW-LLR-051
+        @verifies TW-LLR-055
+        """
         simplified = {
             "top": b"\xef\xbb\xbfID,Content\r\nTOP-1,top one\r\n",
             "high": "id,content\nHLR-1,high one\n".encode("utf-8"),
@@ -66,6 +75,10 @@ class SimplifiedRequirementValidationTests(unittest.TestCase):
             self.assertIn("no-requirement-ids", result["warnings"])
 
     def test_omitted_roles_are_zero_not_fabricated(self) -> None:
+        """Omitted roles become canonical header-only placeholders with zero rows.
+
+        @verifies TW-LLR-056
+        """
         normalized = normalize_requirement_inputs({"top": b"ID,Content\r\nTOP-1,one\r\n"})
         for role in ("high", "low"):
             rows = normalized["files"][role].decode("utf-8-sig").split("\r\n")
@@ -74,6 +87,10 @@ class SimplifiedRequirementValidationTests(unittest.TestCase):
         self.assertEqual(normalized["files"]["links"].decode("utf-8-sig"), "SourceID,TargetID,Relation\r\n")
 
     def test_simplified_validation_errors_are_unambiguous(self) -> None:
+        """Reject duplicate IDs, blank cells, short rows and bad UTF-8 stably.
+
+        @verifies TW-LLR-052
+        """
         cases = [
             (b"ID,Content\r\nREQ-1,one\r\nREQ-1,two\r\n", "DUPLICATE_REQUIREMENT_ID"),
             (b"ID,Content\r\nREQ-1,   \r\n", "INVALID_SIMPLIFIED_CSV"),
@@ -94,6 +111,10 @@ class SimplifiedRequirementValidationTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "INVALID_LINKS_CSV")
 
     def test_legacy_nine_column_snapshots_and_links_still_work(self) -> None:
+        """Legacy nine-column snapshots and trace links pass through byte-for-byte.
+
+        @verifies TW-LLR-054
+        """
         files = {
             role: (ROOT / path).read_bytes()
             for role, path in {
@@ -141,6 +162,11 @@ class SimplifiedPartialEvidenceTests(unittest.TestCase):
         return summary, base, extended
 
     def test_only_llr_simplified_builds_evidence_with_zero_top_high(self) -> None:
+        """A low-only simplified import builds evidence and reports orphan anchors.
+
+        @verifies TW-LLR-056
+        @verifies TW-LLR-060
+        """
         summary, base, extended = self._build({
             "low": b"ID,Content\r\nSSY-LLR-001,Altimeter altitude data\r\nSSY-LLR-002,Second low requirement\r\n",
         })
@@ -154,13 +180,26 @@ class SimplifiedPartialEvidenceTests(unittest.TestCase):
         # Code anchors to requirements outside this partial import stay visible as orphans/issues.
         self.assertGreater(summary["orphanReferences"], 0)
         self.assertGreater(summary["issues"], 0)
+        # Build contract defaults and summary fields consumed by the backend.
+        self.assertEqual(summary["baseline"], "Imported snapshot")
+        self.assertEqual(summary["projectName"], "simplified partial")
+        self.assertRegex(summary["generatedAt"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
+        self.assertLessEqual(len(summary["generatedAt"]), 64)
+        self.assertIsInstance(summary["warnings"], list)
 
     def test_top_only_simplified_builds_hierarchy_with_zero_llr(self) -> None:
+        """A top-only simplified import has zero LLRs and not-applicable coverage.
+
+        @verifies TW-LLR-056
+        """
         summary, base, extended = self._build({
             "top": b"ID,Content\r\nSSY-TOP-001,Root requirement one\r\nSSY-TOP-002,Root requirement two\r\n",
         })
         self.assertEqual(summary["requirements"], 0)
         self.assertEqual(base["requirements"], [])
+        self.assertEqual(summary["covered"], 0)
+        self.assertEqual(summary["gaps"], 0)
+        self.assertEqual(summary["coveragePct"], 0.0)
         self.assertEqual(summary["levels"]["top"], 2)
         self.assertEqual(summary["levels"]["high"], 0)
         self.assertEqual(summary["levels"]["low"], 0)

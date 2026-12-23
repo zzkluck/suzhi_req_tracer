@@ -79,6 +79,10 @@ class ImportGtestCliTests(unittest.TestCase):
         return args + list(extra or [])
 
     def test_import_gtest_cli_end_to_end(self):
+        """GTest CLI, export and demo boundary: import-gtest CLI end to end.
+
+        @verifies TW-LLR-168
+        """
         code, out, err = run_cli(self._import_args())
         self.assertEqual(code, 0, err)
         self.assertEqual(err, "")
@@ -96,6 +100,11 @@ class ImportGtestCliTests(unittest.TestCase):
         self.assertIn("Test domain: 8 templates, 9 registered instances, 4 accepted / 0 rejected runs.", out2)
 
     def test_cli_model_byte_equals_direct_api_model(self):
+        """GTest CLI, export and demo boundary: CLI model byte equals direct API model.
+
+        @verifies TW-LLR-168
+        @verifies TW-LLR-169
+        """
         code, _out, err = run_cli(self._import_args())
         self.assertEqual(code, 0, err)
         model = load_model(self.out)
@@ -104,6 +113,11 @@ class ImportGtestCliTests(unittest.TestCase):
         self.assertEqual(model["demo"], True)
 
     def test_orphan_error_issue_exit_1_but_model_written_and_verifiable(self):
+        """GTest CLI, export and demo boundary: Orphan error issue exits 1 but the model is written and verifiable.
+
+        @verifies TW-LLR-163
+        @verifies TW-LLR-168
+        """
         (self.ws / "tests" / "gtest" / "orphan_extra.cpp").write_text("/// @verifies SSY-LLR-999\nTEST(OrphanExtra, Unknown) {}\n", encoding="utf-8")
         code, out, err = run_cli(self._import_args())
         self.assertEqual(code, 1)
@@ -117,6 +131,12 @@ class ImportGtestCliTests(unittest.TestCase):
         self.assertEqual({s["requirementId"]: s["executionState"] for s in model["tests"]["requirementStates"]}, STATES_BASIC)
 
     def test_filter_mismatch_manifest_cli_rejected_run_exit_1(self):
+        """GTest CLI, export and demo boundary: Filter-mismatch manifest is rejected through the CLI with exit 1.
+
+        @verifies TW-LLR-165
+        @verifies TW-LLR-166
+        @verifies TW-LLR-168
+        """
         manifest = load_demo_manifest("basic_run")
         manifest["filter"] = "Wrong.*"
         bad_manifest = write_json(self.root / "bad.manifest.json", manifest)
@@ -139,6 +159,10 @@ class ImportGtestCliTests(unittest.TestCase):
         self.assertEqual(model["tests"]["requirementStates"], [])
 
     def test_invalid_cli_inputs_exit_2_without_output(self):
+        """GTest CLI, export and demo boundary: Invalid CLI inputs exit 2 without output.
+
+        @verifies TW-LLR-168
+        """
         cases = []
         cases.append((["import-gtest", "--workspace", str(self.root / "missing"), "--model", str(self.base_path), "--out", str(self.out), "--repo-key", "R", "--commit", COMMIT], "workspace does not exist"))
         missing_spec_args = self._import_args()
@@ -166,6 +190,10 @@ class ImportGtestCliTests(unittest.TestCase):
                 self.assertFalse(self.out.exists())
 
     def test_inconsistent_base_model_exit_1_and_no_output(self):
+        """GTest CLI, export and demo boundary: Inconsistent base model exits 1 without output.
+
+        @verifies TW-LLR-168
+        """
         bad = copy.deepcopy(self.base)
         bad["stats"]["covered"] = 0
         bad_path = self.root / "bad-base.json"
@@ -179,6 +207,10 @@ class ImportGtestCliTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
     def test_base_model_already_with_test_domain_exit_2(self):
+        """GTest CLI, export and demo boundary: Base model already with test domain exits 2.
+
+        @verifies TW-LLR-168
+        """
         code, _out, err = run_cli(self._import_args())
         self.assertEqual(code, 0, err)
         args = self._import_args(out=self.root / "second.json")
@@ -190,6 +222,11 @@ class ImportGtestCliTests(unittest.TestCase):
         self.assertFalse((self.root / "second.json").exists())
 
     def test_primary_run_must_name_accepted_run(self):
+        """GTest CLI, export and demo boundary: Primary run must name an accepted run.
+
+        @verifies TW-LLR-166
+        @verifies TW-LLR-168
+        """
         args = self._import_args()
         args[args.index("--primary-run") + 1] = "no-such-run"
         code, out, err = run_cli(args)
@@ -224,6 +261,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_report_gtest_cli(self):
+        """GTest CLI, export and demo boundary: report-gtest CLI writes deterministic Markdown.
+
+        @verifies TW-LLR-169
+        """
         out_path = self.root / "report.md"
         code, out, err = run_cli(["report-gtest", "--model", str(self.model_path), "--out", str(out_path)])
         self.assertEqual(code, 0, err)
@@ -235,6 +276,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         self.assertIn(PRIMARY_BASIC, text)
 
     def test_report_gtest_requires_domain_and_consistent_model(self):
+        """GTest CLI, export and demo boundary: report-gtest requires the test domain and a consistent model.
+
+        @verifies TW-LLR-169
+        """
         out_path = self.root / "report2.md"
         code, _out, err = run_cli(["report-gtest", "--model", str(self.base_path), "--out", str(out_path)])
         self.assertEqual(code, 2)
@@ -249,6 +294,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         self.assertFalse(out_path.exists())
 
     def test_verify_cli_rejects_tampered_test_domain(self):
+        """GTest CLI, export and demo boundary: Verify CLI rejects tampered test domain.
+
+        @verifies TW-LLR-168
+        """
         bad = copy.deepcopy(self.model)
         bad["stats"]["tests"]["templates"] = 7
         bad_path = write_json(self.root / "tampered.json", bad)
@@ -258,6 +307,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         self.assertIn("FAILED:", err)
 
     def test_export_csv_default_is_byte_identical(self):
+        """GTest CLI, export and demo boundary: Export CSV default is byte identical.
+
+        @verifies TW-LLR-168
+        """
         base_out = self.root / "base.csv"
         model_out = self.root / "model.csv"
         code1, _, err1 = run_csv_export(self.base_path, base_out)
@@ -270,6 +323,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         self.assertNotIn("Test Execution State", text)
 
     def test_export_html_default_is_byte_identical(self):
+        """GTest CLI, export and demo boundary: Export HTML default is byte identical.
+
+        @verifies TW-LLR-168
+        """
         base_out = self.root / "base.html"
         model_out = self.root / "model.html"
         code1, _, err1 = run_html_export(self.base_path, base_out)
@@ -279,6 +336,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         self.assertNotIn("测试执行快照", model_out.read_text(encoding="utf-8"))
 
     def test_export_csv_include_tests_appends_separate_columns(self):
+        """GTest CLI, export and demo boundary: Export CSV include tests appends separate columns.
+
+        @verifies TW-LLR-168
+        """
         default_out = self.root / "default.csv"
         tests_out = self.root / "with-tests.csv"
         self.assertEqual(run_csv_export(self.model_path, default_out)[0], 0)
@@ -305,6 +366,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         self.assertEqual(tests_out.read_bytes(), build_trace_csv(self.model, include_tests=True).encode("utf-8-sig"))
 
     def test_export_html_include_tests_adds_separate_section(self):
+        """GTest CLI, export and demo boundary: Export HTML include tests adds separate section.
+
+        @verifies TW-LLR-168
+        """
         default_out = self.root / "default.html"
         tests_out = self.root / "with-tests.html"
         self.assertEqual(run_html_export(self.model_path, default_out)[0], 0)
@@ -324,6 +389,10 @@ class ReportAndExportCliTests(unittest.TestCase):
         self.assertTrue(text.endswith(default_text.split("<h2>输入来源 Sources</h2>")[1]))
 
     def test_include_tests_without_domain_exits_2_without_output(self):
+        """GTest CLI, export and demo boundary: Include tests without domain exits 2 without output.
+
+        @verifies TW-LLR-168
+        """
         for argv_fn, suffix in ((run_csv_export, "csv"), (run_html_export, "html")):
             out_path = self.root / f"no-domain.{suffix}"
             code, out, err = argv_fn(self.base_path, out_path, "--include-tests")
@@ -332,6 +401,11 @@ class ReportAndExportCliTests(unittest.TestCase):
             self.assertFalse(out_path.exists())
 
     def test_help_lists_new_commands_and_flags(self):
+        """GTest CLI, export and demo boundary: Help lists new commands and flags.
+
+        @verifies TW-LLR-168
+        @verifies TW-LLR-169
+        """
         code, out, err = run_cli(["--help"])
         self.assertEqual(code, 0)
         self.assertIn("import-gtest", out)
@@ -345,6 +419,11 @@ class ReportAndExportCliTests(unittest.TestCase):
 
 class DemoArtifactTests(unittest.TestCase):
     def test_checked_in_demo_model_exists_verifies_and_has_expected_states(self):
+        """GTest CLI, export and demo boundary: Checked-in demo model exists, verifies and has expected states.
+
+        @verifies TW-LLR-168
+        @verifies TW-LLR-169
+        """
         self.assertTrue(DEMO_MODEL.is_file(), f"missing demo artifact {DEMO_MODEL}")
         model = load_model(DEMO_MODEL)
         self.assertEqual(verify_model(model), [])
@@ -368,6 +447,10 @@ class DemoArtifactTests(unittest.TestCase):
         self.assertTrue((DEMO_ARTIFACTS / "base-model.json").is_file())
 
     def test_demo_model_is_reproducible_from_checked_in_inputs(self):
+        """GTest CLI, export and demo boundary: Demo model is reproducible from checked-in inputs.
+
+        @verifies TW-LLR-169
+        """
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             ws = root / "workspace"

@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""TraceWeave Windows 内网试用包的本机启动器。
+"""TraceWeave Windows 内网试用包（r8）的本机启动器。
 
 只依赖 Python 标准库。启动器把数据写到解压目录下的 ``data/``，只监听
-127.0.0.1，并在服务就绪后自动打开默认浏览器。自检脚本复用同一个启动器，
-通过 ``--stop-file`` 在验证结束后正常收尾。
+127.0.0.1，并在服务就绪后自动打开默认浏览器。r8 起默认内容为随包内置的
+只读自管理基线 ``builtin/self_project/``：启动器把包内该目录通过
+``--builtin-dir`` 交给平台服务，由后端校验后种入只读项目
+``prj_builtin_self``。默认路径不需要 CMake/Ninja/Clang；旧 ADM 样例仅是
+非默认 legacy 参考，由使用者在项目中心手动导入。
+
+自检脚本复用同一个启动器，通过 ``--ready-file`` / ``--stop-file`` 在验证
+生命周期内自动收尾；正常双击启动不支持这些隐藏参数。
 """
 
 from __future__ import annotations
@@ -20,11 +26,13 @@ import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Sequence
 
 
 DEFAULT_SOURCE_ROOTS = ("sources",)
 MAX_SOURCE_ROOTS = 64
+BUILTIN_PROJECT_SUBDIR = ("builtin", "self_project")
+BUILTIN_ARTIFACT_HINT = "内置只读自管理基线 builtin/self_project/manifest.json"
 
 
 class SourceRootConfigError(ValueError):
@@ -37,6 +45,15 @@ def bundle_root() -> Path:
 
 def app_root() -> Path:
     return bundle_root() / "app"
+
+
+def packaged_builtin_dir(root: Optional[Path] = None) -> Optional[Path]:
+    """Return the bundled read-only baseline directory when it is present."""
+
+    candidate = (root if root is not None else bundle_root()).joinpath(*BUILTIN_PROJECT_SUBDIR)
+    if (candidate / "manifest.json").is_file():
+        return candidate.resolve()
+    return None
 
 
 def resolve_source_roots(
@@ -108,6 +125,53 @@ def resolve_source_roots(
             "没有可用的本地源码根；请检查 pilot.config.json 的 sourceRoots 或 TRACEWEAVE_ALLOW_SOURCE_ROOTS"
         )
     return roots, warnings
+
+
+def build_serve_command(
+    *,
+    python_executable: str,
+    port: int,
+    data_dir: Path,
+    app: Path,
+    allowed_source_roots: Sequence[Path] = (),
+    builtin_dir: Optional[Path] = None,
+) -> list[str]:
+    """Build the ``python -m traceweave_platform serve`` command line.
+
+    ``builtin_dir`` is passed explicitly when the packaged baseline exists so
+    the service seeds ``prj_builtin_self`` even though the launcher starts the
+    child with ``cwd=<root>/app`` (the CLI's repository-checkout fallback would
+    look for ``<cwd>/builtin/self_project``).  When ``builtin_dir`` is None the
+    backend keeps its own resolution order (``TRACEWEAVE_BUILTIN_DIR`` /
+    packaged layout auto-detection).  Source roots remain an explicit allowlist.
+
+    @satisfies TW-LLR-133
+    """
+
+    command = [
+        python_executable,
+        "-X",
+        "utf8",
+        "-u",
+        "-m",
+        "traceweave_platform",
+        "serve",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(port),
+        "--data-dir",
+        str(data_dir),
+        "--studio-dist",
+        str(app / "studio" / "dist"),
+        "--console-dir",
+        str(app / "platform" / "console"),
+    ]
+    if builtin_dir is not None:
+        command += ["--builtin-dir", str(builtin_dir)]
+    for allowed_root in allowed_source_roots:
+        command += ["--allow-source-root", str(allowed_root)]
+    return command
 
 
 def build_env(app: Path) -> Dict[str, str]:
@@ -226,16 +290,19 @@ def _stop_child(proc: subprocess.Popen[Any]) -> None:
 
 
 def print_environment(env: Dict[str, str]) -> None:
-    print("TraceWeave 内网试用包 · 本机启动检查", flush=True)
+    print("TraceWeave 内网试用包 r8 · 本机启动检查", flush=True)
     print(f"  Python : {sys.version.split()[0]}  ({sys.executable})", flush=True)
+    print("  默认内容：内置只读自管理项目（prj_builtin_self，可在项目中心只读查看并复制为可写项目）", flush=True)
+    print("  默认自检/项目中心只需 Python 标准库，不需要 CMake/Ninja/Clang。", flush=True)
+    optional: list[str] = []
     for tool in ("cmake", "ninja", "clang", "clang-20", "clang-cl", "cc", "gcc", "cl"):
         found = shutil.which(tool, path=env.get("PATH"))
         if found:
-            print(f"  {tool:<6} : {found}", flush=True)
-    if not shutil.which("cmake", path=env.get("PATH")):
-        print("  警告：当前窗口未找到 cmake；可以打开界面，但样例导入会失败。请先运行 SelfCheck.cmd 查看原因。", flush=True)
-    if not shutil.which("ninja", path=env.get("PATH")):
-        print("  警告：当前窗口未找到 ninja；可以打开界面，但 ADM 样例需要现有 Ninja 环境。", flush=True)
+            optional.append(f"{tool}={found}")
+    if optional:
+        print("  可选旧 ADM 样例工具（仅在手动导入 legacy ADM 样例时才用到）：" + "；".join(optional), flush=True)
+    else:
+        print("  未发现 CMake/Ninja/C 编译器：不影响默认自管理项目与默认自检；仅旧 ADM 样例手动导入不可用。", flush=True)
     print("", flush=True)
 
 
@@ -256,6 +323,19 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    """Launch the loopback trial service with the bundled read-only baseline.
+
+    Default data lives under ``<extracted root>/data``.  Only ``127.0.0.1`` is
+    accepted; the preferred port falls back to an OS-assigned free port.  One
+    instance per data directory is enforced by :class:`InstanceLock`.  The
+    bundled ``builtin/self_project`` (when present) is passed as
+    ``--builtin-dir`` unless ``TRACEWEAVE_BUILTIN_DIR`` explicitly selects
+    another baseline directory.  ``--ready-file`` / ``--stop-file`` exist only
+    for the packaged selfcheck lifecycle.
+
+    @satisfies TW-LLR-133
+    """
+
     args = parse_args(argv)
     if os.environ.get("TRACEWEAVE_NO_BROWSER") == "1":
         args.no_browser = True
@@ -287,6 +367,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         if not required.exists():
             print(f"错误：试用包不完整，缺少 {required}；请重新完整解压压缩包，不要只复制启动脚本。", flush=True)
             return 2
+    builtin_dir = packaged_builtin_dir(root)
+    external_builtin = bool(os.environ.get("TRACEWEAVE_BUILTIN_DIR", "").strip())
+    if builtin_dir is None and not external_builtin:
+        print(
+            "警告：包内缺少内置自管理基线 builtin/self_project（未找到 manifest.json）；"
+            "服务仍可启动，但默认只读项目不可用。请重新完整解压 r8 包。",
+            flush=True,
+        )
 
     lock = InstanceLock(data_dir)
     instance_file = data_dir / ".traceweave-instance.json"
@@ -312,27 +400,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         data_dir.mkdir(parents=True, exist_ok=True)
         port = choose_port(args.port)
         base_url = f"http://127.0.0.1:{port}"
-        command = [
-            sys.executable,
-            "-X",
-            "utf8",
-            "-u",
-            "-m",
-            "traceweave_platform",
-            "serve",
-            "--host",
-            "127.0.0.1",
-            "--port",
-            str(port),
-            "--data-dir",
-            str(data_dir),
-            "--studio-dist",
-            str(app / "studio" / "dist"),
-            "--console-dir",
-            str(app / "platform" / "console"),
-        ]
-        for allowed_root in allowed_source_roots:
-            command += ["--allow-source-root", str(allowed_root)]
+        command = build_serve_command(
+            python_executable=sys.executable,
+            port=port,
+            data_dir=data_dir,
+            app=app,
+            allowed_source_roots=allowed_source_roots,
+            builtin_dir=None if external_builtin else builtin_dir,
+        )
         if not args.quiet:
             print_environment(env)
             for warning in source_root_warnings:
@@ -341,6 +416,10 @@ def main(argv: Optional[list[str]] = None) -> int:
             for allowed_root in allowed_source_roots:
                 print(f"  · {allowed_root}", flush=True)
             print(f"数据目录：{data_dir}", flush=True)
+            if builtin_dir is not None and not external_builtin:
+                print(f"内置只读自管理基线：{builtin_dir}", flush=True)
+            elif external_builtin:
+                print("内置自管理基线：使用 TRACEWEAVE_BUILTIN_DIR 指定的目录", flush=True)
             print("正在启动本机只读审阅服务…", flush=True)
         proc = subprocess.Popen(command, cwd=str(app), env=env)
 

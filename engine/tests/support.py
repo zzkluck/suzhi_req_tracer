@@ -38,6 +38,8 @@ def build_files(
     *,
     generated_at: str = FIXED_TIME,
     demo: bool = False,
+    verification_run: Optional[dict] = None,
+    verification_files: Optional[Dict[str, Any]] = None,
 ) -> dict:
     """Create a temporary workspace from ``{relative_path: str|bytes}`` and return its model.
 
@@ -54,7 +56,30 @@ def build_files(
                 target.write_bytes(content)
             else:
                 target.write_text(content, encoding="utf-8", newline="")
-        model = build_model(root, config or EngineConfig(), generated_at=generated_at, demo=demo)
+        extra_workspace = None
+        if verification_files is not None:
+            # Hidden directory name: the main workspace walk skips it, while
+            # scanning it directly yields the intended repo-relative paths.
+            extra_workspace = root / ".verification-workspace"
+            for relative, content in verification_files.items():
+                target = extra_workspace / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if isinstance(content, bytes):
+                    target.write_bytes(content)
+                else:
+                    target.write_text(content, encoding="utf-8", newline="")
+        kwargs: Dict[str, Any] = {}
+        if verification_run is not None:
+            kwargs["verification_run"] = verification_run
+        if extra_workspace is not None:
+            kwargs["verification_workspace"] = extra_workspace
+        model = build_model(
+            root,
+            config or EngineConfig(),
+            generated_at=generated_at,
+            demo=demo,
+            **kwargs,
+        )
         return model
 
 

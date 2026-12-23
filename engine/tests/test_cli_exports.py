@@ -13,7 +13,7 @@ from pathlib import Path
 from support import FIXED_TIME, HEADER, build_files, csv_text, run_cli, standard_csv
 
 from traceweave_engine import SCHEMA_VERSION
-from traceweave_engine.config import EngineConfig, load_config, with_overrides
+from traceweave_engine.config import DEFAULT_EXTENSIONS, EngineConfig, load_config, with_overrides
 from traceweave_engine.exporters import CSV_COLUMNS, build_audit_html, build_trace_csv
 from traceweave_engine.verify import verify_model
 
@@ -43,6 +43,11 @@ class CliBuildTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_build_writes_verified_contract_model_and_out_dirs(self):
+        """Verify build writes verified contract model and out dirs.
+
+        @verifies TW-LLR-152
+        @verifies TW-LLR-159
+        """
         out = self.out_dir / "nested" / "model.json"
         code, stdout, stderr = run_cli(["build", "--workspace", str(self.root), "--out", str(out), "--generated-at", FIXED_TIME])
         self.assertEqual(code, 0, stderr)
@@ -66,6 +71,11 @@ class CliBuildTests(unittest.TestCase):
         self.assertEqual(raw, json.dumps(model, ensure_ascii=False, indent=2) + "\n")
 
     def test_demo_flag_is_explicit_and_only_adds_true_marker(self):
+        """Verify demo flag is explicit and only adds true marker.
+
+        @verifies TW-LLR-152
+        @verifies TW-LLR-159
+        """
         plain = self.out_dir / "plain.json"
         demo = self.out_dir / "demo.json"
         self.assertEqual(run_cli(["build", "--workspace", str(self.root), "--out", str(plain), "--generated-at", FIXED_TIME])[0], 0)
@@ -80,6 +90,11 @@ class CliBuildTests(unittest.TestCase):
         self.assertEqual(without_marker, plain_model)
 
     def test_build_is_byte_reproducible_with_fixed_generated_at(self):
+        """Verify build is byte reproducible with fixed generated at.
+
+        @verifies TW-LLR-152
+        @verifies TW-LLR-159
+        """
         first = self.out_dir / "first.json"
         second = self.out_dir / "second.json"
         for target in (first, second):
@@ -87,6 +102,10 @@ class CliBuildTests(unittest.TestCase):
         self.assertEqual(first.read_bytes(), second.read_bytes())
 
     def test_cli_text_overrides(self):
+        """Verify cli text overrides.
+
+        @verifies TW-LLR-159
+        """
         out = self.out_dir / "override.json"
         code, _, stderr = run_cli([
             "build", "--workspace", str(self.root), "--out", str(out), "--generated-at", FIXED_TIME,
@@ -97,6 +116,10 @@ class CliBuildTests(unittest.TestCase):
         self.assertEqual(model["project"], {"name": "审计项目", "description": "说明", "baseline": "BL-2"})
 
     def test_custom_id_pattern_overrides_default(self):
+        """Verify custom id pattern overrides default.
+
+        @verifies TW-LLR-159
+        """
         _materialize(self.root, {
             "requirements/custom.doors.csv": "ID,Title\r\nREQ-0042,Custom requirement\r\n",
             "src/custom.c": "/** @satisfies REQ-0042 */\nint custom(void);\n",
@@ -110,6 +133,10 @@ class CliBuildTests(unittest.TestCase):
         self.assertTrue(any(issue["code"] == "NONCONFORMING_REQUIREMENT_ID" for issue in model["issues"]))
 
     def test_auto_discovered_workspace_config_passes_project_metadata_and_pattern(self):
+        """Verify auto discovered workspace config passes project metadata and pattern.
+
+        @verifies TW-LLR-159
+        """
         config = {
             "idPattern": r"REQ-[0-9]{4}",
             "name": "Top-level name wins",
@@ -147,6 +174,10 @@ class CliBuildTests(unittest.TestCase):
         self.assertEqual(model["issues"], [])
 
     def test_external_config_and_cli_precedence(self):
+        """Verify external config and cli precedence.
+
+        @verifies TW-LLR-159
+        """
         config_path = Path(self._tmp.name) / "external.json"
         config_path.write_text(json.dumps({"name": "From file", "description": "file desc", "baseline": "F1", "project": {"englishName": "Ext"}}), encoding="utf-8")
         out = self.out_dir / "external.json"
@@ -156,6 +187,10 @@ class CliBuildTests(unittest.TestCase):
         self.assertEqual(project, {"name": "From CLI", "description": "file desc", "baseline": "F1", "englishName": "Ext"})
 
     def test_build_error_paths_are_diagnostic_nonzero_and_do_not_leave_output(self):
+        """Verify build error paths are diagnostic nonzero and do not leave output.
+
+        @verifies TW-LLR-159
+        """
         bad_ws = Path(self._tmp.name) / "does-not-exist"
         out = self.out_dir / "never.json"
         code, stdout, stderr = run_cli(["build", "--workspace", str(bad_ws), "--out", str(out)])
@@ -188,6 +223,10 @@ class CliBuildTests(unittest.TestCase):
         self.assertIn("--out", stderr)
 
     def test_help_and_version_are_noninteractive(self):
+        """Verify help and version are noninteractive.
+
+        @verifies TW-LLR-159
+        """
         code, stdout, stderr = run_cli(["--help"])
         self.assertEqual(code, 0)
         for command in ("build", "verify", "export-csv", "export-html"):
@@ -215,6 +254,11 @@ class CliVerifyTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_verify_good_model_exits_zero(self):
+        """Verify verify good model exits zero.
+
+        @verifies TW-LLR-155
+        @verifies TW-LLR-159
+        """
         code, stdout, stderr = run_cli(["verify", "--model", str(self.model_path)])
         self.assertEqual(code, 0)
         self.assertEqual(stderr, "")
@@ -222,6 +266,12 @@ class CliVerifyTests(unittest.TestCase):
         self.assertIn("is a consistent traceweave/v1 model", stdout)
 
     def test_verify_tampered_model_exits_nonzero_with_reason(self):
+        """Verify verify tampered model exits nonzero with reason.
+
+        @verifies TW-LLR-149
+        @verifies TW-LLR-155
+        @verifies TW-LLR-159
+        """
         model = json.loads(self.model_path.read_text(encoding="utf-8"))
         model["stats"]["covered"] = 99
         tampered = self.dir / "tampered.json"
@@ -233,6 +283,11 @@ class CliVerifyTests(unittest.TestCase):
         self.assertIn("FAILED:", stderr)
 
     def test_verify_missing_or_malformed_file_exits_nonzero(self):
+        """Verify verify missing or malformed file exits nonzero.
+
+        @verifies TW-LLR-155
+        @verifies TW-LLR-159
+        """
         code, _, stderr = run_cli(["verify", "--model", str(self.dir / "none.json")])
         self.assertEqual(code, 2)
         self.assertIn("cannot read model", stderr)
@@ -283,6 +338,10 @@ class CsvExportTests(unittest.TestCase):
         return list(csv.reader(io.StringIO(text, newline="")))
 
     def test_export_csv_one_row_per_requirement_with_linked_locations_split(self):
+        """Verify export csv one row per requirement with linked locations split.
+
+        @verifies TW-LLR-157
+        """
         out = self.dir / "trace.csv"
         code, stdout, stderr = run_cli(["export-csv", "--model", str(self.model_path), "--out", str(out)])
         self.assertEqual(code, 0, stderr)
@@ -315,6 +374,10 @@ class CsvExportTests(unittest.TestCase):
         self.assertNotIn("SSY-LLR-404", [row[0] for row in body])
 
     def test_trace_csv_function_matches_cli_and_has_parallel_columns(self):
+        """Verify trace csv function matches cli and has parallel columns.
+
+        @verifies TW-LLR-157
+        """
         text = build_trace_csv(self.model)
         header, *body = list(csv.reader(io.StringIO(text, newline="")))
         self.assertEqual(header, list(CSV_COLUMNS))
@@ -326,6 +389,10 @@ class CsvExportTests(unittest.TestCase):
                     self.assertEqual(len(row[column].split(" | ")), count, (row[0], column))
 
     def test_export_csv_refuses_inconsistent_model_and_writes_nothing(self):
+        """Verify export csv refuses inconsistent model and writes nothing.
+
+        @verifies TW-LLR-157
+        """
         tampered = copy.deepcopy(self.model)
         tampered["stats"]["validLocations"] = 999
         tampered_path = self.dir / "tampered.json"
@@ -411,18 +478,26 @@ class HtmlExportTests(unittest.TestCase):
 
 class ConfigLoadingTests(unittest.TestCase):
     def test_defaults_and_explicit_missing_file(self):
+        """Verify defaults and explicit missing file.
+
+        @verifies TW-LLR-159
+        """
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             cfg = load_config(root)
             self.assertEqual(cfg.id_pattern, r"SSY[-_][A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*")
             self.assertEqual(cfg.name, None)
-            self.assertEqual(len(cfg.code_extensions), 8)
+            self.assertEqual(len(cfg.code_extensions), len(DEFAULT_EXTENSIONS))
             self.assertEqual(cfg.project_extras, {})
             with self.assertRaises(Exception) as ctx:
                 load_config(root, root / "missing.json")
             self.assertIn("config file not found", str(ctx.exception))
 
     def test_auto_config_values_and_overrides(self):
+        """Verify auto config values and overrides.
+
+        @verifies TW-LLR-159
+        """
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "traceweave.json").write_bytes(b"\xef\xbb\xbf" + json.dumps({
@@ -440,6 +515,10 @@ class ConfigLoadingTests(unittest.TestCase):
             self.assertEqual(overridden.project_extras, cfg.project_extras)
 
     def test_config_errors_are_actionable(self):
+        """Verify config errors are actionable.
+
+        @verifies TW-LLR-159
+        """
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             path = root / "traceweave.json"

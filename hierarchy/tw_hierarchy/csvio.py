@@ -53,6 +53,7 @@ def parse_rfc4180_crlf(text: str, label: str) -> List[List[str]]:
     Quoted fields may contain commas, doubled quotes, CR and LF.  A bare CR or
     LF outside quotes, an unterminated quote, or text after a closing quote is
     a hard syntax error (never silently repaired).
+    @satisfies TW-LLR-065
     """
     rows: List[List[str]] = []
     i = 0
@@ -136,6 +137,9 @@ def parse_rfc4180_crlf(text: str, label: str) -> List[List[str]]:
 
 
 def _decode_utf8(data: bytes, label: str, *, strip_bom: bool) -> Tuple[str, bool]:
+    """
+    @satisfies TW-LLR-065
+    """
     had_bom = data.startswith(BOM)
     if strip_bom:
         if not had_bom:
@@ -160,6 +164,8 @@ def parse_doors_snapshot(
     Rules mirror doors/validate_doors_csv.py: UTF-8 BOM, CRLF, exact header,
     all-or-nothing rejection.  The legacy R4 LLR snapshot is not re-parsed
     here; LLR nodes come verbatim from the base model.
+    @satisfies TW-LLR-065
+    @satisfies TW-LLR-066
     """
     label = f"{level} snapshot {display_file}"
     text, _ = _decode_utf8(data, label, strip_bom=True)
@@ -269,6 +275,8 @@ def parse_trace_links(data: bytes, display_file: str) -> Dict[str, Any]:
     Returned ``rows`` keep the original CSV row number (header = 1) and one
     ``cells`` mapping per data row, including rows that later fail semantic
     validation (those become explicit diagnostics, never silent drops).
+    @satisfies TW-LLR-065
+    @satisfies TW-LLR-066
     """
     label = f"links CSV {display_file}"
     text, _ = _decode_utf8(data, label, strip_bom=False)

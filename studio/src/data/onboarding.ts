@@ -202,6 +202,18 @@ export interface DoorsHandoff {
   [key: string]: unknown;
 }
 
+/**
+ * Legacy, non-default ADM onboarding reference fixtures.
+ *
+ * These snapshots are consumed only by the ProjectImport reference page. The
+ * flagship default experience (Overview / Studio / Coverage / EvidenceReport /
+ * Lineage) reads the platform self-managed trace model instead; nothing here
+ * is used as the default project, and none of it is generated from the active
+ * snapshot.
+ */
+export const ONBOARDING_LEGACY_ADM = true;
+export const ONBOARDING_LEGACY_LABEL = '旧 ADM · 非默认参考';
+
 export const onboardingDemo = demoRaw as unknown as OnboardingDemo;
 
 export const HANDOFFS: Record<string, DoorsHandoff> = {

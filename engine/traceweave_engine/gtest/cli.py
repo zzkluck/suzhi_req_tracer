@@ -21,6 +21,10 @@ def _print_problems(problems: List[str]) -> None:
 
 
 def _domain_error_count(model: Dict[str, Any]) -> int:
+    """Count error-severity issues across the test domain and its runs.
+
+    @satisfies TW-LLR-168
+    """
     count = sum(1 for item in model["tests"]["issues"] if item.get("severity") == "error")
     for run in model["testRuns"]:
         count += sum(1 for item in run.get("issues", []) if item.get("severity") == "error")
@@ -28,6 +32,11 @@ def _domain_error_count(model: Dict[str, Any]) -> int:
 
 
 def command_import_gtest(args: argparse.Namespace) -> int:
+    """Run ``import-gtest``: verify the base model, add the explicit test domain and write JSON.
+
+    @satisfies TW-LLR-168
+    @satisfies TW-LLR-169
+    """
     workspace = Path(args.workspace)
     if not workspace.exists():
         raise TraceWeaveError(f"workspace does not exist: {workspace}")
@@ -92,6 +101,10 @@ def command_import_gtest(args: argparse.Namespace) -> int:
 
 
 def command_report_gtest(args: argparse.Namespace) -> int:
+    """Run ``report-gtest``: write Markdown only for a verified model carrying the test domain.
+
+    @satisfies TW-LLR-169
+    """
     model = load_model(args.model)
     problems = verify_model(model)
     if problems:
@@ -111,7 +124,11 @@ def command_report_gtest(args: argparse.Namespace) -> int:
 
 
 def register_gtest_commands(subparsers: Any) -> None:
-    """Attach ``import-gtest`` and ``report-gtest`` to the main CLI parser."""
+    """Attach ``import-gtest`` and ``report-gtest`` to the main CLI parser.
+
+    @satisfies TW-LLR-168
+    @satisfies TW-LLR-169
+    """
     gtest = subparsers.add_parser(
         "import-gtest",
         help="augment a verified traceweave/v1 model with the optional Google Test domain (scan, strict XML import, reconciliation)",

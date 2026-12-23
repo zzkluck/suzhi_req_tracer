@@ -42,7 +42,7 @@ export function CommandPalette({
       { id: 'nav-gaps', group: '前往', label: '覆盖与缺口', hint: `${model.gaps.length} 条缺口 · ${model.orphans.length} 条孤立引用`, icon: 'graph', keywords: 'coverage gap orphan 异常 孤立 缺口', run: () => onNavigate('graph') },
       { id: 'nav-report', group: '前往', label: '证据报告', hint: '审阅、打印与导出', icon: 'shield', keywords: 'report assurance evidence 导出 报告', run: () => onNavigate('assurance') },
       { id: 'nav-lineage', group: '前往', label: '聚焦追溯', hint: '检索需求/代码，局部展开上下游证据链', icon: 'lineage', keywords: 'lineage trace focus 聚焦追溯 检索 搜索 需求 上下游 证据链', run: () => onNavigate('lineage') },
-      { id: 'nav-import', group: '前往', label: '导入项目', hint: 'CMake 配置扫描与 DOORS 交接', icon: 'import', keywords: 'import cmake doors 导入 项目 交接 onboarding', run: () => onNavigate('import') },
+      { id: 'nav-import', group: '前往', label: '旧 ADM 参考（非默认）', hint: '旧 ADM 合成 CMake 扫描与 DOORS 交接参考夹具；不读取当前项目', icon: 'import', keywords: 'legacy adm cmake doors 旧 ADM 参考 导入 项目 交接 onboarding', run: () => onNavigate('import') },
     ];
     const actions: CommandItem[] = [
       { id: 'action-export', group: '操作', label: '导出追溯矩阵 CSV', hint: `${model.stats.validLocations + model.stats.gaps + model.stats.orphanReferences} 行记录 · 含缺口与孤立引用`, icon: 'download', keywords: 'export csv download 导出 下载 矩阵', run: onExport },

@@ -6,7 +6,14 @@ Workspace scanning is read-only and offline:
   a DOORS snapshot; the snapshot is authoritative for requirement IDs and is
   never modified;
 * every ``requirements/**/*.md`` is an optional local Markdown adapter;
-* every file with a configured C/C++ suffix is lexed for annotations.
+* every file with a configured code suffix is scanned for annotations:
+  C/C++ through the original lexer, Python through ``ast`` docstrings and
+  JavaScript/TypeScript through a comment-aware lexer.  Implementation
+  anchors come from ``@satisfies``; ``@verifies`` in recognised test code
+  produces optional static verification links and never enters
+  ``codeLocations`` or coverage;
+* an optional normalized verification run (``verification_run=``) is joined
+  with the static links into the optional top-level ``verification`` block.
 
 Sources, requirements, code locations and issues are emitted in a stable order
 that depends only on workspace content and the configuration -- never on
@@ -20,7 +27,7 @@ import re
 import stat
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 from . import SCHEMA_VERSION, TOOL_NAME, __version__
 from .config import EngineConfig, is_excluded_dir, relative_posix
@@ -35,7 +42,9 @@ from .cscan import (
 )
 from .errors import ConfigError
 from .models import IssueDraft, Requirement, coverage_percentage
+from .polyglot import extract_model_annotations, language_family, scan_model_annotations
 from .requirements import parse_doors_csv, parse_markdown_requirements, sha256_bytes
+from .verification import build_verification
 
 _ID_PATTERN_CACHE: Dict[str, re.Pattern[str]] = {}
 
@@ -50,6 +59,8 @@ def is_binary_bytes(raw: bytes) -> bool:
 
     The complete byte string is inspected.  Looking only at a leading sample
     would let a NUL/control suffix slip through into the model and codeContents.
+
+    @satisfies TW-LLR-151
     """
     if not raw:
         return False
@@ -60,7 +71,12 @@ def is_binary_bytes(raw: bytes) -> bool:
 
 
 def _walk_workspace(workspace: Path, config: EngineConfig) -> Tuple[List[str], List[str], List[str]]:
-    """Return sorted relative POSIX paths for DOORS snapshots, Markdown docs, code files."""
+    """Return sorted relative POSIX paths for DOORS snapshots, Markdown docs, code files.
+
+    Symlinked directories and file symlinks are never followed or listed.
+
+    @satisfies TW-LLR-151
+    """
     excluded = config.excluded_dirs
     doors: List[str] = []
     markdown: List[str] = []
@@ -116,6 +132,10 @@ def _draft(
 
 
 def _finalize_issues(drafts: Sequence[IssueDraft]) -> List[Dict[str, Any]]:
+    """Sort, number (``ISSUE-NNNN``) and project issue drafts to the seven-key shape.
+
+    @satisfies TW-LLR-154
+    """
     ordered = sorted(
         enumerate(drafts),
         key=lambda pair: (
@@ -142,7 +162,10 @@ def _finalize_issues(drafts: Sequence[IssueDraft]) -> List[Dict[str, Any]]:
 
 
 def _read_bytes(path: Path, rel: str, drafts: List[IssueDraft], origin: int) -> Optional[bytes]:
-    """Read one regular, non-symlink file without ever blocking on a FIFO or following links."""
+    """Read one regular, non-symlink file without ever blocking on a FIFO or following links.
+
+    @satisfies TW-LLR-151
+    """
     fd = -1
     try:
         # O_NONBLOCK is essential: opening a FIFO O_RDONLY without a writer
@@ -187,12 +210,137 @@ def _read_bytes(path: Path, rel: str, drafts: List[IssueDraft], origin: int) -> 
                 pass
 
 
+def _scan_verification_workspace(
+    verification_root: Path,
+    config: EngineConfig,
+    pattern: "re.Pattern[str]",
+    known_ids: Set[str],
+    already_scanned: Set[str],
+    drafts: List[IssueDraft],
+    links: List[Dict[str, Any]],
+    file_entries: List[Dict[str, Any]],
+) -> bool:
+    """Scan an extra source tree for ``@verifies`` links only.
+
+    Used when ingestion stages only production files in its build workspace
+    while the full source snapshot is available separately.  Files already
+    scanned in the main workspace (same repo-relative path) are skipped so no
+    link or issue is emitted twice.  Files scanned here are recorded only in
+    ``sources.verificationFiles``; they never enter ``sources.codeFiles``,
+    ``codeContents``, ``codeLocations``, gaps or coverage.  ``@satisfies``
+    annotations in this extra tree are ignored.
+    """
+    _doors, _markdown, extra_files = _walk_workspace(verification_root, config)
+    language_by_suffix = {ext.lower(): lang for ext, lang in config.code_extensions.items()}
+    saw_verifies = False
+    for rel in extra_files:
+        if rel in already_scanned:
+            continue
+        language = language_by_suffix.get(os.path.splitext(rel.lower())[1], "c")
+        if language_family(language) == "c":
+            continue
+        raw = _read_bytes(verification_root / rel, rel, drafts, 70)
+        if raw is None:
+            continue
+        if is_binary_bytes(raw):
+            continue
+        try:
+            decoded = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            drafts.append(
+                _draft(
+                    "error",
+                    "INPUT_DECODE_ERROR",
+                    f"Source file {rel} is not valid UTF-8: {exc}; file skipped",
+                    file=rel,
+                    origin=70,
+                )
+            )
+            continue
+        file_entries.append({"file": rel, "sha256": sha256_bytes(raw), "language": language})
+        normalized = decoded.replace("\r\n", "\n").replace("\r", "\n")
+        result = scan_model_annotations(language, rel, normalized, pattern)
+        for start_line in result.unterminated_comments:
+            drafts.append(
+                _draft(
+                    "warning",
+                    "UNTERMINATED_COMMENT",
+                    f"Block comment starting at {rel}:{start_line} is not closed before end of file",
+                    file=rel,
+                    line=start_line,
+                    origin=72,
+                )
+            )
+        for syntax in result.syntax_errors:
+            syntax_line = syntax.get("line")
+            drafts.append(
+                _draft(
+                    "error",
+                    "PYTHON_SYNTAX_ERROR" if language_family(language) == "python" else "SOURCE_SYNTAX_ERROR",
+                    (
+                        f"Source file {rel} could not be parsed at line {syntax_line}: "
+                        f"{syntax.get('message')}; annotations in this file were not scanned"
+                    ),
+                    file=rel,
+                    line=syntax_line if isinstance(syntax_line, int) else None,
+                    origin=72,
+                )
+            )
+        for issue in result.issues:
+            drafts.append(
+                _draft(
+                    issue.severity,
+                    issue.code,
+                    issue.message,
+                    file=rel,
+                    line=issue.line,
+                    requirement_id=issue.requirement_id,
+                    origin=75,
+                )
+            )
+        for hit in result.verifies:
+            if hit.requirement_id not in known_ids:
+                drafts.append(
+                    _draft(
+                        "warning",
+                        "ORPHAN_VERIFICATION",
+                        (
+                            f"Verification annotation {hit.evidence!r} at {rel}:{hit.tag_line} on test "
+                            f"{hit.test_id!r} refers to requirement {hit.requirement_id} which is not defined "
+                            "by any imported requirement snapshot or Markdown document; link ignored"
+                        ),
+                        file=rel,
+                        line=hit.tag_line,
+                        requirement_id=hit.requirement_id,
+                        origin=76,
+                    )
+                )
+                continue
+            links.append(
+                {
+                    "requirementId": hit.requirement_id,
+                    "file": rel,
+                    "symbol": hit.symbol,
+                    "signature": hit.signature,
+                    "anchorLine": hit.anchor_line,
+                    "tagLine": hit.tag_line,
+                    "testId": hit.test_id,
+                    "tag": hit.tag,
+                }
+            )
+        if result.saw_verifies:
+            saw_verifies = True
+    return saw_verifies
+
+
 def build_model(
     workspace: Path | str,
     config: Optional[EngineConfig] = None,
     *,
     generated_at: Optional[str] = None,
     demo: bool = False,
+    verification_run: Optional[Mapping[str, Any]] = None,
+    verification_workspace: Optional[Path | str] = None,
 ) -> Dict[str, Any]:
     """Scan ``workspace`` and return the canonical model dictionary.
 
@@ -200,6 +348,28 @@ def build_model(
     reproducibility; otherwise the current UTC time is used.  ``demo`` emits the
     explicit ``"demo": true`` marker only when the caller asked for it -- it is
     never inferred from content or workspace names.
+
+    ``verification_run`` is an optional normalized
+    ``traceweave.verification-run/v1`` mapping (not a path).  When supplied it
+    is validated and joined with static ``@verifies`` links into the optional
+    top-level ``verification`` block; without it, static links alone yield a
+    ``not-collected`` verification block, and with neither links nor run the
+    block is omitted entirely.
+
+    ``verification_workspace`` is an optional additional source tree (for
+    example the complete uploaded source snapshot when ``workspace`` only
+    contains staged production files).  It is scanned read-only for
+    ``@verifies`` links and verification validation issues only; its files are
+    recorded as ``sources.verificationFiles`` and never enter
+    ``sources.codeFiles``, ``codeContents``, ``codeLocations``, gaps or
+    coverage.  Paths already scanned from ``workspace`` are skipped.
+
+    @satisfies TW-LLR-147
+    @satisfies TW-LLR-148
+    @satisfies TW-LLR-150
+    @satisfies TW-LLR-152
+    @satisfies TW-LLR-153
+    @satisfies TW-LLR-154
     """
     workspace_path = Path(workspace)
     if not workspace_path.exists():
@@ -210,6 +380,14 @@ def build_model(
     if config is None:
         config = EngineConfig()
     pattern = config.compiled_id_pattern()
+    verification_root: Optional[Path] = None
+    if verification_workspace is not None:
+        candidate = Path(verification_workspace)
+        if not candidate.exists():
+            raise ConfigError(f"verification workspace does not exist: {candidate}")
+        if not candidate.is_dir():
+            raise ConfigError(f"verification workspace is not a directory: {candidate}")
+        verification_root = candidate.resolve()
 
     doors_files, markdown_files, code_files = _walk_workspace(workspace_path, config)
     drafts: List[IssueDraft] = []
@@ -297,6 +475,9 @@ def build_model(
     code_file_entries: List[Dict[str, Any]] = []
     code_contents: Dict[str, str] = {}
     locations: List[Dict[str, Any]] = []
+    verification_links: List[Dict[str, Any]] = []
+    verification_file_entries: List[Dict[str, Any]] = []
+    saw_verifies = False
     language_by_suffix = {ext.lower(): lang for ext, lang in config.code_extensions.items()}
 
     for rel in code_files:
@@ -326,6 +507,135 @@ def build_model(
 
         # The lexer works on normalized newlines; all reported lines are 1-based.
         normalized = decoded.replace("\r\n", "\n").replace("\r", "\n")
+
+        # Python / JavaScript / TypeScript annotations ------------------------
+        family = language_family(language)
+        if family != "c":
+            result = scan_model_annotations(language, rel, normalized, pattern)
+            for start_line in result.unterminated_comments:
+                drafts.append(
+                    _draft(
+                        "warning",
+                        "UNTERMINATED_COMMENT",
+                        f"Block comment starting at {rel}:{start_line} is not closed before end of file",
+                        file=rel,
+                        line=start_line,
+                        origin=42,
+                    )
+                )
+            for syntax in result.syntax_errors:
+                syntax_line = syntax.get("line")
+                drafts.append(
+                    _draft(
+                        "error",
+                        "PYTHON_SYNTAX_ERROR" if family == "python" else "SOURCE_SYNTAX_ERROR",
+                        (
+                            f"Source file {rel} could not be parsed at line {syntax_line}: "
+                            f"{syntax.get('message')}; annotations in this file were not scanned"
+                        ),
+                        file=rel,
+                        line=syntax_line if isinstance(syntax_line, int) else None,
+                        origin=42,
+                    )
+                )
+            for hit in result.satisfies:
+                exists = hit.requirement_id in known_ids
+                uid = f"loc-{len(locations) + 1:04d}"
+                locations.append(
+                    {
+                        "uid": uid,
+                        "requirementId": hit.requirement_id,
+                        "file": rel,
+                        "symbol": hit.symbol,
+                        "signature": hit.signature,
+                        "anchorLine": hit.anchor_line,
+                        "commentStartLine": hit.comment_start_line,
+                        "commentEndLine": hit.comment_end_line,
+                        "endLine": hit.end_line,
+                        "tag": hit.tag,
+                        "tagLine": hit.tag_line,
+                        "rawValue": hit.raw_value,
+                        "evidence": hit.evidence,
+                        "status": "linked" if exists else "orphan",
+                    }
+                )
+            for hit in result.unattached:
+                drafts.append(
+                    _draft(
+                        "warning",
+                        "UNATTACHED_ANNOTATION",
+                        (
+                            f"Annotation {hit.evidence!r} at {rel}:{hit.tag_line} is not attached to a "
+                            "recognisable code declaration; no code location was created"
+                        ),
+                        file=rel,
+                        line=hit.tag_line,
+                        requirement_id=hit.requirement_id,
+                        origin=48,
+                    )
+                )
+            for empty in result.empty_satisfies:
+                value_note = f" (value: {empty.raw_value!r})" if empty.raw_value else ""
+                drafts.append(
+                    _draft(
+                        "warning",
+                        "EMPTY_SATISFIES",
+                        (
+                            f"Satisfies label {empty.tag!r} at {rel}:{empty.tag_line} has no valid requirement ID"
+                            f"{value_note}; annotation ignored"
+                        ),
+                        file=rel,
+                        line=empty.tag_line,
+                        origin=45,
+                    )
+                )
+            for issue in result.issues:
+                drafts.append(
+                    _draft(
+                        issue.severity,
+                        issue.code,
+                        issue.message,
+                        file=rel,
+                        line=issue.line,
+                        requirement_id=issue.requirement_id,
+                        origin=55,
+                    )
+                )
+            for hit in result.verifies:
+                if hit.requirement_id not in known_ids:
+                    drafts.append(
+                        _draft(
+                            "warning",
+                            "ORPHAN_VERIFICATION",
+                            (
+                                f"Verification annotation {hit.evidence!r} at {rel}:{hit.tag_line} on test "
+                                f"{hit.test_id!r} refers to requirement {hit.requirement_id} which is not defined "
+                                "by any imported requirement snapshot or Markdown document; link ignored"
+                            ),
+                            file=rel,
+                            line=hit.tag_line,
+                            requirement_id=hit.requirement_id,
+                            origin=56,
+                        )
+                    )
+                    continue
+                verification_links.append(
+                    {
+                        "requirementId": hit.requirement_id,
+                        "file": rel,
+                        "symbol": hit.symbol,
+                        "signature": hit.signature,
+                        "anchorLine": hit.anchor_line,
+                        "tagLine": hit.tag_line,
+                        "testId": hit.test_id,
+                        "tag": hit.tag,
+                    }
+                )
+            if result.saw_verifies:
+                saw_verifies = True
+            continue
+
+        # C / C++ annotations (original lexer, unchanged semantics) ----------
         lexed = lex_c(normalized)
         for comment in lexed.unterminated_comments:
             drafts.append(
@@ -419,6 +729,21 @@ def build_model(
                     )
                 )
 
+    if verification_root is not None:
+        extra_saw_verifies = _scan_verification_workspace(
+            verification_root,
+            config,
+            pattern,
+            known_ids,
+            set(code_files),
+            drafts,
+            verification_links,
+            verification_file_entries,
+        )
+        saw_verifies = saw_verifies or extra_saw_verifies
+
+    verification = build_verification(verification_links, verification_run, saw_verifies=saw_verifies)
+
     # Orphan diagnostics are emitted after every requirement source was seen.
     for location in locations:
         if location["status"] != "orphan":
@@ -486,24 +811,30 @@ def build_model(
         if key not in project:
             project[key] = value
 
+    sources_block: Dict[str, Any] = {
+        "doorsSnapshots": doors_snapshots,
+        "codeFiles": code_file_entries,
+        "markdownDocuments": markdown_documents,
+    }
+    if verification_file_entries:
+        sources_block["verificationFiles"] = verification_file_entries
+
     model: Dict[str, Any] = {
         "schemaVersion": SCHEMA_VERSION,
         "project": project,
         "generatedAt": generated_at if generated_at is not None else utc_now(),
         "tool": {"name": TOOL_NAME, "version": __version__},
-        "sources": {
-            "doorsSnapshots": doors_snapshots,
-            "codeFiles": code_file_entries,
-            "markdownDocuments": markdown_documents,
-        },
+        "sources": sources_block,
         "requirements": requirement_dicts,
         "codeLocations": locations,
         "issues": issues,
         "gaps": gaps,
         "orphans": orphans,
         "stats": stats,
-        "codeContents": code_contents,
     }
+    if verification is not None:
+        model["verification"] = verification
+    model["codeContents"] = code_contents
     if demo:
         model["demo"] = True
     return model

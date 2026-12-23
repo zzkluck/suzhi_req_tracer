@@ -31,6 +31,7 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 | `--data-dir` | `.local/platform-data` | 运行数据目录 |
 | `--studio-dist` | `studio/dist` | 旗舰构建产物目录 |
 | `--console-dir` | `platform/console` | 项目中心静态目录 |
+| `--builtin-dir DIR` | 自动探测 | 内置只读自管理基线资产目录（`builtin/self_project`，含 `manifest.json`）；优先级：`--builtin-dir` → `TRACEWEAVE_BUILTIN_DIR` 环境变量 → 打包布局 `<console_dir>/../../builtin/self_project` → `serve` 启动时 `<cwd>/builtin/self_project`（仓库 dev 便利，直接构造 `PlatformService` 不会隐式取 cwd）。目录缺失/损坏只记警告并跳过种入，不影响服务启动 |
 | `--allow-source-root DIR` | 无（禁用） | 允许 `sourcePath` 导入的根目录，可重复；不给则只能走 `archiveBase64` 上传 |
 | `--workers` | `2` | 后台作业线程数（`TRACEWEAVE_WORKERS`） |
 | `--max-body-bytes` | 32 MiB | JSON 请求体上限（`TRACEWEAVE_MAX_BODY_BYTES`） |
@@ -40,6 +41,8 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 | `--log-level` | `INFO` | `DEBUG` 可看到每个 HTTP 请求 |
 
 另有环境变量 `TRACEWEAVE_MAX_SOURCE_FILES`（默认 5000）与 `TRACEWEAVE_MAX_SOURCE_BYTES`（默认 256 MiB）限制 `sourcePath` 快照复制；单源码文件上限固定 64 MiB。超过任一限制都会返回 413 或使后台作业失败（错误信息含“上限”）。
+
+验证报告导入限制（环境变量可覆盖）：`TRACEWEAVE_MAX_VERIFICATION_REPORT_BYTES`（默认 8 MiB，JUnit XML 字节）、`TRACEWEAVE_MAX_VERIFICATION_CASES`（默认 20000）、`TRACEWEAVE_MAX_VERIFICATION_METADATA_BYTES`（默认 256 KiB）。
 
 ## 2. 功能边界：Phase 1 已实现 / 未实现
 
@@ -57,6 +60,8 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 - 只读基线差异：`GET /api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` 读取同项目两个 `ready` 证据的 `trace-model.extended.json`，直接返回 `derive_baseline_diff` 的 `traceweave.baseline-diff/v1` 对象（需求/链接/代码锚点的新增、删除、字段级变化与 `suspectCandidates` 未确认机器候选）；不改变 active、快照、文件或审计。项目中心已提供只读差异工作台。
 - 可复现审阅质量包（R6）：`GET /api/projects/{pid}/evidence-revisions/{eid}/review-package[?compareTo={old_eid}]` 对本项目 `ready` 证据按需生成确定性只读 ZIP（`traceweave.review-package/v1`）。包内含 `manifest.json`（只读/非认证/未签名 flags、范围、计数、原始与脱敏指纹）、`trace-model.json` / `trace-model.extended.json` / `hierarchy-overlay.json`（**`codeContents` 默认移除为 `{}`**）、BOM UTF-8 防公式注入的 `traceability-matrix.csv`、自包含离线 `summary.html`、`README.txt`、`SHA256SUMS.txt`，可选 `audit-log.json` / `baseline-diff.json`。同输入同字节、不写源目录/SQLite/审计、不缓存；不泄漏 data-dir 绝对路径或 now。项目中心每张 ready 证据卡下提供「审阅与交付」下载链接与可选的「对比基线版本（可选）」（排除自身，非 ready 仅禁用按钮）。**只读分析证据，非认证/非适航符合性报告/未签批/非电子签名，覆盖率不等于验证**；详见 `platform/docs/REVIEW-PACKAGE.md`，样例 `platform/docs/sample-review-package.zip`。
 - 覆盖与缺口多口径只读工作台（调研 R4）：`GET /api/projects/{pid}/evidence-revisions/{eid}/coverage` 读取本项目 `ready` 证据的不可变 `trace-model.extended.json`，直接返回纯模块 `coverage.derive_coverage_workbench(model, view=..., query=..., level=..., limit=..., offset=...)` 的 `traceweave.coverage-workbench/v1` 对象；`view` 支持 `all/annotated/gaps/orphan-references/traceability-gaps`，`q/level/limit/offset` 服务端过滤分页，未知/重复参数与非法值 400、跨项目/未知 404、未就绪/损坏 409。口径 A 标注覆盖（LLR 有效 `@satisfies` 锚点，83.3% 仅表示标注存在、不代表验证通过）与 B 声明缺口互斥；C 孤立引用独立分组、不是需求行、不计入覆盖/缺口/总需求数；D 层间缺口只来自 `hierarchy.traceGaps`，不改变 LLR `coveragePct`，base-only 为 `not-present` 而非零；E 测试证据无 overlay 时 `not-collected`，GTest canonical 仅可选展示原始计数。不提供单一质量分/合规率；只读、不写 active/审计/制品。项目中心在 ready 证据下展示「覆盖与缺口」只读工作台。契约见 `platform/docs/COVERAGE.md`。
+- **CI 验证报告导入（自报工件）与单一验证模型**：`POST /api/projects/{pid}/verification-reports` 接收 JUnit XML + 来源 metadata，严格校验大小/用例数/XML 安全/元数据字段/`junit.sha256`/`sourceDigest`（与目标源码快照的 `traceweave_engine.self_digest.snapshot_digest` 一致），不可变落盘并审计。证据构建可传 `verificationReportId`，归一化 run 经 ingestion `--verification-run` 进入引擎单一 `verification` 模型；coverage 仅在模型含 `verification` 时新增独立顶层/行级验证投影（不改变 A–E），审阅包在 manifest/摘要 HTML 中声明自报信任边界。详见 §3.2.1。
+- **内置只读自管理项目与复制**：发布包可随附 `builtin/self_project/`（由生成脚本产出，逐文件 SHA-256 清单）；服务启动时校验后种入固定 ID 的只读项目 `prj_builtin_self`，`seedId` 变化时只升级内置项目自身数据与制品，不触碰用户项目与追加式审计。内置项目所有写操作返回 403 `BUILTIN_PROJECT_READONLY`；`POST /api/projects/{pid}/copy` 深拷贝为全新可写项目（新 ID、独立制品目录）。详见 §3.2.2。
 - 后台作业：`ThreadPoolExecutor` 有界线程池 + `jobs` 表；`queued → running → succeeded | failed`，进度/消息/错误/开始与结束时间均持久化；进程重启时把遗留 `queued/running` 作业与对应版本标为 `failed`（**不自动重排队**，原因见 §8）。
 - 审计：追加式 `audit_log`（SQLite trigger 禁止 UPDATE/DELETE）；记录 actor（默认 `local-user`，可由请求体 `actor` 指定任意显示名，仅作审计标记，**不是认证**）。
 - 旗舰托管：`/studio/{pid}/...` 静态服务 `--studio-dist`，四个模型名覆盖为该项目**当前 active 证据**的动态内容；无 active 时模型路径 404 `NO_ACTIVE_EVIDENCE`、页面 409 友好页；`/studio/{pid}/` 重定向 `index.html`。
@@ -87,8 +92,13 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 | 404 | `NOT_FOUND` | 项目/版本/作业/接口/静态文件不存在（跨项目 ID 也按不存在处理） |
 | 404 | `NO_ACTIVE_EVIDENCE` | `/studio/{pid}/<模型名>` 但项目没有 active 证据 |
 | 405 | `METHOD_NOT_ALLOWED` | 不支持的方法（`PUT/PATCH/DELETE/OPTIONS/HEAD` 等）；无 CORS 头 |
+| 403 | `BUILTIN_PROJECT_READONLY` | 对内置只读自管理项目调用任何写接口（导入源码/需求、构建/激活证据、导入验证报告等）；`details={projectId,builtinKey}`；请先 `POST .../copy` |
 | 409 | `CONFLICT` | 重名项目；前置版本未就绪；对非 ready 证据激活/取模型；非法状态转换；制品缺失或损坏无法激活 |
+| 409 | `SOURCE_REVISION_NOT_READY` / `NO_READY_SOURCE_REVISION` / `VERIFICATION_SOURCE_SNAPSHOT_MISSING` | 验证报告导入：显式指定的源码版本未就绪 / 项目没有 ready 源码可对齐 / 源码快照目录缺失 |
+| 409 | `VERIFICATION_SOURCE_MISMATCH` | 构建证据时 `verificationReportId` 对应的源码版本与所选构建源码版本不一致 |
 | 413 | `PAYLOAD_TOO_LARGE` | JSON body、解码后归档、解压后大小/文件数超过上限 |
+| 413 | `VERIFICATION_JUNIT_TOO_LARGE` / `VERIFICATION_TOO_MANY_CASES` / `VERIFICATION_METADATA_TOO_LARGE` | JUnit XML 字节 >8 MiB / testcase >20000 / metadata 紧凑 JSON >256 KiB（可通过环境变量调整） |
+| 422 | `VERIFICATION_METADATA_INVALID` / `VERIFICATION_JUNIT_INVALID` / `VERIFICATION_DUPLICATE_TEST_ID` / `VERIFICATION_JUNIT_HASH_MISMATCH` / `SOURCE_DIGEST_MISMATCH` | 验证报告 metadata 字段非法 / XML 畸形、DTD/ENTITY/PI、testcase 形状非法、嵌套过深 / `classname::name` 重复（不静默合并）/ `junit.sha256` 不匹配 / `sourceDigest` 与目标源码快照不一致。失败不落库、不残留文件 |
 | 422 | `INGESTION_ERROR` | ingestion 校验/构建抛出的 `IngestionError`（`details.upstreamCode` 为 ingestion 稳定 code） |
 | 500 | `INTERNAL_ERROR` | 未预期错误；消息为通用中文，不包含 traceback/路径 |
 | 503 | `SERVICE_UNAVAILABLE` | ingestion 包未合入/接口缺失；控制台未部署时 `/` 为 HTML |
@@ -100,26 +110,29 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 | 方法 | 路径 | 成功响应 |
 | --- | --- | --- |
 | GET | `/api/health` | 200 `{"status":"ok","service":"traceweave-platform","version":"0.2.0-alpha"}`（不泄漏 dataDir） |
-| GET | `/api/projects` | 200 `{"projects":[ProjectSummary...]}`，按 `updatedAt` 倒序 |
+| GET | `/api/projects` | 200 `{"projects":[ProjectSummary...]}`，**内置项目排最前**，其余按 `updatedAt` 倒序 |
 | POST | `/api/projects` | 201 `{"project": Project}`；body `{name, description?, idPattern?, actor?}` |
 | GET | `/api/projects/{pid}` | 200 `ProjectDetail`（见下） |
 | GET | `/api/jobs/{jid}` | 200 `Job`；未知 404 |
 | GET | `/api/projects/{pid}/audit?limit=50` | 200 `{"audit":[AuditEntry...]}`，最新在前，`limit` 1–500（额外便利端点） |
 | GET | `/api/projects/{pid}/source-revisions/{sid}` | 200 `{"sourceRevision": SourceRevision}`（额外便利端点） |
 | GET | `/api/projects/{pid}/evidence-revisions/{eid}` | 200 `{"evidenceRevision": EvidenceRevision}`（额外便利端点） |
+| GET | `/api/projects/{pid}/verification-reports` | 200 `{"verificationReports":[VerificationReportSummary...]}`（不含 `cases`，新→旧） |
+| GET | `/api/projects/{pid}/verification-reports/{vid}` | 200 `{"verificationReport": VerificationReport}`（含归一化 `cases`）；不存在/跨项目 404 |
 
 项目与版本：
 
-- `Project`：`{id,name,description,idPattern,createdAt,updatedAt}`；`idPattern` 为 `null` 或用户提供的正则字符串（创建时用 Python `re.compile` 做合法性验证）。`null` 表示由 ingestion 从 LLR 快照自动派生（展示层保持 `null`）。项目名 trim 后 1–120 字符，**重名（忽略大小写/首尾空白）返回 409**；`description` 最长 4000；`idPattern` 最长 512。
-- `ProjectSummary`：`{id,name,description,updatedAt,activeSummary}`；`activeSummary` 为 `null` 或与 `ProjectDetail.active` 同形（见下）。
+- `Project`：`{id,name,description,idPattern,createdAt,updatedAt,builtin,readOnly,builtinKey}`；`builtin/readOnly` 为布尔（普通项目 `false/false/null`，内置只读项目 `true/true/"self"`）。`idPattern` 为 `null` 或用户提供的正则字符串（创建时用 Python `re.compile` 做合法性验证）。`null` 表示由 ingestion 从 LLR 快照自动派生（展示层保持 `null`）。项目名 trim 后 1–120 字符，**重名（忽略大小写/首尾空白）返回 409**；`description` 最长 4000；`idPattern` 最长 512。
+- `ProjectSummary`：`{id,name,description,updatedAt,builtin,readOnly,builtinKey,activeSummary}`；`activeSummary` 为 `null` 或与 `ProjectDetail.active` 同形（见下）。
 - `ProjectDetail`：
 
 ```json
 {
-  "project": {"id":"prj_…","name":"…","description":"…","idPattern":null,"createdAt":"…Z","updatedAt":"…Z"},
+  "project": {"id":"prj_…","name":"…","description":"…","idPattern":null,"createdAt":"…Z","updatedAt":"…Z","builtin":false,"readOnly":false,"builtinKey":null},
   "sourceRevisions": [SourceRevision...],
   "requirementSnapshots": [RequirementSnapshot...],
   "evidenceRevisions": [EvidenceRevision...],
+  "verificationReports": [VerificationReportSummary...],
   "active": null,
   "jobs": [Job...],
   "audit": [AuditEntry...]
@@ -134,8 +147,8 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
   - `buildType/generator/cmakeVersion` 顶层字段，未就绪为 `null`；`summary` 未就绪为 `null`，ready 后为 `{targetsTotal,targetsIncluded,translationUnits,headers,generated,excluded,uniqueSourceFiles}`；`error` 恒在（`null|string`）。
   - 归档上传时 `sha256`/`sizeBytes` 是原始归档的 SHA-256 与字节数（创建时即有）；`sourcePath` 导入时是复制后源码快照的确定性树摘要（相对路径+文件哈希）与快照文件总字节数（就绪后填充）。
 - `RequirementSnapshot`：`{id,label,baseline,status:"staged|active|superseded",createdAt,counts:{top,high,low,links},files:[{role,filename,sha256,bytes}]}`。`label` 必填 1–160；`baseline` 可选最长 160；`files` 恰好四角色 `top/high/low/links`，每个 `{filename?,content}`，`content` 为 UTF-8 文本；服务端按 `content.encode("utf-8")` 原样存字节（BOM/CRLF 保留），`filename` 仅作元数据不用于落盘路径。校验失败同步返回 422，不产生任何快照/制品/审计。`status=failed` 仅预留于 DB 约束，API 永不返回（失败不落库）。
-- `EvidenceRevision`：`{id,status:"queued|building|ready|failed",sourceRevisionId,requirementSnapshotId,createdAt,updatedAt,sourceLabel,requirementLabel,error,summary,isActive}`。
-  - `summary` 未 ready 为 `null`；ready 后固定形状：`{requirements,covered,gaps,coveragePct,validLocations,orphanReferences,totalAnnotations,issues,levels:{top,high,low,links,traceGaps,issues}}`，所有计数为整数，`coveragePct` 为 0–100 的 float（保留两位），`levels.*` 六键均为数字。`isActive` 是与项目 `active` 指针比较得到的额外布尔；**激活后 `status` 仍为 `ready`**，以 `active` 指针 + `isActive` 区分。
+- `EvidenceRevision`：`{id,status:"queued|building|ready|failed",sourceRevisionId,requirementSnapshotId,createdAt,updatedAt,sourceLabel,requirementLabel,error,summary,isActive,verificationReportId}`。
+  - `summary` 未 ready 为 `null`；ready 后固定形状：`{requirements,covered,gaps,coveragePct,validLocations,orphanReferences,totalAnnotations,issues,levels:{top,high,low,links,traceGaps,issues}}`，所有计数为整数，`coveragePct` 为 0–100 的 float（保留两位），`levels.*` 六键均为数字。仅当证据模型 `trace-model.extended.json` 含可选 `verification` 对象时，`summary` 额外带 `verification`（`present,schemaVersion,status,overallStatus,collected,trust:"self-reported-ci-artifact",signatureVerified:false,trustStatement,run,reportSha256,metadataSha256,sourceDigest,…,summary{…}`），旧模型形状不变。`isActive` 是与项目 `active` 指针比较得到的额外布尔；**激活后 `status` 仍为 `ready`**，以 `active` 指针 + `isActive` 区分。`verificationReportId` 为构建时链接的验证报告 ID 或 `null`（旧证据为 `null`）。
 - `Job`：`{id,projectId,kind:"source_scan"|"evidence_build",status:"queued|running|succeeded|failed",progress:int 0–100,message,error:null|string,resultId:string|null,createdAt,updatedAt,startedAt:string|null,finishedAt:string|null}`。成功时 `resultId` 为对应 `sourceRevision.id` 或 `evidenceRevision.id`。
 - `AuditEntry`：`{id,ts,actor,action,detail}`，`detail` **始终是 JSON object**（可能为 `{}`）。
 
@@ -147,8 +160,10 @@ PYTHONPATH=platform python3 -m traceweave_platform serve \
 | POST | `/api/projects/{pid}/source-imports` | `{archiveBase64, archiveFilename, preset?, configName?, displayName?, actor?}` 或 `{sourcePath, preset?, configName?, displayName?, actor?}`（**二选一**） | 202 `{"sourceRevision": SourceRevision, "job": Job}`，后台 `source_scan`。`configName` 仅用于多配置生成器（如 Visual Studio），必须来自预检/实际工程配置；不传不会自动猜，单配置工程保持省略。 |
 | POST | `/api/projects/{pid}/requirement-snapshots` | `{label, baseline?, files:{任意非空的 top/high/low/links 子集: {filename?,content}}, actor?}`；TOP/HLR/LLR 为 `ID,Content` 简化表或旧九列，links 仅旧三列 | 201 `{"requirementSnapshot": RequirementSnapshot, "project": ProjectDetail}`；`counts[省略角色]=0`，`files` 只列实际提交文件（含 `format/sha256/bytes/storedSha256/storedBytes`）；空 files 返回 400 |
 | POST | `/api/projects/{pid}/requirement-snapshots/{sid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；未知/跨项目 404 |
-| POST | `/api/projects/{pid}/evidence-builds` | `{sourceRevisionId?, requirementSnapshotId?, generatedAt?, actor?}` | 202 `{"evidenceRevision": EvidenceRevision, "job": Job}`，后台 `evidence_build` |
+| POST | `/api/projects/{pid}/evidence-builds` | `{sourceRevisionId?, requirementSnapshotId?, verificationReportId?, generatedAt?, actor?}` | 202 `{"evidenceRevision": EvidenceRevision, "job": Job}`，后台 `evidence_build`。`verificationReportId` 必须属于本项目（否则 404）；其归一化 run 不可变且完整性校验通过，报告对应源码版本必须等于构建所选源码（否则 409 `VERIFICATION_SOURCE_MISMATCH`） |
 | POST | `/api/projects/{pid}/evidence-revisions/{eid}/activate` | `{actor?}`（可空 body） | 200 `{"project": ProjectDetail}`；已 active 幂等 200（不重复审计）；非 ready / 制品损坏 409 |
+| POST | `/api/projects/{pid}/verification-reports` | `{junitXml?, junitBase64?, metadata:{…}, sourceRevisionId?, actor?}`：`junitXml`（UTF-8 文本）与 `junitBase64` **二选一**；顶层未知字段 400 | 201 `{"verificationReport": VerificationReport}`。目标源码版本：显式 `sourceRevisionId`（不存在 404、未 ready 409）否则最新 ready（无则 409 `NO_READY_SOURCE_REVISION`）。`metadata.sourceDigest` 必须等于该源码版本快照的 `sha256:<64hex>`（否则 422 `SOURCE_DIGEST_MISMATCH`） |
+| POST | `/api/projects/{pid}/copy` | `{name?, actor?}`（可空 body；未知字段 400） | 201 `{"project": Project}`（新 ID、`builtin:false,readOnly:false,builtinKey:null`，附 `activeEvidenceId` 为新证据 ID 或 `null`）。默认名 `原名 · 副本`（重名自动追加 ` 2`、` 3`…）；显式 `name` 重名 409 `CONFLICT`（`details.conflictingProjectId`）。未知项目 404 |
 | GET | `/api/projects/{pid}/evidence-revisions/{eid}/model?kind=extended&download=1` | — | 200 裸模型 JSON（默认 extended 即 `trace-model.extended.json`）。`kind=base|extended|hierarchy`（额外）；`download=1` 加 `Content-Disposition: attachment; filename="traceweave-{eid}-{kind}.json"`；`Cache-Control: no-store`。未 ready 409，未知 404 |
 | GET | `/api/projects/{pid}/evidence-revisions/{fromId}/diff/{toId}` | — | 200 裸 `traceweave.baseline-diff/v1` JSON（`summary`/`requirements`/`links`/`codeLocations`/`suspectCandidates`/`danglingRelations`/`dimensions`/`notComparable`/`warnings`；`old` 为 `fromId`，`new` 为 `toId`，方向固定）。两端必须属于同项目（跨项目/未知 404 `NOT_FOUND`）且状态均为 `ready`（否则 409 `CONFLICT`，`details.status/side/evidenceRevisionId`）；制品缺失/损坏或模型结构非法同样 409 `CONFLICT`（`details.reason/path` 或 `details.artifact`）。只读：不改 active/审计/制品，无缓存副作用，`Cache-Control: no-store`。`fromId == toId` 返回零差异。 |
 | GET | `/api/projects/{pid}/evidence-revisions/{eid}/review-package[?compareTo={old_eid}]` | — | 200 `application/zip`，`Content-Disposition: attachment; filename="TraceWeave-review-{safe-short-project}-{eid}.zip"`（纯 ASCII），`Cache-Control: no-store`。`eid` 必须属于本 `pid` 且 `ready`（未知/跨项目 404；未就绪 409，`details.status`）。查询参数白名单仅 `compareTo`（其它/重复/空白/超长 400 `VALIDATION_ERROR`）；`compareTo` 为同项目另一 `ready` 版本时旧侧为它、新侧为当前 `eid`，附 `baseline-diff.json` 与 `manifest.compareTo`（未知/跨项目 404、未就绪 409 `details.side="compareTo"`）；允许同 ID 零差异。每次确定性 on-demand 生成，只读无副作用、不缓存；制品缺失/损坏 409，意外异常 500 通用错误不泄漏堆栈。包结构与边界见 `platform/docs/REVIEW-PACKAGE.md`。 |
@@ -174,7 +189,42 @@ Job:               queued → running → succeeded | failed
 Project.active:    null ⇄ evidenceRevisionId (仅 ready 证据)
 ```
 
-审计动作（`action`）：`create_project`、`source_import_started`、`source_scanned`、`source_scan_failed`、`snapshot_imported`、`snapshot_activated`、`evidence_build_started`、`evidence_ready`、`evidence_build_failed`、`evidence_activated`、`job_interrupted`。写请求的 `actor` 记录为该请求体中的 `actor`（缺省 `local-user`）；后台系统动作（扫描完成/构建完成/失败/重启中断）actor 为 `system`。
+审计动作（`action`）：`create_project`、`project_copied`、`source_import_started`、`source_scanned`、`source_scan_failed`、`snapshot_imported`、`snapshot_activated`、`evidence_build_started`、`evidence_ready`、`evidence_build_failed`、`evidence_activated`、`verification_report_imported`、`builtin_project_seeded`、`builtin_project_upgraded`、`job_interrupted`。写请求的 `actor` 记录为该请求体中的 `actor`（缺省 `local-user`）；后台系统动作（扫描完成/构建完成/失败/重启中断、内置项目种入/升级）actor 为 `system`。审计只含 ID/哈希/计数/状态等有界元数据，不含 JUnit 正文、用例列表或原始日志。
+
+### 3.2.1 CI 验证报告（自报工件）与单一验证模型
+
+**信任边界**：验证报告属于**自报 CI 工件**。平台只校验格式、大小、用例形状、`junit.sha256`（等于实际上传 JUnit 字节的 SHA-256）、`metadata` 字段、重复 `testId` 以及 `metadata.sourceDigest` 与目标源码快照内容摘要的一致性；**不验证工件由谁生成、是否被篡改、是否真的在 CI 运行过**。所有公开投影带 `trust:"self-reported-ci-artifact"`、`signatureVerified:false` 与 `trustStatement`；任何验证结果都不是认证、合规批准或验证充分性结论。
+
+**metadata（`traceweave.ci-verification-metadata/v1`）**：必填 `schemaVersion, repository(owner/name), commit(40/64 hex), ref(refs/…), workflow, runId(正整数), runAttempt(正整数), job, producer, generatedAt(ISO-8601 UTC，Z 或 +00:00), runnerOs, pythonVersion, sourceDigest(sha256:<64 小写 hex>), junit:{filename(纯文件名 .xml), sha256(裸 64 位小写 hex)}`。`runId/runAttempt` 可传字符串或整数；允许扩展字段（如 `workflowFile/suites`），整个 metadata 规范 JSON ≤256 KiB。
+
+**JUnit 约束**：仅 UTF-8；根 `<testsuites>` 或 `<testsuite>`；suite 嵌套 ≤4 层；`testcase` 必须有非空 `name`（≤512）与 `classname`（≤768），`classname` 必须是仓库相对位置（不得以 `/`、`\\`、盘符开头，不得含 `..` 段或控制字符）；`testId = f"{classname}::{name}"`，重复 `testId` 整份拒绝（不静默合并）。状态映射：有 `<error>` → `error`；否则 `<failure>` → `failed`；否则 `<skipped>` → `skipped`；否则 `passed`（同一 testcase 的多个 failure/error 子元素聚合，`error` 优先）。`time` 非负有限数字则记 `durationSeconds`，否则 `null`。`<system-out>/<system-err>/<properties>` 被忽略且永不存储；仅保留有界（≤400 字符）的 failure/skip 消息，并去除 ANSI 转义/控制字符/本地绝对路径（替换为 `<path>`）。禁止 `<!DOCTYPE`、`<!ENTITY`、其他 DTD 声明与处理指令；注释与 CDATA 允许；原始 JUnit 字节 >8 MiB 或 testcase >20000 拒绝。空报告合法但状态为 `empty`，绝不显示为 `passed`。
+
+**归一化 run（`normalized.json`，内部/引擎输入 `traceweave.verification-run/v1`）**：`{schemaVersion, reportSha256, junitSha256, metadataSha256, sourceDigest, repository, ref, commit, producer, workflow, runId, runAttempt, job, runnerOs, pythonVersion, generatedAt, cases:[{testId, classname, name, suite?, status, durationSeconds, message}]}`。`reportSha256` 为 JUnit XML 字节的 SHA-256；`metadataSha256` 为落盘规范 metadata 字节的 SHA-256。
+
+**持久化**：每个报告不可变保存于 `projects/<pid>/verification-reports/<vid>/{junit.xml,metadata.json,normalized.json}`（staging → 原子 rename，先发布目录后事务写库，失败回滚清理）；DB 表 `verification_reports` 保存哈希、`metadata_json`、`normalized_json`、`normalized_sha256`、目标 `source_revision_id`、计数/状态、创建者与时间。没有修改/删除报告的 API。构建证据时服务重新校验 `junit.xml`/`normalized.json` 字节哈希与记录一致，被篡改即 409 拒绝。
+
+**公开形状**：
+
+- `VerificationReportSummary`：`{id,projectId,sourceRevisionId,reportSha256,junitSha256,metadataSha256,sourceDigest,repository,ref,commit,producer,workflow,runId,runAttempt,job,runnerOs,pythonVersion,generatedAt,counts:{total,passed,failed,error,skipped},status:"passed|failed|skipped|incomplete|empty",createdAt,createdBy,trust,signatureVerified,trustStatement}`。
+- `VerificationReport`：上述全部字段 + `cases`（归一化用例列表）。项目详情 `verificationReports` 仅含 summary 列表。
+- `EvidenceRevision.summary.verification`（仅当模型含 `verification`）：`{present:true,schemaVersion,status:"collected|not-collected",overallStatus:"passed|failed|incomplete|not-collected|no-tests",collected,trust,signatureVerified,trustStatement,run,reportSha256?,metadataSha256?,sourceDigest?,commit?,…,summary:{status,mappedRequirements,passedRequirements,failedRequirements,pendingRequirements,testCasesTotal,passed,failed,error,skipped,mappedCases,unmappedCases}}`。
+
+**单一模型与透传**：构建证据时 `verificationReportId` 被写入构建 payload 与 `evidence_revisions.verification_report_id`；后台读取不可变 `normalized.json` 并校验后，作为 `verification_run=` 经 `RealPipeline` → `ingestion.build_evidence_bundle(..., verification_run=...)` → engine `build --verification-run <file>` 进入模型。模型顶层可选 `verification`：`{schemaVersion:"traceweave.verification/v1", status, links, cases, run, summary}`（详见 engine 文档/模型本身）。若指定了报告但管线未产出验证投影，或投影的 `reportSha256/sourceDigest` 与报告不一致，构建失败（不发布半成品）。未指定报告时旧行为与旧模型字段完全不变。
+
+**coverage 验证口径**（仅模型含 `verification` 时出现，旧模型输出逐键不变；不影响 A–E）：
+
+- 顶层 `verification` = 上述 summary 投影 + `counts:{testCases:{total,passed,failed,error,skipped,mapped,unmapped},requirements:{total,passed,failed,pending,unmapped,no-tests,not-collected}}` + `requirements:{<reqId>:{status,trust,signatureVerified,linked,mapped,testIds,tests:[{testId,status,durationSeconds}]}}`（含全部有效需求）+ `notes` + `disclaimer`；`summary.verification` 为去掉 `requirements/notes/disclaimer` 的概览。
+- 每行 `rows[].verification` 与顶层 `requirements[reqId]` 同对象。状态：未采集运行（`status:"not-collected"`，无 `run`）→ 全部 `not-collected`；有用例映射：任一 `failed/error` → `failed`，全部 `passed` → `passed`，否则（仅有 skipped 或混合）→ `pending`；无用例映射但有静态 `@verifies` 链接 → `pending`；无链接且已采集用例数 >0 → `unmapped`；无链接且用例数为 0 → `no-tests`。失败/错误/跳过/未映射/未采集**绝不**显示为 `passed`；`@verifies` 静态链接与用例结果不进入 `codeLocations`、`lowLevel.coveragePct`、缺口或孤立引用统计。
+
+**审阅包**：模型含 `verification` 时，`manifest.json` 新增 `verification`（同一自报摘要 + `run`、原始 `reportSha256`/`metadataSha256`/`sourceDigest`、`rawJunitIncluded:false`、`rawLogsIncluded:false`、信任声明与 `note`），`statistics.verification` 给出概览，`limitations` 增加自报/非充分性声明；`summary.html` 增加「CI 验证结果（自报工件）」章节（总体状态、用例计数、需求通过/失败/待定/已链接列表、原始工件哈希、`trust` 与 `signatureVerified=false`）。原始 JUnit/metadata 与 stdout/stderr 不写入审阅包。
+
+### 3.2.2 内置只读自管理项目与复制
+
+- 发布包/仓库可随附 `builtin/self_project/`（生成脚本产出）；`manifest.json`（`traceweave.builtin-self-project/v1`）含 `seedId`、`project/sourceRevision/requirementSnapshot/evidenceRevision` 字段与目录、可选 `verificationReports`、以及覆盖全部数据文件的 `files:[{path,sha256,sizeBytes}]` 清单。加载器逐文件校验路径包含/非符号链接/大小/SHA-256，并校验 `sourceRevision.snapshotDigest`（及可选 `sha256`）等于 `source/` 目录的 self_digest 快照摘要、内置验证报告哈希与 `sourceDigest`；任何缺失/篡改/格式错误只记警告并跳过种入（服务仍正常启动，用户项目可用）。
+- 种入为固定 ID：项目 `prj_builtin_self`、源码 `src_builtin_self`、需求 `req_builtin_self`、证据 `ev_builtin_self`、可选验证报告 `ver_builtin_self`；文件复制到标准 `projects/prj_builtin_self/...` 布局（整目录 staging → 备份旧目录 → 原子 rename → DB 事务；DB 失败恢复旧目录/清理新目录，无半成品/陈旧 tmp）。
+- `seedId` 与现有内置项目一致且关键制品存在时为幂等 no-op（`up_to_date`）；`seedId` 变化时在同一项目 ID 下整体替换内置子记录与制品（旧临时文件随目录替换消失），追加 `builtin_project_upgraded` 审计（含 `previousSeedId`），保留原 `builtin_project_seeded` 等历史；用户项目、其制品与审计完全不受影响。若内置名称已被用户项目占用或固定 ID 被非内置项目占用，则跳过种入并告警，不覆盖用户数据。
+- 内置项目只读：所有写接口（源码导入、需求快照导入/激活、证据构建、证据激活、验证报告导入）返回 **403 `BUILTIN_PROJECT_READONLY`**，`details={projectId:"prj_builtin_self",builtinKey:"self"}`；只读预检 `source-inspections`、GET 详情/模型/coverage/review-package/审计与复制允许。
+- 复制：`POST /api/projects/{pid}/copy` 对任意项目执行深拷贝（内置项目同样允许）：新项目 `prj_*`、新源码/需求/证据/验证报告 ID，全部制品目录逐文件复制到新项目自己的目录（重写所有 rel 路径；不复用或引用源项目可变路径）；源项目未完成（queued/running/building）的版本不复制。新项目 `active_evidence_id` 指向映射后的新证据（原项目无 active 时 `null`），需求状态随之校正为激活/替代；不复制 jobs/审计历史，只在新项目写入 `project_copied` 审计（`sourceProjectId,newProjectId,name,activeEvidenceId`）。副本 `builtin:false,readOnly:false`，可继续导入验证报告、构建证据、激活与再次复制；源项目文件与 DB 不变。源项目 ready 制品缺失时 409 `CONFLICT`（`details.artifact`），不产生半拷贝。
 
 ### 3.3 旗舰托管 `/studio/{pid}/...`
 
@@ -253,6 +303,9 @@ requirement-snapshots/<rid>/files/{top,high,low,links}.csv   # 旧格式为原�
     evidence-revisions/<eid>/trace-model.extended.json
     evidence-revisions/<eid>/hierarchy-overlay.json
     evidence-revisions/<eid>/build-info.json
+    verification-reports/<vid>/junit.xml       # 自报 CI 工件原始字节（不可变，= reportSha256）
+    verification-reports/<vid>/metadata.json   # 规范化 metadata（metadataSha256 覆盖）
+    verification-reports/<vid>/normalized.json # traceweave.verification-run/v1 归一化 run（normalized_sha256 覆盖）
   blobs/archives/<sha256>.bin             # 内容寻址的归档原始字节
   tmp/                                    # 进行中的暂存目录；启动时清空
 ```
@@ -261,7 +314,7 @@ requirement-snapshots/<rid>/files/{top,high,low,links}.csv   # 旧格式为原�
 - **备份**：停止服务（Ctrl-C，等待正在进行的作业结束/中断），整体复制 `<data-dir>`（包含 `platform.sqlite3` 及 `-wal/-shm`、`projects/`、`blobs/`）；或使用 `sqlite3 <data-dir>/platform.sqlite3 ".backup 'backup.sqlite3'"` 后再复制 `projects/`、`blobs/`。推荐停服冷备。
 - **恢复**：把复制的整个目录放回同一个 `--data-dir`（或新目录并让 `--data-dir` 指向它）后启动。若只恢复 DB 而丢失制品，ready 证据在激活/读取模型时会因制品缺失返回 409/404，不会把损坏版本设为 active。
 - **崩溃恢复**：启动时 `tmp/` 清空；所有留在 `jobs.status IN ('queued','running')` 的作业被标为 `failed`（`error` 说明服务在作业完成前重启），对应的 `queued/running` 源码版本/`building` 证据版本也标为 `failed` 并清理未发布完的暂存快照/制品；写 `job_interrupted` 审计。**选择不自动重排队**：CMake 配置会执行项目代码，而且未提交的中间态不应在用户不知情时重跑；用户重新发起导入/构建即可。已 `ready` 的版本与 `active` 指针不受重启影响，重启后继续服务。
-- SQLite schema 用 `CREATE TABLE IF NOT EXISTS` / `CREATE TRIGGER IF NOT EXISTS` 幂等初始化（`PRAGMA user_version=1`）；`audit_log` 的 UPDATE/DELETE 触发器强制只追加。项目当前不支持通过 API 删除；手工清理数据目录时请整体处理。
+- SQLite schema 用 `CREATE TABLE IF NOT EXISTS` / `CREATE TRIGGER IF NOT EXISTS` 幂等初始化（当前 `PRAGMA user_version=3`；v1/v2 旧库启动时自动向前补齐 `source_revisions.config_name`、`projects.builtin_key/builtin_seed_id`、`evidence_revisions.verification_report_id`、`verification_reports` 表及其 `normalized_sha256` 列，不破坏旧数据）；`audit_log` 的 UPDATE/DELETE 触发器强制只追加。项目当前不支持通过 API 删除；手工清理数据目录时请整体处理。内置项目可在启动时按 `seedId` 自动重建/升级。
 
 ## 6. 与 ingestion 的接口（`traceweave_platform.ingestion`）
 
@@ -276,10 +329,12 @@ scan = scan_source(source_dir, *, preset=None, generated_at=None, build_dir=None
 result = validate_requirements(files: Mapping[str, bytes])
 # -> {"counts":{"top","high","low","links"},"warnings":[...],"idPattern":"<regex>","idPatternSource":"derived"}
 summary = build_evidence_bundle(*, source_dir, scan, requirement_files, out_dir,
-                                project_name, baseline=None, id_pattern=None, generated_at=None)
+                                project_name, baseline=None, id_pattern=None, generated_at=None,
+                                verification_run=None)
 # 写出 trace-model.json / trace-model.extended.json / hierarchy-overlay.json；返回 summary dict
 # （顶层 requirements, covered, gaps, coveragePct, validLocations, orphanReferences,
 #   totalAnnotations, issues, levels{top,high,low,links,traceGaps,issues}, files, warnings, ...）
+# verification_run 为已校验的 traceweave.verification-run/v1 映射：写入 staging 文件并传给 engine `build --verification-run`；省略时行为不变。
 ```
 
 - `IngestionError(code, message, details)` 属性由 `pipeline._wrap_ingestion_error` 转成我方 `IngestionError`（HTTP 422，`details.upstreamCode=code`）或作业 `error` 文本；未预期异常只记日志并给出通用错误，不泄漏堆栈。
@@ -346,6 +401,9 @@ PYTHONPATH=platform python3 -m unittest discover -s platform/tests -t platform -
 | `traceweave_platform/archive.py` | 安全 zip/tar 解压、源码树复制/摘要/清理 |
 | `traceweave_platform/pipeline.py` | 惰性导入并包装真实 ingestion 三函数 |
 | `traceweave_platform/config.py`, `errors.py`, `util.py` | 配置/上限、错误类型、时间/ID/原子写等工具 |
+| `traceweave_platform/verification.py` | 纯函数：JUnit XML/metadata 校验、状态映射、去标识/截断、normalized run、self_digest 快照摘要适配、模型 verification 公共投影 |
+| `traceweave_platform/builtin.py` | 内置只读自管理基线 `builtin/self_project/manifest.json` 加载/逐文件校验/摘要核对（不写库） |
+| `tests/test_verification_reports.py`, `tests/test_builtin_project.py` | 验证报告解析/导入/构建透传/coverage/审阅包；内置种入/升级/只读/深拷贝/列表默认字段测试 |
 | `tests/fakes.py`, `tests/test_platform.py` | FakePipeline 与 34 个 API/状态机/安全/差异端点测试 |
 | `diffing.py`, `docs/DIFFING.md` | 确定性只读基线差异与疑似候选规则（`derive_baseline_diff`）；已接入只读 HTTP 端点与项目中心差异工作台 |
 | `coverage.py`, `docs/COVERAGE.md`, `tests/test_coverage.py` | 只读覆盖与缺口多口径工作台（`derive_coverage_workbench`，`traceweave.coverage-workbench/v1`）：A 标注覆盖、B 声明缺口、C 孤立引用、D 层间缺口、E 测试/执行证据；`service.coverage_workbench` + `GET .../evidence-revisions/{eid}/coverage` + 项目中心工作台；无单一质量分，不改权威判断 |

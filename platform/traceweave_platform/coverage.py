@@ -61,7 +61,9 @@ NOTES = [
 
 
 class CoverageError(ValueError):
-    """Stable whole-call failure for invalid model data or invalid options."""
+    """Stable whole-call failure for invalid model data or invalid options.
+    @satisfies TW-LLR-071
+    """
 
     def __init__(self, code: str, message: str, *, path: Optional[str] = None) -> None:
         super().__init__(message)
@@ -135,6 +137,9 @@ def _opt_int_text(value: Any) -> Optional[str]:
 
 
 def _validate_options(view: Any, query: Any, level: Any, limit: Any, offset: Any) -> tuple[str, str, Optional[str], int, int]:
+    """
+    @satisfies TW-LLR-071
+    """
     if not isinstance(view, str) or view not in VIEWS:
         _fail("INVALID_VIEW", "view 只支持 " + ", ".join(VIEWS), "view")
     if not isinstance(query, str):
@@ -155,7 +160,9 @@ def _validate_options(view: Any, query: Any, level: Any, limit: Any, offset: Any
 
 
 def _coverage_pct(annotated: int, total: int) -> float:
-    """Mirror engine.traceweave_engine.models.coverage_percentage (half-up, 1 dp)."""
+    """Mirror engine.traceweave_engine.models.coverage_percentage (half-up, 1 dp).
+    @satisfies TW-LLR-067
+    """
     if total <= 0:
         return 0.0
     value = (Decimal(annotated) * Decimal(100) / Decimal(total)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
@@ -163,6 +170,9 @@ def _coverage_pct(annotated: int, total: int) -> float:
 
 
 def _matches(query: str, *fields: Any) -> bool:
+    """
+    @satisfies TW-LLR-072
+    """
     if not query:
         return True
     needle = query.casefold()
@@ -178,6 +188,9 @@ def _matches(query: str, *fields: Any) -> bool:
 
 
 def _base_requirement(raw: Any, path: str) -> dict[str, Any]:
+    """
+    @satisfies TW-LLR-067
+    """
     item = _mapping(raw, path)
     rid = _text(item.get("id"), path + ".id", required_nonempty=True)
     title = _text(item.get("title"), path + ".title")
@@ -229,6 +242,7 @@ def _hierarchy(model: Mapping[str, Any]) -> dict[str, Any]:
     Availability requires actual layer data (requirements/links/traceGaps).
     Missing, empty or metadata-only overlays are ``not-present`` — never
     reported as zero trace gaps.
+    @satisfies TW-LLR-069
     """
     unavailable = {
         "available": False,
@@ -282,7 +296,9 @@ def _hierarchy(model: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _test_evidence(model: Mapping[str, Any]) -> dict[str, Any]:
-    """Optional GTest facts; never derive pass rates or verification status."""
+    """Optional GTest facts; never derive pass rates or verification status.
+    @satisfies TW-LLR-070
+    """
     raw = model.get("tests")
     if raw is None:
         return {"status": "not-collected", "note": NOT_COLLECTED_NOTE}
@@ -315,6 +331,169 @@ def _test_evidence(model: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+VERIFICATION_NOTES = [
+    "验证口径独立于标注覆盖（A–E）：@verifies 静态链接与测试执行结果不计入 codeLocations、实现覆盖率、缺口或总需求数，也不改变 A–E 的任何数值。",
+    "只有存在静态 @verifies 链接且全部映射用例均为 passed 的需求才标记为 passed；failed、error、skipped、未映射或未采集绝不显示为 passed。",
+    "unmapped 表示测试已采集但该需求没有静态 @verifies 链接；no-tests 表示已采集运行但没有任何用例；pending 表示有静态链接但缺少映射执行结果或仅有 skipped；not-collected 表示模型未包含测试执行投影。",
+]
+VERIFICATION_DISCLAIMER = (
+    "验证结果来自自报 CI 工件（self-reported-ci-artifact），平台未验证工件来源或签名；"
+    "仅表示所报告测试的执行状态，不代表验证充分性、合规批准或适航结论。"
+)
+_VERIFICATION_OVERVIEW_KEYS = (
+    "present",
+    "schemaVersion",
+    "status",
+    "overallStatus",
+    "collected",
+    "trust",
+    "signatureVerified",
+    "trustStatement",
+    "run",
+    "reportSha256",
+    "junitSha256",
+    "metadataSha256",
+    "sourceDigest",
+    "commit",
+    "generatedAt",
+    "workflow",
+    "runId",
+    "runAttempt",
+    "job",
+    "producer",
+    "summary",
+    "counts",
+)
+
+
+def _verification_projection(
+    raw: Any, ordered_requirement_ids: list[str]
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, Any]]:
+    """Project the optional model ``verification`` object onto requirement rows.
+
+    This is a *separate* verification perspective: it never touches the A–E
+    annotation-coverage numbers, anchors, gaps or orphan references.  An
+    unknown/malformed model status is treated conservatively (never ``passed``).
+    """
+
+    from .verification import summarize_model_verification
+
+    if not isinstance(raw, Mapping):
+        _fail("INVALID_MODEL", "verification 必须是对象", "verification")
+    base = summarize_model_verification(raw)
+    if base is None:  # pragma: no cover - raw is a Mapping here
+        _fail("INVALID_MODEL", "verification 必须是对象", "verification")
+    requirement_ids = set(ordered_requirement_ids)
+    links_raw = raw.get("links")
+    links = [item for item in links_raw if isinstance(item, Mapping)] if isinstance(links_raw, list) else []
+    cases_raw = raw.get("cases")
+    cases = [item for item in cases_raw if isinstance(item, Mapping)] if isinstance(cases_raw, list) else []
+
+    linked: dict[str, set[str]] = {}
+    for link in links:
+        rid = link.get("requirementId")
+        if not isinstance(rid, str) or rid not in requirement_ids:
+            continue
+        test_id = link.get("testId")
+        linked.setdefault(rid, set())
+        if isinstance(test_id, str) and test_id:
+            linked[rid].add(test_id)
+    raw_summary = raw.get("summary")
+    if isinstance(raw_summary, Mapping):
+        mapped_reqs = raw_summary.get("mappedRequirements")
+        if isinstance(mapped_reqs, list):
+            for rid in mapped_reqs:
+                if isinstance(rid, str) and rid in requirement_ids:
+                    linked.setdefault(rid, set())
+
+    collected = bool(base.get("collected"))
+    cases_by_req: dict[str, list[dict[str, Any]]] = {}
+    test_counts = {"total": 0, "passed": 0, "failed": 0, "error": 0, "skipped": 0, "mapped": 0, "unmapped": 0}
+    for case in cases:
+        raw_status = case.get("status")
+        # Unknown/missing statuses are never optimistic: count them as error.
+        status = raw_status if raw_status in ("passed", "failed", "error", "skipped") else "error"
+        raw_duration = case.get("durationSeconds")
+        duration: Optional[float] = None
+        if isinstance(raw_duration, (int, float)) and not isinstance(raw_duration, bool):
+            value = float(raw_duration)
+            if value == value and value not in (float("inf"), float("-inf")) and value >= 0:
+                duration = value
+        test_id = case.get("testId")
+        entry = {
+            "testId": test_id if isinstance(test_id, str) else "",
+            "status": status,
+            "durationSeconds": duration,
+        }
+        test_counts["total"] += 1
+        test_counts[status] += 1
+        raw_req_ids = case.get("requirementIds")
+        req_ids: list[str] = []
+        if isinstance(raw_req_ids, list):
+            seen_ids: set[str] = set()
+            for rid in raw_req_ids:
+                if isinstance(rid, str) and rid in requirement_ids and rid not in seen_ids:
+                    seen_ids.add(rid)
+                    req_ids.append(rid)
+        if req_ids:
+            test_counts["mapped"] += 1
+            for rid in req_ids:
+                cases_by_req.setdefault(rid, []).append(dict(entry))
+        else:
+            test_counts["unmapped"] += 1
+
+    requirement_counts = {
+        "total": len(ordered_requirement_ids),
+        "passed": 0,
+        "failed": 0,
+        "pending": 0,
+        "unmapped": 0,
+        "no-tests": 0,
+        "not-collected": 0,
+    }
+    row_verification: dict[str, dict[str, Any]] = {}
+    for rid in ordered_requirement_ids:
+        is_linked = rid in linked
+        mapped_cases = cases_by_req.get(rid, []) if collected else []
+        tests: list[dict[str, Any]] = []
+        if not collected:
+            status = "not-collected"
+        elif mapped_cases:
+            statuses = [item["status"] for item in mapped_cases]
+            if any(value in ("failed", "error") for value in statuses):
+                status = "failed"
+            elif all(value == "passed" for value in statuses):
+                status = "passed"
+            else:
+                status = "pending"
+            tests = mapped_cases
+        elif is_linked:
+            status = "pending"
+        elif test_counts["total"] == 0:
+            status = "no-tests"
+        else:
+            status = "unmapped"
+        requirement_counts[status] += 1
+        row_verification[rid] = {
+            "status": status,
+            "trust": base["trust"],
+            "signatureVerified": False,
+            "linked": is_linked,
+            "mapped": bool(mapped_cases),
+            "testIds": [item["testId"] for item in tests],
+            "tests": [dict(item) for item in tests],
+        }
+
+    counts = {"testCases": test_counts, "requirements": requirement_counts}
+    top = dict(base)
+    top["counts"] = counts
+    top["requirements"] = row_verification
+    top["notes"] = list(VERIFICATION_NOTES)
+    top["disclaimer"] = VERIFICATION_DISCLAIMER
+    overview = {key: top[key] for key in _VERIFICATION_OVERVIEW_KEYS if key in top}
+    return top, row_verification, overview
+
+
 # ---------------------------------------------------------------------------
 # Derivation
 # ---------------------------------------------------------------------------
@@ -329,6 +508,15 @@ def prepare_coverage_workbench(model: Mapping[str, Any]) -> dict[str, Any]:
     answer any view/search/level/page in O(requirements + anchors) without
     re-reading or re-validating the original model.  Callers must treat the
     prepared mapping as read-only.
+    @satisfies TW-LLR-067
+    @satisfies TW-LLR-068
+    @satisfies TW-LLR-069
+    @satisfies TW-LLR-071
+    @satisfies TW-LLR-072
+    @satisfies TW-LLR-074
+    @satisfies TW-LLR-075
+    @satisfies TW-LLR-076
+    @satisfies TW-LLR-125
     """
 
     if not isinstance(model, Mapping):
@@ -530,6 +718,17 @@ def prepare_coverage_workbench(model: Mapping[str, Any]) -> dict[str, Any]:
         )
     rows.sort(key=lambda row: (_LEVEL_ORDER[row["level"]], row["id"]))
 
+    # Optional independent verification projection.  Only present when the
+    # model actually carries a ``verification`` object; legacy models keep the
+    # exact previous output (rows and top-level keys unchanged).
+    verification_top: Optional[dict[str, Any]] = None
+    verification_rows: dict[str, dict[str, Any]] = {}
+    verification_overview: Optional[dict[str, Any]] = None
+    if "verification" in model and model.get("verification") is not None:
+        verification_top, verification_rows, verification_overview = _verification_projection(
+            model.get("verification"), [row["id"] for row in rows]
+        )
+
     # ---- global summary (never filtered by query/view/level/pagination) ----
     by_level = {key: 0 for key in LEVELS}
     for row in rows:
@@ -564,6 +763,8 @@ def prepare_coverage_workbench(model: Mapping[str, Any]) -> dict[str, Any]:
         },
         "disclaimer": DISCLAIMER,
     }
+    if verification_overview is not None:
+        summary["verification"] = verification_overview
 
     # Orphan groups and limitations depend only on the model, not on the
     # current view/query/page, so prepare them once with the row index.
@@ -588,8 +789,15 @@ def prepare_coverage_workbench(model: Mapping[str, Any]) -> dict[str, Any]:
         limitations.append("口径 E 测试/执行证据未采集/不适用；不显示 0% 或 100% 通过率。")
     else:
         limitations.append("口径 E 仅展示模型自带的 GTest 事实计数，不计算通过率，也不代表验证通过或适航批准。")
+    notes = list(NOTES)
+    if verification_top is not None:
+        limitations.append(
+            "新增的 verification 口径来自自报 CI 工件（self-reported-ci-artifact），仅展示所报告测试的执行状态；"
+            "不验证工件来源/签名，不代表验证充分性、合规批准或适航结论，也不改变 A–E 口径或数值。"
+        )
+        notes.extend(VERIFICATION_NOTES)
 
-    return {
+    prepared: dict[str, Any] = {
         "schemaVersion": SCHEMA_VERSION,
         "sourceModel": {
             "generatedAt": model.get("generatedAt") if isinstance(model.get("generatedAt"), str) else None,
@@ -601,9 +809,12 @@ def prepare_coverage_workbench(model: Mapping[str, Any]) -> dict[str, Any]:
         "rows": rows,
         "orphanReferences": orphan_list,
         "traceabilityGaps": trace_gaps if h_available else [],
-        "notes": list(NOTES),
+        "notes": notes,
         "limitations": limitations,
     }
+    if verification_top is not None:
+        prepared["verification"] = {"top": verification_top, "rows": verification_rows}
+    return prepared
 
 
 def query_coverage_workbench(
@@ -615,7 +826,14 @@ def query_coverage_workbench(
     limit: int = DEFAULT_LIMIT,
     offset: int = 0,
 ) -> dict[str, Any]:
-    """Filter and paginate a prepared coverage index without touching the model."""
+    """Filter and paginate a prepared coverage index without touching the model.
+    @satisfies TW-LLR-072
+    @satisfies TW-LLR-073
+    @satisfies TW-LLR-074
+    @satisfies TW-LLR-076
+    @satisfies TW-LLR-125
+    @satisfies TW-LLR-127
+    """
 
     view, normalized_query, level, limit, offset = _validate_options(view, query, level, limit, offset)
     rows: list[dict[str, Any]] = prepared["rows"]  # type: ignore[assignment]
@@ -658,7 +876,7 @@ def query_coverage_workbench(
             if (level is None or gap["level"] == level)
             and _matches(normalized_query, gap["requirementId"], gap["title"], gap["kind"], gap["reason"], gap["message"])
         ]
-    return {
+    result: dict[str, Any] = {
         "schemaVersion": prepared["schemaVersion"],
         "sourceModel": prepared["sourceModel"],
         "summary": prepared["summary"],
@@ -682,6 +900,14 @@ def query_coverage_workbench(
         "notes": prepared["notes"],
         "limitations": prepared["limitations"],
     }
+    verification_index = prepared.get("verification")
+    if verification_index is not None:
+        row_map = verification_index["rows"]
+        result["rows"] = [
+            {**row, "verification": row_map.get(row["id"])} for row in page_rows
+        ]
+        result["verification"] = verification_index["top"]
+    return result
 
 
 def derive_coverage_workbench(
@@ -701,6 +927,7 @@ def derive_coverage_workbench(
     Options are validated before any model work.  Repeated browser queries
     should use :func:`prepare_coverage_workbench` once plus
     :func:`query_coverage_workbench` per request.
+    @satisfies TW-LLR-074
     """
 
     _validate_options(view, query, level, limit, offset)

@@ -20,6 +20,10 @@ except ImportError:  # direct execution
 
 class HttpSurfaceTests(AuditCase):
     def test_security_headers_on_api_console_errors_and_server_banner(self) -> None:
+        """@verifies TW-LLR-105
+        @verifies TW-LLR-106
+        """
+
         self.start()
         status, headers, raw = self.request("GET", "/api/health")
         self.assertEqual(status, 200)
@@ -58,6 +62,8 @@ class HttpSurfaceTests(AuditCase):
         self.assertIn("javascript", headers.get("content-type", ""))
 
     def test_methods_are_rejected_without_cors(self) -> None:
+        """@verifies TW-LLR-104"""
+
         self.start()
         for method in ("PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"):
             status, headers, _raw = self.request(method, "/api/projects")
@@ -127,6 +133,8 @@ class HttpSurfaceTests(AuditCase):
             self.assertIsNone(headers.get("access-control-allow-origin"), path)
 
     def test_redirect_response_splitting_blocked(self) -> None:
+        """@verifies TW-LLR-108"""
+
         self.start()
         # Raw request with percent-encoded CRLF inside the project id segment of the
         # /studio/{pid} -> index.html redirect.  Before the fix the decoded pid is
@@ -150,6 +158,8 @@ class HttpSurfaceTests(AuditCase):
         self.assertNotIn(b"\n", location_lines[0])
 
     def test_redirect_non_ascii_and_space_pid_is_percent_encoded(self) -> None:
+        """@verifies TW-LLR-108"""
+
         self.start()
         # A non-Latin1 decoded pid used to raise UnicodeEncodeError inside send_header.
         raw = self.raw_http(
@@ -168,6 +178,10 @@ class HttpSurfaceTests(AuditCase):
         self.assertIn(b"Location: /studio/a%20b/index.html", head)
 
     def test_json_content_type_malformed_utf8_and_body_limit(self) -> None:
+        """@verifies TW-LLR-104
+        @verifies TW-LLR-109
+        """
+
         self.start(limits=Limits(max_body_bytes=256, max_upload_bytes=200))
         cases = [
             (b'{"name":"ok"}', {"Content-Type": "text/plain"}, 400),
@@ -185,6 +199,8 @@ class HttpSurfaceTests(AuditCase):
         self.assertEqual(self.detail_count_projects(), 1)
 
     def test_lone_surrogate_and_deeply_nested_json_are_client_errors(self) -> None:
+        """@verifies TW-LLR-104"""
+
         self.start()
         # Valid JSON escape for an unpaired surrogate: decodes to str, but cannot be
         # UTF-8 encoded for SQLite.  It must be a 400, never a 500.
@@ -206,6 +222,8 @@ class HttpSurfaceTests(AuditCase):
         self.assertEqual(self.detail_count_projects(), 0)
 
     def test_duplicate_content_length_and_chunked_requests_rejected(self) -> None:
+        """@verifies TW-LLR-109"""
+
         self.start()
         valid_body = b'{"name":"dup"}'
         raw = self.raw_http(
@@ -230,6 +248,8 @@ class HttpSurfaceTests(AuditCase):
         self.assertEqual(self.detail_count_projects(), 0)
 
     def test_get_with_declared_body_does_not_desync_connection(self) -> None:
+        """@verifies TW-LLR-109"""
+
         self.start()
         smuggled = b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
         raw = self.raw_http(
@@ -247,6 +267,8 @@ class HttpSurfaceTests(AuditCase):
         self.assertEqual(out.count(b"HTTP/1.1 200"), 2, out[:300])
 
     def test_query_pollution_and_download_headers_are_safe(self) -> None:
+        """@verifies TW-LLR-117"""
+
         self.start()
         ctx = self.prepare_active()
         pid, eid = ctx["pid"], ctx["evidenceRevisionId"]
@@ -290,6 +312,10 @@ class HttpSurfaceTests(AuditCase):
         self.assertEqual(headers.get("content-disposition"), f'attachment; filename="{pid}-trace-model.json"')
 
     def test_errors_and_failed_jobs_do_not_leak_paths_tracebacks_or_details(self) -> None:
+        """@verifies TW-LLR-105
+        @verifies TW-LLR-120
+        """
+
         self.start()
         root_str = str(self.root).encode()
         probes = [
@@ -333,6 +359,8 @@ class HttpSurfaceTests(AuditCase):
         self.assertNotIn(b"Traceback", raw)
 
     def test_cross_project_idor_matrix_all_404_and_state_unchanged(self) -> None:
+        """@verifies TW-LLR-105"""
+
         self.start()
         a = self.prepare_active("项目 A")
         b = self.create_project("项目 B")

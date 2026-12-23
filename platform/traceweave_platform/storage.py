@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional, Sequence
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
@@ -27,7 +27,9 @@ CREATE TABLE IF NOT EXISTS projects (
     updated_at TEXT NOT NULL,
     active_evidence_id TEXT,
     active_activated_at TEXT,
-    active_actor TEXT
+    active_actor TEXT,
+    builtin_key TEXT,
+    builtin_seed_id TEXT
 );
 
 CREATE TABLE IF NOT EXISTS source_revisions (
@@ -84,10 +86,34 @@ CREATE TABLE IF NOT EXISTS evidence_revisions (
     error TEXT,
     summary_json TEXT,
     artifact_rel TEXT,
-    job_id TEXT
+    job_id TEXT,
+    verification_report_id TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_evidence_revisions_project
     ON evidence_revisions(project_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS verification_reports (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    source_revision_id TEXT,
+    report_sha256 TEXT NOT NULL,
+    junit_sha256 TEXT NOT NULL,
+    metadata_sha256 TEXT NOT NULL,
+    normalized_sha256 TEXT NOT NULL DEFAULT '',
+    source_digest TEXT NOT NULL,
+    commit_sha TEXT NOT NULL,
+    counts_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'empty',
+    metadata_json TEXT NOT NULL,
+    normalized_json TEXT NOT NULL,
+    junit_rel TEXT NOT NULL,
+    metadata_rel TEXT NOT NULL,
+    normalized_rel TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    created_by TEXT NOT NULL DEFAULT 'local-user'
+);
+CREATE INDEX IF NOT EXISTS idx_verification_reports_project
+    ON verification_reports(project_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS jobs (
     id TEXT PRIMARY KEY,
@@ -133,7 +159,22 @@ END;
 
 
 class Storage:
+    """Own the single SQLite connection and the append-only audit schema.
+
+    @satisfies TW-LLR-116
+    @satisfies TW-LLR-121
+    """
+
     def __init__(self, data_dir: Path) -> None:
+        """Open SQLite, apply WAL/foreign-key/busy-timeout pragmas, schema and migrations.
+
+        Private directory/database modes are enforced here; the audit triggers
+        and idempotent forward-only schema are applied on every open.
+
+        @satisfies TW-LLR-113
+        @satisfies TW-LLR-121
+        """
+
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.db_path = self.data_dir / "platform.sqlite3"
@@ -152,10 +193,22 @@ class Storage:
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._conn.execute("PRAGMA busy_timeout=30000")
             self._conn.executescript(SCHEMA)
-            # Forward-only additive migration for data dirs created by schema v1.
+            # Forward-only additive migration for data dirs created by schema v1/v2.
             columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(source_revisions)")}
             if "config_name" not in columns:
                 self._conn.execute("ALTER TABLE source_revisions ADD COLUMN config_name TEXT")
+            project_columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(projects)")}
+            if "builtin_key" not in project_columns:
+                self._conn.execute("ALTER TABLE projects ADD COLUMN builtin_key TEXT")
+            if "builtin_seed_id" not in project_columns:
+                self._conn.execute("ALTER TABLE projects ADD COLUMN builtin_seed_id TEXT")
+            evidence_columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(evidence_revisions)")}
+            if "verification_report_id" not in evidence_columns:
+                self._conn.execute("ALTER TABLE evidence_revisions ADD COLUMN verification_report_id TEXT")
+            # verification_reports (schema v3) is created idempotently above.
+            report_columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(verification_reports)")}
+            if "normalized_sha256" not in report_columns:
+                self._conn.execute("ALTER TABLE verification_reports ADD COLUMN normalized_sha256 TEXT NOT NULL DEFAULT ''")
             self._conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
             try:
                 os.chmod(self.db_path, 0o600)
@@ -168,7 +221,11 @@ class Storage:
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
-        """Serialised write transaction with rollback on any exception."""
+        """Serialised ``BEGIN IMMEDIATE`` transaction with rollback on any exception.
+
+        @satisfies TW-LLR-119
+        @satisfies TW-LLR-121
+        """
 
         with self._lock:
             if self._closed:
@@ -206,6 +263,11 @@ class Storage:
             return self._conn.execute(sql, tuple(params))
 
     def close(self) -> None:
+        """Idempotently release the SQLite connection.
+
+        @satisfies TW-LLR-123
+        """
+
         with self._lock:
             if self._closed:
                 return

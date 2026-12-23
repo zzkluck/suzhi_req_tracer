@@ -30,6 +30,11 @@ LINK_HEADER = ("SourceID", "TargetID", "Relation")
 
 
 def canonical_empty_files() -> Dict[str, bytes]:
+    """Return canonical header-only snapshots for all four requirement roles.
+
+    @satisfies TW-LLR-056
+    """
+
     snap = BOM + (",".join(SNAPSHOT_HEADER) + "\r\n").encode("utf-8")
     links = BOM + (",".join(LINK_HEADER) + "\r\n").encode("utf-8")
     return {"top": snap, "high": snap, "low": snap, "links": links}
@@ -46,6 +51,12 @@ def _error(role: str, reason: str, *, row: int | None = None, column: str | None
 
 
 def _decode_simplified(raw: bytes, role: str) -> List[Tuple[str, str, int]]:
+    """Decode one simplified ``ID,Content`` role into trimmed records.
+
+    @satisfies TW-LLR-051
+    @satisfies TW-LLR-052
+    """
+
     if raw.startswith(BOM):
         raw = raw[len(BOM):]
     try:
@@ -53,11 +64,13 @@ def _decode_simplified(raw: bytes, role: str) -> List[Tuple[str, str, int]]:
     except UnicodeDecodeError:
         raise _error(role, "invalid UTF-8", row=1, column="header") from None
     if "\x00" in text:
-        raise _error(role, "NUL is not allowed", row=None)
+        nul_line = text.count("\n", 0, text.index("\x00")) + 1
+        raise _error(role, "NUL is not allowed", row=nul_line, column="raw")
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     try:
-        rows = list(csv.reader(io.StringIO(text, newline=""), strict=True))
+        rows = list(reader)
     except csv.Error as exc:
-        raise _error(role, f"malformed CSV: {exc}") from None
+        raise _error(role, f"malformed CSV: {exc}", row=max(1, reader.line_num), column="raw") from None
     # Ignore blank records before/after the table (common with spreadsheet exports).
     nonblank = [(index, row) for index, row in enumerate(rows, start=1) if row and any(cell.strip() for cell in row)]
     if not nonblank:
@@ -104,7 +117,10 @@ def _decode_simplified(raw: bytes, role: str) -> List[Tuple[str, str, int]]:
 
 
 def _simplified_header(raw: bytes) -> bool:
-    """Detect a simplified ID,Content header without accepting malformed bytes."""
+    """Detect a simplified ID,Content header without accepting malformed bytes.
+
+    @satisfies TW-LLR-051
+    """
 
     if raw.startswith(BOM):
         raw = raw[len(BOM):]
@@ -121,6 +137,11 @@ def _simplified_header(raw: bytes) -> bool:
 
 
 def _canonical_snapshot(role: str, records: List[Tuple[str, str, int]]) -> bytes:
+    """Render simplified records as a canonical nine-column DOORS snapshot.
+
+    @satisfies TW-LLR-053
+    """
+
     buf = io.StringIO(newline="")
     writer = csv.writer(buf, lineterminator="\r\n", quoting=csv.QUOTE_MINIMAL)
     writer.writerow(SNAPSHOT_HEADER)
@@ -141,6 +162,9 @@ def normalize_requirement_inputs(files: Mapping[str, bytes]) -> Dict[str, Any]:
     Legacy nine-column snapshots and three-column trace-link files pass through
     byte-for-byte.  Simplified ID,Content rows in TOP/HLR/LLR are converted;
     omitted roles receive canonical header-only placeholders.
+
+    @satisfies TW-LLR-051
+    @satisfies TW-LLR-056
     """
 
     if not isinstance(files, Mapping):

@@ -148,6 +148,12 @@ class PlatformHandler(BaseHTTPRequestHandler):
         headers: Optional[dict[str, str]] = None,
         csp: Optional[str] = None,
     ) -> None:
+        """Write a response with baseline security headers and no CORS headers.
+
+        @satisfies TW-LLR-104
+        @satisfies TW-LLR-106
+        """
+
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -175,6 +181,15 @@ class PlatformHandler(BaseHTTPRequestHandler):
         headers: Optional[dict[str, str]] = None,
         cache_control: str = "no-store",
     ) -> None:
+        """Serialize JSON as data with ``Cache-Control: no-store`` by default.
+
+        Model and project text remain JSON strings; they are never interpreted
+        as HTML or executable content.
+
+        @satisfies TW-LLR-106
+        @satisfies TW-LLR-114
+        """
+
         body = json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
         merged = {"Cache-Control": cache_control}
         if headers:
@@ -190,15 +205,35 @@ class PlatformHandler(BaseHTTPRequestHandler):
         details: Optional[dict[str, Any]] = None,
         headers: Optional[dict[str, str]] = None,
     ) -> None:
+        """Emit the unified JSON error envelope for every 4xx/5xx response.
+
+        @satisfies TW-LLR-105
+        """
+
         err: dict[str, Any] = {"code": code, "message": message}
         if details:
             err["details"] = details
         self._send_json(status, {"error": err}, headers=headers)
 
     def _send_platform_error(self, exc: PlatformError) -> None:
+        """Map a typed platform error onto the stable HTTP status/code envelope.
+
+        Only the user-facing message and structured details cross the boundary;
+        tracebacks and data-directory paths are never serialized here.
+
+        @satisfies TW-LLR-105
+        @satisfies TW-LLR-120
+        """
+
         self._send_error(exc.status, exc.code, exc.message, details=exc.details)
 
     def _send_html(self, status: int, title: str, message: str, *, csp: str = _HTML_CSP, headers: Optional[dict[str, str]] = None) -> None:
+        """Send an escaped, script-free offline HTML page with security headers.
+
+        @satisfies TW-LLR-106
+        @satisfies TW-LLR-111
+        """
+
         body = (
             "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
@@ -215,6 +250,11 @@ class PlatformHandler(BaseHTTPRequestHandler):
         self._send(status, body, "text/html; charset=utf-8", headers=merged, csp=csp)
 
     def _send_file(self, path: Path, *, csp: str, cache_control: str) -> None:
+        """Serve a static file with MIME type, security headers and cache policy.
+
+        @satisfies TW-LLR-106
+        """
+
         try:
             data = path.read_bytes()
         except OSError:
@@ -222,6 +262,11 @@ class PlatformHandler(BaseHTTPRequestHandler):
         self._send(200, data, _mime_for(path), headers={"Cache-Control": cache_control}, csp=csp)
 
     def _redirect(self, location: str) -> None:
+        """Send a 302 after rejecting CR/LF/NUL that could split the Location header.
+
+        @satisfies TW-LLR-108
+        """
+
         # Defence in depth: this handler only emits internal Locations, but never
         # allow decoded URL data to smuggle CR/LF/NUL into the response headers.
         if any(ch in location for ch in "\r\n\x00"):
@@ -235,6 +280,16 @@ class PlatformHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _read_json(self, *, allow_empty: bool = False) -> dict[str, Any]:
+        """Read one JSON object with strict Content-Type, framing and size checks.
+
+        Rejects ambiguous Content-Length/Transfer-Encoding and malformed,
+        non-UTF-8, non-object, surrogate-bearing or over-deep/oversized bodies
+        as 4xx errors (413 above the configured limit), never as a 500.
+
+        @satisfies TW-LLR-104
+        @satisfies TW-LLR-109
+        """
+
         ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
         if ctype != "application/json":
             # The request body (if any) was not consumed; do not reuse the connection.
@@ -301,12 +356,22 @@ class PlatformHandler(BaseHTTPRequestHandler):
     # -- dispatch ----------------------------------------------------------
 
     def _segments_and_query(self) -> tuple[list[str], dict[str, list[str]]]:
+        """Split and percent-decode the URL path into segments plus query values.
+
+        The decoded values are untrusted; redirects re-encode the pid segment.
+
+        @satisfies TW-LLR-108
+        """
+
         split = urlsplit(self.path)
         segments = [unquote(part) for part in split.path.split("/") if part != ""]
         return segments, parse_qs(split.query, keep_blank_values=True)
 
     def _reject_declared_body_on_get(self) -> bool:
-        """A GET/HEAD-like body would be left unread and desynchronise keep-alive."""
+        """A GET/HEAD-like body would be left unread and desynchronise keep-alive.
+
+        @satisfies TW-LLR-109
+        """
 
         transfer_encoding = ", ".join(
             value.strip().lower() for value in (self.headers.get_all("Transfer-Encoding") or [])
@@ -325,6 +390,13 @@ class PlatformHandler(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self) -> None:  # noqa: N802
+        """Handle read-only routes; map failures to JSON envelopes or generic 500.
+
+        @satisfies TW-LLR-105
+        @satisfies TW-LLR-117
+        @satisfies TW-LLR-120
+        """
+
         try:
             if self._reject_declared_body_on_get():
                 return
@@ -345,6 +417,13 @@ class PlatformHandler(BaseHTTPRequestHandler):
                 pass
 
     def do_POST(self) -> None:  # noqa: N802
+        """Handle JSON-only POST routes; static hosting is 405 and failures are generic.
+
+        @satisfies TW-LLR-104
+        @satisfies TW-LLR-105
+        @satisfies TW-LLR-120
+        """
+
         try:
             segments, _query = self._segments_and_query()
             if not (segments and segments[0] == "api"):
@@ -364,6 +443,11 @@ class PlatformHandler(BaseHTTPRequestHandler):
                 pass
 
     def _method_not_allowed(self) -> None:
+        """Return 405 METHOD_NOT_ALLOWED without CORS headers and close the connection.
+
+        @satisfies TW-LLR-104
+        """
+
         self.close_connection = True
         try:
             self._send_error(
@@ -385,6 +469,11 @@ class PlatformHandler(BaseHTTPRequestHandler):
         self._method_not_allowed()
 
     def do_OPTIONS(self) -> None:  # noqa: N802
+        """Reject CORS preflight: no Access-Control-* headers are ever emitted.
+
+        @satisfies TW-LLR-104
+        """
+
         # Deliberately no CORS headers: the API is same-origin only.
         self._method_not_allowed()
 
@@ -394,6 +483,13 @@ class PlatformHandler(BaseHTTPRequestHandler):
     # -- API GET -----------------------------------------------------------
 
     def _handle_api_get(self, segments: list[str], query: dict[str, list[str]]) -> None:
+        """Dispatch read-only GET API routes, including audit/model/coverage queries.
+
+        @satisfies TW-LLR-107
+        @satisfies TW-LLR-117
+        @satisfies TW-LLR-118
+        """
+
         service = self.service
         if segments == ["api", "health"]:
             self._send_json(200, service.health())
@@ -422,6 +518,12 @@ class PlatformHandler(BaseHTTPRequestHandler):
             return
         if len(segments) == 5 and segments[:2] == ["api", "projects"] and segments[3] == "evidence-revisions":
             self._send_json(200, service.get_evidence_revision(segments[2], segments[4]))
+            return
+        if len(segments) == 4 and segments[:2] == ["api", "projects"] and segments[3] == "verification-reports":
+            self._send_json(200, service.list_verification_reports(segments[2]))
+            return
+        if len(segments) == 5 and segments[:2] == ["api", "projects"] and segments[3] == "verification-reports":
+            self._send_json(200, service.get_verification_report(segments[2], segments[4]))
             return
         if (
             len(segments) == 7
@@ -566,6 +668,14 @@ class PlatformHandler(BaseHTTPRequestHandler):
                 body = self._read_json(allow_empty=True)
                 self._send_json(202, service.create_evidence_build(segments[2], body))
                 return
+            if action == "verification-reports":
+                body = self._read_json()
+                self._send_json(201, service.import_verification_report(segments[2], body))
+                return
+            if action == "copy":
+                body = self._read_json(allow_empty=True)
+                self._send_json(201, service.copy_project(segments[2], body))
+                return
         if (
             len(segments) == 6
             and segments[:2] == ["api", "projects"]
@@ -589,6 +699,12 @@ class PlatformHandler(BaseHTTPRequestHandler):
     # -- studio ------------------------------------------------------------
 
     def _handle_studio_get(self, segments: list[str], query: dict[str, list[str]]) -> None:
+        """Serve active model overrides, redirects and confined studio static assets.
+
+        @satisfies TW-LLR-108
+        @satisfies TW-LLR-110
+        """
+
         service = self.service
         if len(segments) < 2:
             raise NotFoundError("项目不存在")
@@ -620,6 +736,11 @@ class PlatformHandler(BaseHTTPRequestHandler):
         self._send_file(target, csp=_STUDIO_CSP, cache_control=cache)
 
     def _serve_studio_index(self, pid: str) -> None:
+        """Serve the studio shell or friendly 404/409/503 HTML when it cannot be built.
+
+        @satisfies TW-LLR-111
+        """
+
         service = self.service
         if not service.project_exists(pid):
             self._send_html(404, "项目不存在", "找不到请求的 TraceWeave 项目。")
@@ -645,6 +766,12 @@ class PlatformHandler(BaseHTTPRequestHandler):
     # -- console -----------------------------------------------------------
 
     def _handle_console_get(self, segments: list[str]) -> None:
+        """Serve console assets only from the console root, with friendly degradations.
+
+        @satisfies TW-LLR-110
+        @satisfies TW-LLR-111
+        """
+
         service = self.service
         console_root = _console_dir(service)
         rel_parts = segments[1:] if segments and segments[0] == "console" else segments
@@ -679,6 +806,9 @@ class PlatformHandler(BaseHTTPRequestHandler):
 
 
 def create_server(service: PlatformService, host: str = "127.0.0.1", port: int = 4320) -> PlatformHTTPServer:
-    """Create (but do not start) a ThreadingHTTPServer bound to host/port."""
+    """Create (but do not start) a ThreadingHTTPServer bound to host/port.
+
+    @satisfies TW-LLR-107
+    """
 
     return PlatformHTTPServer((host, int(port)), service)

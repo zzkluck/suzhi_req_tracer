@@ -60,6 +60,11 @@ _GENERATED_AT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$
 
 # --------------------------------------------------------------------------- helpers
 def _tail(text: Optional[str], limit: int = 4000) -> str:
+    """Return a bounded tail of child output for error details.
+
+    @satisfies TW-LLR-058
+    """
+
     if not text:
         return ""
     normalized = str(text).replace("\r\n", "\n").strip()
@@ -74,7 +79,10 @@ def _child_env() -> Dict[str, str]:
 
 
 def _run_cli(command: List[str], *, cwd: Path, timeout: float, label: str) -> subprocess.CompletedProcess:
-    """Run a frozen CLI as an argv array (never a shell) with captured stderr."""
+    """Run a frozen CLI as an argv array (never a shell) with captured stderr.
+
+    @satisfies TW-LLR-058
+    """
 
     name = label.upper()
     try:
@@ -107,9 +115,14 @@ def _run_cli(command: List[str], *, cwd: Path, timeout: float, label: str) -> su
 
 
 def _check_generated_at(value: Optional[str]) -> Optional[str]:
+    """Validate an optional ISO-8601 UTC ``...Z`` timestamp of at most 64 characters.
+
+    @satisfies TW-LLR-060
+    """
+
     if value is None:
         return None
-    if not isinstance(value, str) or not _GENERATED_AT_RE.match(value):
+    if not isinstance(value, str) or len(value) > 64 or not _GENERATED_AT_RE.match(value):
         raise IngestionError("INVALID_GENERATED_AT", "generated_at must be an ISO-8601 UTC timestamp ending in Z")
     try:
         datetime.fromisoformat(value[:-1] + "+00:00")
@@ -119,6 +132,12 @@ def _check_generated_at(value: Optional[str]) -> Optional[str]:
 
 
 def _resolve_id_pattern(id_pattern: Optional[str], low_raw: bytes, derived: str) -> str:
+    """Resolve the project ID pattern override and verify it covers every LLR ID.
+
+    @satisfies TW-LLR-055
+    @satisfies TW-LLR-060
+    """
+
     if id_pattern is None:
         return derived
     if not isinstance(id_pattern, str) or not id_pattern:
@@ -143,6 +162,11 @@ def _resolve_id_pattern(id_pattern: Optional[str], low_raw: bytes, derived: str)
 
 
 def _check_out_dir_available(out_path: Path) -> None:
+    """Refuse to publish over a symlink, non-directory or non-empty directory.
+
+    @satisfies TW-LLR-059
+    """
+
     if out_path.is_symlink():
         raise IngestionError("OUTPUT_EXISTS", "out_dir must not be a symbolic link", {})
     if out_path.exists():
@@ -161,6 +185,11 @@ def _check_out_dir_available(out_path: Path) -> None:
 
 
 def _fsync_file(path: Path) -> None:
+    """Best-effort fsync of a staging file or directory descriptor.
+
+    @satisfies TW-LLR-059
+    """
+
     try:
         fd = os.open(os.fspath(path), os.O_RDONLY)
     except OSError:
@@ -174,7 +203,10 @@ def _fsync_file(path: Path) -> None:
 
 
 def _publish_directory(out_path: Path, artifacts: Mapping[str, bytes]) -> None:
-    """Publish all three files atomically as one new directory (no partial set)."""
+    """Publish all three files atomically as one new directory (no partial set).
+
+    @satisfies TW-LLR-059
+    """
 
     _check_out_dir_available(out_path)
     parent = out_path.parent if str(out_path.parent) else Path(".")
@@ -233,6 +265,7 @@ def build_evidence_bundle(
     generated_at: Optional[str] = None,
     engine_timeout: float = DEFAULT_ENGINE_TIMEOUT,
     hierarchy_timeout: float = DEFAULT_HIERARCHY_TIMEOUT,
+    verification_run: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build and atomically publish a real evidence bundle into ``out_dir``.
 
@@ -247,10 +280,17 @@ def build_evidence_bundle(
     * ``project_name``: real project name placed in ``model.project.name``;
     * ``baseline`` / ``id_pattern`` / ``generated_at``: optional overrides.
       When ``id_pattern`` is omitted it is derived from the actual LLR IDs.
+    * ``verification_run``: optional normalized ``traceweave.verification-run/v1``
+      mapping (already validated by the platform's verification-report import).
+      It is written to a private staging file and handed to the engine via
+      ``--verification-run``; when omitted the engine behaves exactly as before.
 
     Returns a summary dict whose numeric fields are read from the produced
     verified models.  Raises :class:`IngestionError` on any failure; temporary
     staging is always removed and no partial output is left behind.
+
+    @satisfies TW-LLR-058
+    @satisfies TW-LLR-060
     """
 
     # ---- validate scalar arguments / output destination before doing work
@@ -271,6 +311,22 @@ def build_evidence_bundle(
             raise IngestionError("INVALID_ARGUMENT", f"{label} must be a positive number of seconds") from None
         if not math.isfinite(value) or value <= 0:
             raise IngestionError("INVALID_ARGUMENT", f"{label} must be a positive number of seconds") from None
+    verification_run_out: Optional[Dict[str, Any]] = None
+    if verification_run is not None:
+        if not isinstance(verification_run, Mapping):
+            raise IngestionError(
+                "INVALID_VERIFICATION_RUN",
+                "verification_run must be a normalized traceweave.verification-run/v1 mapping",
+            )
+        if verification_run.get("schemaVersion") != "traceweave.verification-run/v1":
+            raise IngestionError(
+                "INVALID_VERIFICATION_RUN",
+                "verification_run must have schemaVersion traceweave.verification-run/v1",
+            )
+        try:
+            verification_run_out = json.loads(json.dumps(verification_run, ensure_ascii=False, allow_nan=False))
+        except (TypeError, ValueError, RecursionError):
+            raise IngestionError("INVALID_VERIFICATION_RUN", "verification_run is not valid finite JSON") from None
 
     try:
         out_path = Path(out_dir).expanduser()
@@ -436,6 +492,18 @@ def build_evidence_bundle(
         ]
         if generated_at_out is not None:
             command += ["--generated-at", generated_at_out]
+        if verification_run_out is not None:
+            verification_path = config_dir / "verification-run.json"
+            verification_path.write_text(
+                json.dumps(verification_run_out, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                encoding="utf-8",
+            )
+            command += ["--verification-run", str(verification_path)]
+            # The staged workspace only holds production sources; tests (which
+            # carry the static @verifies annotations) live in the full snapshot.
+            # Let the engine scan that snapshot for @verifies links only — its
+            # files never enter codeContents/codeLocations/coverage A–E.
+            command += ["--verification-workspace", str(source_path)]
         completed = _run_cli(command, cwd=stage_root, timeout=float(engine_timeout), label="engine")
         if completed.returncode != 0:
             raise IngestionError(

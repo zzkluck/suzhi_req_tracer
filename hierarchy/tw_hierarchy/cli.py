@@ -26,6 +26,10 @@ def _print_err(message: str) -> None:
 
 
 def cmd_build(args: argparse.Namespace) -> int:
+    """
+    @satisfies TW-LLR-064
+    @satisfies TW-LLR-066
+    """
     try:
         extended = build_extended_model(args.top, args.high, args.base_model, args.links)
     except HierarchyBuildError as exc:
@@ -71,6 +75,9 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
+    """
+    @satisfies TW-LLR-064
+    """
     try:
         model, _ = read_json_file(args.model, "extended model")
     except IoError as exc:

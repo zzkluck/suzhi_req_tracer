@@ -196,6 +196,8 @@ class ContentInjectionTests(AuditCase):
         self.assertEqual(restored[2], "中文基线 A")
 
     def test_malicious_project_and_snapshot_strings_round_trip_as_json_not_html(self) -> None:
+        """@verifies TW-LLR-114"""
+
         self.start()
         xss_name = '<img src=x onerror="alert(1)"> & <script>alert(2)</script>'
         xss_desc = '<svg onload=alert(3)> "quoted" \'single\''
@@ -237,6 +239,8 @@ class ContentInjectionTests(AuditCase):
         self.assertNotIn("text/html", headers2.get("content-type", ""))
 
     def test_model_json_download_headers_cannot_be_header_injected(self) -> None:
+        """@verifies TW-LLR-114"""
+
         self.start()
         ctx = self.prepare_active("下载头")
         pid, eid = ctx["pid"], ctx["evidenceRevisionId"]

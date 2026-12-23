@@ -24,6 +24,11 @@ _MULTI_DEFAULT_CONFIGS = {
 
 
 def _is_multi_config_generator(generator: Opt[str]) -> bool:
+    """Return True for generators that support multiple build configurations.
+
+    @satisfies TW-LLR-046
+    """
+
     if not isinstance(generator, str):
         return False
     lowered = generator.strip().lower()
@@ -31,6 +36,12 @@ def _is_multi_config_generator(generator: Opt[str]) -> bool:
 
 
 def _generator_configuration_defaults(generator: str) -> Tuple[List[str], bool]:
+    """Return known default configurations for a multi-config generator.
+
+    @satisfies TW-LLR-045
+    @satisfies TW-LLR-046
+    """
+
     lowered = generator.strip().lower()
     for marker, names in _MULTI_DEFAULT_CONFIGS.items():
         if marker in lowered:
@@ -39,6 +50,11 @@ def _generator_configuration_defaults(generator: str) -> Tuple[List[str], bool]:
 
 
 def _preset_summary(entry: Dict[str, Any]) -> Dict[str, Any]:
+    """Project one resolved configure preset into the public summary fields.
+
+    @satisfies TW-LLR-045
+    """
+
     resolved_cache = entry.get("cacheVariables") if isinstance(entry.get("cacheVariables"), dict) else {}
     return {
         "name": entry.get("name"),
@@ -53,7 +69,12 @@ def _preset_summary(entry: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def inspect_project_tree(source_dir: Path, *, preset: Opt[str] = None) -> Dict[str, Any]:
-    """Describe a staged project directory without executing CMake."""
+    """Describe a staged project directory without executing CMake.
+
+    @satisfies TW-LLR-044
+    @satisfies TW-LLR-045
+    @satisfies TW-LLR-046
+    """
 
     root = Path(source_dir)
     cmake_lists = root / "CMakeLists.txt"

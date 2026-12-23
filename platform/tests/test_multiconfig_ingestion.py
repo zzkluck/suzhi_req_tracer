@@ -71,6 +71,8 @@ class TestScanSourceConfigNamePassThrough(unittest.TestCase):
         )
 
     def test_explicit_config_name_is_forwarded_to_scan_project(self) -> None:
+        """@verifies TW-LLR-047"""
+
         document = _fake_scan_document()
         observed = {}
 
@@ -90,6 +92,8 @@ class TestScanSourceConfigNamePassThrough(unittest.TestCase):
         self.assertTrue(observed["build_dir_exists_during_scan"])
 
     def test_omitted_config_name_is_forwarded_as_none_not_a_guessed_default(self) -> None:
+        """@verifies TW-LLR-047"""
+
         with mock.patch.object(source_scan, "scan_project", return_value=_fake_scan_document()) as scan_mock:
             scan_source(self.source, build_dir=self.build)
 
@@ -98,11 +102,17 @@ class TestScanSourceConfigNamePassThrough(unittest.TestCase):
         self.assertIsNone(kwargs["config_name"])
 
     def test_signature_exposes_optional_keyword_only_config_name(self) -> None:
+        """@verifies TW-LLR-047"""
+
         parameter = inspect.signature(scan_source).parameters["config_name"]
         self.assertEqual(parameter.kind, inspect.Parameter.KEYWORD_ONLY)
         self.assertIsNone(parameter.default)
 
     def test_existing_parameters_are_forwarded_unchanged(self) -> None:
+        """@verifies TW-LLR-047
+        @verifies TW-LLR-048
+        """
+
         with mock.patch.object(source_scan, "scan_project", return_value=_fake_scan_document()) as scan_mock:
             scan_source(
                 self.source,
@@ -130,6 +140,10 @@ class TestScanSourceConfigNamePassThrough(unittest.TestCase):
         self.assertTrue(self.build.is_dir())
 
     def test_importer_configuration_errors_keep_code_message_and_available_details(self) -> None:
+        """@verifies TW-LLR-047
+        @verifies TW-LLR-048
+        """
+
         cases = [
             (
                 "MULTI_CONFIG_REQUIRES_CONFIG",
@@ -190,6 +204,10 @@ class TestSourceScanWithFileApiReplyDouble(unittest.TestCase):
         return result, run_mock, read_mock
 
     def test_single_configuration_without_config_name_succeeds(self) -> None:
+        """@verifies TW-LLR-046
+        @verifies TW-LLR-048
+        """
+
         scan, run_mock, read_mock = self._scan_with_reply(["Debug"], cmake="cmake-double")
 
         self.assertEqual(scan["schemaVersion"], SCAN_SCHEMA_VERSION)
@@ -203,6 +221,11 @@ class TestSourceScanWithFileApiReplyDouble(unittest.TestCase):
         self.assertEqual(configure_kwargs["timeout"], 300.0)
 
     def test_multi_configuration_without_config_name_still_requires_explicit_choice(self) -> None:
+        """@verifies TW-LLR-046
+        @verifies TW-LLR-047
+        @verifies TW-LLR-048
+        """
+
         with self.assertRaises(IngestionError) as caught:
             self._scan_with_reply(["Debug", "Release"], cmake="cmake-double")
 
@@ -213,6 +236,10 @@ class TestSourceScanWithFileApiReplyDouble(unittest.TestCase):
         self.assertEqual(error.details, {"available": ["Debug", "Release"], "generatorMultiConfig": True})
 
     def test_multi_configuration_with_explicit_config_name_selects_that_configuration(self) -> None:
+        """@verifies TW-LLR-047
+        @verifies TW-LLR-048
+        """
+
         for requested in ("Debug", "Release"):
             with self.subTest(config_name=requested):
                 scan, run_mock, _read_mock = self._scan_with_reply(
@@ -224,6 +251,10 @@ class TestSourceScanWithFileApiReplyDouble(unittest.TestCase):
                 self.assertEqual(run_mock.call_count, 1)
 
     def test_unknown_explicit_config_name_reports_available_configurations(self) -> None:
+        """@verifies TW-LLR-047
+        @verifies TW-LLR-048
+        """
+
         with self.assertRaises(IngestionError) as caught:
             self._scan_with_reply(["Debug", "Release"], cmake="cmake-double", config_name="Bogus")
 

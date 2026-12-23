@@ -35,7 +35,10 @@ def _strict_json_int(token: str) -> int:
 
 
 def strict_json_loads(text: str) -> Any:
-    """RFC-8259 strict JSON parse: reject NaN/Infinity, overflowed floats and oversized integers."""
+    """RFC-8259 strict JSON parse: reject NaN/Infinity, overflowed floats and oversized integers.
+
+    @satisfies TW-LLR-156
+    """
     return json.loads(
         text,
         parse_constant=_reject_json_constant,
@@ -45,7 +48,10 @@ def strict_json_loads(text: str) -> Any:
 
 
 def load_model(path: Path | str) -> dict:
-    """Load a trace model JSON object, with a diagnostic ``ModelError`` on failure."""
+    """Load a trace model JSON object, with a diagnostic ``ModelError`` on failure.
+
+    @satisfies TW-LLR-156
+    """
     model_path = Path(path)
     try:
         raw = model_path.read_bytes()
@@ -69,7 +75,10 @@ def load_model(path: Path | str) -> dict:
 
 
 def _write_atomic(path: Path, data: bytes) -> None:
-    """Write bytes through a temporary sibling and atomically replace the destination."""
+    """Write bytes through a temporary sibling and atomically replace the destination.
+
+    @satisfies TW-LLR-152
+    """
     path = Path(path)
     if path.exists() and path.is_dir():
         raise OSError(f"output path is a directory: {path}")
@@ -94,11 +103,19 @@ def write_text_atomic(path: Path | str, text: str, encoding: str = "utf-8") -> N
 
 
 def dump_model_json(model: dict) -> str:
-    """Canonical pretty JSON text: insertion-ordered keys, 2-space indent, literal UTF-8, final newline."""
+    """Canonical pretty JSON text: insertion-ordered keys, 2-space indent, literal UTF-8, final newline.
+
+    @satisfies TW-LLR-152
+    @satisfies TW-LLR-156
+    """
     return json.dumps(model, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
 
 
 def write_model_json(path: Path | str, model: dict) -> None:
+    """Atomically write the canonical model JSON text to ``path``.
+
+    @satisfies TW-LLR-152
+    """
     write_text_atomic(path, dump_model_json(model), encoding="utf-8")
 
 

@@ -10,6 +10,8 @@ class PlatformError(Exception):
 
     ``status`` and ``code`` map directly onto the JSON error envelope:
     ``{"error": {"code": ..., "message": ..., "details": {...}}}``.
+
+    @satisfies TW-LLR-105
     """
 
     status = 400
@@ -32,6 +34,11 @@ class PlatformError(Exception):
         self.details = dict(details) if details else None
 
     def to_dict(self) -> dict[str, Any]:
+        """Render the stable ``{"error": {"code", "message", "details"?}}`` envelope.
+
+        @satisfies TW-LLR-105
+        """
+
         err: dict[str, Any] = {"code": self.code, "message": self.message}
         if self.details:
             err["details"] = self.details

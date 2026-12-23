@@ -277,6 +277,9 @@ def _finish(result: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def related_requirement(model: Dict[str, Any], requirement_id: str) -> Dict[str, Any]:
+    """
+    @satisfies TW-LLR-063
+    """
     hierarchy, reqs, req_by_id, req_order, level_by_id, down_edges, up_edges = _index_maps(model)
     if requirement_id not in req_by_id:
         raise RelatedError(
@@ -383,6 +386,9 @@ def related_code(
     symbol: Optional[str] = None,
     line: Optional[int] = None,
 ) -> Dict[str, Any]:
+    """
+    @satisfies TW-LLR-063
+    """
     hierarchy, reqs, req_by_id, req_order, level_by_id, down_edges, up_edges = _index_maps(model)
     if (symbol is None) == (line is None):
         raise RelatedError("bad-selector", "exactly one of symbol or line must be supplied with --file")

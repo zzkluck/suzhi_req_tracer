@@ -15,6 +15,8 @@ _VALUE_PARAM_RE = re.compile(r"GetParam\(\)\s*=\s*(.*)$")
 def parse_gtest_list_tests(text: str) -> Dict[str, Any]:
     """Parse stdout of ``<binary> --gtest_list_tests`` (never executed by this engine).
 
+    @satisfies TW-LLR-163
+
     Returns ``{"entries": [{fullName, suite, name, listComment, valueParam}], "issues": [...]}``.
     Unparsed lines are surfaced as warnings; a test line without a suite or an
     empty test name is an error because the expected set would be wrong.
@@ -92,6 +94,9 @@ def parse_gtest_list_tests(text: str) -> Dict[str, Any]:
 
 def match_template_to_registered(full_name: str, templates: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Map one runtime GTest name to candidate source templates (heuristic subset).
+
+    @satisfies TW-LLR-163
+    @satisfies TW-LLR-166
 
     * ``TEST`` / ``TEST_F``: exact ``Suite.Name``.
     * ``TEST_P``: runtime suite is ``<Instantiation>/<Suite>`` and runtime test

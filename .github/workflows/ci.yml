@@ -7,8 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Least privilege: CI only reads the checked-out source. It never pushes,
-# creates releases, or uploads artifacts.
+# Least privilege: CI only reads the checked-out source. It never pushes or
+# creates releases. The only uploaded artifact is the self-reported verification
+# bundle (machine-readable JUnit XML plus provenance metadata) for this run.
 permissions:
   contents: read
 
@@ -41,53 +42,89 @@ jobs:
           cmake --version
           ninja --version
 
-      - name: Engine tests (299)
-        run: python3 -m unittest discover -s engine/tests -v
+      - name: Engine tests (363)
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/engine-tests.xml --label engine-tests --start-dir engine/tests -v
 
       - name: Hierarchy tests (78)
-        working-directory: hierarchy
-        run: python3 -m unittest discover -s tests -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/hierarchy-tests.xml --label hierarchy-tests --cwd hierarchy --start-dir tests -v
 
       - name: Project import tests (26)
         env:
           PYTHONPATH: project_import
-        run: python3 -m unittest discover -s project_import/tests -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/project-import-tests.xml --label project-import-tests --start-dir project_import/tests -v
 
       - name: Onboarding tests (29)
-        run: python3 -m unittest discover -s onboarding/tests -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/onboarding-tests.xml --label onboarding-tests --start-dir onboarding/tests -v
 
       - name: DOORS CSV and trace-link contract tests (44)
-        run: python3 -m unittest discover -s doors/tests -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/doors-tests.xml --label doors-tests --start-dir doors/tests -v
 
       - name: DOORS snapshot sync prototype tests (48)
-        working-directory: doors_sync
-        run: python3 -m unittest discover -s tests -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/doors-sync-tests.xml --label doors-sync-tests --cwd doors_sync --start-dir tests -v
 
       - name: Doxygen CSV to requirements catalog generator tests (12)
-        run: python3 -m unittest discover -s doxygen/tools -p 'test_*.py' -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/doxygen-tools-tests.xml --label doxygen-tools-tests --start-dir doxygen/tools --pattern 'test_*.py' -v
 
       - name: Doxygen XML bridge tests (27)
-        run: python3 -m unittest discover -s bridges/doxygen_xml/tests -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/bridge-doxygen-xml-tests.xml --label bridge-doxygen-xml-tests --start-dir bridges/doxygen_xml/tests -v
 
       - name: GTest traceability research tests (28)
-        working-directory: research/gtest
-        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/gtest-research-tests.xml --label gtest-research-tests --cwd research/gtest --start-dir tests --pattern 'test_*.py' -v
 
       - name: Regenerate ignored 6k synthetic fixtures in the clean runner
         run: python3 scale_lab/scale_data/generate.py --out-dir scale_lab/build
 
       - name: Scale lab tests (19)
-        run: python3 -m unittest discover -s scale_lab/tests -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/scale-lab-tests.xml --label scale-lab-tests --start-dir scale_lab/tests -v
 
       - name: Platform backend, security, review-package and coverage tests (stdlib)
         env:
           PYTHONPATH: platform
-        run: python3 -m unittest discover -s platform/tests -t platform -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/platform-tests.xml --label platform-tests --start-dir platform/tests --top-level platform -v
 
       - name: Platform real ingestion tests (32; CMake + Ninja, ADM + generated ACME)
         env:
           PYTHONPATH: platform
-        run: python3 -m unittest discover -s platform/tests/ingestion -v
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/platform-ingestion-tests.xml --label platform-ingestion-tests --start-dir platform/tests/ingestion -v
+
+      - name: Pilot packaging and self-check tests
+        run: python3 tools/self_management/unittest_junit.py --output artifacts/ci/raw/packaging-pilot-tests.xml --label packaging-pilot-tests --start-dir packaging/platform_pilot/tests --top-level . -v
+
+      # Runs even when an earlier test step failed. Each raw report is written
+      # atomically by its test step (including failing runs), so this step merges
+      # whichever suites completed. The metadata lists only the suites present in
+      # the merged JUnit file; missing suites are simply absent, never fabricated.
+      - name: Merge JUnit reports and generate verification metadata
+        if: always()
+        env:
+          TW_CI_REPO_ROOT: ${{ github.workspace }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_WORKFLOW: ${{ github.workflow }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_JOB: ${{ github.job }}
+          GITHUB_ACTIONS: "true"
+          RUNNER_OS: ${{ runner.os }}
+        run: |
+          python3 tools/self_management/make_ci_report.py \
+            --repo-root "$GITHUB_WORKSPACE" \
+            --workflow-dir "$GITHUB_WORKSPACE/artifacts/ci" \
+            --output "$GITHUB_WORKSPACE/artifacts/ci" \
+            --producer github-actions
+
+      # Artifacts are uploaded even when tests or report generation failed, so a
+      # failed run still carries its raw and merged JUnit evidence. The job stays
+      # failed because the failing test step's outcome is not masked.
+      - name: Upload CI verification artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traceweave-ci-verification
+          path: artifacts/ci/
+          if-no-files-found: error
+          retention-days: 14
 
   frontend-build:
     name: frontend-build (${{ matrix.component }}, Node ${{ matrix.node }})

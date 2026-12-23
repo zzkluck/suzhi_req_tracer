@@ -24,6 +24,13 @@ DEFAULT_EXTENSIONS: Dict[str, str] = {
     ".hpp": "cpp",
     ".hh": "cpp",
     ".hxx": "cpp",
+    ".py": "python",
+    ".js": "javascript",
+    ".jsx": "javascript",
+    ".mjs": "javascript",
+    ".cjs": "javascript",
+    ".ts": "typescript",
+    ".tsx": "typescript",
 }
 
 #: Directory names that are never descended into.  Hidden directories are also skipped.
@@ -89,7 +96,13 @@ class EngineConfig:
 
 
 def read_json_object(path: Path, what: str) -> dict:
-    """Read a UTF-8 (optionally BOM-prefixed) JSON object with actionable errors."""
+    """Read a UTF-8 (optionally BOM-prefixed) JSON object with actionable errors.
+
+    Parsing uses the same strict JSON rules as model loading.
+
+    @satisfies TW-LLR-156
+    @satisfies TW-LLR-159
+    """
     try:
         raw = path.read_bytes()
     except OSError as exc:
@@ -148,6 +161,8 @@ def load_config(workspace: Path, path: Optional[Path] = None) -> EngineConfig:
 
     Unknown keys are rejected so that a typo in a project config cannot silently
     fall back to a different requirement ID pattern.
+
+    @satisfies TW-LLR-159
     """
     explicit = path is not None
     config_path = path
@@ -246,7 +261,10 @@ def with_overrides(
     baseline: Optional[str] = None,
     id_pattern: Optional[str] = None,
 ) -> EngineConfig:
-    """Return a copy with explicit CLI values taking precedence over the config file."""
+    """Return a copy with explicit CLI values taking precedence over the config file.
+
+    @satisfies TW-LLR-159
+    """
     return EngineConfig(
         name=name if name is not None else base.name,
         description=description if description is not None else base.description,

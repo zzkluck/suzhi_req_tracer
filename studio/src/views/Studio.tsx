@@ -5,6 +5,7 @@ import {
   gapFor,
   getLinkedLocations,
   getModelIndex,
+  getModelSources,
   getOrphanLocations,
   isDemoModel,
   isOrphanId,
@@ -13,6 +14,13 @@ import {
 } from '../data/model';
 import { Icon } from '../components/Icons';
 import { CodeViewer } from '../components/CodeViewer';
+import { CaseStatusBadge, VerificationBadge } from '../components/Verification';
+import {
+  boundedVerificationMessage,
+  formatVerificationDuration,
+  getVerificationIndex,
+  type VerificationMappedTest,
+} from '../data/verification';
 import { lineageById, linksByDownstream } from '../data/hierarchy';
 
 type FilterId = 'all' | 'anchored' | 'gap' | 'orphan';
@@ -33,6 +41,9 @@ const FILTERS: Array<{ id: FilterId; label: string; dot: string }> = [
 
 /** Keep the workbench rail responsive for large real projects (6000+ LLRs). */
 const RAIL_PAGE_SIZE = 160;
+/** Bound mapped-test DOM per requirement; long message bodies stay bounded in the adapter. */
+const VERIFICATION_TEST_PAGE = 20;
+const TEST_MESSAGE_PREVIEW = 280;
 
 const STATUS_LABEL = {
   anchored: { zh: '已锚定', en: 'ANCHORED' },
@@ -60,13 +71,15 @@ export function Studio({
   const [railLimit, setRailLimit] = useState(RAIL_PAGE_SIZE);
   const [scrollSignal, setScrollSignal] = useState(0);
   const [focusCode, setFocusCode] = useState(false);
+  const [testLimit, setTestLimit] = useState(VERIFICATION_TEST_PAGE);
   const searchRef = useRef<HTMLInputElement>(null);
   const evidenceBodyRef = useRef<HTMLDivElement>(null);
   const isDemo = isDemoModel(model);
 
   useEffect(() => {
     evidenceBodyRef.current?.scrollTo({ top: 0 });
-  }, [target.requirementId]);
+    setTestLimit(VERIFICATION_TEST_PAGE);
+  }, [target.requirementId, model]);
 
   useEffect(() => {
     setRailLimit(RAIL_PAGE_SIZE);
@@ -145,6 +158,33 @@ export function Studio({
       : 'gap';
   const gap = gapFor(model, target.requirementId);
   const issue = getModelIndex(model).issuesByRequirement.get(target.requirementId);
+  const orphanSnapshot = getModelSources(model).doorsSnapshots[0];
+
+  // Verification is a separate, indexed domain: O(1) per selected requirement,
+  // never derived from codeLocations and never mixed into anchoring status.
+  const verification = getVerificationIndex(model);
+  const verificationRecord = requirement ? verification.byRequirement.get(requirement.id) : undefined;
+  const verificationTests: VerificationMappedTest[] = verificationRecord?.tests ?? [];
+  const visibleVerificationTests = verificationTests.slice(0, testLimit);
+  const hiddenVerificationTests = Math.max(0, verificationTests.length - visibleVerificationTests.length);
+  const verificationCountText = !verification.collected
+    ? verificationTests.length > 0
+      ? `仅静态映射 · ${verificationTests.length} 条`
+      : '未采集报告'
+    : verificationRecord && verificationTests.length > 0
+      ? `${verificationTests.length} 个映射测试`
+      : verificationRecord?.summaryOnly
+        ? '仅摘要状态 · 无逐用例明细'
+        : '0 个映射测试';
+  const verificationCountTone = !verification.collected || !verificationRecord
+    ? 'section-count'
+    : verificationRecord.status === 'failed'
+      ? 'section-count section-count-coral'
+      : verificationRecord.status === 'pending' || verificationRecord.status === 'not-run'
+        ? 'section-count section-count-amber'
+        : verificationRecord.status === 'passed'
+          ? 'section-count section-count-ice'
+          : 'section-count';
 
   const selectRequirement = useCallback(
     (requirementId: string, locationUid?: string) => {
@@ -502,10 +542,18 @@ export function Studio({
               <div className="micro-label">
                 {orphanMode ? '引用诊断' : '需求证据'}
               </div>
-              <span className={`status-badge status-${status}`}>
-                <i aria-hidden="true" />
-                {STATUS_LABEL[status].zh}
-              </span>
+              <div className="evidence-badges">
+                <span className={`status-badge status-${status}`}>
+                  <i aria-hidden="true" />
+                  {STATUS_LABEL[status].zh}
+                </span>
+                {!orphanMode && (
+                  <VerificationBadge
+                    status={verificationRecord?.status ?? 'unmapped'}
+                    uncollected={!verification.collected}
+                  />
+                )}
+              </div>
             </div>
             <div className="req-id" aria-label={`需求标识 ${target.requirementId}`}>
               <span className="req-id-prefix">{splitRequirementId(target.requirementId).prefix}</span>
@@ -609,9 +657,9 @@ export function Studio({
                     <div>
                       <div className="conflict-title">需求侧 · 标识未定义</div>
                       <div className="conflict-detail">
-                        <code>{model.sources.doorsSnapshots[0].module}</code>
+                        <code>{orphanSnapshot?.module ?? '需求快照（当前未附带 DOORS 模块信息）'}</code>
                         <span>·</span>
-                        <code>v{model.sources.doorsSnapshots[0].moduleVersion}</code>
+                        <code>{orphanSnapshot ? `v${orphanSnapshot.moduleVersion}` : '未提供版本'}</code>
                         <span>→ 0 matches</span>
                       </div>
                     </div>
@@ -680,40 +728,40 @@ export function Studio({
                   <p className="req-text">{requirement!.text}</p>
                 </section>
 
-                <section className="meta-section" aria-label="DOORS 来源元数据">
+                <section className="meta-section" aria-label="需求来源元数据">
                   <div className="section-head">
                     <div className="micro-label">
                       来源信息
                     </div>
-                    <span className="section-count">DOORS 快照 · 第 {requirement!.source.row} 行</span>
+                    <span className="section-count">{isDemo ? 'DOORS 快照' : '来源快照'} · 第 {requirement!.source?.row ?? '—'} 行</span>
                   </div>
                   <dl className="meta-grid">
                     <div className="meta-item meta-item-module">
                       <dt>模块</dt>
-                      <dd className="meta-mono">{requirement!.source.module}</dd>
+                      <dd className="meta-mono">{requirement!.source?.module || '—'}</dd>
                     </div>
                     <div className="meta-item">
                       <dt>版本</dt>
-                      <dd className="meta-mono">{requirement!.source.moduleVersion}</dd>
+                      <dd className="meta-mono">{requirement!.source?.moduleVersion || '—'}</dd>
                     </div>
                     <div className="meta-item">
                       <dt>Absolute No.</dt>
-                      <dd className="meta-mono">{requirement!.source.absoluteNumber}</dd>
+                      <dd className="meta-mono">{requirement!.source?.absoluteNumber || '—'}</dd>
                     </div>
                     <div className="meta-item">
                       <dt>Object ID</dt>
-                      <dd className="meta-mono">{requirement!.source.objectId}</dd>
+                      <dd className="meta-mono">{requirement!.source?.objectId || '—'}</dd>
                     </div>
                     <div className="meta-item">
                       <dt>状态</dt>
                       <dd className="meta-status">
                         <i aria-hidden="true" />
-                        {requirement!.source.status}
+                        {requirement!.source?.status || '—'}
                       </dd>
                     </div>
                     <div className="meta-item meta-item-modified">
                       <dt>修改时间</dt>
-                      <dd className="meta-mono">{requirement!.source.modified}</dd>
+                      <dd className="meta-mono">{requirement!.source?.modified || '—'}</dd>
                     </div>
                   </dl>
                 </section>
@@ -777,6 +825,120 @@ export function Studio({
                         查看缺口 <Icon name="arrowRight" size={12} />
                       </button>
                     </div>
+                  )}
+                </section>
+
+                <section
+                  className="verify-section"
+                  aria-label="CI 验证映射"
+                  data-verification-section
+                  data-verification-state={
+                    !verification.collected ? 'not-collected' : verificationRecord?.status ?? 'unmapped'
+                  }
+                >
+                  <div className="section-head">
+                    <div className="micro-label">
+                      CI 验证映射
+                      <span className="verify-section-tag">@verifies · 独立口径</span>
+                    </div>
+                    <span className={verificationCountTone}>{verificationCountText}</span>
+                  </div>
+
+                  {!verification.collected ? (
+                    verificationTests.length > 0 ? (
+                      <div className="verify-state-box" data-verification-empty="not-collected">
+                        <Icon name="info" size={15} />
+                        <div>
+                          <strong>未采集 CI 运行结果（仅有静态 @verifies 映射）</strong>
+                          当前快照只声明了测试映射，没有可用的执行结果；下列测试保持“未运行”，不会显示为通过。
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="verify-state-box" data-verification-empty="not-collected">
+                        <Icon name="slash" size={15} />
+                        <div>
+                          <strong>{verification.present ? '未采集 CI 运行结果（无有效验证映射）' : '未采集 CI 验证结果'}</strong>
+                          {verification.present
+                            ? '当前快照标记为未采集：没有附带 CI 运行结果，也没有有效且可映射的 @verifies 声明；无效或孤立标注不等于通过或失败。'
+                            : '当前快照未包含验证运行结果（旧模型或报告尚未导入）。'}
+                          该需求不显示为通过、也不误标为失败；实现锚定仍只看 <code>@satisfies</code>。
+                        </div>
+                      </div>
+                    )
+                  ) : verificationRecord && verificationRecord.summaryOnly ? (
+                    <div className="verify-state-box" data-verification-empty="summary-only">
+                      <Icon name="info" size={15} />
+                      <div>
+                        <strong>报告摘要标记为「{verificationRecord.status === 'passed' ? '通过' : verificationRecord.status === 'failed' ? '失败' : verificationRecord.status === 'pending' ? '待验证' : '未运行'}」</strong>
+                        该快照未提供此需求的逐用例明细；状态取自验证摘要，请以验证 CSV 或 CI 原始报告为准。
+                      </div>
+                    </div>
+                  ) : verificationRecord && verificationRecord.status === 'unmapped' ? (
+                    <div className="verify-state-box" data-verification-empty="unmapped">
+                      <Icon name="slash" size={15} />
+                      <div>
+                        <strong>未映射到验证用例</strong>
+                        本次 CI 报告中没有指向该需求的 <code>@verifies</code> 声明或用例结果；不标记为通过，也不标记为失败。
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {visibleVerificationTests.length > 0 && (
+                    <div className="verify-test-list" data-verification-list>
+                      {visibleVerificationTests.map((test) => {
+                        const preview = boundedVerificationMessage(test.message, TEST_MESSAGE_PREVIEW);
+                        return (
+                          <div
+                            key={test.key}
+                            className="verify-test-row"
+                            data-verification-test={test.testId}
+                            data-case-status={test.outcome}
+                            data-mapped-by={test.mappedBy}
+                          >
+                            <div className="verify-test-head">
+                              <CaseStatusBadge outcome={test.outcome} rawStatus={test.rawStatus} />
+                              <code className="verify-test-id" title={test.testId}>{test.testId}</code>
+                              <span className="verify-test-name" title={test.name}>{test.name}</span>
+                              <span
+                                className="verify-test-duration"
+                                title="CI 自报耗时（来自所选运行）"
+                              >
+                                {formatVerificationDuration(test.durationMs)}
+                              </span>
+                            </div>
+                            {preview.text && (
+                              <p className="verify-test-message" title={test.message}>{preview.text}</p>
+                            )}
+                            {(preview.truncated || test.messageTruncated) && (
+                              <span className="verify-test-flag">失败/日志消息已按显示上限截断，仅展示有界摘要。</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {hiddenVerificationTests > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm verify-more"
+                      onClick={() => setTestLimit((value) => value + VERIFICATION_TEST_PAGE)}
+                      data-action="show-more-verification-tests"
+                    >
+                      显示更多验证用例（剩余 {hiddenVerificationTests} 条）
+                    </button>
+                  )}
+
+                  <p className="verify-section-note">
+                    CI 验证与实现锚定分开：<code>@verifies</code> 不改写 <code>@satisfies</code> 的代码位置，也不改变覆盖缺口或标注覆盖率。
+                  </p>
+                  {verification.collected && (
+                    <p className="verify-trust" data-verification-boundary>
+                      <Icon name="info" size={13} />
+                      <span>
+                        CI 自报结果，仅表示所选运行中映射用例的执行状态；不验证签发者、提交来源或测试独立性，非 TQL-5，不等同于需求已验证或适航符合。
+                      </span>
+                    </p>
                   )}
                 </section>
 

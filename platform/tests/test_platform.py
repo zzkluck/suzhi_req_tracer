@@ -117,7 +117,7 @@ class PlatformCase(unittest.TestCase):
         (self.studio_dir / "trace-model.extended.json").write_text('{"embedded":"studio-demo-ext"}', encoding="utf-8")
         (self.studio_dir / "hierarchy-model.json").write_text('{"embedded":"studio-demo-hierarchy"}', encoding="utf-8")
         (self.studio_dir / "hierarchy-demo.json").write_text('{"embedded":"studio-demo-hierarchy-demo"}', encoding="utf-8")
-        (self.studio_dir / "onboarding" / "a.txt").write_text("onboarding-asset\n", encoding="utf-8")
+        (self.studio_dir / "onboarding" / "a.txt").write_text("onboarding-asset\n", encoding="utf-8", newline="\n")
 
     def start(
         self,
@@ -304,6 +304,11 @@ class PlatformCase(unittest.TestCase):
 
 class ProjectApiTests(PlatformCase):
     def test_health_headers_and_unknown_routes(self) -> None:
+        """@verifies TW-LLR-105
+        @verifies TW-LLR-106
+        @verifies TW-LLR-107
+        """
+
         self.start()
         resp = self.request("GET", "/api/health")
         self.assertEqual(resp.status, 200)
@@ -319,6 +324,11 @@ class ProjectApiTests(PlatformCase):
         self.assert_error(self.request("GET", "/api/projects/prj_missing/evidence-revisions/ev_x/model"), 404, "NOT_FOUND")
 
     def test_create_list_detail_empty_project(self) -> None:
+        """@verifies TW-LLR-005
+        @verifies TW-LLR-006
+        @verifies TW-LLR-117
+        """
+
         self.start()
         resp = self.request(
             "POST", "/api/projects", {"name": "航空数据项目", "description": "说明文字", "idPattern": r"SSY-LLR-\d+"}
@@ -363,6 +373,10 @@ class ProjectApiTests(PlatformCase):
         self.assert_error(resp, 409, "CONFLICT")
 
     def test_create_project_validation_and_duplicate_names(self) -> None:
+        """@verifies TW-LLR-005
+        @verifies TW-LLR-116
+        """
+
         self.start()
         self.assert_error(self.request("POST", "/api/projects", {}), 400, "VALIDATION_ERROR")
         self.assert_error(self.request("POST", "/api/projects", {"name": "   "}), 400, "VALIDATION_ERROR")
@@ -387,6 +401,12 @@ class ProjectApiTests(PlatformCase):
         self.assert_error(self.request("POST", "/api/projects", {"name": "x", "actor": "bad\nactor"}), 400, "VALIDATION_ERROR")
 
     def test_list_ordering_and_project_isolation(self) -> None:
+        """@verifies TW-LLR-005
+        @verifies TW-LLR-006
+        @verifies TW-LLR-010
+        @verifies TW-LLR-011
+        """
+
         self.start()
         p1 = self.create_project("项目一")
         time.sleep(0.02)
@@ -407,6 +427,10 @@ class ProjectApiTests(PlatformCase):
         self.assert_error(self.request("POST", f"/api/projects/{p2['id']}/requirement-snapshots/{sid}/activate", {}), 404, "NOT_FOUND")
 
     def test_unicode_json_is_utf8_and_audit_is_append_only(self) -> None:
+        """@verifies TW-LLR-116
+        @verifies TW-LLR-117
+        """
+
         self.start()
         project = self.create_project("航电-CPU⚙️ 项目", description="中文说明“引号”")
         pid = project["id"]
@@ -442,6 +466,12 @@ class ProjectApiTests(PlatformCase):
 
 class SourceImportTests(PlatformCase):
     def test_archive_upload_scan_flow_and_skip_rules(self) -> None:
+        """@verifies TW-LLR-038
+        @verifies TW-LLR-040
+        @verifies TW-LLR-048
+        @verifies TW-LLR-124
+        """
+
         self.start()
         project = self.create_project()
         pid = project["id"]
@@ -519,6 +549,8 @@ class SourceImportTests(PlatformCase):
         self.assertEqual(one.json()["sourceRevision"]["id"], sr["id"])
 
     def test_tar_gz_and_explicit_preset_display_name(self) -> None:
+        """@verifies TW-LLR-038"""
+
         self.start()
         pid = self.create_project()["id"]
         raw = make_tar_gz(CMAKE_SOURCE)
@@ -589,6 +621,8 @@ class SourceImportTests(PlatformCase):
         self.assertEqual(actor_entry["actor"], "ops")
 
     def test_archive_request_validation(self) -> None:
+        """@verifies TW-LLR-038"""
+
         self.start()
         pid = self.create_project()["id"]
         self.assert_error(self.request("POST", f"/api/projects/{pid}/source-imports", {}), 400, "VALIDATION_ERROR")
@@ -626,6 +660,11 @@ class SourceImportTests(PlatformCase):
         return job
 
     def test_failed_scan_from_pipeline_marks_revision_failed(self) -> None:
+        """@verifies TW-LLR-012
+        @verifies TW-LLR-048
+        @verifies TW-LLR-049
+        """
+
         self.start()
         pid = self.create_project()["id"]
         self.fake.scan_error = IngestionError("CMake 配置失败：找不到编译器", details={"exitCode": 1}, upstream_code="CONFIGURE_FAILED")
@@ -640,6 +679,10 @@ class SourceImportTests(PlatformCase):
         self.assertEqual(self.detail(pid)["active"], None)
 
     def test_corrupt_archive_fails_in_background(self) -> None:
+        """@verifies TW-LLR-039
+        @verifies TW-LLR-112
+        """
+
         self.start()
         pid = self.create_project()["id"]
         job = self._upload_expect_failed(pid, b"this is not a zip file")
@@ -651,6 +694,10 @@ class SourceImportTests(PlatformCase):
         self.assertIn("CMakeLists.txt", job["error"])
 
     def test_archive_traversal_absolute_and_symlink_rejected(self) -> None:
+        """@verifies TW-LLR-039
+        @verifies TW-LLR-112
+        """
+
         self.start()
         pid = self.create_project()["id"]
         job = self._upload_expect_failed(pid, make_zip({"../evil.txt": "pwn", "CMakeLists.txt": CMAKE_SOURCE["CMakeLists.txt"]}))
@@ -677,6 +724,11 @@ class SourceImportTests(PlatformCase):
         self.assertEqual(sorted(p.name for p in (self.data_dir / "tmp").iterdir()), [])
 
     def test_archive_size_and_file_count_limits(self) -> None:
+        """@verifies TW-LLR-039
+        @verifies TW-LLR-050
+        @verifies TW-LLR-112
+        """
+
         self.start(limits=Limits(max_extracted_bytes=1024, max_archive_files=50))
         pid = self.create_project()["id"]
         entries = dict(CMAKE_SOURCE)
@@ -702,6 +754,10 @@ class SourceImportTests(PlatformCase):
 
 class RequirementTests(PlatformCase):
     def test_import_valid_snapshot_counts_files_and_immutability(self) -> None:
+        """@verifies TW-LLR-007
+        @verifies TW-LLR-009
+        """
+
         self.start()
         pid = self.create_project()["id"]
         before = self.detail(pid)["project"]["updatedAt"]
@@ -747,6 +803,11 @@ class RequirementTests(PlatformCase):
         self.assertEqual(stored.read_bytes(), "\ufeffid,title,text\r\nA-1,标题,说明\r\n".encode("utf-8"))
 
     def test_validation_failure_is_422_and_leaves_no_partial_write(self) -> None:
+        """@verifies TW-LLR-007
+        @verifies TW-LLR-008
+        @verifies TW-LLR-119
+        """
+
         self.start()
         pid = self.create_project()["id"]
         self.fake.validate_error = IngestionError("TOP 第 2 行缺少 id", details={"role": "top", "row": 2}, upstream_code="TOP_MISSING_ID")
@@ -767,6 +828,10 @@ class RequirementTests(PlatformCase):
         self.assertEqual(len(self.detail(pid)["requirementSnapshots"]), 1)
 
     def test_requirement_request_shape_validation(self) -> None:
+        """@verifies TW-LLR-007
+        @verifies TW-LLR-008
+        """
+
         self.start()
         pid = self.create_project()["id"]
         valid = requirement_payload()
@@ -806,6 +871,8 @@ class RequirementTests(PlatformCase):
         self.assertEqual(self.detail(pid)["requirementSnapshots"], [])
 
     def test_requirement_files_are_optional_and_missing_roles_are_zero(self) -> None:
+        """@verifies TW-LLR-007"""
+
         self.start()
         pid = self.create_project()["id"]
         for missing in ROLES:
@@ -824,6 +891,10 @@ class RequirementTests(PlatformCase):
         self.assertEqual(len(detail["requirementSnapshots"]), 4)
 
     def test_simplified_id_content_subset_is_normalized_for_storage(self) -> None:
+        """@verifies TW-LLR-007
+        @verifies TW-LLR-009
+        """
+
         self.start()
         pid = self.create_project()["id"]
         raw = 'ID,Content\r\nREQ-001,"含逗号, 内容"\r\nREQ-002,"第一行\r\n第二行"\r\n'
@@ -845,6 +916,8 @@ class RequirementTests(PlatformCase):
         for role in ("top", "high", "links"):
             self.assertTrue((snapshot_dir / f"{role}.csv").is_file())
     def test_snapshot_activation_transitions_and_idempotence(self) -> None:
+        """@verifies TW-LLR-010"""
+
         self.start()
         pid = self.create_project()["id"]
         s1 = self.import_snapshot_ok(pid, label="快照一")
@@ -880,6 +953,8 @@ class RequirementTests(PlatformCase):
         self.assert_error(self.request("POST", "/api/projects/prj_missing/requirement-snapshots/req_missing/activate", {}), 404, "NOT_FOUND")
 
     def test_failed_snapshot_status_is_never_persisted(self) -> None:
+        """@verifies TW-LLR-008"""
+
         # The API validates synchronously; a failed snapshot is never stored, so the
         # detail listing only ever exposes staged/active/superseded.
         self.start()
@@ -896,6 +971,11 @@ class RequirementTests(PlatformCase):
 
 class EvidenceTests(PlatformCase):
     def test_build_default_selection_ready_summary_and_model(self) -> None:
+        """@verifies TW-LLR-012
+        @verifies TW-LLR-013
+        @verifies TW-LLR-016
+        """
+
         self.start()
         project = self.create_project("证据项目", description="desc")
         pid = project["id"]
@@ -986,6 +1066,11 @@ class EvidenceTests(PlatformCase):
         self.assertEqual(started["actor"], "builder")
 
     def test_activation_rollback_and_source_label_fields(self) -> None:
+        """@verifies TW-LLR-005
+        @verifies TW-LLR-013
+        @verifies TW-LLR-015
+        """
+
         self.start()
         ctx = self.prepare_active("回滚项目")
         pid, e1, s1 = ctx["pid"], ctx["evidenceRevisionId"], ctx["requirementSnapshotId"]
@@ -1067,6 +1152,13 @@ class EvidenceTests(PlatformCase):
         self.assert_error(self.request("GET", f"/api/projects/{pid}/evidence-revisions/ev_missing/model"), 404, "NOT_FOUND")
 
     def test_failed_build_does_not_change_active_and_supports_retry(self) -> None:
+        """@verifies TW-LLR-014
+        @verifies TW-LLR-016
+        @verifies TW-LLR-049
+        @verifies TW-LLR-116
+        @verifies TW-LLR-119
+        """
+
         self.start()
         ctx = self.prepare_active("失败不影响生效")
         pid, e1 = ctx["pid"], ctx["evidenceRevisionId"]
@@ -1119,6 +1211,8 @@ class EvidenceTests(PlatformCase):
         self.assertEqual(len(after["evidenceRevisions"]), 4)
 
     def test_corrupt_ready_artifact_cannot_be_activated(self) -> None:
+        """@verifies TW-LLR-015"""
+
         self.start()
         ctx = self.prepare_active("损坏制品不可激活")
         pid, e1 = ctx["pid"], ctx["evidenceRevisionId"]
@@ -1152,6 +1246,12 @@ class EvidenceTests(PlatformCase):
         self.assertTrue(artifact_dir.exists())
 
     def test_build_prerequisites_explicit_selection_and_cross_project_isolation(self) -> None:
+        """@verifies TW-LLR-006
+        @verifies TW-LLR-010
+        @verifies TW-LLR-012
+        @verifies TW-LLR-016
+        """
+
         self.start()
         ctx = self.prepare_active("隔离项目一")
         pid = ctx["pid"]
@@ -1193,6 +1293,11 @@ class EvidenceTests(PlatformCase):
 
 class PersistenceTests(PlatformCase):
     def test_restart_persists_projects_active_evidence_and_audit(self) -> None:
+        """@verifies TW-LLR-011
+        @verifies TW-LLR-121
+        @verifies TW-LLR-123
+        """
+
         self.start()
         ctx = self.prepare_active("持久化项目")
         pid, e1 = ctx["pid"], ctx["evidenceRevisionId"]
@@ -1222,6 +1327,12 @@ class PersistenceTests(PlatformCase):
         self.assertEqual(self.wait_job(resp.json()["job"]["id"])["status"], "succeeded")
 
     def test_interrupted_jobs_are_marked_failed_on_restart(self) -> None:
+        """@verifies TW-LLR-011
+        @verifies TW-LLR-049
+        @verifies TW-LLR-116
+        @verifies TW-LLR-122
+        """
+
         self.start(start_workers=False)
         pid = self.create_project()["id"]
         resp, _ = self.upload_archive(pid, make_zip(CMAKE_SOURCE))
@@ -1251,6 +1362,10 @@ class PersistenceTests(PlatformCase):
         self.assertEqual(self.detail(pid)["sourceRevisions"][0]["status"], "ready")
 
     def test_queued_jobs_run_only_when_manually_driven(self) -> None:
+        """@verifies TW-LLR-016
+        @verifies TW-LLR-049
+        """
+
         self.start(start_workers=False)
         pid = self.create_project()["id"]
         snap = self.import_snapshot_ok(pid)
@@ -1284,6 +1399,10 @@ class PersistenceTests(PlatformCase):
 
 class SecurityAndStaticTests(PlatformCase):
     def test_body_and_upload_limits(self) -> None:
+        """@verifies TW-LLR-050
+        @verifies TW-LLR-109
+        """
+
         self.start(limits=Limits(max_body_bytes=512, max_upload_bytes=100))
         pid = self.create_project()["id"]
         # Oversized JSON body -> 413 and nothing created.
@@ -1303,6 +1422,10 @@ class SecurityAndStaticTests(PlatformCase):
         self.assertEqual(self.request("GET", "/api/health").status, 200)
 
     def test_content_type_json_parsing_methods_and_no_cors(self) -> None:
+        """@verifies TW-LLR-104
+        @verifies TW-LLR-105
+        """
+
         self.start()
         resp = self.request("POST", "/api/projects", raw_body=b'{"name":"x"}', headers={"Content-Type": "text/plain"})
         self.assert_error(resp, 400, "VALIDATION_ERROR")
@@ -1328,6 +1451,11 @@ class SecurityAndStaticTests(PlatformCase):
         self.assertNotIn("/Users", err["message"])
 
     def test_console_static_serving_and_traversal(self) -> None:
+        """@verifies TW-LLR-106
+        @verifies TW-LLR-110
+        @verifies TW-LLR-111
+        """
+
         self.start()
         index = self.request("GET", "/")
         self.assertEqual(index.status, 200)
@@ -1361,6 +1489,8 @@ class SecurityAndStaticTests(PlatformCase):
         self.assertIsNone(resp.headers.get("Access-Control-Allow-Origin"))
 
     def test_console_missing_returns_friendly_503(self) -> None:
+        """@verifies TW-LLR-111"""
+
         self.start(console_dir=self.root / "no-such-console")
         resp = self.request("GET", "/")
         self.assertEqual(resp.status, 503)
@@ -1369,6 +1499,12 @@ class SecurityAndStaticTests(PlatformCase):
         self.assertEqual(self.request("GET", "/api/health").status, 200)
 
     def test_studio_serving_redirects_model_overrides_and_errors(self) -> None:
+        """@verifies TW-LLR-106
+        @verifies TW-LLR-108
+        @verifies TW-LLR-110
+        @verifies TW-LLR-111
+        """
+
         self.start()
         pid = self.create_project("旗舰托管")["id"]
         # Redirect for directory and bare project paths.
@@ -1430,6 +1566,8 @@ class SecurityAndStaticTests(PlatformCase):
         self.assertNotIn("TOP-SECRET", resp.text)
 
     def test_studio_missing_dist_returns_friendly_503_but_models_still_work(self) -> None:
+        """@verifies TW-LLR-111"""
+
         ctx = self.start()
         pid = self.create_project("缺少构建")["id"]
         ctx = self.prepare_active("有证据但缺构建")
@@ -1541,6 +1679,11 @@ class BaselineDiffApiTests(PlatformCase):
         )
 
     def test_two_ready_builds_report_requirement_change_and_suspect_candidate(self) -> None:
+        """@verifies TW-LLR-017
+        @verifies TW-LLR-020
+        @verifies TW-LLR-118
+        """
+
         pipeline = self._rich()
         project = self.create_project("差异验收项目", description="read-only baseline diff")
         pid = project["id"]
@@ -1667,6 +1810,10 @@ class BaselineDiffApiTests(PlatformCase):
             self.assertIsInstance(model.json()["hierarchy"], dict)
 
     def test_not_found_cross_project_non_ready_and_corrupt_models_are_stable_errors(self) -> None:
+        """@verifies TW-LLR-017
+        @verifies TW-LLR-118
+        """
+
         pipeline = self._rich()
         project_a = self.create_project("差异错误项目 A")["id"]
         self.import_source_ok(project_a)

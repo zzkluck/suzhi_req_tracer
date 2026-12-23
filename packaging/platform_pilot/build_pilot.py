@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build the repeatable TraceWeave Windows intranet trial package.
+"""Build the repeatable TraceWeave Windows r8 intranet trial package.
 
 This is NOT the frozen rc1/rc2 release builder.  It assembles the current
-``0.2.0-alpha`` local platform, the built flagship, bundled synthetic samples
-and Windows launchers into one zip under ``release/platform-pilot/``.  No
-frozen release file is touched.
+``0.2.0-alpha`` local platform, the built flagship, the repository's generated
+read-only self-management baseline (``builtin/self_project/``), the legacy ADM
+synthetic sample as an optional non-default reference, and Windows launchers
+into one zip under ``release/platform-pilot/``.  No frozen release file is
+touched.
 
 Usage (repository root):
 
@@ -12,6 +14,8 @@ Usage (repository root):
     python packaging/platform_pilot/build_pilot.py --overwrite   # reuse studio/dist
 
 Python 3.10+ standard library only.  ``--build-ui`` additionally needs Node/npm.
+The r8 package's default selfcheck path only needs Python; CMake/Ninja/Clang are
+only relevant to the optional legacy ADM sample import.
 """
 
 from __future__ import annotations
@@ -31,8 +35,11 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 
-DEFAULT_BASENAME = "traceweave-0.2.0-alpha-pilot-r7"
+DEFAULT_BASENAME = "traceweave-0.2.0-alpha-pilot-r8"
 MANIFEST_SCHEMA = "traceweave.platform-pilot-package/v1"
+BUILTIN_SELF_SCHEMA = "traceweave.builtin-self-project/v1"
+BUILTIN_SOURCE_REL = ("builtin", "self_project")
+BUILTIN_STAGING_REL = "builtin/self_project"
 CLANG_SAMPLE_PRESET = "adm-core-clang"
 ZIP_TIMESTAMP = (2026, 1, 1, 0, 0, 0)
 EXCLUDED_DIR_NAMES = {"__pycache__", ".git", ".hg", ".svn", ".pytest_cache", ".mypy_cache", "node_modules"}
@@ -43,6 +50,7 @@ REQUIRED_TEMPLATE_FILES = (
     "START-HERE.md",
     "REQUIREMENTS-GUIDE.md",
     "VERIFY.md",
+    "SELF-MANAGEMENT.md",
     "pilot.config.json",
     "tools/pilot_env.cmd",
     "tools/pilot_launcher.py",
@@ -53,6 +61,8 @@ REQUIRED_TEMPLATE_FILES = (
     "samples/adm/requirements/LLR.doors.csv",
     "samples/adm/requirements/TRACE_LINKS.doors.csv",
 )
+
+BUILTIN_FILE_ROLES = ("top", "high", "low", "links")
 PYTHON_PACKAGE_ROOTS = (
     ("platform/traceweave_platform", "app/platform/traceweave_platform"),
     ("engine/traceweave_engine", "app/engine/traceweave_engine"),
@@ -99,6 +109,138 @@ def _copy_tree(source: Path, destination: Path, predicate=None) -> int:
         shutil.copyfile(path, target)
         count += 1
     return count
+
+
+def _load_builtin_source(source_root: Path) -> Dict[str, Any]:
+    """Fail-fast validation of the generated read-only self-management baseline.
+
+    The repository-root ``builtin/self_project/`` is generated outside the
+    packager (requirements + docs + real annotated source + the imported CI
+    verification report).  The packager never rewrites its bytes; it only
+    checks the manifest contract enough to refuse packaging a broken bundle,
+    then copies the whole directory verbatim to ``<staging>/builtin/self_project``.
+    Full semantic validation remains the platform loader's job at seed time.
+
+    @satisfies TW-LLR-132
+    """
+
+    source_dir = source_root.joinpath(*BUILTIN_SOURCE_REL)
+    manifest_path = source_dir / "manifest.json"
+    if not source_dir.is_dir():
+        raise BuildError(
+            "缺少内置自管理基线目录 builtin/self_project；r8 默认项目必须随包内置只读自管理基线。"
+            "请先生成并提交 builtin/self_project/manifest.json（traceweave.builtin-self-project/v1），再构建"
+        )
+    if not manifest_path.is_file():
+        raise BuildError("内置自管理基线缺少 builtin/self_project/manifest.json，无法构建 r8 试用包")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BuildError(f"内置自管理基线 manifest.json 无法读取或不是有效 UTF-8 JSON：{exc}") from None
+    if not isinstance(manifest, dict):
+        raise BuildError("内置自管理基线 manifest.json 顶层必须是 JSON 对象")
+    if manifest.get("schemaVersion") != BUILTIN_SELF_SCHEMA:
+        raise BuildError(
+            f"内置自管理基线 manifest.schemaVersion 必须为 {BUILTIN_SELF_SCHEMA}，"
+            f"实际为 {manifest.get('schemaVersion')!r}"
+        )
+    seed_id = manifest.get("seedId")
+    if not isinstance(seed_id, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:+-]{0,127}", seed_id) is None or ".." in seed_id:
+        raise BuildError("内置自管理基线 manifest.seedId 缺失或格式不合法")
+    builtin_key = manifest.get("builtinKey", "self")
+    if not isinstance(builtin_key, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", builtin_key) is None:
+        raise BuildError("内置自管理基线 manifest.builtinKey 格式不合法")
+    for section in ("sourceRevision", "requirementSnapshot", "evidenceRevision"):
+        if not isinstance(manifest.get(section), dict):
+            raise BuildError(f"内置自管理基线 manifest.{section} 缺失或不是 JSON 对象")
+    raw_files = manifest.get("files")
+    if not isinstance(raw_files, list) or not raw_files:
+        raise BuildError("内置自管理基线 manifest.files 必须是非空数组；拒绝打包空基线")
+    root_resolved = source_dir.resolve()
+    seen: set[str] = set()
+    total_bytes = 0
+    for index, entry in enumerate(raw_files):
+        label = f"内置自管理基线 manifest.files[{index}]"
+        if not isinstance(entry, dict):
+            raise BuildError(f"{label} 必须是对象")
+        rel = entry.get("path")
+        if (
+            not isinstance(rel, str)
+            or not rel
+            or len(rel) > 1024
+            or "\\" in rel
+            or rel.startswith("/")
+            or "\x00" in rel
+            or re.match(r"^[A-Za-z]:", rel) is not None
+            or any(part in ("", ".", "..") for part in rel.split("/"))
+        ):
+            raise BuildError(f"{label}.path 不是规范的包内 POSIX 相对路径：{rel!r}")
+        if rel == "manifest.json" or rel.startswith(".") or "/." in rel:
+            raise BuildError(f"{label}.path 不得指向 manifest 或隐藏文件：{rel}")
+        if rel in seen:
+            raise BuildError(f"内置自管理基线 manifest.files 含重复路径：{rel}")
+        seen.add(rel)
+        sha = entry.get("sha256")
+        if not isinstance(sha, str) or re.fullmatch(r"[0-9a-f]{64}", sha) is None:
+            raise BuildError(f"{label}.sha256 必须是 64 位小写十六进制")
+        size = entry.get("sizeBytes")
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+            raise BuildError(f"{label}.sizeBytes 必须是非负整数")
+        full = source_dir.joinpath(*rel.split("/"))
+        try:
+            stat_result = full.lstat()
+        except OSError:
+            raise BuildError(f"内置自管理基线 manifest 列出的文件缺失：{rel}") from None
+        if full.is_symlink() or not full.is_file():
+            raise BuildError(f"内置自管理基线只能包含普通文件（不得是符号链接）：{rel}")
+        try:
+            full.resolve().relative_to(root_resolved)
+        except (OSError, ValueError):
+            raise BuildError(f"内置自管理基线文件越出 builtin/self_project：{rel}") from None
+        if stat_result.st_size != size:
+            raise BuildError(f"内置自管理基线文件大小与 manifest 不一致：{rel}（清单 {size}，实际 {stat_result.st_size}）")
+        if sha256_file(full) != sha:
+            raise BuildError(f"内置自管理基线文件 SHA-256 与 manifest 不一致：{rel}；请重新生成基线后再打包")
+        total_bytes += size
+
+    project = manifest.get("project") if isinstance(manifest.get("project"), dict) else {}
+    project_id = project.get("id", "prj_builtin_self")
+    project_name = project.get("name", "")
+    if not isinstance(project_id, str) or not isinstance(project_name, str):
+        raise BuildError("内置自管理基线 manifest.project.id/name 必须是字符串")
+    req = manifest["requirementSnapshot"]
+    raw_counts = req.get("counts")
+    counts: Dict[str, int] = {}
+    if raw_counts is not None:
+        if not isinstance(raw_counts, dict):
+            raise BuildError("内置自管理基线 manifest.requirementSnapshot.counts 必须是对象")
+        for role in BUILTIN_FILE_ROLES:
+            value = raw_counts.get(role)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise BuildError(f"内置自管理基线 requirementSnapshot.counts.{role} 必须是非负整数")
+            counts[role] = value
+    raw_reports = manifest.get("verificationReports")
+    report_ids: List[str] = []
+    if raw_reports is not None:
+        if not isinstance(raw_reports, list):
+            raise BuildError("内置自管理基线 manifest.verificationReports 必须是数组")
+        for index, raw_report in enumerate(raw_reports):
+            report_id = raw_report.get("id") if isinstance(raw_report, dict) else None
+            if not isinstance(report_id, str) or not report_id.startswith("ver_"):
+                raise BuildError(f"内置自管理基线 verificationReports[{index}].id 必须以 ver_ 开头")
+            report_ids.append(report_id)
+    return {
+        "dir": source_dir,
+        "manifest": manifest,
+        "seedId": seed_id,
+        "builtinKey": builtin_key,
+        "projectId": project_id,
+        "projectName": project_name,
+        "counts": counts,
+        "verificationReportIds": report_ids,
+        "fileCount": len(raw_files),
+        "totalBytes": total_bytes,
+    }
 
 
 def read_version(source_root: Path) -> str:
@@ -169,6 +311,11 @@ def _remove_generated_target(path: Path, output_root: Path) -> None:
 
 
 def _write_checksum_file(staging: Path, include: Iterable[str]) -> int:
+    """Write ``SHA256SUMS.txt`` covering every other staged file.
+
+    @satisfies TW-LLR-135
+    """
+
     lines = []
     for rel in sorted(include):
         lines.append(f"{sha256_file(staging / PurePosixPath(rel))}  {rel}")
@@ -252,6 +399,11 @@ def _append_clang_sample_preset(source_dir: Path) -> None:
 
 
 def _bundle_timestamp(timestamp: Optional[str]) -> str:
+    """Resolve the reproducible bundle timestamp (explicit, SOURCE_DATE_EPOCH, now).
+
+    @satisfies TW-LLR-136
+    """
+
     if timestamp:
         return timestamp
     epoch = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
@@ -263,6 +415,11 @@ def _bundle_timestamp(timestamp: Optional[str]) -> str:
 
 
 def _deterministic_zip(staging: Path, basename: str, destination: Path) -> int:
+    """Pack staged files into a byte-reproducible zip (sorted entries, fixed time).
+
+    @satisfies TW-LLR-136
+    """
+
     files = sorted(path for path in staging.rglob("*") if path.is_file())
     temporary = destination.with_name(destination.name + ".tmp")
     if temporary.exists():
@@ -289,6 +446,16 @@ def build_package(
     basename: str = DEFAULT_BASENAME,
     timestamp: Optional[str] = None,
 ) -> Dict[str, Any]:
+    """Whitelist-copy runtime + builtin baseline + templates and emit the r8 pilot zip.
+
+    The package always bundles the generated read-only self-management baseline
+    (``builtin/self_project/``) as the default project.  The synthetic ADM kit is
+    retained only as an optional legacy reference sample.  MANIFEST.json,
+    SHA256SUMS.txt, ``.zip.sha256`` and the build report describe the result.
+
+    @satisfies TW-LLR-132
+    """
+
     source_root = source_root.resolve()
     output_dir = output_dir.resolve()
     if not re.fullmatch(r"[A-Za-z0-9._-]+", basename):
@@ -297,6 +464,10 @@ def build_package(
     for relative in REQUIRED_TEMPLATE_FILES:
         if not (templates / PurePosixPath(relative)).is_file():
             raise BuildError(f"打包模板缺少 {relative}；请先补齐模板再构建")
+    # Fail fast before touching any output: the r8 default project is the
+    # generated read-only self-management baseline; never emit a package
+    # without it, and never rewrite its bytes while copying.
+    builtin_info = _load_builtin_source(source_root)
     ensure_ui(source_root, build_ui)
     version = read_version(source_root)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -335,6 +506,22 @@ def build_package(
 
     # 4) launchers, docs and sample kit templates
     copied["templates"] = _copy_tree(templates, staging)
+    # 4b) bundled read-only self-management baseline (default r8 project)
+    builtin_destination = staging / PurePosixPath(BUILTIN_STAGING_REL)
+    builtin_copied = _copy_tree(builtin_info["dir"], builtin_destination)
+    staged_builtin_manifest = builtin_destination / "manifest.json"
+    if not staged_builtin_manifest.is_file() or staged_builtin_manifest.read_bytes() != (builtin_info["dir"] / "manifest.json").read_bytes():
+        raise BuildError("内置自管理基线 manifest.json 复制后字节不一致")
+    # Every manifest-listed file must have arrived byte-identically.  Extra
+    # unlisted auxiliary files in the generated directory are copied too (the
+    # platform loader ignores unlisted files outside the hashed snapshot), so
+    # do not require the copied count to equal listed+1.
+    for row in builtin_info["manifest"]["files"]:
+        rel = row["path"]
+        staged_file = builtin_destination.joinpath(*rel.split("/"))
+        if not staged_file.is_file() or sha256_file(staged_file) != row["sha256"]:
+            raise BuildError(f"内置自管理基线复制不完整或字节变化：{rel}")
+    copied[BUILTIN_STAGING_REL] = builtin_copied
     # cmd.exe is reliable with CRLF; keep UTF-8 templates in git and normalize
     # only the packaged launchers.  Batch files themselves stay ASCII-only.
     for cmd_file in staging.rglob("*.cmd"):
@@ -376,26 +563,61 @@ def build_package(
         "sourceTreeDirty": git_tree_dirty(source_root),
         "sourceProvenanceNote": "sourceCommit 是构建时 HEAD；sourceTreeDirty=true 表示另含未提交的工作树改动（本包新增的打包脚本/模板等）。",
         "status": "internal-pilot-not-certified",
-        "description": "Windows 内网手动试用包：当前本地平台 + 旗舰 + ADM 合成样例；非正式发布、非认证工具。",
+        "description": (
+            "Windows 内网手动试用包（r8）：当前本地平台 + 旗舰 + 随包内置只读自管理基线 builtin/self_project"
+            "（默认项目 prj_builtin_self，含自报 CI 验证报告）；另附非默认 legacy ADM 合成样例。"
+            "非正式发布、非认证工具；自报验证结果不代表独立验证、签批或适航批准。"
+        ),
         "readOnlyEvidence": True,
         "certified": False,
         "signed": False,
         "bundlesRuntime": False,
+        "builtinSelfBaseline": {
+            "default": True,
+            "path": BUILTIN_STAGING_REL,
+            "manifest": f"{BUILTIN_STAGING_REL}/manifest.json",
+            "schemaVersion": BUILTIN_SELF_SCHEMA,
+            "seedId": builtin_info["seedId"],
+            "builtinKey": builtin_info["builtinKey"],
+            "projectId": builtin_info["projectId"],
+            "projectName": builtin_info["projectName"],
+            "fileCount": int(builtin_info["fileCount"]),
+            "requirementCounts": dict(builtin_info["counts"]),
+            "verificationReportIds": list(builtin_info["verificationReportIds"]),
+            "readOnly": True,
+            "copyAllowed": True,
+            "trustBoundary": {
+                "verification": "self-reported-ci-artifact",
+                "signatureVerified": False,
+                "note": "内置验证报告是导入的自报 CI 工件；平台只校验格式/哈希/源码摘要一致性，未验证签发者或独立验证。",
+            },
+            "note": (
+                "默认自管理项目随包只读种入数据目录（prj_builtin_self），所有写 API 返回 403 "
+                "BUILTIN_PROJECT_READONLY；可 POST /api/projects/{pid}/copy 生成独立可写副本。"
+                "自管理能力状态、70% 目标与真实缺口以包内 SELF-MANAGEMENT.md 与项目自身展示为准。"
+            ),
+        },
+        "defaultContent": "builtin-self-management-baseline",
         "prerequisites": [
             "Windows 10/11，可信的单机单人环境",
-            "Python 3.10 或更高版本（仅标准库）",
-            "CMake、Ninja、可用的 C 编译器（MSVC 2022 环境由启动脚本尝试初始化）",
+            "Python 3.10 或更高版本（仅标准库；默认自管理基线、复制、审阅包与自检均不需要 CMake/Ninja/Clang）",
+            "可选 legacy ADM 样例手动导入才需要调用者终端已配置好的 CMake、Ninja 与 C 编译器（Clang）；不属于默认自检门禁",
             "现代浏览器（Edge/Chrome 等）",
         ],
         "entrypoints": {
             "selfCheck": "SelfCheck.cmd",
             "start": "Start-TraceWeave.cmd",
             "guide": "START-HERE.md",
+            "selfManagement": "SELF-MANAGEMENT.md",
             "requirementsGuide": "REQUIREMENTS-GUIDE.md",
             "verification": "VERIFY.md",
         },
         "sample": {
             "synthetic": True,
+            "legacy": True,
+            "default": False,
+            "tier": "legacy-reference-optional",
+            "note": "ADM 合成样例仅为非默认 legacy 参考/回归夹具；r8 默认自检与内置项目不依赖它，也不需要 CMake/Clang。",
             "sourceArchive": "samples/adm/cmake-adm.zip",
             "sourceArchiveEntryCount": sample_zip_count,
             "requirementsDir": "samples/adm/requirements",
@@ -427,6 +649,16 @@ def build_package(
         "checksumFileEntries": sum_count,
         "manifestFileEntries": len(file_rows),
         "sampleSourceArchiveEntries": sample_zip_count,
+        "builtinBaseline": {
+            "path": BUILTIN_STAGING_REL,
+            "manifest": f"{BUILTIN_STAGING_REL}/manifest.json",
+            "seedId": builtin_info["seedId"],
+            "builtinKey": builtin_info["builtinKey"],
+            "projectId": builtin_info["projectId"],
+            "fileCount": int(builtin_info["fileCount"]),
+            "counts": dict(builtin_info["counts"]),
+            "verificationReportIds": list(builtin_info["verificationReportIds"]),
+        },
         "studioDistIndexSha256": sha256_file(dist_source / "index.html"),
         "sourceCommit": manifest["sourceCommit"],
         "sourceTreeDirty": manifest["sourceTreeDirty"],

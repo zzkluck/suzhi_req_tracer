@@ -86,7 +86,10 @@ def _safe_inline_title(title: str) -> bool:
 
 
 def _escape_body_plain_text(text: str) -> str:
-    """Neutralise Doxygen commands / HTML markup in generated ``///`` body lines."""
+    """Neutralise Doxygen commands / HTML markup in generated ``///`` body lines.
+
+    @satisfies TW-LLR-160
+    """
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     text = text.replace("@", "@@").replace("\\", "\\\\")
     return text
@@ -104,7 +107,10 @@ def _body_lines(text: str) -> List[str]:
 
 
 def read_catalog_snapshot(raw: bytes) -> List[CatalogRequirement]:
-    """Validate and normalise snapshot bytes for catalogue generation (fail closed)."""
+    """Validate and normalise snapshot bytes for catalogue generation (fail closed).
+
+    @satisfies TW-LLR-160
+    """
     csv.field_size_limit(MAX_CSV_FIELD_CHARS)
     try:
         text = raw.decode("utf-8-sig")
@@ -162,7 +168,13 @@ def read_catalog_snapshot(raw: bytes) -> List[CatalogRequirement]:
 
 
 def render_catalog(requirements: Sequence[CatalogRequirement], *, ids_only: bool = False) -> str:
-    """Render deterministic Doxygen comment blocks for the native requirement command."""
+    """Render deterministic Doxygen comment blocks for the native requirement command.
+
+    Every requirement is emitted exactly once, including gaps; the output is a
+    standalone pure-comment ``.dox`` document and never creates ``@satisfies``.
+
+    @satisfies TW-LLR-160
+    """
     lines: List[str] = [
         "// SSY TraceWeave generated requirement catalog - DO NOT HAND EDIT.",
         f"// Requirements: {len(requirements)}. Regenerate from the controlled DOORS CSV snapshot.",
@@ -189,7 +201,10 @@ def render_catalog(requirements: Sequence[CatalogRequirement], *, ids_only: bool
 
 
 def generate_catalog(snapshot_path: Path | str, output_path: Path | str, *, ids_only: bool = False) -> int:
-    """Generate a ``.dox`` catalogue atomically; return the number of declarations written."""
+    """Generate a ``.dox`` catalogue atomically; return the number of declarations written.
+
+    @satisfies TW-LLR-160
+    """
     source = Path(snapshot_path)
     output = Path(output_path)
     if output.suffix.lower() != ".dox":
@@ -210,13 +225,20 @@ def generate_catalog(snapshot_path: Path | str, output_path: Path | str, *, ids_
 
 
 def command_generate_doxygen_catalog(args: argparse.Namespace) -> int:
+    """CLI entry point for ``generate-doxygen-catalog`` (snapshot -> ``.dox``).
+
+    @satisfies TW-LLR-160
+    """
     count = generate_catalog(args.snapshot, args.out, ids_only=bool(args.ids_only))
     print(f"generated {count} requirement declarations -> {args.out}")
     return 0
 
 
 def register_catalog_command(subparsers: argparse._SubParsersAction) -> None:
-    """Register ``generate-doxygen-catalog`` on the main CLI parser."""
+    """Register ``generate-doxygen-catalog`` on the main CLI parser.
+
+    @satisfies TW-LLR-160
+    """
     command = subparsers.add_parser(
         "generate-doxygen-catalog",
         help="generate a Doxygen 1.18+ native @requirement catalogue (.dox) from a DOORS snapshot",

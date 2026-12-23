@@ -142,6 +142,16 @@ GET /api/projects/{pid}/evidence-revisions/{eid}/coverage
 - 需求表列：ID、层级、标题、状态/模块、代码锚点数+锚点文件/符号文件下钻、标注/声明缺口徽标、层间关系（上游/下游数，缺失标签）、证据口径（`未采集`）。行只读，无处置/编辑按钮。孤立引用与层间缺口各自用独立面板/列表（ID、来源文件/符号/行/证据；缺口 kind/reason/message），绝不混进需求表；空状态文案明确，未知不被隐藏。所有模型文本经 `textContent` 插入，防 XSS。
 - 如果所选证据版本不存在/未就绪/接口异常，卡片显示可读错误和“重试”，不影响其余项目中心功能。
 
+### 4.1 可选 CI 验证投影（`verification`，独立于 A–E）
+
+仅当不可变模型 `trace-model.extended.json` 顶层含 `verification` 对象时（由证据构建链接 `verificationReportId` 经引擎并入），coverage 输出才额外包含顶层 `verification`、`summary.verification` 概览与每行 `rows[].verification`；不含 `verification` 的旧模型输出逐键不变。它**不是**第六种标注覆盖口径，不修改 A–E 的任何需求计数、`lowLevel.coveragePct`、缺口、孤立引用或 `codeLocations`；`@verifies` 静态链接与测试执行结果永远不计入实现覆盖率。
+
+- 顶层 `verification` = `{present,schemaVersion,status:"collected|not-collected",overallStatus:"passed|failed|incomplete|not-collected|no-tests",collected,trust:"self-reported-ci-artifact",signatureVerified:false,trustStatement,run,reportSha256?,metadataSha256?,sourceDigest?,commit?,generatedAt?,workflow?,runId?,runAttempt?,job?,producer?,summary:{…引擎 verification.summary…},counts:{testCases:{total,passed,failed,error,skipped,mapped,unmapped},requirements:{total,passed,failed,pending,unmapped,no-tests,not-collected}},requirements:{<reqId>:RowVerification},notes,disclaimer}`；`summary.verification` 是同值概览（去掉 `requirements/notes/disclaimer`）。
+- `RowVerification` = `{status,trust:"self-reported-ci-artifact",signatureVerified:false,linked,mapped,testIds:[…],tests:[{testId,status,durationSeconds}]}`；`rows[].verification` 与顶层 `requirements[reqId]` 相同，`requirements` 含全部有效需求 ID。
+- 需求状态：`not-collected`（模型 `status!="collected"` 或无运行）；否则看映射到该需求的用例：任一 `failed/error` → `failed`，全部 `passed` → `passed`，否则（仅有 `skipped`、部分跳过或未知状态）→ `pending`；无用例映射：存在静态 `@verifies` 链接 → `pending`，无链接且已采集用例数 > 0 → `unmapped`，无链接且用例数为 0 → `no-tests`。失败、错误、跳过、未映射、未采集**绝不**显示为 `passed`；未知用例状态按 `error` 保守计数。
+- 数据来源为**自报 CI 工件**（`trust="self-reported-ci-artifact"`、`signatureVerified=false`）；平台只校验工件格式、哈希与源码快照摘要匹配，不验证来源/签名。`summary.status`/`overallStatus` 来自引擎对自报用例的汇总，不代表验证充分性、合规批准或适航结论；原始 stdout/stderr 不入模型，coverage 行只投影 `testId/status/durationSeconds`，不包含失败消息文本。
+- 该投影与审阅包（manifest.verification / summary.html 的「CI 验证结果（自报工件）」章节）及项目中心验证视图同源；契约测试见 `platform/tests/test_verification_reports.py`。
+
 ## 5. 测试与边界
 
 - `platform/tests/test_coverage.py`（stdlib unittest）：真实 extended/base/GTest demo 派生、五口径、多锚点、孤立引用分组独立、层间缺口不改变 LLR 覆盖、base-only/空 overlay、测试证据未采集、视图/搜索/层级/分页、非法参数与畸形模型、`stats` 不被信任、XSS 数据原样、输入不修改/顺序无关、6000 需求规模；以及真实 HTTP 栈上的 ready 200、筛选、404、409、损坏制品、只读（detail/audit/artifacts 前后相等）、非法/重复/未知参数 400。

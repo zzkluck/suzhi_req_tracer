@@ -55,6 +55,8 @@ def _derive_with_warnings(ids: Iterable[str]) -> Tuple[str, List[str]]:
     templates become an alternation of the observed families.  IDs without a
     usable numeric suffix fall back to escaped literals so the pattern cannot
     accidentally match unrelated comment tokens.
+
+    @satisfies TW-LLR-055
     """
 
     identifier_list = [str(value) for value in ids]
@@ -79,6 +81,8 @@ def _derive_with_warnings(ids: Iterable[str]) -> Tuple[str, List[str]]:
     else:
         pattern = "(?:" + "|".join(templates) + ")"
         warnings = ["id-pattern-alternation"]
+        if literal_fallback:
+            warnings.append("id-pattern-literal-fallback")
     try:
         compiled = re.compile(pattern)
     except re.error as exc:  # defensive: _literal should always be valid
@@ -93,6 +97,8 @@ def derive_id_pattern(requirement_ids: Iterable[str]) -> str:
     """Public helper: return a regex that matches the supplied low-level IDs.
 
     Example: ``["ACME-SRS-001", "ACME-SRS-002"]`` -> ``"ACME-SRS-\\d+"``.
+
+    @satisfies TW-LLR-055
     """
 
     pattern, _warnings = _derive_with_warnings(requirement_ids)
@@ -112,6 +118,11 @@ def _csv_error(code: str, role: str, reason: str, row: Optional[int] = None, col
 
 
 def _validate_strict_snapshot(raw: bytes, role: str, level: str) -> List[Tuple[str, int]]:
+    """Validate legacy strict nine-column TOP/HLR snapshots via the frozen parser.
+
+    @satisfies TW-LLR-054
+    """
+
     code = "INVALID_TOP_CSV" if role == "top" else "INVALID_HIGH_CSV"
     display = f"{role}.doors.csv"
     try:
@@ -132,7 +143,10 @@ def _validate_strict_snapshot(raw: bytes, role: str, level: str) -> List[Tuple[s
 
 
 def _validate_low(raw: bytes) -> List[Tuple[str, int]]:
-    """Nine-column DOORS LLR snapshot with the relaxed legacy value rules."""
+    """Nine-column DOORS LLR snapshot with the relaxed legacy value rules.
+
+    @satisfies TW-LLR-054
+    """
 
     role = "low"
     code = "INVALID_LOW_CSV"
@@ -203,6 +217,11 @@ def _validate_low(raw: bytes) -> List[Tuple[str, int]]:
 
 
 def _validate_links(raw: bytes) -> int:
+    """Validate legacy ``doors-trace-links-v1`` bytes through the frozen parser.
+
+    @satisfies TW-LLR-054
+    """
+
     role = "links"
     code = "INVALID_LINKS_CSV"
     display = "links.doors.csv"
@@ -242,6 +261,10 @@ def validate_requirements(files: Mapping[str, bytes]) -> Dict[str, Any]:
     applicable, ``row`` (1-based CSV record, header=1) / ``column`` in
     ``details``.  Messages never echo raw CSV cell values.  Success proves
     only structural importability; it is not approval or verification.
+
+    @satisfies TW-LLR-052
+    @satisfies TW-LLR-055
+    @satisfies TW-LLR-056
     """
 
     # Simplified early import: any subset of roles, and TOP/HLR/LLR may use a

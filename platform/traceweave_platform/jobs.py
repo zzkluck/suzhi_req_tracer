@@ -37,6 +37,11 @@ class JobManager:
         return self._enabled
 
     def submit(self, job_id: str) -> None:
+        """Queue a job, refusing new submissions once shutdown has started.
+
+        @satisfies TW-LLR-123
+        """
+
         executor = self._executor
         if not self._enabled or executor is None:
             return
@@ -60,6 +65,11 @@ class JobManager:
             self.submit(job_id)
 
     def shutdown(self, *, wait: bool = True) -> None:
+        """Idempotently close the pool, waiting for or interrupting running jobs.
+
+        @satisfies TW-LLR-123
+        """
+
         with self._lock:
             if self._closed:
                 return

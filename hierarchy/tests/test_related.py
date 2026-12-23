@@ -23,6 +23,9 @@ class RequirementRelatedTests(unittest.TestCase):
         cls.idx = cls.h["index"]["byRequirement"]
 
     def test_top_requirement_to_all_descendants_and_code(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_requirement(self.m, "SSY-TOP-001")
         self.assertEqual(r["schemaVersion"], "traceweave.related/v1")
         self.assertEqual(r["status"], "ok")
@@ -62,6 +65,9 @@ class RequirementRelatedTests(unittest.TestCase):
         ])
 
     def test_multi_parent_hlr_005_all_paths_preserved(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_requirement(self.m, "SSY-HLR-005")
         self.assertEqual([a["id"] for a in r["ancestors"]], ["SSY-TOP-003", "SSY-TOP-004"])
         self.assertEqual([a["pathIds"] for a in r["ancestors"]],
@@ -86,6 +92,9 @@ class RequirementRelatedTests(unittest.TestCase):
         self.assertEqual(self.link_by_id["link-0022"]["rawDirection"], "reversed")
 
     def test_llr_012_multi_parent_counts_all_paths(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_requirement(self.m, "SSY-LLR-012")
         self.assertEqual([a["id"] for a in r["ancestors"]],
                          ["SSY-HLR-004", "SSY-HLR-005", "SSY-TOP-003", "SSY-TOP-004"])
@@ -105,6 +114,9 @@ class RequirementRelatedTests(unittest.TestCase):
         self.assertEqual(r["codeLocations"][0]["viaRequirementIds"], ["SSY-LLR-012"])
 
     def test_llr_011_multi_parent_and_two_locations(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_requirement(self.m, "SSY-LLR-011")
         self.assertEqual([a["id"] for a in r["ancestors"]],
                          ["SSY-HLR-003", "SSY-HLR-007", "SSY-TOP-002", "SSY-TOP-003"])
@@ -118,6 +130,9 @@ class RequirementRelatedTests(unittest.TestCase):
         ])
 
     def test_llr_010_counts_top003_two_paths(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_requirement(self.m, "SSY-LLR-010")
         self.assertEqual([a["id"] for a in r["ancestors"]],
                          ["SSY-HLR-006", "SSY-HLR-007", "SSY-TOP-002", "SSY-TOP-003"])
@@ -132,6 +147,9 @@ class RequirementRelatedTests(unittest.TestCase):
         self.assertEqual(len(paths), 3)
 
     def test_hlr_008_trace_gap_keeps_ancestors_and_explains(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_requirement(self.m, "SSY-HLR-008")
         self.assertEqual(r["status"], "ok")
         self.assertEqual([a["id"] for a in r["ancestors"]], ["SSY-TOP-004"])
@@ -145,6 +163,9 @@ class RequirementRelatedTests(unittest.TestCase):
                                        "tracedPaths": 1, "unresolvedAnnotations": 0})
 
     def test_llr_008_code_gap_is_not_no_annotation_requirement(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_requirement(self.m, "SSY-LLR-008")
         self.assertEqual(r["status"], "ok")
         self.assertEqual(r["descendants"], [])
@@ -156,6 +177,9 @@ class RequirementRelatedTests(unittest.TestCase):
         self.assertIn("没有已链接的代码位置", r["note"])
 
     def test_all_requirements_queries_are_consistent_and_deterministic(self):
+        """
+        @verifies TW-LLR-063
+        """
         seen_paths = 0
         for req in self.h["requirements"]:
             rid = req["id"]
@@ -240,6 +264,9 @@ class CodeRelatedTests(unittest.TestCase):
         cls.req = {r["id"]: r for r in cls.h["requirements"]}
 
     def test_multi_tag_function_block_by_symbol(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_code(self.m, "src/adm_alert.c", symbol="adm_alert_update")
         self.assertEqual(r["schemaVersion"], "traceweave.related/v1")
         self.assertEqual(r["status"], "ok")
@@ -279,6 +306,9 @@ class CodeRelatedTests(unittest.TestCase):
         self.assertEqual(r, related_code(self.m, "src/adm_alert.c", symbol="adm_alert_update"))
 
     def test_line_91_inside_comment_block_equals_symbol_selection(self):
+        """
+        @verifies TW-LLR-063
+        """
         by_line = related_code(self.m, "src/adm_alert.c", line=91)
         by_symbol = related_code(self.m, "src/adm_alert.c", symbol="adm_alert_update")
         self.assertEqual(by_line["status"], "ok")
@@ -292,6 +322,9 @@ class CodeRelatedTests(unittest.TestCase):
 
     def test_line_inside_body_and_other_locations(self):
         # line 30 lies in adm_alert_level's block [12,34] -> LLR-011 only.
+        """
+        @verifies TW-LLR-063
+        """
         r = related_code(self.m, "src/adm_alert.c", line=30)
         self.assertEqual(r["status"], "ok")
         self.assertEqual([l["uid"] for l in r["codeLocations"]], ["loc-0001"])
@@ -313,6 +346,9 @@ class CodeRelatedTests(unittest.TestCase):
         self.assertEqual([l["uid"] for l in r["codeLocations"]], ["loc-0003", "loc-0004"])
 
     def test_orphan_annotation_returns_unresolved_only(self):
+        """
+        @verifies TW-LLR-063
+        """
         r = related_code(self.m, "src/adm_health.c", symbol="adm_fault_count_clear")
         self.assertEqual(r["status"], "unresolved-only")
         self.assertEqual(r["ancestors"], [])
@@ -398,6 +434,9 @@ class CodeRelatedTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "missing-hierarchy")
 
     def test_related_cli_stdout_out_and_errors(self):
+        """
+        @verifies TW-LLR-063
+        """
         proc = run_cli("related", "--model", str(EXT), "--id", "SSY-HLR-005")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         parsed = json.loads(proc.stdout)

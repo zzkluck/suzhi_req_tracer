@@ -8,6 +8,7 @@ FakePipeline test double, like ``test_platform.py``.
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import hashlib
 import io
@@ -17,6 +18,7 @@ import tempfile
 import threading
 import time
 import unittest
+import warnings
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -34,9 +36,13 @@ from traceweave_platform.errors import IngestionError
 from traceweave_platform.review_package import (
     SCHEMA_VERSION,
     ReviewPackageError,
+    _scrub_json,
+    _scrub_string,
     build_review_package,
+    main,
     omit_code_contents,
     review_package_filename,
+    traceability_matrix_csv,
     verify_review_package,
 )
 
@@ -274,6 +280,12 @@ class ReviewPackageUnitTests(unittest.TestCase):
     # -- structure / integrity ---------------------------------------------
 
     def test_zip_entries_manifest_flags_and_roles(self) -> None:
+        """Package layout, deterministic ZIP metadata, manifest schema/flags/scope and roles.
+
+        @verifies TW-LLR-078
+        @verifies TW-LLR-079
+        """
+
         data, manifest = self.build()
         archive = zipfile.ZipFile(io.BytesIO(data))
         self.assertIsNone(archive.testzip())
@@ -335,6 +347,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertNotIn("SHA256SUMS.txt", roles)
 
     def test_sha256sums_and_verifier_are_independent_and_detect_tampering(self) -> None:
+        """SHA256SUMS coverage/order and verifier rejection of tampered files, flags and checksums.
+
+        @verifies TW-LLR-085
+        """
+
         data, manifest = self.build()
         archive, independent = _independent_verify(data)
         self.assertEqual(independent, manifest)
@@ -373,6 +390,12 @@ class ReviewPackageUnitTests(unittest.TestCase):
             verify_review_package(_rewrite_zip(data, replace={"SHA256SUMS.txt": b"not a checksum list\n"}))
 
     def test_deterministic_same_bytes_across_builds_and_directories(self) -> None:
+        """Repeated builds and evidence directories at other machine paths yield identical bytes.
+
+        @verifies TW-LLR-078
+        @verifies TW-LLR-084
+        """
+
         old_base, old_ext, old_hier = _make_models(llr_text="旧版需求正文")
         old_dir, _ = _write_evidence(self.root / "old", old_base, old_ext, old_hier)
         compare = {"evidence": _evidence(id="ev_old", isActive=False, requirementLabel="旧基线"), "evidence_dir": old_dir}
@@ -401,6 +424,12 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertEqual(m1, m3)
 
     def test_manifest_has_no_now_or_absolute_paths(self) -> None:
+        """Manifest and every ZIP entry avoid packaging-time ``now`` and machine absolute paths.
+
+        @verifies TW-LLR-078
+        @verifies TW-LLR-079
+        """
+
         old_base, old_ext, old_hier = _make_models(llr_text="旧")
         old_dir, _ = _write_evidence(self.root / "old-abs-check", old_base, old_ext, old_hier)
         data, manifest = self.build(
@@ -424,6 +453,13 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertEqual(set(manifest["project"]), {"id", "name", "description", "baseline"})
 
     def test_code_contents_stripped_original_digests_and_source_dir_unmodified(self) -> None:
+        """Source bodies are stripped while requirement data, digests and the source directory stay intact.
+
+        @verifies TW-LLR-079
+        @verifies TW-LLR-080
+        @verifies TW-LLR-084
+        """
+
         before_listing = sorted((p.name, p.read_bytes()) for p in self.dir.iterdir())
         self.assertIn(SECRET_ALPHA, self.raw["trace-model.json"].decode("utf-8"))
         data, manifest = self.build()
@@ -471,6 +507,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertIn(SECRET_ALPHA, self.base["codeContents"]["src/main.c"])
 
     def test_omit_code_contents_helper_is_pure_and_recursively_counts(self) -> None:
+        """``omit_code_contents`` deep-copies, empties nested fields and reports removed counts.
+
+        @verifies TW-LLR-080
+        """
+
         model = {"codeContents": {"a.c": "secret-a"}, "nested": {"codeContents": {"b.c": "secret-b", "c.c": "secret-c"}}, "requirements": [{"text": "keep-me"}]}
         out, stats = omit_code_contents(model)
         self.assertEqual(out["codeContents"], {})
@@ -481,6 +522,12 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertIn("secret-b", model["nested"]["codeContents"]["b.c"])
 
     def test_counts_and_sizes_are_recomputable_from_manifest(self) -> None:
+        """Manifest contents digests/sizes, statistics and matrix layer counts are independently recomputable.
+
+        @verifies TW-LLR-079
+        @verifies TW-LLR-081
+        """
+
         data, manifest = self.build()
         archive, _ = _independent_verify(data)
         for entry in manifest["contents"]:
@@ -505,6 +552,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
     # -- optional audit log -------------------------------------------------
 
     def test_audit_log_optional_bounded_newest_first_and_path_safe(self) -> None:
+        """Optional audit projection is newest-first, capped at 200 five-field events and path-scrubbed.
+
+        @verifies TW-LLR-083
+        """
+
         plain, manifest_plain = self.build()
         self.assertNotIn("audit-log.json", zipfile.ZipFile(io.BytesIO(plain)).namelist())
         self.assertIs(manifest_plain["auditLog"]["included"], False)
@@ -570,6 +622,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
     # -- matrix -------------------------------------------------------------
 
     def test_matrix_bom_columns_sorted_rows_and_metadata_counts(self) -> None:
+        """Matrix is UTF-8 BOM, fixed columns, TOP/HLR/LLR then ID ordered, with counts in the manifest.
+
+        @verifies TW-LLR-081
+        """
+
         data, manifest = self.build()
         archive = zipfile.ZipFile(io.BytesIO(data))
         raw = archive.read("traceability-matrix.csv")
@@ -594,6 +651,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertEqual(manifest["statistics"]["requirementsByLevel"], {"HLR": 1, "LLR": 2, "TOP": 1})
 
     def test_matrix_falls_back_to_base_requirements_with_llr(self) -> None:
+        """Empty extended hierarchy requirements fall back to base requirements as LLR rows.
+
+        @verifies TW-LLR-081
+        """
+
         base, extended, hierarchy = _make_models()
         extended["hierarchy"] = dict(hierarchy)
         extended["hierarchy"]["requirements"] = []
@@ -607,6 +669,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertEqual(rows[2][3], "Draft")  # source.status fallback
 
     def test_matrix_formula_injection_neutralized_and_rfc4180_roundtrip(self) -> None:
+        """Formula triggers are apostrophe-prefixed and quoted commas/quotes/newlines survive CSV round-trip.
+
+        @verifies TW-LLR-081
+        """
+
         base, extended, hierarchy = _make_models()
         dangerous = [
             {"id": "REQ-LLR-001", "title": '=HYPERLINK("http://evil.example","x")', "text": "@SUM(A1:A2)", "source": {"module": "\tCMD", "status": "-Approved"}},
@@ -643,6 +710,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
     # -- HTML / README ------------------------------------------------------
 
     def test_summary_html_escapes_all_dynamic_text_and_is_offline(self) -> None:
+        """Summary HTML escapes all dynamic text and stays offline with one inline style, no script or links.
+
+        @verifies TW-LLR-082
+        """
+
         base, extended, hierarchy = _make_models(
             project_name="</title><script>alert('p')</script>",
             description='<img src=x onerror="alert(1)">',
@@ -706,6 +778,12 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertIs(verify_review_package(data)["ok"], True)
 
     def test_readme_and_notices_disclose_readonly_and_verification_steps(self) -> None:
+        """README and manifest notices/limitations disclose read-only boundaries and offline verification steps.
+
+        @verifies TW-LLR-079
+        @verifies TW-LLR-087
+        """
+
         data, manifest = self.build()
         archive = zipfile.ZipFile(io.BytesIO(data))
         readme = archive.read("README.txt").decode("utf-8")
@@ -724,6 +802,14 @@ class ReviewPackageUnitTests(unittest.TestCase):
     # -- compareTo / baseline diff -----------------------------------------
 
     def test_baseline_diff_only_with_compare_to_and_matches_diff_module(self) -> None:
+        """Optional baseline-diff keeps only old/new requirement text, reports compareTo and shows the compare card.
+
+        @verifies TW-LLR-077
+        @verifies TW-LLR-079
+        @verifies TW-LLR-080
+        @verifies TW-LLR-082
+        """
+
         current_dir = self.dir
         old_base, old_ext, old_hier = _make_models(llr_text="旧版需求正文")
         old_dir, _old_raw = _write_evidence(self.root / "old", old_base, old_ext, old_hier)
@@ -774,6 +860,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertNotEqual(data, without)
 
     def test_diff_engine_is_injectable_and_receives_original_models(self) -> None:
+        """Injected diff engine receives the old (compare_to) and new (current) original models.
+
+        @verifies TW-LLR-077
+        """
+
         old_base, old_ext, old_hier = _make_models(llr_text="旧引擎输入")
         old_dir, _r = _write_evidence(self.root / "old-engine", old_base, old_ext, old_hier)
         calls: list[tuple[str, str]] = []
@@ -799,6 +890,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
     # -- failures / verifier negative cases --------------------------------
 
     def test_missing_or_corrupt_artifacts_raise_stable_review_package_errors(self) -> None:
+        """Missing/invalid evidence artifacts raise stable error codes and artifact names without mutating inputs.
+
+        @verifies TW-LLR-086
+        """
+
         target = self.dir / "trace-model.extended.json"
         original = target.read_bytes()
         target.write_text("{not-json", encoding="utf-8")
@@ -837,6 +933,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertIs(verify_review_package(self.build()[0])["ok"], True)
 
     def test_verifier_rejects_unsafe_or_incomplete_archives(self) -> None:
+        """Independent verifier rejects non-ZIP input, unsafe entry paths, missing entries and dropped files.
+
+        @verifies TW-LLR-085
+        """
+
         data, _manifest = self.build()
         with self.assertRaises(ReviewPackageError) as caught:
             verify_review_package(b"not a zip")
@@ -869,6 +970,11 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertIn(caught.exception.code, ("missing-entry", "checksum-coverage", "checksum-mismatch"))
 
     def test_filename_is_ascii_header_safe(self) -> None:
+        """Download filename is ASCII/header-safe with project/evidence fallbacks and bounded length.
+
+        @verifies TW-LLR-086
+        """
+
         self.assertEqual(review_package_filename("纯中文项目", "ev_abc"), "TraceWeave-review-project-ev_abc.zip")
         self.assertEqual(review_package_filename("Core Avionics v2", "ev_abc"), "TraceWeave-review-core-avionics-v2-ev_abc.zip")
         weird = review_package_filename('A/B\\C\r\n"<script> 飞控', "ev_abc/../x")
@@ -881,6 +987,145 @@ class ReviewPackageUnitTests(unittest.TestCase):
         self.assertRegex(long_name, r"^[A-Za-z0-9._-]+$")
         self.assertLessEqual(len(long_name), 120)
         self.assertEqual(review_package_filename("", ""), "TraceWeave-review-project-evidence.zip")
+
+    # -- bounded scrub / verifier hardening / fallback gaps ------------------
+
+    def test_audit_detail_scrub_caps_depth_items_keys_and_strings(self) -> None:
+        """Audit detail scrubbing bounds depth, list items and keys to 50, strings to 400 and redacts absolute paths.
+
+        @verifies TW-LLR-083
+        """
+
+        self.assertEqual(
+            _scrub_json({"a": {"b": {"c": {"d": {"e": 1}}}}}),
+            {"a": {"b": {"c": {"d": {"e": "[truncated-depth]"}}}}},
+        )
+        listed = _scrub_json({"items": list(range(60))})["items"]
+        self.assertEqual(len(listed), 51)
+        self.assertEqual(listed[:50], list(range(50)))
+        self.assertEqual(listed[50], "[truncated +10 items]")
+        keyed = _scrub_json({"keys": {f"k{i:02d}": i for i in range(60)}})["keys"]
+        self.assertEqual(len(keyed), 51)
+        self.assertEqual(keyed["_truncated"], "+10 keys")
+        self.assertEqual(sorted(k for k in keyed if k != "_truncated"), [f"k{i:02d}" for i in range(50)])
+        long_text = "x" * 401
+        self.assertEqual(_scrub_string(long_text), "x" * 399 + "…")
+        self.assertEqual(len(_scrub_string(long_text)), 400)
+        self.assertEqual(_scrub_string("y" * 400), "y" * 400)
+        self.assertEqual(_scrub_string("/Users/someone/secret/file.py"), "[redacted-path]")
+        self.assertEqual(_scrub_string("C:\\Users\\someone\\file.py"), "[redacted-path]")
+
+    def test_verifier_rejects_extra_duplicate_and_manifest_tampering(self) -> None:
+        """Verifier rejects extra/duplicate entries and tampered manifest contents, digest or statistics even with recomputed sums.
+
+        @verifies TW-LLR-085
+        """
+
+        data, _manifest = self.build()
+        archive = zipfile.ZipFile(io.BytesIO(data))
+        files = {name: archive.read(name) for name in archive.namelist()}
+        archive.close()
+        with self.assertRaises(ReviewPackageError) as caught:
+            verify_review_package(_rewrite_zip(data, replace={"unexpected.txt": b"not declared"}))
+        self.assertEqual(caught.exception.code, "unexpected-entry")
+        duplicate = io.BytesIO()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            with zipfile.ZipFile(duplicate, "w", zipfile.ZIP_DEFLATED) as rebuilt:
+                for name in sorted(files):
+                    rebuilt.writestr(name, files[name])
+                    if name == "README.txt":
+                        rebuilt.writestr(name, files[name])
+        with self.assertRaises(ReviewPackageError) as caught:
+            verify_review_package(duplicate.getvalue())
+        self.assertEqual(caught.exception.code, "duplicate-entry")
+        manifest = verify_review_package(data)["manifest"]
+
+        def forged_with(mutate: Any) -> bytes:
+            forged = json.loads(json.dumps(manifest))
+            mutate(forged)
+            payload = json.dumps(forged, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            return _rewrite_zip(data, replace={"manifest.json": payload}, recompute_sums=True)
+
+        def wrong_size(candidate: dict[str, Any]) -> None:
+            entry = next(item for item in candidate["contents"] if item["path"] == "README.txt")
+            entry["sizeBytes"] += 1
+
+        with self.assertRaises(ReviewPackageError) as caught:
+            verify_review_package(forged_with(wrong_size))
+        self.assertEqual(caught.exception.code, "manifest-content")
+        self.assertEqual(caught.exception.artifact, "README.txt")
+
+        def wrong_packaged_digest(candidate: dict[str, Any]) -> None:
+            candidate["packagedArtifactDigests"]["base"] = "0" * 64
+
+        with self.assertRaises(ReviewPackageError) as caught:
+            verify_review_package(forged_with(wrong_packaged_digest))
+        self.assertEqual(caught.exception.code, "manifest-content")
+
+        def wrong_statistics(candidate: dict[str, Any]) -> None:
+            candidate["statistics"]["matrixRows"] += 1
+
+        with self.assertRaises(ReviewPackageError) as caught:
+            verify_review_package(forged_with(wrong_statistics))
+        self.assertEqual(caught.exception.code, "manifest-content")
+        self.assertIs(verify_review_package(data)["ok"], True)
+
+    def test_matrix_missing_or_invalid_hierarchy_requirements_fallback_to_base(self) -> None:
+        """Missing, invalid or empty hierarchy requirements fall back to base rows and default absent levels to LLR.
+
+        @verifies TW-LLR-081
+        """
+
+        base, extended, hierarchy = _make_models()
+        for requirement in base["requirements"]:
+            requirement.pop("level", None)
+        missing = dict(extended)
+        missing.pop("hierarchy", None)
+        raw, count, by_level = traceability_matrix_csv(base, missing)
+        rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
+        self.assertEqual(count, 2)
+        self.assertEqual([r[:2] for r in rows[1:]], [["LLR", "REQ-LLR-001"], ["LLR", "REQ-LLR-002"]])
+        self.assertEqual(by_level, {"LLR": 2})
+        for invalid in (None, {"not": "a list"}, "BAD", []):
+            extended["hierarchy"] = dict(hierarchy)
+            extended["hierarchy"]["requirements"] = invalid
+            raw, count, by_level = traceability_matrix_csv(base, extended)
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
+            rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
+            self.assertEqual(count, 2)
+            self.assertEqual([r[:2] for r in rows[1:]], [["LLR", "REQ-LLR-001"], ["LLR", "REQ-LLR-002"]])
+            self.assertEqual(by_level, {"LLR": 2})
+
+    def test_cli_main_verifies_valid_zip_and_reports_stable_failure_code(self) -> None:
+        """CLI ``--verify`` returns 0 with a summary for a valid package and 2 with a stable code for tampering.
+
+        @verifies TW-LLR-085
+        """
+
+        data, manifest = self.build()
+        good = self.root / "review-good.zip"
+        good.write_bytes(data)
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = main(["--verify", str(good)])
+        self.assertEqual(code, 0)
+        summary = json.loads(stdout.getvalue())
+        self.assertIs(summary["ok"], True)
+        self.assertEqual(summary["schemaVersion"], manifest["schemaVersion"])
+        self.assertEqual(summary["evidenceRevisionId"], "ev_current")
+        self.assertEqual(summary["fileCount"], len(manifest["files"]))
+        self.assertEqual(summary["files"], sorted(manifest["files"]))
+        bad = self.root / "review-bad.zip"
+        bad.write_bytes(_rewrite_zip(data, replace={"summary.html": b"<html>tampered</html>"}))
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = main(["--verify", str(bad)])
+        self.assertEqual(code, 2)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn("review_package: checksum-mismatch", stderr.getvalue())
+        self.assertNotIn(str(self.root), stdout.getvalue() + stderr.getvalue())
+        self.assertIs(verify_review_package(data)["ok"], True)
 
 
 # ---------------------------------------------------------------------------
@@ -982,6 +1227,15 @@ class ReviewPackageApiTests(PlatformCase):
         return self.request("GET", f"/api/projects/{pid}/evidence-revisions/{eid}/review-package{query}")
 
     def test_download_headers_deterministic_valid_and_readonly(self) -> None:
+        """Real HTTP GET returns an attached, no-store review ZIP with redaction and byte-identical read-only repeats.
+
+        @verifies TW-LLR-077
+        @verifies TW-LLR-080
+        @verifies TW-LLR-083
+        @verifies TW-LLR-084
+        @verifies TW-LLR-086
+        """
+
         pipeline = _ReviewPipeline()
         self.start(fake=pipeline)
         project = self.create_project("ADM Review Project", description="header / determinism / readonly")
@@ -1058,6 +1312,11 @@ class ReviewPackageApiTests(PlatformCase):
         self.assertIsNone(self.detail(pid)["evidenceRevisions"][0]["error"])
 
     def test_compare_to_selects_baseline_and_reports_diff_only_when_requested(self) -> None:
+        """HTTP compareTo selects the old baseline, keeps the requested revision as new, and allows a same-ID zero diff.
+
+        @verifies TW-LLR-077
+        """
+
         pid, pipeline, e1 = self._ready()
         e2 = self._build(pid, pipeline, "修改后的审阅需求正文", "2026-12-22T00:00:02Z")
         self.assertEqual(self._package(pid, e2).status, 200)
@@ -1108,6 +1367,11 @@ class ReviewPackageApiTests(PlatformCase):
         self.assertEqual(encoded.raw, resp.raw)
 
     def test_not_found_cross_project_not_ready_and_bad_compare_errors(self) -> None:
+        """HTTP review package returns 404 for unknown/cross-project IDs and 409 with status/side for non-ready evidence.
+
+        @verifies TW-LLR-077
+        """
+
         pid, pipeline, e1 = self._ready()
         self.import_source_ok(pid)
         # A second project with its own ready evidence.
@@ -1162,6 +1426,12 @@ class ReviewPackageApiTests(PlatformCase):
         self.assertEqual(self.detail(pid)["active"]["evidenceRevisionId"], e1)
 
     def test_invalid_query_parameters_and_non_get_are_rejected_with_json_envelope(self) -> None:
+        """Invalid/duplicate/blank/overlong query parameters and non-GET methods return JSON error envelopes.
+
+        @verifies TW-LLR-077
+        @verifies TW-LLR-086
+        """
+
         pid, _pipeline, eid = self._ready()
         cases = [
             "?foo=bar",
@@ -1190,6 +1460,11 @@ class ReviewPackageApiTests(PlatformCase):
         self.assertEqual(put.status, 405)
 
     def test_corrupt_missing_artifacts_409_and_unexpected_failure_500_generic(self) -> None:
+        """Missing/corrupt artifacts return 409 with artifact details; unexpected failures return a generic 500 envelope.
+
+        @verifies TW-LLR-086
+        """
+
         pid, _pipeline, eid = self._ready()
         artifact_dir = self.data_dir / "projects" / pid / "evidence-revisions" / eid
         base = artifact_dir / "trace-model.json"
@@ -1241,6 +1516,12 @@ class ReviewPackageApiTests(PlatformCase):
         self.assertEqual(self._package(pid, eid).status, 200)
 
     def test_filename_fallback_for_unicode_project_name_and_audit_not_grown(self) -> None:
+        """Unicode project names yield ASCII fallback download filenames and downloading does not grow the audit log.
+
+        @verifies TW-LLR-084
+        @verifies TW-LLR-086
+        """
+
         pipeline = _ReviewPipeline()
         self.start(fake=pipeline)
         project = self.create_project("飞控审阅 / 核心 <\"v1\">", description="中文项目名 fallback")

@@ -94,8 +94,31 @@ def _verify_optional_test_domain(model: Dict[str, Any], errors: List[str]) -> No
         errors.append(f"test domain: verifier could not complete ({type(exc).__name__})")
 
 
+def _verify_optional_verification(model: Dict[str, Any], errors: List[str]) -> None:
+    """Check the optional ``verification`` block (no-op when it is absent)."""
+    if "verification" not in model:
+        return
+    try:
+        from .verification import verify_verification
+
+        verify_verification(model, errors)
+    except Exception as exc:  # defensive: malformed optional data must never crash verify
+        errors.append(f"verification: verifier could not complete ({type(exc).__name__})")
+
+
 def verify_model(model: Any) -> List[str]:
-    """Return a list of human-readable problems; an empty list means the model is consistent."""
+    """Return a list of human-readable problems; an empty list means the model is consistent.
+
+    Re-derives gaps, orphans and every statistic from the primary arrays, checks
+    line/uid/status invariants, strict numeric values, and delegates to the
+    optional test/verification domain verifiers when present.
+
+    @satisfies TW-LLR-149
+    @satisfies TW-LLR-153
+    @satisfies TW-LLR-155
+    @satisfies TW-LLR-156
+    @satisfies TW-LLR-161
+    """
     errors: List[str] = []
     if not isinstance(model, dict):
         return ["model: top level must be a JSON object"]
@@ -185,6 +208,30 @@ def verify_model(model: Any) -> List[str]:
                         errors.append(f"{where}.file: expected a relative POSIX path")
                     if not isinstance(entry["sha256"], str) or not _HEX64.match(entry["sha256"]):
                         errors.append(f"{where}.sha256: expected 64 lower-case hex characters")
+        if "verificationFiles" in sources:
+            extra_files = sources["verificationFiles"]
+            if not isinstance(extra_files, list):
+                errors.append("sources.verificationFiles: expected an array")
+            else:
+                seen_verification_files = set()
+                for index, entry in enumerate(extra_files):
+                    where = f"sources.verificationFiles[{index}]"
+                    if not _check_keys(errors, where, entry, ("file", "sha256", "language")):
+                        continue
+                    if not _safe_relative(entry["file"]):
+                        errors.append(f"{where}.file: expected a relative POSIX path")
+                    if isinstance(entry["file"], str):
+                        if entry["file"] in seen_verification_files:
+                            errors.append(f"{where}.file: duplicate verification file {entry['file']!r}")
+                        if entry["file"] in seen_code_files:
+                            errors.append(
+                                f"{where}.file: {entry['file']!r} is already listed in sources.codeFiles"
+                            )
+                        seen_verification_files.add(entry["file"])
+                    if not isinstance(entry["sha256"], str) or not _HEX64.match(entry["sha256"]):
+                        errors.append(f"{where}.sha256: expected 64 lower-case hex characters")
+                    if not isinstance(entry["language"], str) or not entry["language"]:
+                        errors.append(f"{where}.language: expected a non-empty string")
 
     # ------------------------------------------------------------------ optional top-level fields
     if "demo" in model and not isinstance(model["demo"], bool):
@@ -286,6 +333,11 @@ def verify_model(model: Any) -> List[str]:
         "status",
     )
     seen_uids = set()
+    language_by_file: Dict[str, str] = {}
+    if isinstance(sources, dict) and isinstance(sources.get("codeFiles"), list):
+        for entry in sources["codeFiles"]:
+            if isinstance(entry, dict) and isinstance(entry.get("file"), str) and isinstance(entry.get("language"), str):
+                language_by_file[entry["file"]] = entry["language"].strip().lower()
     for index, location in enumerate(locations):
         where = f"codeLocations[{index}]"
         if not _check_keys(errors, where, location, loc_required):
@@ -332,10 +384,26 @@ def verify_model(model: Any) -> List[str]:
                 errors.append(f"{where}: commentStartLine {cs} is after commentEndLine {ce}")
             if not (cs <= tl <= ce):
                 errors.append(f"{where}: tagLine {tl} is outside comment range {cs}..{ce}")
-            if al < ce:
-                errors.append(f"{where}: anchorLine {al} is before commentEndLine {ce}")
-            if el < al:
-                errors.append(f"{where}: endLine {el} is before anchorLine {al}")
+            python_like = language_by_file.get(str(location.get("file")), "") in ("python", "py")
+            if python_like:
+                # Python annotations live inside a declaration's docstring
+                # (declaration header first, docstring inside the body) or in
+                # a leading `#` comment block just before the declaration.
+                if el < al:
+                    errors.append(f"{where}: endLine {el} is before anchorLine {al}")
+                if not (al <= cs or al >= ce):
+                    errors.append(
+                        f"{where}: anchorLine {al} falls inside comment range {cs}..{ce}; expected a leading comment or an in-body docstring"
+                    )
+                if al <= cs and ce > el:
+                    errors.append(
+                        f"{where}: docstring commentEndLine {ce} is after declaration endLine {el}"
+                    )
+            else:
+                if al < ce:
+                    errors.append(f"{where}: anchorLine {al} is before commentEndLine {ce}")
+                if el < al:
+                    errors.append(f"{where}: endLine {el} is before anchorLine {al}")
         if locations_ok:
             rid = location["requirementId"]
             if not isinstance(rid, str) or not rid:
@@ -351,10 +419,16 @@ def verify_model(model: Any) -> List[str]:
                     pass
 
     # Ensure every location's file is declared in sources.codeFiles.
+    declared_verification_files: set[str] = set()
+    if isinstance(sources, dict) and isinstance(sources.get("verificationFiles"), list):
+        for entry in sources["verificationFiles"]:
+            if isinstance(entry, dict) and isinstance(entry.get("file"), str):
+                declared_verification_files.add(entry["file"])
     if isinstance(sources, dict) and isinstance(sources.get("codeFiles"), list):
         declared_files = {
             entry.get("file") for entry in sources["codeFiles"] if isinstance(entry, dict) and isinstance(entry.get("file"), str)
         }
+        declared_files |= declared_verification_files
         for index, location in enumerate(locations):
             if isinstance(location, dict) and isinstance(location.get("file"), str) and location["file"] not in declared_files:
                 errors.append(f"codeLocations[{index}].file: {location['file']!r} is not listed in sources.codeFiles")
@@ -390,6 +464,7 @@ def verify_model(model: Any) -> List[str]:
         # Derived comparisons below rely on well-formed locations; surface the
         # structural diagnostics already collected rather than cascading.
         _verify_optional_test_domain(model, errors)
+        _verify_optional_verification(model, errors)
         return errors
 
     # ------------------------------------------------------------------ derived views and stats
@@ -461,6 +536,7 @@ def verify_model(model: Any) -> List[str]:
             )
 
     _verify_optional_test_domain(model, errors)
+    _verify_optional_verification(model, errors)
 
     # De-duplicate while preserving order (some checks can fire twice).
     return list(dict.fromkeys(errors))

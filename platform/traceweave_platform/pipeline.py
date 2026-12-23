@@ -10,7 +10,8 @@ Agreed interface:
     validate_requirements(files: Mapping[str, bytes]) -> dict
     build_evidence_bundle(*, source_dir: Path, scan: Mapping, requirement_files:
         Mapping[str, Path], out_dir: Path, project_name: str, baseline: str|None,
-        id_pattern: str|None, generated_at: str|None) -> dict
+        id_pattern: str|None, generated_at: str|None,
+        verification_run: Mapping|None = None) -> dict
 """
 
 from __future__ import annotations
@@ -22,6 +23,11 @@ from .errors import IngestionError, IngestionUnavailable
 
 
 def _load_ingestion() -> Any:
+    """Lazily import the ingestion package and check its required callables.
+
+    @satisfies TW-LLR-057
+    """
+
     try:
         from traceweave_platform import ingestion as module  # type: ignore[attr-defined]
     except Exception as exc:  # ImportError, or a partially merged module error
@@ -43,7 +49,10 @@ def _load_ingestion() -> Any:
 
 
 def _wrap_ingestion_error(exc: BaseException) -> None:
-    """Translate an ingestion-owned exception into our HTTP-facing error."""
+    """Translate an ingestion-owned exception into our HTTP-facing error.
+
+    @satisfies TW-LLR-057
+    """
 
     if isinstance(exc, IngestionError):
         raise exc
@@ -60,7 +69,10 @@ def _wrap_ingestion_error(exc: BaseException) -> None:
 
 
 class RealPipeline:
-    """Thin, tolerant wrapper over the real ingestion functions."""
+    """Thin, tolerant wrapper over the real ingestion functions.
+
+    @satisfies TW-LLR-057
+    """
 
     def scan_source(
         self,
@@ -70,6 +82,12 @@ class RealPipeline:
         generated_at: Optional[str] = None,
         config_name: Optional[str] = None,
     ) -> tuple[dict, dict]:
+        """Run the real source scanner and normalize its result for the service.
+
+        @satisfies TW-LLR-048
+        @satisfies TW-LLR-057
+        """
+
         module = _load_ingestion()
         try:
             result = module.scan_source(Path(source_dir), preset=preset, generated_at=generated_at, config_name=config_name)
@@ -94,6 +112,11 @@ class RealPipeline:
         return dict(scan), info
 
     def validate_requirements(self, files: Mapping[str, bytes]) -> dict:
+        """Validate requirement bytes through the lazily imported ingestion layer.
+
+        @satisfies TW-LLR-057
+        """
+
         module = _load_ingestion()
         try:
             result = module.validate_requirements(dict(files))
@@ -117,19 +140,30 @@ class RealPipeline:
         baseline: Optional[str] = None,
         id_pattern: Optional[str] = None,
         generated_at: Optional[str] = None,
+        verification_run: Optional[Mapping[str, Any]] = None,
     ) -> dict:
+        """Build an evidence bundle through the lazily imported ingestion layer.
+
+        @satisfies TW-LLR-057
+        """
+
         module = _load_ingestion()
+        kwargs: dict[str, Any] = {
+            "source_dir": Path(source_dir),
+            "scan": dict(scan),
+            "requirement_files": {key: Path(value) for key, value in requirement_files.items()},
+            "out_dir": Path(out_dir),
+            "project_name": project_name,
+            "baseline": baseline,
+            "id_pattern": id_pattern,
+            "generated_at": generated_at,
+        }
+        # Only pass the optional verification projection when a report was
+        # explicitly linked, so fake/legacy pipelines keep their old signature.
+        if verification_run is not None:
+            kwargs["verification_run"] = verification_run
         try:
-            result = module.build_evidence_bundle(
-                source_dir=Path(source_dir),
-                scan=dict(scan),
-                requirement_files={key: Path(value) for key, value in requirement_files.items()},
-                out_dir=Path(out_dir),
-                project_name=project_name,
-                baseline=baseline,
-                id_pattern=id_pattern,
-                generated_at=generated_at,
-            )
+            result = module.build_evidence_bundle(**kwargs)
         except (KeyboardInterrupt, SystemExit):
             raise
         except BaseException as exc:

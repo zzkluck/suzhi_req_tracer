@@ -37,6 +37,9 @@
   };
   const JOB_STATUS = { queued: '排队中', running: '进行中', succeeded: '成功', failed: '失败' };
   const LEVEL_FIELD_LABEL = { covered: '已覆盖', gaps: '缺口', traceGaps: '追溯缺口', issues: '问题', links: '链接', annotations: '标注' };
+  const READONLY_BANNER_TEXT = '内置只读；如需修改请复制为可写项目或回仓库改基线。可继续浏览、检索、下载模型与审阅包、查看 CI 验证与覆盖结果；源码导入、需求导入、证据构建与激活等写操作已禁用。';
+  const READONLY_ERROR_MESSAGE = '内置只读项目不可修改；如需修改请复制为可写项目或回仓库改基线。';
+  const VERIFICATION_NOTICE = '仅 passed 计入验证通过；failed/error/skipped/未运行不算通过；CI 报告为自报工件，平台核验格式/哈希/摘要，不验证签发者或独立性，不等同 TQL-5/独立验证。';
 
   const ICON_ALERT = '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="M10 3.2 2.6 16.2h14.8L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v3.6M10 14v.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
   const ICON_CHECK = '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.6"/><path d="m6.8 10.2 2.2 2.2 4.2-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -51,7 +54,7 @@
     detailToken: 0,
     projectMeta: {},
     errors: {},
-    submitting: { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null },
+    submitting: { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null, copy: false },
     sourceMode: 'upload',
     sourceFile: null,
     sourceInspect: { loading: false, loadingPreset: null, attempted: false, token: 0, root: null, resolved: null, resolvedPreset: null },
@@ -199,7 +202,11 @@
     if (!res.ok) {
       const err = data && typeof data === 'object' ? data.error : null;
       if (err && typeof err === 'object') {
-        throw new ApiError(err.message || `请求失败（HTTP ${res.status}）。`, err.code || 'HTTP_ERROR', err.details, res.status);
+        const code = err.code || 'HTTP_ERROR';
+        const message = code === 'BUILTIN_PROJECT_READONLY'
+          ? READONLY_ERROR_MESSAGE
+          : (err.message || `请求失败（HTTP ${res.status}）。`);
+        throw new ApiError(message, code, err.details, res.status);
       }
       if (typeof err === 'string' && err) throw new ApiError(err, 'HTTP_ERROR', null, res.status);
       throw new ApiError(`请求失败（HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''}）。请稍后重试。`, 'HTTP_ERROR', null, res.status);
@@ -256,12 +263,13 @@
 
   // ── 错误与提示 ──────────────────────────────────────────────────────────
 
-  const ERROR_TITLES = { global: '加载失败', source: '源码操作失败', requirements: '需求快照操作失败', evidence: '证据模型操作失败' };
+  const ERROR_TITLES = { global: '加载失败', source: '源码操作失败', requirements: '需求快照操作失败', evidence: '证据模型操作失败', copy: '复制项目失败' };
 
   function setError(scope, err, retry) {
     const message = errorText(err);
     const details = err && err.details != null ? formatErrorDetails(err.details) : '';
-    state.errors[scope] = { message, details, retry: typeof retry === 'function' ? retry : null };
+    const readOnlyError = !!(err && err.code === 'BUILTIN_PROJECT_READONLY');
+    state.errors[scope] = { message, details, retry: !readOnlyError && typeof retry === 'function' ? retry : null };
     renderErrors();
     announce(`操作失败：${message}`);
   }
@@ -295,7 +303,7 @@
   function renderErrors() {
     const g = $('global-error');
     if (g) g.innerHTML = state.errors.global ? errorBannerHtml('global', state.errors.global) : '';
-    for (const scope of ['source', 'requirements', 'evidence']) {
+    for (const scope of ['source', 'requirements', 'evidence', 'copy']) {
       const slot = document.querySelector(`[data-error-slot="${scope}"]`);
       if (slot) slot.innerHTML = state.errors[scope] ? errorBannerHtml(scope, state.errors[scope]) : '';
     }
@@ -387,6 +395,23 @@
 
   // ── 项目列表与选择 ──────────────────────────────────────────────────────
 
+  function projectFlags(project) {
+    const p = project && typeof project === 'object' ? project : {};
+    const listed = state.projects.find((x) => x && x.id === p.id) || {};
+    const key = p.builtinKey != null && p.builtinKey !== '' ? p.builtinKey : (listed.builtinKey != null && listed.builtinKey !== '' ? listed.builtinKey : null);
+    const builtin = p.builtin === true || listed.builtin === true || !!key;
+    const roRaw = typeof p.readOnly === 'boolean' ? p.readOnly : (typeof listed.readOnly === 'boolean' ? listed.readOnly : null);
+    const readOnly = roRaw === true || (builtin && roRaw !== false);
+    return { builtin, readOnly, builtinKey: key };
+  }
+
+  function isCurrentReadOnly() {
+    const id = state.selectedId;
+    if (state.detail && state.detail.project && state.detail.project.id === id) return projectFlags(state.detail.project).readOnly;
+    const listed = state.projects.find((p) => p && p.id === id);
+    return listed ? projectFlags(listed).readOnly : false;
+  }
+
   function deriveProjectBadge(detail) {
     const jobs = Array.isArray(detail.jobs) ? detail.jobs : [];
     if (jobs.some((j) => j.status === 'queued' || j.status === 'running')) return { label: '处理中', tone: 'running' };
@@ -416,9 +441,10 @@
     const html = state.projects.map((p) => {
       const selected = p.id === state.selectedId;
       const meta = state.projectMeta[p.id] || (p.activeSummary ? { label: '已生效', tone: 'active' } : { label: '未配置', tone: 'idle' });
+      const flags = projectFlags(p);
       return `<button type="button" class="project-item" data-action="select-project" data-project-id="${esc(p.id)}" aria-current="${selected ? 'true' : 'false'}" title="${esc(p.name)}" data-focus-key="project-${esc(p.id)}">
         <span class="project-item-top"><span class="project-item-name">${esc(p.name)}</span><span class="badge badge-${esc(meta.tone)}">${esc(meta.label)}</span></span>
-        <span class="project-item-meta"><span title="${esc(formatFullTime(p.updatedAt))}">更新于 ${esc(formatRelative(p.updatedAt))}</span></span>
+        <span class="project-item-meta">${flags.builtin ? '<span class="badge badge-builtin">内置只读基线</span>' : (flags.readOnly ? '<span class="badge badge-builtin">只读项目</span>' : '')}<span title="${esc(formatFullTime(p.updatedAt))}">更新于 ${esc(formatRelative(p.updatedAt))}</span></span>
       </button>`;
     }).join('');
     replaceHTML(list, html);
@@ -455,7 +481,10 @@
       if (state.selectedId && ids.has(state.selectedId)) next = state.selectedId;
       else if (fromHash && ids.has(fromHash)) next = fromHash;
       else if (stored && ids.has(stored)) next = stored;
-      else if (projects.length) next = projects[0].id;
+      else if (projects.length) {
+        const builtin = projects.find((p) => projectFlags(p).builtin);
+        next = builtin ? builtin.id : projects[0].id;
+      }
       if (next !== state.selectedId) {
         state.selectedId = next;
         state.detail = null;
@@ -490,7 +519,7 @@
     state.selection = { sourceId: null, snapshotId: null };
     state.selectionSig = { source: null, snapshot: null };
     delete state.errors.global;
-    for (const scope of ['source', 'requirements', 'evidence']) delete state.errors[scope];
+    for (const scope of ['source', 'requirements', 'evidence', 'copy']) delete state.errors[scope];
     renderErrors();
     renderAll();
     loadDetail(id);
@@ -501,7 +530,7 @@
     state.tracked.clear();
     state.finishedJobs.clear();
     state.scopeJob = { source: null, evidence: null };
-    state.submitting = { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null };
+    state.submitting = { source: false, requirements: false, evidence: false, activate: null, snapshotActivate: null, copy: false };
     state.lastSourcePayload = null;
     state.lastReqPayload = null;
     state.diff = { fromId: null, toId: null, loading: false, result: null, error: null, loaded: null };
@@ -606,23 +635,63 @@
 
   function syncButtons() {
     if (!state.detail) return;
+    const ro = isCurrentReadOnly();
+    const roTitle = ro ? '内置只读项目不可修改；请复制为可写项目或回仓库改基线' : '';
     const srcJob = hasTrackedKind('source_scan');
     const btnS = $('btn-source-submit');
     if (btnS) {
-      btnS.disabled = state.submitting.source || srcJob;
+      btnS.disabled = ro || state.submitting.source || srcJob;
       btnS.textContent = state.submitting.source ? '正在提交…' : srcJob ? '扫描进行中…' : '开始扫描源码';
+      btnS.title = roTitle;
     }
     const btnR = $('btn-req-submit');
     if (btnR) {
-      btnR.disabled = state.submitting.requirements;
+      btnR.disabled = ro || state.submitting.requirements;
       btnR.textContent = state.submitting.requirements ? '正在读取并校验…' : '保存并校验需求快照';
+      btnR.title = roTitle;
     }
     const evJob = hasTrackedKind('evidence_build');
     const btnE = $('btn-evidence-submit');
     if (btnE) {
-      btnE.disabled = state.submitting.evidence || evJob || !state.selection.sourceId || !state.selection.snapshotId;
+      btnE.disabled = ro || state.submitting.evidence || evJob || !state.selection.sourceId || !state.selection.snapshotId;
       btnE.textContent = state.submitting.evidence ? '正在提交…' : evJob ? '构建进行中…' : '生成追溯模型';
+      btnE.title = roTitle;
     }
+  }
+
+  function applyReadOnlyLocks(detail) {
+    const ws = $('workspace');
+    const p = detail && detail.project ? detail.project : {};
+    const flags = projectFlags(p);
+    const ro = flags.readOnly;
+    if (ws) ws.classList.toggle('is-readonly', ro);
+    const badge = $('project-builtin-badge');
+    if (badge) {
+      badge.hidden = !(flags.builtin || ro);
+      badge.textContent = flags.builtin ? '内置只读基线' : '只读项目';
+    }
+    const banner = $('readonly-banner');
+    if (banner) banner.hidden = !ro;
+    const btitle = $('readonly-banner-title');
+    if (btitle) btitle.textContent = flags.builtin ? '内置只读基线' : '只读项目';
+    const btext = $('readonly-banner-text');
+    if (btext) btext.textContent = READONLY_BANNER_TEXT;
+    const copyBtn = $('btn-copy-project');
+    const headActions = $('project-head-actions');
+    if (headActions) headActions.hidden = !(flags.readOnly || flags.builtin);
+    if (copyBtn) {
+      copyBtn.hidden = !(flags.readOnly || flags.builtin);
+      copyBtn.disabled = !!state.submitting.copy;
+      copyBtn.setAttribute('aria-busy', state.submitting.copy ? 'true' : 'false');
+      copyBtn.title = flags.builtin ? '复制为独立的可写项目；原内置只读基线保持不变' : '复制为独立的可写项目';
+    }
+    const copyLabel = $('btn-copy-project-label');
+    if (copyLabel) copyLabel.textContent = state.submitting.copy ? '正在复制…' : '复制为我的项目';
+    for (const el of document.querySelectorAll('#workspace [data-write-control]')) {
+      if (el.id === 'btn-source-inspect') continue;
+      el.disabled = ro;
+    }
+    syncSourceInspectButton();
   }
 
   function renderPills(detail) {
@@ -663,6 +732,7 @@
     const pidEl = $('project-id'); if (pidEl) { pidEl.textContent = p.id || ''; pidEl.title = p.id || ''; }
     const pidCopy = $('project-id-copy'); if (pidCopy) pidCopy.setAttribute('data-copy', p.id || '');
     document.title = `${p.name || '项目'} · SSY TraceWeave 项目中心`;
+    applyReadOnlyLocks(detail);
 
     renderActivePanel(detail);
     renderPills(detail);
@@ -676,6 +746,7 @@
     renderJobSlot('evidence');
     syncButtons();
     renderAudit(detail);
+    renderVerificationReports(detail);
   }
 
   function renderActivePanel(detail) {
@@ -788,6 +859,7 @@
   function renderSnapshotList(detail) {
     const box = $('snapshot-list');
     if (!box) return;
+    const ro = projectFlags(detail.project).readOnly;
     const snaps = sortDesc(detail.requirementSnapshots);
     const count = $('snapshot-count'); if (count) count.textContent = String(snaps.length);
     if (!snaps.length) {
@@ -845,8 +917,8 @@
       if (snap.status === 'staged') {
         const busy = state.submitting.snapshotActivate === snap.id;
         html += `<div class="record-actions">
-          <button type="button" class="btn btn-secondary" data-action="activate-snapshot" data-snapshot-id="${esc(snap.id)}" data-focus-key="activate-snapshot-${esc(snap.id)}" ${state.submitting.snapshotActivate ? 'disabled' : ''} title="仅把该快照设为需求基线；不会自动改变已生效的证据模型。">${busy ? '正在激活…' : '激活快照'}</button>
-          <span class="record-hint">可选：把这份快照标记为当前需求基线。生成证据时仍以步骤 3 所选的快照为准。</span>
+          <button type="button" class="btn btn-secondary" data-action="activate-snapshot" data-write-control data-snapshot-id="${esc(snap.id)}" data-focus-key="activate-snapshot-${esc(snap.id)}" ${(ro || state.submitting.snapshotActivate) ? 'disabled' : ''} title="${ro ? '内置只读项目不可修改；请复制为可写项目或回仓库改基线' : '仅把该快照设为需求基线；不会自动改变已生效的证据模型。'}">${busy ? '正在激活…' : '激活快照'}</button>
+          <span class="record-hint">${ro ? '内置只读项目不可激活快照；如需修改请复制为可写项目或回仓库改基线。' : '可选：把这份快照标记为当前需求基线。生成证据时仍以步骤 3 所选的快照为准。'}</span>
         </div>`;
       } else if (snap.status === 'superseded') {
         html += '<p class="record-hint">该快照已被更新的基线取代，但仍保留用于历史证据版本。</p>';
@@ -958,6 +1030,7 @@
   function renderEvidenceList(detail) {
     const box = $('evidence-list');
     if (!box) return;
+    const ro = projectFlags(detail.project).readOnly;
     const evs = sortDesc(detail.evidenceRevisions);
     const count = $('evidence-count'); if (count) count.textContent = String(evs.length);
     if (!evs.length) {
@@ -1023,15 +1096,16 @@
           ${statHtml('问题 issues', fmtNum(s.issues), issuesNum > 0 ? 'is-bad' : 'is-good')}
         </dl>
         ${noLlr ? '<p class="record-hint" data-no-llr-note>LLR 为 0 条（未提供或为空）：需求覆盖率与缺口仅按真实输入计为 0/0，不表示“无缺口”或验证通过；证据模型仍可生成与激活。</p>' : ''}
-        ${renderLevels(lv)}`;
+        ${renderLevels(lv)}
+        ${verificationBoxHtml(e.summary ? e.summary.verification : null, { context: 'evidence' })}`;
       }
       if (e.status === 'ready') {
         html += `<div class="record-actions">
           ${isActive
             ? '<span class="pill pill-success">当前生效</span>'
-            : `<button type="button" class="btn btn-primary" data-action="activate-evidence" data-evidence-id="${esc(e.id)}" data-focus-key="activate-${esc(e.id)}" ${anyActivating ? 'disabled' : ''}>${busy ? '正在激活…' : '设为当前生效版本'}</button>`}
+            : `<button type="button" class="btn btn-primary" data-action="activate-evidence" data-write-control data-evidence-id="${esc(e.id)}" data-focus-key="activate-${esc(e.id)}" ${(ro || anyActivating) ? 'disabled' : ''} title="${ro ? '内置只读项目不可修改；请复制为可写项目或回仓库改基线' : ''}">${busy ? '正在激活…' : '设为当前生效版本'}</button>`}
           <a class="btn btn-secondary" href="/api/projects/${encodeURIComponent(detail.project.id)}/evidence-revisions/${encodeURIComponent(e.id)}/model" download="trace-model-${esc(safeFilename(e.id))}.json">下载模型</a>
-          ${isActive ? '' : '<span class="record-hint">激活后顶部会出现「打开旗舰追溯平台」入口。</span>'}
+          ${isActive ? '' : (ro ? '<span class="record-hint">内置只读项目不可激活；如需修改请复制为可写项目或回仓库改基线。</span>' : '<span class="record-hint">激活后顶部会出现「打开旗舰追溯平台」入口。</span>')}
         </div>`;
       }
       html += reviewDeliveryHtml(detail, e, readyEvs);
@@ -1394,12 +1468,13 @@
         <td><span class="role-chip">${esc(row.level)}</span></td>
         <td class="cov-title-cell"><strong>${esc(row.title || '（无标题）')}</strong><div class="cov-meta">${row.status ? `状态：${esc(row.status)}` : '状态：未提供'}${row.module ? ` · 模块：${esc(row.module)}` : ''}</div></td>
         <td>${coverageBadgesHtml(row)}${row.gapReason ? `<div class="cov-meta">${esc(row.gapReason)}</div>` : ''}</td>
+        <td data-coverage-verification="${esc(row.id)}">${coverageVerificationCellHtml(row, data.verification)}</td>
         <td>${coverageAnchorsHtml(row)}</td>
         <td>${coverageHierarchyHtml(row)}</td>
       </tr>`).join('');
     return `<div class="cov-table-wrap" tabindex="0" aria-label="覆盖与缺口需求明细">
         <table class="cov-table">
-          <thead><tr><th scope="col">需求 ID</th><th scope="col">层级</th><th scope="col">需求标题 / 来源状态</th><th scope="col">标注口径</th><th scope="col">代码锚点（可下钻）</th><th scope="col">层间关系</th></tr></thead>
+          <thead><tr><th scope="col">需求 ID</th><th scope="col">层级</th><th scope="col">需求标题 / 来源状态</th><th scope="col">实现标注口径（@satisfies）</th><th scope="col">CI 验证（@verifies）</th><th scope="col">代码锚点（可下钻）</th><th scope="col">层间关系</th></tr></thead>
           <tbody>${body}</tbody>
         </table>
       </div>`;
@@ -1516,6 +1591,7 @@
         ${coverageStatHtml('test-evidence', '测试 / 执行证据', testValue, testSub, te.status === 'available' ? '' : 'is-unavailable')}
       </dl>
       <p class="cov-footnote">已定义需求 ${fmtNum(s.totalRequirements ?? 0)} 条（TOP ${fmtNum((s.byLevel || {}).TOP ?? 0)} · HLR ${fmtNum((s.byLevel || {}).HLR ?? 0)} · LLR ${fmtNum((s.byLevel || {}).LLR ?? 0)}）；顶层 / 高级需求不参与 LLR 代码标注覆盖与声明缺口，层间缺口独立口径；模型问题 ${fmtNum(s.issues ?? 0)} 项。各口径独立，不合成单一分数。${noLlr ? ' LLR 为 0 条（未提供或为空）：代码标注覆盖与声明缺口统计不适用，不表示无缺口或验证通过。' : ''}</p>`;
+    html += verificationBoxHtml(data.verification, { context: 'coverage' });
     const view = data.filters ? data.filters.view : cov.view;
     if (view === 'orphan-references') {
       html += `<div class="cov-panel" data-coverage-panel="orphans"><h5>孤立引用（${fmtNum(orphanRefs)} 处 / ${fmtNum(orphanIds)} 个未定义 ID）</h5><p class="cov-panel-note">源码声明了却不在需求快照的 ID，独立列示，绝不算覆盖或缺口需求。${data.filters && data.filters.query ? `当前搜索：<code>${esc(data.filters.query)}</code>` : ''}</p>${coverageOrphansHtml(data)}</div>`;
@@ -1544,6 +1620,504 @@
     }
     html += '</section>';
     return html;
+  }
+
+  // ── 渲染：CI 验证结果（@verifies；自报工件，只读，独立于实现覆盖口径） ────
+
+  const VERIFICATION_STATUS = {
+    passed: { tone: 'passed', pill: 'success', label: 'passed · 验证通过' },
+    failed: { tone: 'failed', pill: 'danger', label: 'failed · 验证失败（非通过）' },
+    error: { tone: 'failed', pill: 'danger', label: 'error · 执行错误（非通过）' },
+    incomplete: { tone: 'pending', pill: 'warning', label: 'incomplete · 验证未完成（非通过）' },
+    pending: { tone: 'pending', pill: 'warning', label: 'pending · 待验证（非通过）' },
+    skipped: { tone: 'pending', pill: 'warning', label: 'skipped · 已跳过（非通过）' },
+    empty: { tone: 'pending', pill: 'warning', label: 'empty · 无测试结果（非通过）' },
+    'no-tests': { tone: 'pending', pill: 'warning', label: 'no-tests · 无测试（非通过）' },
+    'not-run': { tone: 'pending', pill: 'warning', label: 'not-run · 未运行（非通过）' },
+    unmapped: { tone: 'neutral', pill: 'neutral', label: 'unmapped · 未映射测试（非通过）' },
+    'not-collected': { tone: 'neutral', pill: 'neutral', label: 'not-collected · 未采集（非通过）' },
+  };
+  const VERIFICATION_STATUS_ALIAS = {
+    pass: 'passed', ok: 'passed', success: 'passed', verified: 'passed',
+    fail: 'failed', failure: 'failed',
+    partial: 'incomplete', 'in-progress': 'pending', unverified: 'pending',
+    'not-collected': 'not-collected', notcollected: 'not-collected', missing: 'not-collected', unavailable: 'not-collected',
+    'no-tests': 'no-tests', notests: 'no-tests', 'no-test': 'no-tests', 'no-test-cases': 'no-tests',
+    'not-run': 'not-run', notrun: 'not-run', 'not-executed': 'not-run', notexecuted: 'not-run',
+    unmapped: 'unmapped', 'not-mapped': 'unmapped', 'not-applicable': 'unmapped', 'n/a': 'unmapped', na: 'unmapped',
+  };
+
+  function canonicalVerificationStatus(raw) {
+    const text = raw == null ? '' : String(raw).trim().toLowerCase().replace(/[\s_]+/g, '-');
+    if (!text) return '';
+    return VERIFICATION_STATUS_ALIAS[text] || text;
+  }
+
+  function verificationStatusInfo(status) {
+    const key = canonicalVerificationStatus(status) || 'not-collected';
+    const def = VERIFICATION_STATUS[key];
+    if (def) return { key, tone: def.tone, pill: def.pill, label: def.label };
+    const raw = status == null ? '' : String(status).trim();
+    return { key, tone: 'pending', pill: 'warning', label: `${raw || key} · 未识别状态（非通过）` };
+  }
+
+  function vObject(value) {
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  }
+
+  function vText(value) {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+    return '';
+  }
+
+  function vFirstText(...values) {
+    for (const value of values) {
+      const text = vText(value);
+      if (text !== '') return text;
+    }
+    return '';
+  }
+
+  function vCount(value) {
+    if (typeof value === 'number' && isFinite(value)) return Math.max(0, Math.round(value));
+    if (typeof value === 'string' && value.trim() !== '' && isFinite(Number(value))) return Math.max(0, Math.round(Number(value)));
+    return null;
+  }
+
+  function vFirstCount(...values) {
+    for (const value of values) {
+      const n = vCount(value);
+      if (n !== null) return n;
+    }
+    return null;
+  }
+
+  function vFirstCountOrLength(...values) {
+    for (const value of values) {
+      if (Array.isArray(value)) return value.length;
+      const n = vCount(value);
+      if (n !== null) return n;
+    }
+    return null;
+  }
+
+  function verificationRequirementsMap(raw) {
+    const map = new Map();
+    const data = vObject(raw);
+    if (!data) return map;
+    for (const source of [data.requirements, data.requirementResults, data.byRequirement, data.perRequirement]) {
+      if (!source) continue;
+      if (Array.isArray(source)) {
+        for (const item of source) {
+          const obj = vObject(item);
+          if (!obj) continue;
+          const rid = vFirstText(obj.requirementId, obj.id, obj.rid);
+          if (rid) map.set(rid, obj);
+        }
+      } else {
+        const obj = vObject(source);
+        if (!obj) continue;
+        for (const [rid, item] of Object.entries(obj)) {
+          if (item != null) map.set(rid, item);
+        }
+      }
+      if (map.size) break;
+    }
+    return map;
+  }
+
+  function normalizeRequirementVerification(raw) {
+    const data = vObject(typeof raw === 'string' ? { status: raw } : raw);
+    if (!data) return null;
+    const idsRaw = data.testIds != null ? data.testIds : (data.mappedTestIds != null ? data.mappedTestIds : (data.tests != null ? data.tests : (data.testCases != null ? data.testCases : null)));
+    let testIds = [];
+    if (Array.isArray(idsRaw)) {
+      testIds = idsRaw.map((item) => {
+        if (typeof item === 'string') return item;
+        const obj = vObject(item);
+        return obj ? vFirstText(obj.testId, obj.id, obj.name) : vText(item);
+      }).filter((item) => item !== '');
+    } else if (typeof idsRaw === 'string' && idsRaw.trim() !== '') {
+      testIds = [idsRaw.trim()];
+    }
+    // Actual coverage row shape: verification.tests = [{testId,status,durationSeconds}].
+    // Derive per-requirement counts from each test's own status; skipped/error
+    // never become passed.
+    const testObjs = Array.isArray(data.tests) ? data.tests.map(vObject).filter(Boolean) : [];
+    const testStatusCount = (status) => testObjs.filter((t) => canonicalVerificationStatus(t.status) === status).length;
+    const fromTests = (status) => (testObjs.length ? testStatusCount(status) : null);
+    const passedTests = vFirstCountOrLength(data.passedTests, data.passedTestCount, data.passedCount) ?? fromTests('passed');
+    const failedTests = vFirstCountOrLength(data.failedTests, data.failedTestCount, data.failedCount) ?? fromTests('failed');
+    const skippedTests = vFirstCountOrLength(data.skippedTests, data.skippedTestCount, data.skippedCount) ?? fromTests('skipped');
+    const pendingTests = vFirstCountOrLength(data.pendingTests, data.pendingTestCount, data.pendingCount);
+    const errorTests = vFirstCountOrLength(data.errorTests, data.errorTestCount, data.errorCount) ?? fromTests('error');
+    let mapped = vFirstCountOrLength(data.mappedTests, data.mappedTestCount, data.testCount, data.totalTests, data.total, data.testsCount);
+    if (mapped === null && (Array.isArray(idsRaw) || testIds.length)) mapped = testIds.length;
+    if (mapped === null && data.mapped === false) mapped = 0;
+    if (mapped === null) {
+      const parts = [passedTests, failedTests, skippedTests, pendingTests, errorTests].filter((n) => n !== null);
+      if (parts.length) mapped = parts.reduce((a, b) => a + b, 0);
+    }
+    let status = canonicalVerificationStatus(vFirstText(data.status, data.verificationStatus, data.result, data.state));
+    const okT = passedTests === null ? 0 : passedTests;
+    const badT = (failedTests === null ? 0 : failedTests) + (errorTests === null ? 0 : errorTests);
+    const holdT = (skippedTests === null ? 0 : skippedTests) + (pendingTests === null ? 0 : pendingTests);
+    if (status === 'passed') {
+      if (badT > 0) status = 'failed';
+      else if (holdT > 0) status = 'incomplete';
+      else if (mapped === 0 || (passedTests !== null && okT === 0)) status = 'unmapped';
+    } else if (!status) {
+      if (badT > 0) status = 'failed';
+      else if (holdT > 0) status = 'incomplete';
+      else if (okT > 0) status = 'passed';
+      else if (mapped !== null && mapped > 0) status = 'pending';
+      else status = 'unmapped';
+    }
+    return {
+      status,
+      info: verificationStatusInfo(status),
+      mapped,
+      passedTests,
+      failedTests,
+      skippedTests,
+      pendingTests,
+      errorTests,
+      testIds,
+      linked: typeof data.linked === 'boolean' ? data.linked : null,
+      mappedFlag: typeof data.mapped === 'boolean' ? data.mapped : null,
+    };
+  }
+
+  function normalizeVerification(raw) {
+    const data = vObject(raw);
+    if (!data) return null;
+    const nested = vObject(data.summary) || {};
+    const runRaw = vObject(data.run) || vObject(data.ciRun) || {};
+    // Actual engine/platform projection (traceweave.verification/v1): requirement
+    // buckets are ID lists and test-case counts are separate integers. Keep the
+    // two units apart: never treat test-case "passed" as passed requirements.
+    const hasReqLists = ['mappedRequirements', 'passedRequirements', 'failedRequirements', 'pendingRequirements']
+      .some((key) => Array.isArray(nested[key]) || Array.isArray(data[key]));
+    let passed;
+    let failed;
+    let pending;
+    let mapped;
+    if (hasReqLists) {
+      passed = vFirstCountOrLength(nested.passedRequirements, data.passedRequirements, nested.passedReq, data.passedReq);
+      failed = vFirstCountOrLength(nested.failedRequirements, data.failedRequirements, nested.failedReq, data.failedReq);
+      pending = vFirstCountOrLength(nested.pendingRequirements, data.pendingRequirements, nested.pendingReq, data.pendingReq, nested.unverifiedRequirements, data.unverifiedRequirements);
+      mapped = vFirstCountOrLength(nested.mappedRequirements, data.mappedRequirements, nested.mappedReq, data.mappedReq);
+    } else {
+      passed = vFirstCount(nested.passedRequirements, nested.passedReq, nested.passed, data.passedRequirements, data.passedReq, data.passed);
+      failed = vFirstCount(nested.failedRequirements, nested.failedReq, nested.failed, data.failedRequirements, data.failedReq, data.failed);
+      pending = vFirstCount(nested.pendingRequirements, nested.pendingReq, nested.pending, nested.unverifiedRequirements, nested.unverified, data.pendingRequirements, data.pendingReq, data.pending, data.unverifiedRequirements, data.unverified);
+      mapped = vFirstCount(nested.mappedRequirements, nested.mappedReq, nested.mapped, nested.totalRequirements, data.mappedRequirements, data.mappedReq, data.mapped, data.totalRequirements);
+    }
+    const reqMap = verificationRequirementsMap(data);
+    if (reqMap.size && (passed === null || failed === null || pending === null || mapped === null)) {
+      let p = 0; let f = 0; let pend = 0; let total = 0; let known = false;
+      for (const item of reqMap.values()) {
+        const rv = normalizeRequirementVerification(item);
+        if (!rv) continue;
+        total += 1;
+        known = true;
+        if (rv.status === 'passed') p += 1;
+        else if (rv.status === 'failed' || rv.status === 'error') f += 1;
+        else if (rv.status !== 'unmapped') pend += 1;
+      }
+      if (known) {
+        if (passed === null) passed = p;
+        if (failed === null) failed = f;
+        if (pending === null) pending = pend;
+        if (mapped === null) mapped = total;
+      }
+    }
+    if (hasReqLists) {
+      if (passed === null) passed = 0;
+      if (failed === null) failed = 0;
+      if (pending === null) pending = 0;
+      if (mapped === null) mapped = 0;
+    }
+    if (mapped === null && (passed !== null || failed !== null || pending !== null)) mapped = (passed || 0) + (failed || 0) + (pending || 0);
+    const present = data.present !== false;
+    let rawStatus = canonicalVerificationStatus(vFirstText(nested.status, nested.overallStatus, data.overallStatus, data.verificationStatus, nested.verificationStatus, data.status, nested.state, data.state));
+    if (rawStatus === 'collected') rawStatus = '';
+    let status = rawStatus;
+    if (!present) status = 'not-collected';
+    else if (status === 'passed') {
+      if ((failed || 0) > 0) status = 'failed';
+      else if ((pending || 0) > 0) status = 'incomplete';
+      else if (!((passed || 0) > 0)) status = (mapped || 0) > 0 ? 'incomplete' : 'no-tests';
+    } else if (!status) {
+      if ((failed || 0) > 0) status = 'failed';
+      else if ((pending || 0) > 0) status = 'incomplete';
+      else if ((passed || 0) > 0) status = 'passed';
+      else if ((mapped || 0) > 0) status = 'incomplete';
+      else status = 'not-collected';
+    }
+    const countsRaw = vObject(data.counts) || {};
+    const testCounts = vObject(countsRaw.testCases) || {};
+    const tests = {
+      total: vFirstCount(nested.testCasesTotal, nested.totalTests, nested.testsTotal, data.testCasesTotal, data.totalTests, testCounts.total),
+      passed: vFirstCount(hasReqLists ? nested.passed : null, hasReqLists ? data.passed : null, nested.passedTests, data.passedTests, testCounts.passed),
+      failed: vFirstCount(hasReqLists ? nested.failed : null, hasReqLists ? data.failed : null, nested.failedTests, data.failedTests, testCounts.failed),
+      error: vFirstCount(hasReqLists ? nested.error : null, hasReqLists ? data.error : null, nested.errors, nested.errorTests, data.errorTests, testCounts.error),
+      skipped: vFirstCount(hasReqLists ? nested.skipped : null, hasReqLists ? data.skipped : null, nested.skippedTests, data.skippedTests, testCounts.skipped),
+      mappedCases: vFirstCount(nested.mappedCases, data.mappedCases, testCounts.mapped),
+      unmappedCases: vFirstCount(nested.unmappedCases, data.unmappedCases, testCounts.unmapped),
+    };
+    tests.known = tests.total !== null || tests.passed !== null || tests.failed !== null || tests.error !== null || tests.skipped !== null || tests.mappedCases !== null || tests.unmappedCases !== null;
+    const run = {
+      producer: vFirstText(runRaw.producer, nested.producer, data.producer, data.reportProducer),
+      workflow: vFirstText(runRaw.workflow, nested.workflow, data.workflow),
+      runId: vFirstText(runRaw.runId, runRaw.run_id, nested.runId, nested.run_id, data.runId, data.run_id),
+      runAttempt: vFirstText(runRaw.runAttempt, runRaw.run_attempt, nested.runAttempt, nested.run_attempt, data.runAttempt, data.run_attempt),
+      commit: vFirstText(runRaw.commit, runRaw.gitCommit, nested.commit, data.commit, data.gitCommit),
+      ref: vFirstText(runRaw.ref, nested.ref, data.ref),
+      repository: vFirstText(runRaw.repository, nested.repository, data.repository),
+      sourceDigest: vFirstText(runRaw.sourceDigest, runRaw.source_digest, nested.sourceDigest, data.sourceDigest, data.source_digest),
+      reportSha256: vFirstText(runRaw.reportSha256, runRaw.report_sha256, nested.reportSha256, data.reportSha256, data.report_sha256, data.junitSha256, data.reportHash),
+      trust: vFirstText(runRaw.trust, nested.trust, data.trust),
+      trustStatement: vFirstText(runRaw.trustStatement, nested.trustStatement, data.trustStatement),
+      generatedAt: vFirstText(runRaw.generatedAt, nested.generatedAt, data.generatedAt, data.createdAt),
+      signatureVerified: typeof data.signatureVerified === 'boolean' ? data.signatureVerified : (typeof runRaw.signatureVerified === 'boolean' ? runRaw.signatureVerified : (typeof nested.signatureVerified === 'boolean' ? nested.signatureVerified : null)),
+    };
+    return {
+      present,
+      rawStatus,
+      status,
+      info: verificationStatusInfo(status),
+      passed,
+      failed,
+      pending,
+      mapped,
+      tests,
+      run,
+      requirements: reqMap,
+      raw: data,
+    };
+  }
+
+  function verificationRunHtml(v) {
+    const run = v && v.run ? v.run : {};
+    const items = [];
+    const add = (label, valueHtml) => { if (valueHtml) items.push(`<div><dt>${esc(label)}</dt><dd>${valueHtml}</dd></div>`); };
+    if (run.producer) add('producer', esc(run.producer));
+    if (run.workflow) add('workflow', esc(run.workflow));
+    if (run.runId) add('run', `${esc(run.runId)}${run.runAttempt ? ` · 第 ${esc(run.runAttempt)} 次` : ''}`);
+    if (run.commit) add('commit', `<code title="${esc(run.commit)}">${esc(shortHash(run.commit, 12))}</code>`);
+    if (run.ref) add('ref', esc(run.ref));
+    if (run.repository) add('repository', esc(run.repository));
+    if (run.sourceDigest) add('sourceDigest', `<code title="${esc(run.sourceDigest)}">${esc(shortHash(run.sourceDigest, 16))}</code>`);
+    if (run.reportSha256) add('reportSha256', `<code title="${esc(run.reportSha256)}">${esc(shortHash(run.reportSha256, 16))}</code>`);
+    if (run.trust) add('trust', esc(run.trust));
+    if (run.signatureVerified !== null) add('signatureVerified', esc(run.signatureVerified ? 'true（平台未据此证明签发者身份或独立性）' : 'false（未验证签名）'));
+    if (run.generatedAt) add('generatedAt', esc(formatShortTime(run.generatedAt)));
+    if (!items.length) return '';
+    return `<dl class="verif-run" aria-label="CI 验证运行元数据">${items.join('')}</dl>`;
+  }
+
+  function verificationTestsHtml(v) {
+    const t = v && v.tests;
+    if (!t || !t.known) return '';
+    const bits = [];
+    if (t.total !== null) bits.push(`total ${fmtNum(t.total)}`);
+    if (t.passed !== null) bits.push(`passed ${fmtNum(t.passed)}`);
+    if (t.failed !== null) bits.push(`failed ${fmtNum(t.failed)}`);
+    if (t.error !== null) bits.push(`error ${fmtNum(t.error)}`);
+    if (t.skipped !== null) bits.push(`skipped ${fmtNum(t.skipped)}`);
+    if (t.mappedCases !== null) bits.push(`映射用例 ${fmtNum(t.mappedCases)}`);
+    if (t.unmappedCases !== null) bits.push(`未映射用例 ${fmtNum(t.unmappedCases)}`);
+    if (!bits.length) return '';
+    return `<p class="verif-test-counts" data-verif-tests>JUnit 用例计数（仅执行事实，不等于需求验证通过）：${esc(bits.join(' · '))}</p>`;
+  }
+
+  function verificationBoxHtml(raw, options = {}) {
+    const context = options.context === 'coverage' ? 'coverage' : 'evidence';
+    const v = normalizeVerification(raw);
+    const notice = `<p class="verif-notice" data-verification-notice>${esc(VERIFICATION_NOTICE)} 本口径独立于实现覆盖（@satisfies），不改变覆盖率、缺口或需求计数。</p>`;
+    if (!v || !v.present || v.status === 'not-collected') {
+      return `<section class="verif-box is-neutral" data-verification-box data-verification-context="${esc(context)}" data-verification-status="not-collected" aria-label="CI 验证结果（@verifies）">
+        <div class="verif-head">
+          <h4 class="verif-title">CI 验证结果（@verifies）<span class="verif-sub">实际 CI JUnit · 自报工件</span></h4>
+          <div class="verif-head-right"><span class="pill pill-neutral" data-verification-status-pill>not-collected · 未采集（非通过）</span></div>
+        </div>
+        <p class="verif-empty" data-verification-empty>验证结果未采集（非通过）：当前证据版本未关联可用的 CI JUnit 验证报告。未采集不等于通过，也不影响实现覆盖口径。</p>
+        ${notice}
+      </section>`;
+    }
+    const info = v.info;
+    const runHtml = verificationRunHtml(v);
+    const trustAttr = v.run.trust || 'self-reported-ci-artifact';
+    return `<section class="verif-box is-${esc(info.tone)}" data-verification-box data-verification-context="${esc(context)}" data-verification-status="${esc(info.key)}" aria-label="CI 验证结果（@verifies）">
+      <div class="verif-head">
+        <h4 class="verif-title">CI 验证结果（@verifies）<span class="verif-sub">实际 CI JUnit · 自报工件</span></h4>
+        <div class="verif-head-right">
+          <span class="verif-trust" title="${esc(trustAttr)}">自报工件 · 非独立验证</span>
+          <span class="pill pill-${esc(info.pill)}" data-verification-status-pill>${esc(info.label)}</span>
+        </div>
+      </div>
+      <dl class="verif-stats" aria-label="CI 验证需求计数">
+        <div class="verif-stat${v.passed > 0 && info.key === 'passed' ? ' is-passed' : ''}" data-verif-stat="passed"><dt>passed · 通过需求</dt><dd>${fmtNum(v.passed)}</dd></div>
+        <div class="verif-stat${v.failed > 0 ? ' is-failed' : ''}" data-verif-stat="failed"><dt>failed · 失败需求</dt><dd>${fmtNum(v.failed)}</dd></div>
+        <div class="verif-stat${v.pending > 0 ? ' is-pending' : ''}" data-verif-stat="pending"><dt>pending · 待验证需求</dt><dd>${fmtNum(v.pending)}</dd></div>
+        <div class="verif-stat" data-verif-stat="mapped"><dt>映射需求 mapped</dt><dd>${fmtNum(v.mapped)}</dd></div>
+      </dl>
+      ${verificationTestsHtml(v)}
+      ${runHtml}
+      ${notice}
+    </section>`;
+  }
+
+  function verificationForRow(row, topRaw) {
+    if (!row || typeof row !== 'object') return null;
+    if (row.verification != null) {
+      if (typeof row.verification === 'string') return { status: row.verification };
+      const own = vObject(row.verification);
+      if (own) return own;
+    }
+    const map = verificationRequirementsMap(topRaw);
+    if (map.has(row.id)) {
+      const item = map.get(row.id);
+      if (typeof item === 'string') return { status: item };
+      return vObject(item);
+    }
+    return null;
+  }
+
+  function coverageVerificationCellHtml(row, topRaw) {
+    const raw = verificationForRow(row, topRaw);
+    if (!raw) {
+      const top = normalizeVerification(topRaw);
+      if (top && top.present && top.status !== 'not-collected') {
+        return '<span class="pill pill-neutral" data-row-verification-status="unmapped">unmapped · 未映射测试（非通过）</span><div class="verif-row-tests">该需求未映射到 CI 测试</div>';
+      }
+      return '<span class="cov-muted" data-row-verification-status="not-collected">未采集（非通过）</span><div class="verif-row-tests">无 CI 验证结果</div>';
+    }
+    const rv = normalizeRequirementVerification(raw);
+    if (!rv) {
+      return '<span class="cov-muted" data-row-verification-status="not-collected">未采集（非通过）</span><div class="verif-row-tests">无 CI 验证结果</div>';
+    }
+    const info = rv.info;
+    const mappedNum = rv.mapped === null ? 0 : rv.mapped;
+    let meta = `映射测试 ${fmtNum(rv.mapped)} 个`;
+    if (mappedNum === 0) {
+      if (rv.linked === true) meta += ' · 仅静态 @verifies 链接，无执行用例';
+      else if (rv.status === 'unmapped') meta += ' · 未映射到 CI 测试';
+      else if (rv.status === 'no-tests') meta += ' · 无测试用例';
+    }
+    const bits = [];
+    if (mappedNum > 0) {
+      if (rv.passedTests !== null) bits.push(`通过 ${fmtNum(rv.passedTests)}`);
+      if (rv.failedTests > 0) bits.push(`失败 ${fmtNum(rv.failedTests)}`);
+      if (rv.errorTests > 0) bits.push(`错误 ${fmtNum(rv.errorTests)}`);
+      if (rv.skippedTests > 0) bits.push(`跳过 ${fmtNum(rv.skippedTests)}`);
+      if (rv.pendingTests > 0) bits.push(`待定 ${fmtNum(rv.pendingTests)}`);
+    }
+    if (bits.length) meta += ` · ${bits.join(' / ')}`;
+    let html = `<span class="pill pill-${esc(info.pill)}" data-row-verification-status="${esc(info.key)}" title="${esc(info.label)}">${esc(info.label)}</span>`;
+    html += `<div class="verif-row-tests" data-mapped-tests="${rv.mapped == null ? '' : esc(rv.mapped)}">${esc(meta)}</div>`;
+    if (rv.testIds.length) {
+      const shown = rv.testIds.slice(0, 30);
+      html += `<details class="cov-anchor cov-verif-tests"><summary>查看测试 ID（${fmtNum(rv.testIds.length)}）</summary><ul>${shown.map((id) => `<li><code>${esc(id)}</code></li>`).join('')}${rv.testIds.length > shown.length ? `<li class="cov-muted">仅显示前 ${shown.length} 个，共 ${fmtNum(rv.testIds.length)} 个。</li>` : ''}</ul></details>`;
+    }
+    return html;
+  }
+
+  function verificationReportStatusInfo(status) {
+    const key = canonicalVerificationStatus(status);
+    if (key === 'passed') return { key, tone: 'passed', pill: 'success', label: 'passed · 报告通过' };
+    if (key === 'failed' || key === 'error') return { key, tone: 'failed', pill: 'danger', label: `${key} · 报告失败（非通过）` };
+    if (key === 'skipped') return { key, tone: 'pending', pill: 'warning', label: 'skipped · 已跳过（非通过）' };
+    if (key === 'incomplete') return { key, tone: 'pending', pill: 'warning', label: 'incomplete · 报告不完整（非通过）' };
+    if (key === 'empty' || key === 'no-tests') return { key, tone: 'pending', pill: 'warning', label: `${key} · 无测试结果（非通过）` };
+    return verificationStatusInfo(key || 'not-collected');
+  }
+
+  function normalizeReportSummary(raw) {
+    const r = vObject(raw);
+    if (!r) return null;
+    const counts = vObject(r.counts) || {};
+    const totalRaw = vFirstCount(counts.total, counts.tests, r.total);
+    const passed = vFirstCount(counts.passed, counts.passedTests, r.passed);
+    const failed = vFirstCount(counts.failed, counts.failedTests, r.failed);
+    const errors = vFirstCount(counts.error, counts.errors, counts.errorTests, r.error);
+    const skipped = vFirstCount(counts.skipped, counts.skippedTests, r.skipped);
+    const known = [passed, failed, errors, skipped].filter((n) => n !== null);
+    const total = totalRaw !== null ? totalRaw : (known.length ? known.reduce((a, b) => a + b, 0) : null);
+    let status = canonicalVerificationStatus(vFirstText(r.status, r.result));
+    if (status === 'passed') {
+      if ((failed || 0) > 0 || (errors || 0) > 0) status = 'failed';
+      else if (total !== null && total === 0) status = 'empty';
+    } else if (!status) {
+      if ((failed || 0) > 0 || (errors || 0) > 0) status = 'failed';
+      else if (total !== null && total === 0) status = 'empty';
+      else if ((passed || 0) > 0 && (skipped || 0) === 0) status = 'passed';
+      else if ((skipped || 0) > 0) status = 'skipped';
+      else status = 'incomplete';
+    }
+    return { raw: r, total, passed, failed, errors, skipped, status, info: verificationReportStatusInfo(status) };
+  }
+
+  function renderVerificationReportItem(raw) {
+    const r = normalizeReportSummary(raw);
+    if (!r) return '';
+    const d = r.raw;
+    const info = r.info;
+    const titleBits = [];
+    if (vText(d.producer)) titleBits.push(vText(d.producer));
+    if (vText(d.workflow)) titleBits.push(vText(d.workflow));
+    if (vText(d.runId)) titleBits.push(`run #${vText(d.runId)}${vText(d.runAttempt) ? ` · attempt ${vText(d.runAttempt)}` : ''}`);
+    const title = titleBits.join(' · ') || 'CI 验证报告';
+    const trust = vFirstText(d.trust, 'self-reported-ci-artifact');
+    const trustText = trust === 'self-reported-ci-artifact' ? '自报工件 · self-reported-ci-artifact' : trust;
+    const items = [];
+    const add = (label, html) => { if (html) items.push(`<div><dt>${esc(label)}</dt><dd>${html}</dd></div>`); };
+    if (vText(d.commit)) add('commit', `<code title="${esc(vText(d.commit))}">${esc(shortHash(vText(d.commit), 12))}</code>`);
+    if (vText(d.ref)) add('ref', esc(vText(d.ref)));
+    if (vText(d.repository)) add('repository', esc(vText(d.repository)));
+    if (vText(d.sourceDigest)) add('sourceDigest', `<code title="${esc(vText(d.sourceDigest))}">${esc(shortHash(vText(d.sourceDigest), 16))}</code>`);
+    if (vText(d.reportSha256)) add('reportSha256', `<code title="${esc(vText(d.reportSha256))}">${esc(shortHash(vText(d.reportSha256), 16))}</code>`);
+    if (vText(d.junitSha256) && vText(d.junitSha256) !== vText(d.reportSha256)) add('junitSha256', `<code title="${esc(vText(d.junitSha256))}">${esc(shortHash(vText(d.junitSha256), 16))}</code>`);
+    if (vText(d.generatedAt)) add('generatedAt', esc(formatFullTime(vText(d.generatedAt))));
+    if (vText(d.createdAt)) add('createdAt', esc(formatFullTime(vText(d.createdAt))));
+    if (d.signatureVerified === false) add('signatureVerified', 'false（未验证签名）');
+    else if (d.signatureVerified === true) add('signatureVerified', 'true（平台仍不验证签发者或独立性）');
+    if (vText(d.createdBy)) add('createdBy', esc(vText(d.createdBy)));
+    const idAttr = vText(d.id) ? ` data-verification-report-id="${esc(vText(d.id))}"` : '';
+    return `<li class="verif-report is-${esc(info.tone)}"${idAttr}>
+      <div class="verif-report-head">
+        <div class="verif-report-title">${esc(title)}</div>
+        <div class="verif-head-right"><span class="verif-trust" title="${esc(vText(d.trustStatement))}">${esc(trustText)}</span><span class="pill pill-${esc(info.pill)}" data-report-status="${esc(info.key)}">${esc(info.label)}</span></div>
+      </div>
+      <p class="verif-report-counts" aria-label="JUnit 用例计数">
+        <span>total <b>${fmtNum(r.total)}</b></span>
+        <span>passed <b>${fmtNum(r.passed)}</b></span>
+        <span>failed <b>${fmtNum(r.failed)}</b></span>
+        <span>error <b>${fmtNum(r.errors)}</b></span>
+        <span>skipped <b>${fmtNum(r.skipped)}</b></span>
+      </p>
+      ${items.length ? `<dl class="verif-run" aria-label="CI 验证报告元数据">${items.join('')}</dl>` : ''}
+      ${vText(d.trustStatement) ? `<p class="verif-empty">${esc(vText(d.trustStatement))}</p>` : ''}
+    </li>`;
+  }
+
+  function renderVerificationReports(detail) {
+    const card = $('verification-reports-card');
+    const box = $('verification-reports-list');
+    if (!card || !box) return;
+    let rawList = detail && Array.isArray(detail.verificationReports) ? detail.verificationReports : [];
+    if (!rawList.length && detail && Array.isArray(detail.verification_reports)) rawList = detail.verification_reports;
+    const reports = rawList.filter((r) => vObject(r));
+    if (!reports.length) {
+      card.hidden = true;
+      replaceHTML(box, '');
+      return;
+    }
+    card.hidden = false;
+    replaceHTML(box, `<p class="verif-notice" data-verification-notice>${esc(VERIFICATION_NOTICE)} 下方为平台已采集的 CI JUnit 报告摘要（新→旧），只读展示，不提供上传入口。</p><ul class="verif-reports-list">${reports.map(renderVerificationReportItem).join('')}</ul>`);
   }
 
   function renderLevels(levels) {
@@ -1773,6 +2347,7 @@
   }
 
   function onSourceFileChange(input) {
+    if (isCurrentReadOnly()) return;
     invalidateSourceInspection({ clearFields: true });
     const file = input.files && input.files[0] ? input.files[0] : null;
     state.sourceFile = file;
@@ -1818,9 +2393,11 @@
     const btn = $('btn-source-inspect');
     if (!btn) return;
     const si = state.sourceInspect;
-    btn.disabled = !!si.loading;
+    const ro = isCurrentReadOnly();
+    btn.disabled = ro || !!si.loading;
     btn.textContent = si.loading ? '正在读取…' : (si.attempted ? '重新读取' : '读取工程信息');
     btn.setAttribute('aria-busy', si.loading ? 'true' : 'false');
+    btn.title = ro ? '内置只读项目不可修改；请复制为可写项目或回仓库改基线' : '';
   }
 
   function invalidateSourceInspection(options = {}) {
@@ -1874,6 +2451,7 @@
 
   function inspectionPresetListHtml(data, si) {
     const presets = Array.isArray(data.presets) ? data.presets.filter((p) => p && typeof p === 'object') : [];
+    const ro = isCurrentReadOnly();
     if (!presets.length) {
       if (!data.presetError && data.presetFile && data.presetFile.present === true) {
         return '<p class="record-hint">CMakePresets.json 中没有可选的可见 configure preset；可手动填写 CMake preset。</p>';
@@ -1893,8 +2471,8 @@
       const toolset = p.toolset == null ? '' : String(p.toolset);
       const presetError = p.error == null ? '' : String(p.error);
       const selected = selectedName === name;
-      const disabled = si.loading || !!presetError;
-      buttons.push(`<button type="button" class="source-inspect-option" data-action="select-source-preset" data-preset-name="${esc(name)}" aria-pressed="${selected ? 'true' : 'false'}" data-focus-key="inspect-preset-${esc(name)}"${disabled ? ' disabled' : ''}>
+      const disabled = ro || si.loading || !!presetError;
+      buttons.push(`<button type="button" class="source-inspect-option" data-action="select-source-preset" data-write-control data-preset-name="${esc(name)}" aria-pressed="${selected ? 'true' : 'false'}" data-focus-key="inspect-preset-${esc(name)}"${disabled ? ' disabled' : ''}>
           <span class="source-inspect-option-head">
             <span class="source-inspect-option-name">${esc(name)}</span>
             ${displayName && displayName !== name ? `<span class="source-inspect-option-display">${esc(displayName)}</span>` : ''}
@@ -1919,6 +2497,7 @@
 
   function inspectionResolvedHtml(data, si) {
     if (!si.resolvedPreset || !data) return '';
+    const ro = isCurrentReadOnly();
     const info = data.preset && typeof data.preset === 'object' ? data.preset : {};
     const presetName = info.name != null && info.name !== '' ? String(info.name) : String(si.resolvedPreset);
     const generator = data.generator != null && data.generator !== '' ? String(data.generator) : (info.generator != null && info.generator !== '' ? String(info.generator) : '');
@@ -1941,7 +2520,7 @@
     if (isMulti) {
       const configButtons = configurations.map((cfg) => {
         const on = cfg === currentConfig;
-        return `<button type="button" class="btn btn-secondary btn-sm source-config-option" data-action="select-source-config" data-config-name="${esc(cfg)}" aria-pressed="${on ? 'true' : 'false'}" data-focus-key="inspect-config-${esc(cfg)}">${esc(cfg)}</button>`;
+        return `<button type="button" class="btn btn-secondary btn-sm source-config-option" data-action="select-source-config" data-write-control data-config-name="${esc(cfg)}" aria-pressed="${on ? 'true' : 'false'}" data-focus-key="inspect-config-${esc(cfg)}"${ro ? ' disabled' : ''}>${esc(cfg)}</button>`;
       }).join('');
       let hint;
       if (configurations.length) {
@@ -2043,7 +2622,7 @@
 
   function selectSourcePreset(name) {
     const value = typeof name === 'string' ? name.trim() : '';
-    if (!value || state.sourceInspect.loading) return;
+    if (!value || state.sourceInspect.loading || isCurrentReadOnly()) return;
     const presetEl = $('source-preset');
     const configEl = $('source-config-name');
     const previousPreset = presetEl ? presetEl.value.trim() : '';
@@ -2054,7 +2633,7 @@
 
   function selectSourceConfig(name) {
     const value = typeof name === 'string' ? name : '';
-    if (!value) return;
+    if (!value || isCurrentReadOnly()) return;
     const input = $('source-config-name');
     if (!input) return;
     input.value = value;
@@ -2065,7 +2644,7 @@
 
   async function inspectSource(options = {}) {
     const si = state.sourceInspect;
-    if (si.loading) return;
+    if (si.loading || isCurrentReadOnly()) return;
     const pid = state.selectedId;
     if (!pid) return;
     const requestedPreset = typeof options.preset === 'string' && options.preset.trim() ? options.preset.trim() : null;
@@ -2188,7 +2767,7 @@
 
   async function submitSource(options = {}) {
     const retry = !!options.retry;
-    if (state.submitting.source || hasTrackedKind('source_scan')) return;
+    if (isCurrentReadOnly() || state.submitting.source || hasTrackedKind('source_scan')) return;
     const pid = state.selectedId;
     if (!pid) return;
     let payload;
@@ -2265,6 +2844,7 @@
 
   function onReqFileChange(role, input) {
     if (!ROLES.includes(role)) return;
+    if (isCurrentReadOnly()) return;
     const file = input.files && input.files[0] ? input.files[0] : null;
     state.reqFiles[role] = file;
     const meta = $(`req-${role}-meta`);
@@ -2277,7 +2857,7 @@
 
   async function submitRequirements(options = {}) {
     const retry = !!options.retry;
-    if (state.submitting.requirements) return;
+    if (isCurrentReadOnly() || state.submitting.requirements) return;
     const pid = state.selectedId;
     if (!pid) return;
     let payload;
@@ -2334,7 +2914,7 @@
   }
 
   async function activateSnapshot(sid) {
-    if (state.submitting.snapshotActivate) return;
+    if (isCurrentReadOnly() || state.submitting.snapshotActivate) return;
     const pid = state.selectedId;
     if (!pid) return;
     clearError('requirements');
@@ -2357,7 +2937,7 @@
   // ── 表单：步骤 3 证据 ───────────────────────────────────────────────────
 
   async function submitEvidence() {
-    if (state.submitting.evidence || hasTrackedKind('evidence_build')) return;
+    if (isCurrentReadOnly() || state.submitting.evidence || hasTrackedKind('evidence_build')) return;
     const pid = state.selectedId;
     if (!pid) return;
     clearError('evidence');
@@ -2384,7 +2964,7 @@
   }
 
   async function activateEvidence(eid) {
-    if (state.submitting.activate) return;
+    if (isCurrentReadOnly() || state.submitting.activate) return;
     const pid = state.selectedId;
     if (!pid) return;
     clearError('evidence');
@@ -2489,6 +3069,44 @@
     }
   }
 
+  // ── 复制内置只读项目为可写项目 ──────────────────────────────────────────
+
+  async function copyProject() {
+    if (state.submitting.copy) return;
+    const detail = state.detail;
+    if (!detail || !detail.project) return;
+    const flags = projectFlags(detail.project);
+    if (!(flags.readOnly || flags.builtin)) return;
+    const pid = detail.project.id;
+    clearError('copy');
+    state.submitting.copy = true;
+    renderDetail();
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/copy`, { method: 'POST', body: {} });
+      const project = res && res.project && typeof res.project === 'object' ? res.project : null;
+      if (!project || !project.id) {
+        throw new ApiError('服务端返回的复制结果缺少新项目信息，请确认后端版本与前端一致后重试。', 'BAD_RESPONSE', null, 0);
+      }
+      state.submitting.copy = false;
+      if (!state.projects.some((p) => p.id === project.id)) state.projects = [project, ...state.projects];
+      state.projectsLoaded = true;
+      selectProject(project.id);
+      clearError('copy');
+      const name = project.name || '未命名项目';
+      toast(`已复制为可写项目「${name}」，并切换到新项目；原内置只读基线保持不变。`);
+      announce(`已复制为可写项目「${name}」。`);
+      loadProjects({ silent: true });
+    } catch (err) {
+      state.submitting.copy = false;
+      if (state.selectedId === pid) {
+        setError('copy', err, () => copyProject());
+        if (state.detail) renderDetail();
+      } else {
+        toast(errorText(err), 'error');
+      }
+    }
+  }
+
   // ── 事件绑定 ────────────────────────────────────────────────────────────
 
   function onDocumentClick(event) {
@@ -2510,6 +3128,8 @@
       copyText(text).then((ok) => { if (ok) { toast('已复制到剪贴板。'); } else { toast('复制失败，请手动选择文本复制。', 'error'); } });
     } else if (action === 'select-project') {
       selectProject(target.getAttribute('data-project-id'));
+    } else if (action === 'copy-project') {
+      copyProject();
     } else if (action === 'submit-source') {
       submitSource();
     } else if (action === 'inspect-source') {
@@ -2632,6 +3252,7 @@
       dz.addEventListener('drop', (e) => {
         e.preventDefault();
         dz.classList.remove('is-dragover');
+        if (isCurrentReadOnly()) return;
         const files = e.dataTransfer && e.dataTransfer.files;
         const input = $('source-archive');
         if (files && files.length && input) {

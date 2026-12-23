@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { TraceModel, ViewId } from '../types';
+import type { ToastMessage, TraceModel, ViewId } from '../types';
 import { getLinkedLocations, isDemoModel, ordinalFromId } from '../data/model';
 import { Icon } from '../components/Icons';
+import { VerificationCoverage } from '../components/VerificationCoverage';
 
 type TriageFilter = 'all' | 'gap' | 'orphan';
 
@@ -29,12 +30,14 @@ export function Coverage({
   focusId,
   onOpenRequirement,
   onNavigate,
+  onNotify,
 }: {
   model: TraceModel;
   initialFilter?: TriageFilter;
   focusId?: string;
   onOpenRequirement: (requirementId: string, locationUid?: string) => void;
   onNavigate: (view: ViewId) => void;
+  onNotify: (title: string, detail?: string, tone?: ToastMessage['tone']) => void;
 }) {
   const [filter, setFilter] = useState<TriageFilter>(initialFilter);
   useEffect(() => setFilter(initialFilter), [initialFilter]);
@@ -86,14 +89,14 @@ export function Coverage({
           <div className="page-heading-copy">
             <h1>覆盖与缺口</h1>
             <p>
-              查看未建立代码锚点的需求（缺口），以及引用了不存在编号的源码标注（孤立引用）。
+              实现锚定（<code>@satisfies</code>）：查看未建立代码锚点的需求（缺口）与孤立引用；CI 验证（<code>@verifies</code>）在下方的独立口径中单列，不改变这里的覆盖数值。
             </p>
           </div>
           <div className="page-heading-side">
             <span className="coverage-count-summary">
               <strong>{counts.all}</strong> 项待处理
               <i />
-              基线 {model.project.baseline}
+              基线 {model.project?.baseline || '—'}
             </span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => onNavigate('assurance')}>
               查看证据报告
@@ -103,7 +106,12 @@ export function Coverage({
         </header>
 
         <div className="coverage-page-grid">
-          <section className="overview-card triage-card" aria-label="异常清单">
+          <div className="coverage-main">
+          <section
+            className="overview-card triage-card"
+            aria-label="实现锚定异常清单"
+            data-coverage-scope="implementation"
+          >
             <div className="triage-toolbar">
               <div className="seg-control triage-seg" role="group" aria-label="按异常类型筛选">
                 {(
@@ -127,7 +135,7 @@ export function Coverage({
                   </button>
                 ))}
               </div>
-              <span className="triage-hint">按优先级排列 · 缺口与孤立引用分别处置</span>
+              <span className="triage-hint">实现锚定（@satisfies）口径 · 缺口与孤立引用分别处置</span>
             </div>
 
             <div className="triage-table-wrap">
@@ -202,6 +210,9 @@ export function Coverage({
               <span>缺口 ≠ 已确认的软件缺陷；仅表示当前快照中的追溯关系未闭合。</span>
             </footer>
           </section>
+
+          <VerificationCoverage model={model} onOpenRequirement={onOpenRequirement} onNotify={onNotify} />
+          </div>
 
           <aside className="coverage-aside" aria-label="口径与分布">
             <section className="overview-card definitions-card">

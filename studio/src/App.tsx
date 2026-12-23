@@ -297,6 +297,7 @@ export function App() {
           focusId={coverageIntent.focusId}
           onOpenRequirement={openRequirement}
           onNavigate={navigate}
+          onNotify={notify}
         />
       )}
       {view === 'assurance' && <EvidenceReport model={model} onNotify={notify} />}

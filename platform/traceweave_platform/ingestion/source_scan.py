@@ -31,6 +31,11 @@ DEFAULT_SCAN_TIMEOUT = 300.0
 
 
 def _translate_importer_error(exc: "TraceWeaveImportError") -> IngestionError:
+    """Translate an importer error into the stable ingestion error contract.
+
+    @satisfies TW-LLR-048
+    """
+
     details = dict(exc.details) if isinstance(exc.details, dict) else None
     return IngestionError(exc.code or "IMPORT_FAILED", exc.message or "project scan failed", details)
 
@@ -67,6 +72,9 @@ def scan_source(
     ``project.sourceDir`` is the logical ``"."`` and source/build paths are
     relative.  CMake configure failures are mapped to :class:`IngestionError`
     (``CONFIGURE_FAILED`` / ``CONFIGURE_TIMEOUT`` ...), never partial output.
+
+    @satisfies TW-LLR-047
+    @satisfies TW-LLR-048
     """
 
     if not isinstance(source_dir, (str, Path)) or not str(source_dir).strip():

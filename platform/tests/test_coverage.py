@@ -71,6 +71,12 @@ class DerivationFromRealModelsTests(unittest.TestCase):
     maxDiff = None
 
     def test_extended_demo_summary_matches_real_model_exactly(self):
+        """
+        @verifies TW-LLR-067
+        @verifies TW-LLR-068
+        @verifies TW-LLR-069
+        @verifies TW-LLR-070
+        """
         result = derive(EXTENDED_MODEL)
         self.assertEqual(result["schemaVersion"], SCHEMA_VERSION)
         self.assertEqual(result["schemaVersion"], "traceweave.coverage-workbench/v1")
@@ -102,6 +108,11 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertNotIn("complianceRate", json.dumps(result))
 
     def test_rows_are_deterministic_top_hlr_llr_then_id_and_carry_independent_flags(self):
+        """
+        @verifies TW-LLR-067
+        @verifies TW-LLR-070
+        @verifies TW-LLR-072
+        """
         result = derive(EXTENDED_MODEL, limit=200)
         self.assertEqual(len(result["rows"]), 24)
         levels = [r["level"] for r in result["rows"]]
@@ -131,6 +142,9 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertIsNone(row(result, "SSY-LLR-003")["testEvidence"])
 
     def test_multi_anchor_requirement_counts_every_valid_anchor(self):
+        """
+        @verifies TW-LLR-067
+        """
         result = all_rows_extended()
         for rid, count in (("SSY-LLR-003", 2), ("SSY-LLR-004", 2), ("SSY-LLR-005", 2), ("SSY-LLR-001", 1)):
             item = row(result, rid)
@@ -146,6 +160,9 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertEqual(sum(r["codeAnchorCount"] for r in result["rows"]), 14)
 
     def test_orphans_are_separate_grouped_references_not_requirement_rows(self):
+        """
+        @verifies TW-LLR-068
+        """
         result = all_rows_extended()
         ids = [r["id"] for r in result["rows"]]
         self.assertNotIn("SSY-LLR-099", ids)
@@ -180,6 +197,9 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in grouped["rows"]], ids)
 
     def test_hierarchy_trace_gap_is_hlr_only_and_does_not_change_llr_coverage(self):
+        """
+        @verifies TW-LLR-069
+        """
         result = all_rows_extended()
         self.assertEqual(result["traceabilityGaps"], [
             {
@@ -203,6 +223,9 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertEqual(result["summary"]["lowLevel"], {"total": 12, "annotated": 10, "gaps": 2, "coveragePct": 83.3})
 
     def test_base_only_marks_hierarchy_not_present_not_zero_gaps(self):
+        """
+        @verifies TW-LLR-069
+        """
         result = derive(BASE_MODEL)
         s = result["summary"]
         self.assertEqual(s["totalRequirements"], 12)
@@ -232,6 +255,9 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertFalse(derive(empty)["summary"]["hierarchy"]["available"])
 
     def test_test_evidence_not_collected_is_not_zero_or_hundred_percent(self):
+        """
+        @verifies TW-LLR-070
+        """
         result = derive(EXTENDED_MODEL)
         evidence = result["summary"]["testEvidence"]
         self.assertEqual(set(evidence), {"status", "note"})
@@ -242,6 +268,9 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertTrue(any("未采集/不适用" in text for text in result["limitations"]))
 
     def test_gtest_model_exposes_optional_execution_counts_without_pass_rate(self):
+        """
+        @verifies TW-LLR-070
+        """
         result = derive(GTEST_MODEL)
         evidence = result["summary"]["testEvidence"]
         self.assertEqual(evidence["status"], "available")
@@ -254,6 +283,9 @@ class DerivationFromRealModelsTests(unittest.TestCase):
         self.assertEqual(result["summary"]["lowLevel"]["total"], len(GTEST_MODEL["requirements"]))
 
     def test_all_output_is_strict_json_serializable(self):
+        """
+        @verifies TW-LLR-076
+        """
         for model in (EXTENDED_MODEL, BASE_MODEL, GTEST_MODEL):
             encoded = json.dumps(derive(model), ensure_ascii=False, allow_nan=False)
             self.assertEqual(json.loads(encoded)["schemaVersion"], SCHEMA_VERSION)
@@ -263,6 +295,11 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
     maxDiff = None
 
     def test_views_select_the_correct_requirement_rows(self):
+        """
+        @verifies TW-LLR-068
+        @verifies TW-LLR-069
+        @verifies TW-LLR-072
+        """
         annotated = derive(EXTENDED_MODEL, view="annotated")
         self.assertEqual(annotated["page"]["total"], 10)
         self.assertEqual(annotated["page"]["returned"], 10)
@@ -290,6 +327,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual(len(everything["traceabilityGaps"]), 1)
 
     def test_query_is_trimmed_case_insensitive_and_searches_id_title_text(self):
+        """
+        @verifies TW-LLR-072
+        """
         by_id = derive(EXTENDED_MODEL, query="  ssy-llr-003  ")
         self.assertEqual([r["id"] for r in by_id["rows"]], ["SSY-LLR-003"])
         self.assertEqual(by_id["filters"]["query"], "ssy-llr-003")
@@ -309,6 +349,11 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual(blank["page"]["total"], 24)
 
     def test_query_filters_separate_orphan_and_trace_gap_collections(self):
+        """
+        @verifies TW-LLR-068
+        @verifies TW-LLR-069
+        @verifies TW-LLR-072
+        """
         orphan = derive(EXTENDED_MODEL, query="SRC/ADM_HEALTH.C")
         self.assertEqual(orphan["rows"], [])
         self.assertEqual([o["id"] for o in orphan["orphanReferences"]], ["SSY-LLR-099"])
@@ -324,6 +369,11 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in trace_by_title["rows"]], ["SSY-HLR-008"])
 
     def test_level_filter_applies_to_rows_and_trace_gaps_but_not_orphans(self):
+        """
+        @verifies TW-LLR-068
+        @verifies TW-LLR-069
+        @verifies TW-LLR-072
+        """
         self.assertEqual(derive(EXTENDED_MODEL, level="TOP")["page"]["total"], 4)
         self.assertEqual(derive(EXTENDED_MODEL, level="HLR")["page"]["total"], 8)
         self.assertEqual(derive(EXTENDED_MODEL, level="LLR")["page"]["total"], 12)
@@ -340,6 +390,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual(len(orphan_with_level["orphanReferences"]), 1)
 
     def test_pagination_limit_offset_has_more_and_metadata(self):
+        """
+        @verifies TW-LLR-072
+        """
         first = derive(EXTENDED_MODEL, limit=5)
         self.assertEqual([r["id"] for r in first["rows"]], [f"SSY-TOP-{i:03d}" for i in range(1, 5)] + ["SSY-HLR-001"])
         self.assertEqual(first["page"], {"total": 24, "limit": 5, "offset": 0, "returned": 5, "hasMore": True})
@@ -361,6 +414,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual(maximum["page"]["returned"], 24)
 
     def test_invalid_options_raise_stable_coverage_error_codes(self):
+        """
+        @verifies TW-LLR-071
+        """
         bad = [
             ({"view": "bogus"}, "INVALID_VIEW"),
             ({"view": None}, "INVALID_VIEW"),
@@ -393,6 +449,10 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual(derive(EXTENDED_MODEL, query=" " + "x" * 200 + " ")["page"]["total"], 0)
 
     def test_malformed_models_raise_coverage_error_not_partial_output(self):
+        """
+        @verifies TW-LLR-071
+        @verifies TW-LLR-076
+        """
         def mutate(fn):
             model = clone(EXTENDED_MODEL)
             fn(model)
@@ -432,6 +492,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
                 self.assertIsNotNone(caught.exception.path)
 
     def test_redundant_stats_and_gaps_fields_are_not_trusted_over_derivation(self):
+        """
+        @verifies TW-LLR-067
+        """
         model = clone(EXTENDED_MODEL)
         model["stats"] = {"requirements": 999, "covered": 999, "gaps": 0, "coveragePct": 100.0}
         model["gaps"] = []
@@ -441,6 +504,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in result["rows"] if r["hasGap"]], ["SSY-LLR-008", "SSY-LLR-009"])
 
     def test_non_satisfies_linked_annotation_does_not_count_as_valid_anchor(self):
+        """
+        @verifies TW-LLR-067
+        """
         model = clone(EXTENDED_MODEL)
         loc = next(l for l in model["codeLocations"] if l["requirementId"] == "SSY-LLR-001" and l["status"] == "linked")
         loc["tag"] = "@verifies"
@@ -453,6 +519,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
 
     def test_half_up_rounding_matches_existing_coverage_definition(self):
         # 1/8 = 12.5 -> 12.5; 2/3 = 66.666.. -> 66.7; 1/3 = 33.333.. -> 33.3
+        """
+        @verifies TW-LLR-067
+        """
         def tiny(n_total, n_annotated):
             reqs = [{"id": f"R-{i:02d}", "title": "t", "text": ""} for i in range(n_total)]
             locs = [{"uid": f"u-{i}", "requirementId": f"R-{i:02d}", "file": "a.c", "symbol": "s", "status": "linked", "tag": "@satisfies", "evidence": "@satisfies R-%02d" % i} for i in range(n_annotated)]
@@ -468,6 +537,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual(empty["summary"]["testEvidence"]["status"], "not-collected")
 
     def test_input_is_never_mutated_and_output_order_is_independent_of_input_order(self):
+        """
+        @verifies TW-LLR-072
+        """
         before = clone(EXTENDED_MODEL)
         first = derive(EXTENDED_MODEL, limit=200)
         self.assertEqual(EXTENDED_MODEL, before)
@@ -492,6 +564,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertEqual(EXTENDED_MODEL, before)
 
     def test_untrusted_text_is_preserved_as_data_not_html_or_executable_output(self):
+        """
+        @verifies TW-LLR-076
+        """
         payload = '<img src=x onerror="alert(1)"> & <script>alert(2)</script>'
         model = clone(EXTENDED_MODEL)
         target = next(r for r in model["hierarchy"]["requirements"] if r["id"] == "SSY-LLR-001")
@@ -508,6 +583,9 @@ class FilterPaginationAndScaleTests(unittest.TestCase):
         self.assertTrue(encoded.startswith("{") and encoded.endswith("}"))
 
     def test_scale_smoke_6000_requirements_stays_correct_and_bounded(self):
+        """
+        @verifies TW-LLR-076
+        """
         total = 6000
         reqs = [{"id": f"GEN-LLR-{i:05d}", "title": f"Generated {i}", "text": "bulk", "source": {"status": "Approved", "module": "GEN"}} for i in range(total)]
         locs = [
@@ -588,6 +666,9 @@ class CoverageApiTests(PlatformCase):
         }
 
     def test_ready_revision_returns_full_real_demo_workbench(self):
+        """
+        @verifies TW-LLR-073
+        """
         resp = self.request("GET", self._url())
         self.assertEqual(resp.status, 200, resp.text[:500])
         self.assertIn("application/json", resp.headers.get("Content-Type", ""))
@@ -611,6 +692,9 @@ class CoverageApiTests(PlatformCase):
         self.assertNotIn("SSY-LLR-099", [r["id"] for r in data["rows"]])
 
     def test_query_parameters_filter_and_paginate_over_http(self):
+        """
+        @verifies TW-LLR-073
+        """
         resp = self.request("GET", self._url(suffix="?view=gaps&limit=1&offset=1"))
         self.assertEqual(resp.status, 200, resp.text[:300])
         data = resp.json()
@@ -637,6 +721,9 @@ class CoverageApiTests(PlatformCase):
         self.assertEqual(self.request("GET", self._url(suffix="?q=&view=all")).status, 200)
 
     def test_read_only_no_active_pointer_audit_or_artifact_mutation(self):
+        """
+        @verifies TW-LLR-073
+        """
         before_detail = self.detail(self.pid)
         self.assertIsNone(before_detail["active"])
         before_audit = self.request("GET", f"/api/projects/{self.pid}/audit")
@@ -658,6 +745,10 @@ class CoverageApiTests(PlatformCase):
         self.assertFalse(any("coverage" in name for name in action_names), action_names)
 
     def test_invalid_query_parameters_return_stable_400_without_leaking(self):
+        """
+        @verifies TW-LLR-071
+        @verifies TW-LLR-073
+        """
         casess = [
             "?bogus=1",
             "?view=all&view=gaps",
@@ -693,6 +784,9 @@ class CoverageApiTests(PlatformCase):
         self.assertEqual(self.detail(self.pid)["active"], None)
 
     def test_unknown_cross_project_revision_is_404(self):
+        """
+        @verifies TW-LLR-073
+        """
         resp = self.request("GET", self._url(eid="does-not-exist"))
         self.assert_error(resp, 404, "NOT_FOUND")
         other = self.create_project("另一个项目")
@@ -702,6 +796,9 @@ class CoverageApiTests(PlatformCase):
         self.assert_error(resp, 404, "NOT_FOUND")
 
     def test_not_ready_revision_is_409(self):
+        """
+        @verifies TW-LLR-073
+        """
         self.pipeline.build_gate = threading.Event()
         resp = self.request("POST", f"/api/projects/{self.pid}/evidence-builds", {})
         self.assertEqual(resp.status, 202, resp.text[:300])
@@ -723,6 +820,10 @@ class CoverageApiTests(PlatformCase):
         self.assertEqual(ok.json()["summary"]["lowLevel"]["coveragePct"], 83.3)
 
     def test_corrupt_or_malformed_ready_artifact_is_409_without_leaking_paths(self):
+        """
+        @verifies TW-LLR-073
+        @verifies TW-LLR-076
+        """
         extended_path = self.artifact_dir / "trace-model.extended.json"
         original = extended_path.read_bytes()
         try:
@@ -749,6 +850,10 @@ class CoverageApiTests(PlatformCase):
         self.assertEqual(self.request("GET", self._url()).status, 200)
 
     def test_untrusted_requirement_title_is_returned_as_json_data_not_html(self):
+        """
+        @verifies TW-LLR-073
+        @verifies TW-LLR-076
+        """
         extended_path = self.artifact_dir / "trace-model.extended.json"
         extended = json.loads(extended_path.read_text(encoding="utf-8"))
         payload = '<img src=x onerror="alert(1)"><script>alert(2)</script>'
@@ -766,6 +871,9 @@ class CoverageApiTests(PlatformCase):
         self.assertTrue(resp.text.startswith("{"))
 
     def test_post_to_coverage_is_not_a_write_route(self):
+        """
+        @verifies TW-LLR-073
+        """
         before = self.detail(self.pid)
         resp = self.request("POST", self._url(), {})
         self.assertIn(resp.status, (404, 405))
@@ -774,6 +882,10 @@ class CoverageApiTests(PlatformCase):
 
     def test_prepared_index_is_reused_across_queries_and_invalidated_on_change(self):
         # The build job warms the read-only index; repeated browser queries reuse it.
+        """
+        @verifies TW-LLR-074
+        @verifies TW-LLR-075
+        """
         self.assertEqual(len(self.service._coverage_cache), 1)
         warmed = next(iter(self.service._coverage_cache.values()))
         for suffix in ("?view=all&limit=5&offset=0", "?view=all&limit=5&offset=5", "?view=annotated&limit=7&q=SSY"):
@@ -797,6 +909,9 @@ class CoverageApiTests(PlatformCase):
         self.assertNotEqual(self._file_digest(), before_artifacts)
 
     def test_restart_warms_active_ready_coverage_index_before_first_request(self):
+        """
+        @verifies TW-LLR-075
+        """
         self.service.activate_evidence(self.pid, self.eid, {})
         self.stop()
         self.start(fake=self.pipeline)

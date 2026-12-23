@@ -34,6 +34,8 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
 from .diffing import derive_baseline_diff
+from .verification import TRUST_STATEMENT as _VERIFICATION_TRUST_STATEMENT
+from .verification import summarize_model_verification as _summarize_model_verification
 
 SCHEMA_VERSION = "traceweave.review-package/v1"
 PACKAGE_TYPE = "traceweave.review-package"
@@ -81,7 +83,10 @@ NOTICE_EN = (
 
 
 class ReviewPackageError(ValueError):
-    """Stable error raised for missing/invalid evidence inputs."""
+    """Stable error raised for missing/invalid evidence inputs.
+
+    @satisfies TW-LLR-085
+    """
 
     def __init__(
         self,
@@ -112,7 +117,10 @@ def _reject_constant(token: str) -> Any:
 
 
 def _json_bytes(value: Any) -> bytes:
-    """Deterministic canonical JSON used for every machine-readable package file."""
+    """Deterministic canonical JSON used for every machine-readable package file.
+
+    @satisfies TW-LLR-078
+    """
 
     text = json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
     return (text + "\n").encode("utf-8")
@@ -134,7 +142,10 @@ def _text(value: Any) -> str:
 
 
 def _e(value: Any) -> str:
-    """HTML-escape every dynamic value (text or attribute context)."""
+    """HTML-escape every dynamic value (text or attribute context).
+
+    @satisfies TW-LLR-082
+    """
 
     return html.escape(_text(value), quote=True)
 
@@ -147,6 +158,11 @@ def _clip(value: Any, limit: int = 480) -> str:
 
 
 def _read_json_artifact(evidence_dir: Any, filename: str) -> tuple[bytes, dict[str, Any]]:
+    """Read one evidence artifact as UTF-8 JSON without writing to the evidence directory.
+
+    @satisfies TW-LLR-084
+    """
+
     path = Path(evidence_dir) / filename
     try:
         raw = path.read_bytes()
@@ -168,6 +184,8 @@ def omit_code_contents(model: Mapping[str, Any]) -> tuple[dict[str, Any], dict[s
     packaged model stays valid JSON and keeps the expected field type without
     carrying any source text.  Statistics record how many fields/entries were
     removed for the manifest; the input is never mutated.
+
+    @satisfies TW-LLR-080
     """
 
     stats = {"fieldsReplaced": 0, "entriesRemoved": 0, "topLevelPresent": False}
@@ -200,7 +218,10 @@ def omit_code_contents(model: Mapping[str, Any]) -> tuple[dict[str, Any], dict[s
 
 
 def review_package_filename(project_name: Any, evidence_id: Any) -> str:
-    """ASCII/header-safe download filename; non-ASCII names fall back to ``project``."""
+    """ASCII/header-safe download filename; non-ASCII names fall back to ``project``.
+
+    @satisfies TW-LLR-086
+    """
 
     raw = unicodedata.normalize("NFKD", _text(project_name)).encode("ascii", "ignore").decode("ascii")
     slug = re.sub(r"[^A-Za-z0-9]+", "-", raw).strip("-").lower()[:32].rstrip("-")
@@ -216,6 +237,11 @@ def review_package_filename(project_name: Any, evidence_id: Any) -> str:
 
 
 def _matrix_requirements(base: Mapping[str, Any], extended: Mapping[str, Any]) -> tuple[list[Any], str]:
+    """Prefer extended hierarchy requirements; missing/invalid values fall back to base.
+
+    @satisfies TW-LLR-081
+    """
+
     hierarchy = extended.get("hierarchy")
     if isinstance(hierarchy, Mapping):
         reqs = hierarchy.get("requirements")
@@ -228,6 +254,11 @@ def _matrix_requirements(base: Mapping[str, Any], extended: Mapping[str, Any]) -
 
 
 def _csv_safe_cell(value: Any) -> str:
+    """Neutralize spreadsheet formula triggers (including after leading whitespace).
+
+    @satisfies TW-LLR-081
+    """
+
     text = "" if value is None else _text(value)
     if not text:
         return text
@@ -239,6 +270,11 @@ def _csv_safe_cell(value: Any) -> str:
 
 
 def _requirement_field(req: Mapping[str, Any], key: str) -> Any:
+    """Resolve status/module from the requirement or its ``source`` fallback.
+
+    @satisfies TW-LLR-081
+    """
+
     source = req.get("source")
     if key == "status":
         if "status" in req:
@@ -255,6 +291,11 @@ def _requirement_field(req: Mapping[str, Any], key: str) -> Any:
 def _matrix_rows(
     base: Mapping[str, Any], extended: Mapping[str, Any], baseline: str
 ) -> tuple[list[list[str]], dict[str, int]]:
+    """Project requirements into fixed matrix columns, sorted by level then ID.
+
+    @satisfies TW-LLR-081
+    """
+
     reqs, _source = _matrix_requirements(base, extended)
     code_locations = base.get("codeLocations") if isinstance(base.get("codeLocations"), list) else []
     orphans = base.get("orphans") if isinstance(base.get("orphans"), list) else []
@@ -296,7 +337,10 @@ def _matrix_rows(
 
 
 def traceability_matrix_csv(base: Mapping[str, Any], extended: Mapping[str, Any]) -> tuple[bytes, int, dict[str, int]]:
-    """Build the deterministic UTF-8-BOM CSV matrix; returns (bytes, row_count, by_level)."""
+    """Build the deterministic UTF-8-BOM CSV matrix; returns (bytes, row_count, by_level).
+
+    @satisfies TW-LLR-081
+    """
 
     baseline = _model_baseline(base, extended)
     if not baseline:
@@ -321,6 +365,11 @@ def traceability_matrix_csv(base: Mapping[str, Any], extended: Mapping[str, Any]
 
 
 def _scrub_string(value: Any, *, limit: int = AUDIT_MAX_STRING, source_dir: Optional[Path] = None) -> str:
+    """Redact machine/absolute paths and control characters, then bound string length.
+
+    @satisfies TW-LLR-083
+    """
+
     text = _text(value)
     if source_dir is not None:
         for variant in {str(source_dir), str(source_dir).replace("\\", "/")}:
@@ -335,6 +384,11 @@ def _scrub_string(value: Any, *, limit: int = AUDIT_MAX_STRING, source_dir: Opti
 
 
 def _scrub_json(value: Any, *, depth: int = 0, source_dir: Optional[Path] = None) -> Any:
+    """Recursively bound audit detail depth, item/key counts and string lengths.
+
+    @satisfies TW-LLR-083
+    """
+
     if depth > AUDIT_MAX_DEPTH:
         return "[truncated-depth]"
     if value is None or isinstance(value, bool):
@@ -360,6 +414,11 @@ def _scrub_json(value: Any, *, depth: int = 0, source_dir: Optional[Path] = None
 
 
 def _render_audit_log(events: Sequence[Any], source_dir: Optional[Path]) -> tuple[bytes, dict[str, Any]]:
+    """Render the optional newest-first, bounded five-field audit projection.
+
+    @satisfies TW-LLR-083
+    """
+
     if isinstance(events, (str, bytes, Mapping)) or not isinstance(events, Sequence):
         raise ReviewPackageError("invalid-audit-events", "audit_events 必须是事件列表")
     total = len(events)
@@ -613,18 +672,33 @@ code,.mono{font-family:var(--mono);font-size:12px}
 
 
 def _fact(label: str, value: Any, *, wide: bool = False, small: bool = False) -> str:
+    """Render one escaped identity fact card.
+
+    @satisfies TW-LLR-082
+    """
+
     cls = "fact wide" if wide else "fact"
     content = f'<code class="mono">{_e(value)}</code>' if small else _e(value)
     return f'<div class="{cls}"><span class="k">{_e(label)}</span><span class="v">{content}</span></div>'
 
 
 def _metric(label: str, value: Any, sub: str = "", tone: str = "") -> str:
+    """Render one escaped coverage metric card.
+
+    @satisfies TW-LLR-082
+    """
+
     tone_cls = f" {tone}" if tone else ""
     sub_html = f'<div class="s">{_e(sub)}</div>' if sub else ""
     return f'<div class="metric{tone_cls}"><div class="k">{_e(label)}</div><div class="v">{_e(value)}</div>{sub_html}</div>'
 
 
 def _unordered_lookup_items(items: Sequence[Mapping[str, Any]], kind: str, limit: int = 200) -> str:
+    """Render an escaped, bounded list of gap/orphan/issue lookup items.
+
+    @satisfies TW-LLR-082
+    """
+
     if not items:
         return f'<div class="empty">没有{_e(kind)}记录。</div>'
     parts: list[str] = []
@@ -646,7 +720,10 @@ def _unordered_lookup_items(items: Sequence[Mapping[str, Any]], kind: str, limit
 
 
 def _render_summary_html(manifest: Mapping[str, Any], base: Mapping[str, Any], extended: Mapping[str, Any]) -> bytes:
-    """Render the offline static report. Every dynamic value goes through ``_e``."""
+    """Render the offline static report. Every dynamic value goes through ``_e``.
+
+    @satisfies TW-LLR-082
+    """
 
     p = manifest.get("project") or {}
     ev = manifest.get("evidence") or {}
@@ -826,6 +903,76 @@ def _render_summary_html(manifest: Mapping[str, Any], base: Mapping[str, Any], e
     limitations = manifest.get("limitations") if isinstance(manifest.get("limitations"), list) else []
     limits_html = "".join(f"<li>{_e(item)}</li>" for item in limitations)
 
+    verification = manifest.get("verification") if isinstance(manifest.get("verification"), Mapping) else None
+    if verification:
+        vrun = verification.get("run") if isinstance(verification.get("run"), Mapping) else {}
+        vsummary = verification.get("summary") if isinstance(verification.get("summary"), Mapping) else {}
+        vrows: list[str] = []
+        for key, label in (
+            ("reportSha256", "原始 JUnit 报告 SHA-256（reportSha256）"),
+            ("metadataSha256", "metadata SHA-256（metadataSha256）"),
+            ("sourceDigest", "源码快照摘要（sourceDigest）"),
+            ("commit", "提交 Commit"),
+            ("producer", "生产者 Producer（自报）"),
+            ("workflow", "工作流 Workflow（自报）"),
+            ("runId", "运行 Run ID（自报）"),
+            ("runAttempt", "尝试 Run attempt（自报）"),
+            ("job", "作业 Job（自报）"),
+            ("runnerOs", "Runner OS（自报）"),
+            ("pythonVersion", "Python 版本（自报）"),
+            ("generatedAt", "工件生成时间（自报）"),
+        ):
+            value = verification.get(key)
+            if value in (None, "") and key in ("reportSha256", "metadataSha256", "sourceDigest", "commit"):
+                value = vrun.get(key)
+            if value not in (None, ""):
+                vrows.append(f"<tr><td>{_e(label)}</td><td><code>{_e(value)}</code></td></tr>")
+        vrows.append(f'<tr><td>信任声明 Trust</td><td><code>{_e(verification.get("trust") or "self-reported-ci-artifact")}</code> · signatureVerified = <code>false</code></td></tr>')
+        vrows.append('<tr><td>原始工件 Original artifacts</td><td>未纳入本审阅包（rawJunitIncluded = false · rawLogsIncluded = false）；原始工件哈希仅供与导入记录核对</td></tr>')
+
+        def _req_ids(listing: Any, limit: int = 30) -> str:
+            if not isinstance(listing, list):
+                return "—"
+            ids = [_text(item) for item in listing if isinstance(item, str) and item]
+            shown = ", ".join(f"<code>{_e(item)}</code>" for item in ids[:limit])
+            if len(ids) > limit:
+                shown += f" …（共 {len(ids)} 项，详见 trace-model.extended.json）"
+            return shown or "—"
+
+        verification_html = (
+            '<section class="section" aria-labelledby="verification-title">'
+            '<h2 id="verification-title">CI 验证结果（自报工件）· Self-reported verification</h2>'
+            '<div class="callout warn"><p><strong>信任边界：</strong>'
+            + _e(verification.get("trustStatement") or _VERIFICATION_TRUST_STATEMENT)
+            + "</p><p>以下结果来自导入方自报的 CI 工件，平台未验证其来源、签名或 CI 运行真实性；"
+            "总体状态由引擎按自报用例计算，<strong>不代表需求已被充分验证、全部测试通过或符合适航/合规要求</strong>。"
+            "验证口径独立于标注覆盖率（A–E），@verifies 不计入 codeLocations、实现覆盖率、缺口或总需求数。</p></div>"
+            '<div class="grid metrics">'
+            + _metric("验证总体状态（自报）", _text(verification.get("overallStatus")) or "—", "来自所报告测试执行，不等于合规结论")
+            + _metric("用例总数 Test cases", val(vsummary, "testCasesTotal"), "自报 JUnit 用例")
+            + _metric(
+                "通过 / 失败 / 错误 / 跳过",
+                f'{_text(vsummary.get("passed", 0))} / {_text(vsummary.get("failed", 0))} / {_text(vsummary.get("error", 0))} / {_text(vsummary.get("skipped", 0))}',
+                "按自报 testcase 状态映射",
+            )
+            + _metric("已映射 / 未映射用例", f'{_text(vsummary.get("mappedCases", 0))} / {_text(vsummary.get("unmappedCases", 0))}', "通过静态 @verifies 链接映射")
+            + "</div>"
+            '<div class="table-wrap" style="margin-top:14px"><table><tbody>'
+            + "".join(vrows)
+            + "</tbody></table></div>"
+            '<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>需求验证状态（自报）</th><th>需求 ID</th></tr></thead><tbody>'
+            f"<tr><td>已映射且全部通过 passed</td><td>{_req_ids(vsummary.get('passedRequirements'))}</td></tr>"
+            f"<tr><td>存在失败/错误 failed</td><td>{_req_ids(vsummary.get('failedRequirements'))}</td></tr>"
+            f"<tr><td>待定 pending（仅有 skipped 或缺少结果）</td><td>{_req_ids(vsummary.get('pendingRequirements'))}</td></tr>"
+            f"<tr><td>已静态链接 mapped（全部）</td><td>{_req_ids(vsummary.get('mappedRequirements'))}</td></tr>"
+            "</tbody></table></div>"
+            '<p class="section-note" style="margin-top:10px">未出现在上述列表中的需求没有静态 @verifies 链接（未映射）或没有对应用例；'
+            "失败、错误、跳过、未映射或未采集的需求绝不显示为通过。完整逐需求状态与用例映射见 trace-model.extended.json 的 verification 对象及证据工作台。</p>"
+            "</section>"
+        )
+    else:
+        verification_html = ""
+
     doc = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -874,6 +1021,8 @@ def _render_summary_html(manifest: Mapping[str, Any], base: Mapping[str, Any], e
   <h2 id="layers-title">三层需求统计 · Requirement layers</h2>
   {layers_html}
 </section>
+
+{verification_html}
 
 <section class="section" aria-labelledby="gaps-title">
   <h2 id="gaps-title">缺口、孤立引用与问题 · Gaps, orphans &amp; issues</h2>
@@ -950,6 +1099,11 @@ def _render_summary_html(manifest: Mapping[str, Any], base: Mapping[str, Any], e
 
 
 def _payload_entry(path: str, data: bytes, role: str, description: str, media_type: str) -> dict[str, Any]:
+    """Describe one packaged file with its role, media type, SHA-256 and byte size.
+
+    @satisfies TW-LLR-079
+    """
+
     return {
         "path": path,
         "role": role,
@@ -961,6 +1115,11 @@ def _payload_entry(path: str, data: bytes, role: str, description: str, media_ty
 
 
 def _zip_package(files: Mapping[str, bytes]) -> bytes:
+    """Write sorted entries with fixed 1980-01-01 timestamps, 0644 mode and DEFLATE level 9.
+
+    @satisfies TW-LLR-078
+    """
+
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         for name in sorted(files):
@@ -975,6 +1134,11 @@ def _zip_package(files: Mapping[str, bytes]) -> bytes:
 
 
 def _checksum_manifest(files: Mapping[str, bytes]) -> bytes:
+    """Build the sorted ``sha256  path`` listing covering every file except itself.
+
+    @satisfies TW-LLR-085
+    """
+
     lines = [f"{_sha256(files[name])}  {name}" for name in sorted(files) if name != "SHA256SUMS.txt"]
     return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -1013,6 +1177,13 @@ def build_review_package(
     "evidence_dir": <old evidence artifact directory>}``; the old revision is
     the baseline (``baseline-diff`` old side) and the current evidence is the
     new side.  Returns ``(zip_bytes, manifest_dict)``.  Reads only; never writes.
+
+    @satisfies TW-LLR-077
+    @satisfies TW-LLR-078
+    @satisfies TW-LLR-079
+    @satisfies TW-LLR-080
+    @satisfies TW-LLR-084
+    @satisfies TW-LLR-087
     """
 
     if not isinstance(project, Mapping) or not isinstance(evidence, Mapping):
@@ -1066,6 +1237,8 @@ def build_review_package(
         "createdAt": _safe_generated_at(evidence.get("createdAt")),
         "updatedAt": _safe_generated_at(evidence.get("updatedAt")),
     }
+    if _text(evidence.get("verificationReportId")):
+        evidence_meta["verificationReportId"] = _text(evidence.get("verificationReportId"))
     source_scope = _clean_source_scope(evidence.get("sourceMetadata"))
     snapshot_scope = _clean_snapshot_scope(evidence.get("requirementSnapshot"))
     if not snapshot_scope.get("baseline") and baseline:
@@ -1197,6 +1370,28 @@ def build_review_package(
     removed_total = sum(removed_by_model.values())
     fields_total = sum(sanitized_stats[filename]["fieldsReplaced"] for filename in MODEL_FILENAMES)
 
+    # Optional CI verification projection (only when the extended model carries
+    # ``verification``).  Raw JUnit/metadata/stdout/stderr are never copied into
+    # the package; only the bounded self-reported summary and raw artifact
+    # hashes are surfaced, with explicit trust fields.
+    verification_meta: Optional[dict[str, Any]] = None
+    verification_limitations: list[str] = []
+    raw_verification = extended_original.get("verification")
+    if raw_verification is not None:
+        summarized_verification = _summarize_model_verification(raw_verification)
+        if summarized_verification is not None:
+            verification_meta = dict(summarized_verification)
+            verification_meta["rawJunitIncluded"] = False
+            verification_meta["rawLogsIncluded"] = False
+            verification_meta["note"] = (
+                "验证结果来自自报 CI 工件（self-reported-ci-artifact）；平台未验证工件来源、签名或 CI 运行真实性，"
+                "原始 JUnit、元数据与 stdout/stderr 未纳入本审阅包，仅展示所报告测试的执行状态与原始工件哈希。"
+            )
+            verification_limitations = [
+                "新增 verification 口径来自自报 CI 工件（self-reported-ci-artifact）：平台未验证工件来源、签名或 CI 运行真实性；仅展示所报告测试的执行状态，不代表需求已被充分验证、测试通过或符合适航/合规要求。",
+                "verification 不计入 codeLocations、标注覆盖率（coveragePct）、缺口或孤立引用统计；@verifies 是独立的验证口径，不是 @satisfies 实现锚点。",
+            ]
+
     def count_list(value: Any) -> int:
         return len(value) if isinstance(value, list) else 0
 
@@ -1216,6 +1411,18 @@ def build_review_package(
         "auditEvents": audit_info.get("eventCount", 0) if audit_info.get("included") else 0,
         "baselineDiffIncluded": diff_bytes is not None,
     }
+    if verification_meta is not None:
+        statistics["verification"] = {
+            "overallStatus": verification_meta.get("overallStatus"),
+            "status": verification_meta.get("status"),
+            "trust": verification_meta.get("trust"),
+            "signatureVerified": verification_meta.get("signatureVerified"),
+            "reportSha256": verification_meta.get("reportSha256"),
+            "metadataSha256": verification_meta.get("metadataSha256"),
+            "sourceDigest": verification_meta.get("sourceDigest"),
+            "run": verification_meta.get("run"),
+            "summary": verification_meta.get("summary"),
+        }
 
     base_stats_view = _numeric_stats(base.get("stats"))
     hierarchy_stats_view = _numeric_stats((extended.get("hierarchy") or {}).get("stats") if isinstance(extended.get("hierarchy"), Mapping) else None)
@@ -1301,10 +1508,12 @@ def build_review_package(
                 "coveredBy": "SHA256SUMS.txt",
                 "note": "manifest.json cannot embed its own SHA-256; SHA256SUMS.txt lists it.",
             },
-            "limitations": list(_LIMITATIONS),
+            "limitations": list(_LIMITATIONS) + list(verification_limitations),
         }
         if compare_meta is not None:
             manifest["compareTo"] = compare_meta
+        if verification_meta is not None:
+            manifest["verification"] = verification_meta
         return manifest
 
     # Build a provisional manifest (summary placeholder) so the HTML report can
@@ -1373,6 +1582,11 @@ _OPTIONAL_ENTRIES = {"audit-log.json", "baseline-diff.json"}
 
 
 def _has_nonempty_code_contents(value: Any) -> bool:
+    """Detect any non-empty ``codeContents`` value left in a packaged model.
+
+    @satisfies TW-LLR-085
+    """
+
     if isinstance(value, Mapping):
         for key, child in value.items():
             if key == "codeContents" and child:
@@ -1394,6 +1608,8 @@ def verify_review_package(data: bytes) -> dict[str, Any]:
     of the evidence (the package is explicitly unsigned, uncertified analysis
     evidence).  Raises :class:`ReviewPackageError` with a stable code on any
     mismatch; returns a small summary dict on success.
+
+    @satisfies TW-LLR-085
     """
 
     if not isinstance(data, (bytes, bytearray)):
@@ -1557,6 +1773,11 @@ def verify_review_package(data: bytes) -> dict[str, Any]:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Verify a review package ZIP from the command line; exit 0/2 with stable error codes.
+
+    @satisfies TW-LLR-085
+    """
+
     parser = argparse.ArgumentParser(
         prog="python -m traceweave_platform.review_package",
         description="Verify a TraceWeave review quality package (SHA256SUMS + manifest integrity; not a signature check).",

@@ -32,6 +32,9 @@ class Limits:
     max_source_files: int = 5000                    # server-path snapshot copy
     max_source_bytes: int = 256 * 1024 * 1024
     max_source_file_bytes: int = 64 * 1024 * 1024
+    max_verification_report_bytes: int = 8 * 1024 * 1024   # JUnit XML bytes
+    max_verification_cases: int = 20000                    # JUnit testcase count
+    max_verification_metadata_bytes: int = 256 * 1024      # metadata JSON bytes
 
     def with_env(self) -> "Limits":
         return replace(
@@ -42,14 +45,23 @@ class Limits:
             max_archive_files=_env_int("TRACEWEAVE_MAX_ARCHIVE_FILES", self.max_archive_files),
             max_source_files=_env_int("TRACEWEAVE_MAX_SOURCE_FILES", self.max_source_files),
             max_source_bytes=_env_int("TRACEWEAVE_MAX_SOURCE_BYTES", self.max_source_bytes),
+            max_verification_report_bytes=_env_int("TRACEWEAVE_MAX_VERIFICATION_REPORT_BYTES", self.max_verification_report_bytes),
+            max_verification_cases=_env_int("TRACEWEAVE_MAX_VERIFICATION_CASES", self.max_verification_cases),
+            max_verification_metadata_bytes=_env_int("TRACEWEAVE_MAX_VERIFICATION_METADATA_BYTES", self.max_verification_metadata_bytes),
         )
 
 
 @dataclass
 class PlatformConfig:
+    """Runtime configuration rooted at the single private ``data_dir``.
+
+    @satisfies TW-LLR-124
+    """
+
     data_dir: Path
     studio_dist: Optional[Path] = None
     console_dir: Optional[Path] = None
+    builtin_dir: Optional[Path] = None
     allow_source_roots: tuple[Path, ...] = ()
     workers: int = 2
     limits: Limits = field(default_factory=Limits)
@@ -58,6 +70,12 @@ class PlatformConfig:
         self.data_dir = Path(self.data_dir)
         self.studio_dist = Path(self.studio_dist) if self.studio_dist is not None else None
         self.console_dir = Path(self.console_dir) if self.console_dir is not None else None
+        if self.builtin_dir is None:
+            raw_builtin = os.environ.get("TRACEWEAVE_BUILTIN_DIR", "").strip()
+            if raw_builtin:
+                self.builtin_dir = Path(raw_builtin).expanduser().resolve()
+        else:
+            self.builtin_dir = Path(self.builtin_dir).expanduser().resolve()
         self.allow_source_roots = tuple(Path(p) for p in self.allow_source_roots)
         self.workers = max(1, int(self.workers))
 
@@ -68,6 +86,7 @@ class PlatformConfig:
         *,
         studio_dist: Optional[str | os.PathLike[str]] = None,
         console_dir: Optional[str | os.PathLike[str]] = None,
+        builtin_dir: Optional[str | os.PathLike[str]] = None,
         allow_source_roots: Iterable[str | os.PathLike[str]] = (),
         workers: Optional[int] = None,
         limits: Optional[Limits] = None,
@@ -81,6 +100,7 @@ class PlatformConfig:
             data_dir=Path(data_dir),
             studio_dist=Path(studio_dist) if studio_dist is not None else None,
             console_dir=Path(console_dir) if console_dir is not None else None,
+            builtin_dir=Path(builtin_dir) if builtin_dir is not None else None,
             allow_source_roots=tuple(Path(p) for p in allow_source_roots),
             workers=resolved_workers,
             limits=resolved_limits,

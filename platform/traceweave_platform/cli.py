@@ -17,6 +17,11 @@ from .service import PlatformService
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the CLI parser with loopback defaults (127.0.0.1:4320) and limit flags.
+
+    @satisfies TW-LLR-107
+    """
+
     parser = argparse.ArgumentParser(
         prog="traceweave-platform",
         description="TraceWeave Platform Phase 1 — local single-node traceability service",
@@ -29,6 +34,11 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--data-dir", default=".local/platform-data", help="运行数据目录（默认 .local/platform-data）")
     serve.add_argument("--studio-dist", default="studio/dist", help="旗舰 studio 构建产物目录（默认 studio/dist）")
     serve.add_argument("--console-dir", default=None, help="项目中心静态目录（默认 platform/console）")
+    serve.add_argument(
+        "--builtin-dir",
+        default=None,
+        help="内置只读自管理基线资产目录（默认自动探测；也可用环境变量 TRACEWEAVE_BUILTIN_DIR）",
+    )
     serve.add_argument(
         "--allow-source-root",
         action="append",
@@ -71,6 +81,15 @@ def _console_default() -> Path:
 
 
 def _run_serve(args: argparse.Namespace) -> int:
+    """Validate startup options, serve on the actual bound port, and close cleanly.
+
+    Prints the real port after binding (including ``--port 0``), warns for
+    non-loopback hosts, and closes the service on Ctrl-C.
+
+    @satisfies TW-LLR-107
+    @satisfies TW-LLR-123
+    """
+
     if args.port < 0 or args.port > 65535:
         print("错误：--port 必须在 0–65535 之间", file=sys.stderr)
         return 2
@@ -81,6 +100,16 @@ def _run_serve(args: argparse.Namespace) -> int:
             print(f"错误：--allow-source-root 不是已存在的目录：{root}", file=sys.stderr)
             return 2
     console_dir = Path(args.console_dir).expanduser().resolve() if args.console_dir else _console_default()
+    builtin_dir_arg = None
+    if args.builtin_dir:
+        builtin_dir_arg = Path(args.builtin_dir).expanduser()
+    elif not os.environ.get("TRACEWEAVE_BUILTIN_DIR", "").strip():
+        # Developer checkout convenience: `serve` from the repository root picks
+        # up the generated builtin baseline.  Directly constructed services in
+        # tests keep explicit control (no implicit cwd lookup).
+        candidate = Path.cwd() / "builtin" / "self_project"
+        if (candidate / "manifest.json").is_file():
+            builtin_dir_arg = candidate
     if args.workers is not None:
         workers = args.workers
     else:
@@ -90,6 +119,7 @@ def _run_serve(args: argparse.Namespace) -> int:
         data_dir=Path(args.data_dir).expanduser(),
         studio_dist=Path(args.studio_dist).expanduser(),
         console_dir=console_dir,
+        builtin_dir=builtin_dir_arg,
         allow_source_roots=tuple(roots),
         workers=workers,
         limits=limits,
@@ -127,6 +157,11 @@ def _run_serve(args: argparse.Namespace) -> int:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entry point mapping ``serve`` errors to stable exit codes.
+
+    @satisfies TW-LLR-107
+    """
+
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command is None:

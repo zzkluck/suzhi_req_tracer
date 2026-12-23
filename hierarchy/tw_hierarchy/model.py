@@ -159,6 +159,10 @@ def build_extended_model(
     semantics problems are recorded as explicit ``hierarchy.issues`` entries
     (error = rejected row, warning = admitted with caveat) and never silently
     dropped.
+    @satisfies TW-LLR-061
+    @satisfies TW-LLR-062
+    @satisfies TW-LLR-064
+    @satisfies TW-LLR-066
     """
     top_display = _posix_display(top_path)
     high_display = _posix_display(high_path)
@@ -419,6 +423,9 @@ def compute_index(
 def compute_trace_gaps(
     requirements: Sequence[Dict[str, Any]], links: Sequence[Dict[str, Any]]
 ) -> List[Dict[str, str]]:
+    """
+    @satisfies TW-LLR-063
+    """
     incoming = {req["id"]: 0 for req in requirements}
     outgoing = {req["id"]: 0 for req in requirements}
     for link in links:
@@ -509,6 +516,8 @@ def verify_model(model: Any, base: Optional[Dict[str, Any]] = None, *, allow_par
     This is a pure self-consistency check of the extended artifact.  Supplying
     the original base model additionally proves that every top-level field
     outside ``hierarchy`` is unchanged and byte-semantically identical.
+    @satisfies TW-LLR-064
+    @satisfies TW-LLR-066
     """
     errors: List[str] = []
 

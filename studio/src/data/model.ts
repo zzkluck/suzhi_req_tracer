@@ -2,6 +2,7 @@ import type {
   CodeLocation,
   Requirement,
   RequirementGap,
+  SourceFile,
   StudioTarget,
   TraceIssue,
   TraceModel,
@@ -20,6 +21,9 @@ const REQUIRED_ARRAYS = [
 
 export function isTraceModel(value: unknown): value is TraceModel {
   if (!value || typeof value !== 'object') return false;
+  // `verification` is optional and forward-compatible: snapshots without it
+  // stay valid, and a malformed optional domain must never hide implementation
+  // evidence. `data/verification.ts` normalizes it defensively at read time.
   const m = value as Partial<TraceModel>;
   if (m.schemaVersion !== 'traceweave/v1') return false;
   if (!m.project || !m.stats || !m.sources || !m.codeContents) return false;
@@ -64,12 +68,80 @@ export async function loadSnapshot(): Promise<SnapshotLoad> {
   return { model: seedModel, origin: 'embedded' };
 }
 
-export function shortHash(hash: string, head = 8, tail = 6): string {
-  if (hash.length <= head + tail + 1) return hash;
-  return `${hash.slice(0, head)}…${hash.slice(-tail)}`;
+/**
+ * Platform self-managed snapshots may omit legacy DOORS-only source lists or
+ * carry compact codeFiles entries (plain path strings) while still being valid
+ * traceweave/v1. Normalize source lists once per model for display without
+ * changing the loaded snapshot or any coverage calculation.
+ */
+export interface NormalizedSources {
+  doorsSnapshots: SourceFile[];
+  codeFiles: SourceFile[];
+  markdownDocuments: SourceFile[];
+  /** Optional separate verification workspace; never counted as implementation code files. */
+  verificationFiles: SourceFile[];
 }
 
-export function displayTimestamp(iso: string): string {
+const SOURCES_CACHE = new WeakMap<TraceModel, NormalizedSources>();
+
+function normalizeSourceList(value: unknown, kind: 'doors' | 'code' | 'markdown' | 'verification'): SourceFile[] {
+  if (!Array.isArray(value)) return [];
+  const out: SourceFile[] = [];
+  for (const entry of value) {
+    if (typeof entry === 'string') {
+      if (entry.trim()) out.push({ file: entry.trim(), sha256: '' });
+      continue;
+    }
+    if (!entry || typeof entry !== 'object') continue;
+    const record = entry as Record<string, unknown>;
+    const file =
+      typeof record.file === 'string'
+        ? record.file
+        : typeof record.path === 'string'
+          ? record.path
+          : typeof record.name === 'string'
+            ? record.name
+            : '';
+    if (!file) continue;
+    const normalized: SourceFile = {
+      ...(record as unknown as SourceFile),
+      file,
+      sha256: typeof record.sha256 === 'string' ? record.sha256 : '',
+    };
+    if ((kind === 'code' || kind === 'verification') && !normalized.language) {
+      const ext = file.toLowerCase().split('.').pop() ?? '';
+      if (['c', 'h'].includes(ext)) normalized.language = 'c';
+      else if (['py'].includes(ext)) normalized.language = 'py';
+      else if (['cpp', 'cc', 'cxx', 'hpp', 'hh', 'hxx'].includes(ext)) normalized.language = 'cpp';
+    }
+    out.push(normalized);
+  }
+  return out;
+}
+
+export function getModelSources(model: TraceModel): NormalizedSources {
+  const cached = SOURCES_CACHE.get(model);
+  if (cached) return cached;
+  const raw = (model.sources ?? {}) as unknown as Record<string, unknown>;
+  const normalized: NormalizedSources = {
+    doorsSnapshots: normalizeSourceList(raw.doorsSnapshots, 'doors'),
+    codeFiles: normalizeSourceList(raw.codeFiles, 'code'),
+    markdownDocuments: normalizeSourceList(raw.markdownDocuments, 'markdown'),
+    verificationFiles: normalizeSourceList(raw.verificationFiles, 'verification'),
+  };
+  SOURCES_CACHE.set(model, normalized);
+  return normalized;
+}
+
+export function shortHash(hash: string | undefined | null, head = 8, tail = 6): string {
+  const value = typeof hash === 'string' ? hash : '';
+  if (!value) return '';
+  if (value.length <= head + tail + 1) return value;
+  return `${value.slice(0, head)}…${value.slice(-tail)}`;
+}
+
+export function displayTimestamp(iso: string | undefined | null): string {
+  if (typeof iso !== 'string' || !iso) return '—';
   return iso.replace('T', ' ').replace(/Z$/, ' UTC');
 }
 
@@ -214,7 +286,14 @@ export function statusOf(model: TraceModel, requirementId: string): 'anchored' |
   return 'gap';
 }
 
-function csvCell(value: string | number | boolean): string {
+/** Compact platform snapshots may carry only `line`; prefer engine `anchorLine` when present. */
+function effectiveAnchorLine(loc: CodeLocation): number | string {
+  if (typeof loc.anchorLine === 'number') return loc.anchorLine;
+  const line = (loc as unknown as { line?: unknown }).line;
+  return typeof line === 'number' ? line : '';
+}
+
+export function csvCell(value: string | number | boolean): string {
   let text = String(value);
   // Spreadsheet formula injection guard (same policy as ProjectImport's quotedCsvCell):
   // values from imported requirements are untrusted and may begin with = + - @ TAB CR LF.
@@ -251,11 +330,11 @@ export function buildTraceMatrixCsv(model: TraceModel): string {
   ];
   const rows: Array<Array<string | number | boolean>> = [header];
   const common = [
-    model.project.baseline,
-    model.demo,
-    model.generatedAt,
-    model.tool.name,
-    model.tool.version,
+    model.project?.baseline ?? '',
+    model.demo === true,
+    model.generatedAt ?? '',
+    model.tool?.name ?? 'TraceWeave',
+    model.tool?.version ?? '',
   ];
   const demo = isDemoModel(model);
   const note = demo
@@ -268,11 +347,11 @@ export function buildTraceMatrixCsv(model: TraceModel): string {
       ...common,
       requirement.id,
       requirement.title,
-      requirement.source.status,
-      requirement.source.module,
-      requirement.source.moduleVersion,
-      requirement.source.absoluteNumber,
-      requirement.source.objectId,
+      requirement.source?.status ?? '',
+      requirement.source?.module ?? '',
+      requirement.source?.moduleVersion ?? '',
+      requirement.source?.absoluteNumber ?? '',
+      requirement.source?.objectId ?? '',
     ];
     if (locations.length === 0) {
       rows.push([
@@ -291,9 +370,9 @@ export function buildTraceMatrixCsv(model: TraceModel): string {
         loc.uid,
         loc.file,
         loc.symbol,
-        loc.tagLine,
-        loc.anchorLine,
-        loc.rawValue,
+        loc.tagLine ?? '',
+        effectiveAnchorLine(loc),
+        loc.rawValue ?? loc.evidence ?? '',
         'VALID_ANCHOR',
         note,
       ]);
@@ -314,9 +393,9 @@ export function buildTraceMatrixCsv(model: TraceModel): string {
       loc.uid,
       loc.file,
       loc.symbol,
-      loc.tagLine,
-      loc.anchorLine,
-      loc.rawValue,
+      loc.tagLine ?? '',
+      effectiveAnchorLine(loc),
+      loc.rawValue ?? loc.evidence ?? '',
       'ORPHAN_REFERENCE',
       `${note} ${issue ? `${issue.code}: ${issue.message}` : 'Annotation references an undefined requirement.'}`,
     ]);
@@ -330,7 +409,7 @@ export function csvFilenamePart(value: unknown): string {
 }
 
 export function triggerCsvDownload(model: TraceModel): string {
-  const baseline = csvFilenamePart(model.project.baseline);
+  const baseline = csvFilenamePart(model.project?.baseline);
   const filename = isDemoModel(model)
     ? `SSY-TraceWeave_${baseline}_trace-matrix.csv`
     : `TraceWeave_${baseline}_trace-matrix.csv`;

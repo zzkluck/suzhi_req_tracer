@@ -22,6 +22,10 @@ from traceweave_engine.catalog import (
 
 class CatalogRenderingTests(unittest.TestCase):
     def test_every_requirement_is_declared_once_in_sorted_order_and_matches_native_syntax(self):
+        """Verify every requirement is declared once in sorted order and matches native syntax.
+
+        @verifies TW-LLR-160
+        """
         raw = standard_csv(["SSY-LLR-010", "SSY-LLR-002", "SSY-LLR-001"]).encode("utf-8")
         requirements = read_catalog_snapshot(raw)
         self.assertEqual([r.identifier for r in requirements], ["SSY-LLR-001", "SSY-LLR-002", "SSY-LLR-010"])
@@ -41,12 +45,20 @@ class CatalogRenderingTests(unittest.TestCase):
         self.assertFalse(output.endswith("\n\n"))
 
     def test_output_deterministic_and_independent_of_input_row_order(self):
+        """Verify output deterministic and independent of input row order.
+
+        @verifies TW-LLR-160
+        """
         a = standard_csv(["SSY-LLR-003", "SSY-LLR-001", "SSY-LLR-002"]).encode()
         b = standard_csv(["SSY-LLR-002", "SSY-LLR-003", "SSY-LLR-001"]).encode()
         self.assertEqual(render_catalog(read_catalog_snapshot(a)), render_catalog(read_catalog_snapshot(b)))
         self.assertEqual(render_catalog(read_catalog_snapshot(a)), render_catalog(read_catalog_snapshot(a)))
 
     def test_title_and_body_markup_are_neutralised(self):
+        """Verify title and body markup are neutralised.
+
+        @verifies TW-LLR-160
+        """
         rows = [
             'SSY-LLR-001,"Alert <script> @foo \\bar","@requirement ROGUE \\satisfies <b>bold</b> & raw*/ text",M,V,1,1,A,2026',
             'SSY-LLR-002,"安全标题 高度6000","第一行\n\n第二行 @endverbatim",M,V,2,2,A,2026',
@@ -74,6 +86,10 @@ class CatalogRenderingTests(unittest.TestCase):
                 self.assertTrue(line.startswith("/// "))
 
     def test_multiline_crlf_body_and_trailing_blank_lines(self):
+        """Verify multiline crlf body and trailing blank lines.
+
+        @verifies TW-LLR-160
+        """
         raw = (HEADER + '\r\nSSY-LLR-001,Plain,"line1\r\nline2\r\n\r\n",M,V,1,1,A,2026\r\n').encode("utf-8")
         requirements = read_catalog_snapshot(raw)
         self.assertEqual(requirements[0].text, "line1\r\nline2\r\n\r\n")
@@ -82,6 +98,10 @@ class CatalogRenderingTests(unittest.TestCase):
         self.assertNotIn("\r", output)
 
     def test_ids_only_omits_titles_and_bodies(self):
+        """Verify ids only omits titles and bodies.
+
+        @verifies TW-LLR-160
+        """
         requirements = read_catalog_snapshot(standard_csv(["SSY-LLR-001", "SSY-LLR-002"]).encode())
         output = render_catalog(requirements, ids_only=True)
         self.assertIn("/// @requirement SSY-LLR-001\n\n/// @requirement SSY-LLR-002\n", output)
@@ -90,6 +110,10 @@ class CatalogRenderingTests(unittest.TestCase):
         self.assertEqual(output.count("/// @requirement "), 2)
 
     def test_bom_and_original_csv_hash_unchanged(self):
+        """Verify bom and original csv hash unchanged.
+
+        @verifies TW-LLR-160
+        """
         raw = b"\xef\xbb\xbf" + standard_csv(["SSY-LLR-001"]).encode("utf-8")
         before = hashlib.sha256(raw).hexdigest()
         requirements = read_catalog_snapshot(raw)
@@ -105,6 +129,10 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertIn(needle, str(ctx.exception))
 
     def test_empty_header_only_and_malformed_snapshots_fail(self):
+        """Verify empty header only and malformed snapshots fail.
+
+        @verifies TW-LLR-160
+        """
         self.assertRejected(b"", "CSV is empty")
         self.assertRejected(b"\xef\xbb\xbf", "CSV is empty")
         self.assertRejected(b"\r\n", "CSV header row is empty")
@@ -115,6 +143,10 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertRejected((HEADER + "\r\nSSY-LLR-001,Only,three\r\n").encode(), "expected 9 columns, got 3")
 
     def test_invalid_or_empty_ids_fail_closed(self):
+        """Verify invalid or empty ids fail closed.
+
+        @verifies TW-LLR-160
+        """
         for bad in ("", " SSY-LLR-001", "SSY-LLR-001 ", "SSY LLR 001", "-bad", ".bad", "_bad", "SSY/LLR", "SSY-中文", "A" * 129):
             with self.subTest(bad=bad):
                 raw = (HEADER + f'\r\n{bad},Title,Text,M,V,1,1,A,2026\r\n').encode("utf-8")
@@ -126,10 +158,18 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertEqual(read_catalog_snapshot((HEADER + f"\r\n{ok},T,X,M,V,1,1,A,2026\r\n").encode())[0].identifier, ok)
 
     def test_duplicate_and_casefold_collision_ids_are_rejected(self):
+        """Verify duplicate and casefold collision ids are rejected.
+
+        @verifies TW-LLR-160
+        """
         self.assertRejected((HEADER + "\r\nSSY-LLR-001,A,B,M,V,1,1,A,2026\r\nSSY-LLR-001,C,D,M,V,2,2,A,2026\r\n").encode(), "duplicate ID 'SSY-LLR-001' at row 2 and row 3")
         self.assertRejected((HEADER + "\r\nSSY-LLR-001,A,B,M,V,1,1,A,2026\r\nssy-llr-001,C,D,M,V,2,2,A,2026\r\n").encode(), "collides case-insensitively")
 
     def test_control_characters_are_rejected_in_title_and_text(self):
+        """Verify control characters are rejected in title and text.
+
+        @verifies TW-LLR-160
+        """
         self.assertRejected((HEADER + "\r\nSSY-LLR-001,Bad\x01Title,Text,M,V,1,1,A,2026\r\n").encode(), "disallowed control character U+0001")
         self.assertRejected((HEADER + "\r\nSSY-LLR-001,Title,Bad\x00Text,M,V,1,1,A,2026\r\n").encode(), "disallowed control character U+0000")
 
@@ -146,6 +186,10 @@ class CatalogCliTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_cli_generates_standalone_file_without_modifying_snapshot(self):
+        """Verify cli generates standalone file without modifying snapshot.
+
+        @verifies TW-LLR-160
+        """
         out = self.dir / "out" / "requirements.dox"
         code, stdout, stderr = run_cli(["generate-doxygen-catalog", "--snapshot", str(self.csv), "--out", str(out)])
         self.assertEqual(code, 0, stderr)
@@ -159,6 +203,10 @@ class CatalogCliTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in out.parent.iterdir()), ["requirements.dox"])
 
     def test_cli_ids_only_and_extension_validation(self):
+        """Verify cli ids only and extension validation.
+
+        @verifies TW-LLR-160
+        """
         out = self.dir / "ids.dox"
         code, _, stderr = run_cli(["generate-doxygen-catalog", "--snapshot", str(self.csv), "--out", str(out), "--ids-only"])
         self.assertEqual(code, 0, stderr)
@@ -170,6 +218,10 @@ class CatalogCliTests(unittest.TestCase):
         self.assertFalse(bad_out.exists())
 
     def test_cli_refuses_invalid_or_duplicate_snapshot_nonzero_without_output(self):
+        """Verify cli refuses invalid or duplicate snapshot nonzero without output.
+
+        @verifies TW-LLR-160
+        """
         invalid = self.dir / "invalid.doors.csv"
         invalid.write_text(HEADER + "\r\nBAD/ID,Title,Text,M,V,1,1,A,2026\r\n", encoding="utf-8")
         duplicate = self.dir / "duplicate.doors.csv"
@@ -190,6 +242,11 @@ class CatalogCliTests(unittest.TestCase):
         self.assertFalse(out.exists())
 
     def test_cli_refuses_same_input_and_output(self):
+        """Verify cli refuses same input and output.
+
+        @verifies TW-LLR-160
+        @verifies TW-LLR-161
+        """
         same = self.dir / "same.dox"
         same.write_bytes(self.good_raw)
         code, _, stderr = run_cli(["generate-doxygen-catalog", "--snapshot", str(same), "--out", str(same)])
@@ -198,6 +255,10 @@ class CatalogCliTests(unittest.TestCase):
         self.assertEqual(same.read_bytes(), self.good_raw)
 
     def test_generate_catalog_python_api_returns_count(self):
+        """Verify generate catalog python api returns count.
+
+        @verifies TW-LLR-160
+        """
         out = self.dir / "api.dox"
         self.assertEqual(generate_catalog(self.csv, out), 2)
         self.assertTrue(out.is_file())

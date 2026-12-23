@@ -37,6 +37,9 @@ class VerifyModelTests(unittest.TestCase):
             self.assertTrue(verify_model(self.ext, base=base))
 
     def test_valid_model_and_full_base_compare(self):
+        """
+        @verifies TW-LLR-064
+        """
         self.assertEqual(verify_model(self.ext), [])
         self.assertEqual(verify_model(self.ext, base=self.base), [])
         self.assertIsNone(verify_against_recorded_base_sha(self.ext, str(BASE)))
@@ -56,6 +59,9 @@ class VerifyModelTests(unittest.TestCase):
         self.assertInvalid(m, "hierarchy.levels")
 
     def test_requirement_identity_and_level_tampering(self):
+        """
+        @verifies TW-LLR-064
+        """
         m = self.fresh(); m["hierarchy"]["requirements"][1]["id"] = m["hierarchy"]["requirements"][0]["id"]
         self.assertInvalid(m, "duplicate id")
         m = self.fresh(); m["hierarchy"]["requirements"][0]["level"] = "HLR"
@@ -81,6 +87,9 @@ class VerifyModelTests(unittest.TestCase):
         self.assertInvalid(m, "contains no HLR requirement")
 
     def test_top_level_base_tampering(self):
+        """
+        @verifies TW-LLR-064
+        """
         m = self.fresh(); m["generatedAt"] = "2030-01-01T00:00:00Z"
         self.assertEqual(verify_model(m), [])  # structural self-check alone cannot know the old timestamp
         self.assertTrue(verify_model(m, base=self.base))
@@ -95,6 +104,9 @@ class VerifyModelTests(unittest.TestCase):
             self.assertIn("cannot read", verify_against_recorded_base_sha(self.ext, str(tmp / "missing.json")))
 
     def test_link_ref_integrity_and_adjacency(self):
+        """
+        @verifies TW-LLR-064
+        """
         m = self.fresh(); m["hierarchy"]["links"][0]["downstreamId"] = "SSY-HLR-999"
         self.assertInvalid(m, "upstreamId/downstreamId must reference")
         m = self.fresh(); m["hierarchy"]["links"][0]["relation"] = ""
@@ -120,6 +132,9 @@ class VerifyModelTests(unittest.TestCase):
         self.assertInvalid(m, "origin")
 
     def test_index_gaps_stats_tampering(self):
+        """
+        @verifies TW-LLR-064
+        """
         m = self.fresh(); m["hierarchy"]["index"]["byRequirement"]["SSY-TOP-001"]["ancestorIds"] = ["SSY-TOP-002"]
         self.assertInvalid(m, "hierarchy.index")
         m = self.fresh(); m["hierarchy"]["index"]["byRequirement"]["SSY-LLR-010"]["codeLocationUids"] = []
@@ -162,6 +177,9 @@ class VerifyModelTests(unittest.TestCase):
         self.assertInvalid(m5, "collides with an admitted link")
 
     def test_verify_cli_exit_codes_json_and_base_model(self):
+        """
+        @verifies TW-LLR-064
+        """
         proc = run_cli("verify", "--model", str(EXT), "--base-model", str(BASE), "--json")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         parsed = json.loads(proc.stdout)
@@ -240,6 +258,9 @@ class AtomicWriteTests(unittest.TestCase):
 
 class CliBuildAndExportTests(unittest.TestCase):
     def test_cli_build_is_deterministic_atomic_and_verifiable(self):
+        """
+        @verifies TW-LLR-064
+        """
         with temp_dir() as tmp:
             out_a = tmp / "a" / "extended.json"
             out_b = tmp / "b" / "extended.json"
@@ -269,6 +290,9 @@ class CliBuildAndExportTests(unittest.TestCase):
             self.assertEqual([p.name for p in tmp.iterdir() if p.name.endswith(".tmp")], [])
 
     def test_cli_build_failure_preserves_existing_output_and_overlay(self):
+        """
+        @verifies TW-LLR-064
+        """
         with temp_dir() as tmp:
             out = tmp / "extended.json"
             overlay = tmp / "overlay.json"

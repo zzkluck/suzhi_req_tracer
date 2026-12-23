@@ -1,6 +1,76 @@
-# SSY TraceWeave 溯织 · Quiet Precision 旗舰离线工作台（rc2 · 聚焦追溯）
+# SSY TraceWeave 溯织 · Quiet Precision 旗舰离线工作台（r8 · 平台自管理默认 + CI 验证展示）
 
-面向 DO-178C Level C 风格航空航电需求—代码追溯的离线界面。浅色、克制、高对比的 **Quiet Precision** 设计：以任务、证据与当前焦点为中心。**内嵌 demo 为合成演示数据，非真实航电软件，不构成适航或认证证据；真实导入模式按 `model.demo` 动态显示当前项目快照。**
+面向 DO-178C Level C 风格航空航电需求—代码追溯的离线界面。浅色、克制、高对比的 **Quiet Precision** 设计：以任务、证据与当前焦点为中心。**默认内嵌数据由平台生成的自管理 trace-model 覆盖（`demo: false`），不再以 ADM 合成演示为默认体验。CI 验证（`@verifies` / CI 用例结果）为独立、自报口径，仅作执行事实展示，不代表独立验证、TQL-5 或适航认证。**
+
+> **本 README 的阅读方式**：下方「0. 当前默认」是 r8 最新口径；其后的 rc2 章节（构建/截图/276 项旧 ADM QA 记录等）是历史记录，涉及“内嵌 24 条 ADM demo / 合成演示”的描述仅适用于旧 ADM 回归夹具，不再代表当前默认发布内容。
+
+## 0. 当前默认：平台自管理项目 + CI 验证结果（r8）
+
+### 0.1 默认数据来源与代码层替换
+
+- **默认旗舰数据**：`studio/src/data/trace-model.json`（以及配套 `hierarchy-model.json` / `public/trace-model.json` / `public/trace-model.extended.json` 等）由平台后端用真实自管理项目生成后覆盖，来源是平台自管理的需求基线、源码 `@satisfies` 锚点、以及可选的 CI 验证运行（JUnit 报告 + 受控源码 `@verifies` 扫描）。它们仍是 `traceweave/v1` 结构；前端的 `seedModel` 与 embedded fallback 自动使用这份生成数据。**本仓库的 Studio 代码不手写/不修改 `studio/src/data/*.json` 或 `public/*.json` 等生成物**；若生成文件尚未替换，旧 ADM 数据仍可作为无 `verification` 的向后兼容快照工作。
+- **默认入口**：总览、追溯工作台、覆盖与缺口、聚焦追溯、证据报告都读取当前加载的 `trace-model`；`defaultStudioTarget(model)` 动态取首个有 linked 锚点的 LLR（仅当旧 demo 行确实存在时才优先旧 ADM 目标），不会对自管理项目写死需求编号。
+- **旧 ADM onboarding**：`src/data/onboarding/**`（`onboarding-demo.json`、handoffs、guides）保留为非默认旧 ADM 参考/回归夹具，仅由「旧 ADM 参考」入口的 `ProjectImport` 页消费；默认 landing / Overview / Studio / Coverage / EvidenceReport / Lineage 不读取它。该页顶部显示黄色「旧 ADM · 非默认参考」横幅，明确不读取当前项目数据，也不代表平台自管理项目的导入流程。
+- **性能不回退**：r7 的 `model.ts` 索引（`getModelIndex`/WeakMap）、Studio 160 行 rail 窗口、`CodeViewer` 词法正则缓存、`Lineage` 运行时缓存均保留。验证数据走独立的 `getVerificationIndex` WeakMap 缓存，构建一次 O(需求 + links + cases)，各视图 O(1) 读取每需求状态；不进入 `codeLocations`，不重建 `TraceModelIndex`，不改变 `covered` / `gaps` / `coveragePct`。Studio 每需求最多先渲染 20 条映射测试（可“显示更多”）、消息有界（适配层上限 600 字符、UI 预览 280 字符）；Coverage 的验证表每页最多 60 行并可“显示更多”；报告仅预览前 20 条需关注需求、每行最多 3 个用例。
+
+### 0.2 实际适配的 verification schema（engine final）
+
+引擎在满足条件时输出可选顶层 `model.verification`（零 `@verifies` links 且未提供运行时可完全省略；旧模型无此字段仍完全合法）：
+
+```jsonc
+{
+  "schemaVersion": "traceweave.verification/v1",
+  "status": "collected" | "not-collected",   // 仅当提供 verification run 时为 collected
+  "links": [{ "requirementId": "…", "file": "…", "symbol": "…", "signature": "…", "anchorLine": 1, "tagLine": 1, "testId": "…", "tag": "@verifies" }],
+  "cases": [{ "testId": "…", "suite": "…", "classname": "…", "name": "…", "status": "passed" | "failed" | "error" | "skipped", "durationSeconds": 0.02, "message": "…", "requirementIds": ["…"] }],
+  "run": null | { "schemaVersion": "traceweave.verification-run/v1", "reportSha256": "…", "junitSha256": "…", "metadataSha256": "…", "sourceDigest": "sha256:…", "commit": "…", "repository": "…", "ref": "…", "producer": "…", "workflow": "…", "runId": "…", "runAttempt": "…", "job": "…", "runnerOs": "…", "pythonVersion": "…", "generatedAt": "…Z" },
+  "summary": {
+    "status": "passed" | "failed" | "incomplete" | "not-collected" | "no-tests",
+    "mappedRequirements": ["…"], "passedRequirements": ["…"], "failedRequirements": ["…"], "pendingRequirements": ["…"],
+    "testCasesTotal": 0, "passed": 0, "failed": 0, "error": 0, "skipped": 0, "mappedCases": 0, "unmappedCases": 0
+  }
+}
+```
+
+- 适配器位于 `src/data/verification.ts`（`getVerificationIndex` / `getRequirementVerification`），并在 `src/types.ts` 增加可选 `TraceVerification` 类型。`isTraceModel` 仍只校验核心 v1 结构；无 `verification` 或验证块格式异常不会使模型失效，而是按“未采集”处理。
+- 实际映射：`links[].testId` 与 `cases[].testId` 精确联接；`cases[].requirementIds` 也直接用于映射；`cases[].durationSeconds` × 1000 转为毫秒展示；`cases[].message` 在适配层截断到 600 字符并记录 `messageTruncated`，UI 再截到 280 字符（保留 `title` 可查看有界原文）；`error` 状态归入失败（红色），`skipped` 灰色，`pending` 琥珀色。
+- 每需求状态以 `summary.passedRequirements` / `failedRequirements` / `pendingRequirements` 为准；未出现在这些数组的需求为“未映射”。此外有保守护栏：若逐用例明细出现失败，绝不显示通过；摘要声明 passed 但明细含 skipped/未运行时降为待验证。`summary.status` 作为整体运行结论（`passed` / `failed` / `incomplete` / `no-tests` / `not-collected`）独立展示，不换算成通过率。
+- **未映射失败用例只影响整体结论**：当某次已采集运行的 failed/error 用例没有映射到任何需求时，engine 可能给出 `summary.status:"failed"` 且 `failedRequirements:[]`。Studio 的整体徽标仍按 `summary.status` 显示“存在失败”（红），但每需求状态严格按 passed/failed/pending 数组与映射推导：未映射需求保持“未映射”中性，不会被误标为失败或通过。
+- **`not-collected` 也可能“存在但为空”**：源码含无效/孤立 `@verifies` 标注时，`verification` 可能存在且 `status:"not-collected"`、`links:[]`、`run:null`、`summary.status:"not-collected"`。Studio 将其显示为“未采集（无有效验证映射）”中性状态，不当作缺失般静默，也不显示为通过/失败；仅静态有效 links 时为“仅静态映射 / 未运行”。
+- **可选 `sources.verificationFiles`**：engine 在独立验证工作区阶段可能输出 `sources.verificationFiles: [{file, sha256, language}]`。这些文件只承载 `@verifies` 映射扫描，不在 `sources.codeFiles`/`codeContents` 中，也不进入 `codeLocations` 或任何覆盖统计。Studio 类型与来源归一化已容忍该可选字段；总览来源详情单独列出“验证文件（仅 @verifies 映射，不计实现锚点）”，证据报告 provenance 以 `VERIFY` 单列，不混入源码文件数/覆盖率。
+
+### 0.3 展示口径与信任边界
+
+| 口径 | 数据来源 | 含义 | 不表示 |
+|---|---|---|---|
+| 实现锚定（`@satisfies`） | `codeLocations` / stats | 某 LLR 是否存在可定位、可解析的代码锚点；标注覆盖率 = 有锚点 LLR / 总 LLR | 实现正确、验证通过或适航批准 |
+| CI 验证（`@verifies`） | 可选 `model.verification` | 某次自报 CI 运行中，静态 `@verifies` 映射到需求的测试用例状态 | 独立验证、签发者/提交来源真实、测试独立性、需求验证充分、TQL-5 或认证 |
+
+- **仅 `passed` 计为通过**。需求只有在至少有一个映射用例结果且全部映射用例均为 `passed` 时才计为“通过”（绿色）。含任一 `failed`/`error` 为“失败”（红色）；仅有 skipped、部分 skipped/passed、或映射但无结果/未运行 为“待验证/未运行”（琥珀/灰）；没有 `@verifies` 映射为“未映射”（灰）；`verification` 缺失或 `status: "not-collected"` 为“未采集”（灰）。**未采集不是通过、不是失败，也不显示为 0% 或绿色**；`collected` 但 `summary.status: "no-tests"` 也不得显示通过或 0% 通过率。
+- **两个口径完全分离**：`@verifies` 链接和 CI 用例结果绝不写入 `codeLocations`、不改变 `covered` / `gaps` / `orphanReferences` / `coveragePct`；实现锚定缺口不会因测试通过而消失。静态 `links` 存在但无运行结果时（`not-collected`）只在 Studio 显示为“仅静态映射 / 未运行”，不参与任何通过统计。
+- **信任边界（每处展示均标注）**：CI 验证是**自报执行事实**；Studio 不验证签发者身份、提交来源、工件完整性或测试独立性；不证明测试 oracle 正确、覆盖充分或需求正确；非 TQL-5、非 DO-178C/适航符合性或认证证据。`run` 中的 producer/workflow/commit/时间/hash 仅作为报告自带元数据展示，未做独立验签或与当前源码树比对。
+- **各视图位置**：
+  - **总览 Overview**：右栏新增「CI 验证覆盖」卡片（`data-verification-card`，状态 `data-verification-state=collected|not-collected`）。显示映射需求数/总需求、通过/失败/待验证（含未运行 N）/未映射数量、用例计数、整体运行结论、运行来源与摘要；未采集/旧模型显示灰色“未采集”中性说明，无绿色无百分比。卡片带 `data-verify-count` 便于回归断言，并直接内嵌信任边界文案。
+  - **追溯工作台 Studio**：需求证据头部同时显示实现锚定徽标和 `verify-badge`（`data-verification-badge` = passed/failed/pending/not-run/unmapped/uncollected）；「CI 验证映射」区（`data-verification-section`）按用例列出状态、`testId`、`name`、耗时、有界消息；默认每需求渲染 20 条并提供“显示更多”；失败/错误红、通过绿、跳过灰、待定/待验证琥珀、未映射/未运行/未采集中性灰。无映射显示“未映射到验证用例”，不误标失败/通过；旧模型或无报告显示“未采集”。实现锚点区仍只来自 `@satisfies`，验证不影响实现锚点列表或 coverage。
+  - **覆盖与缺口 Coverage**：左侧上方仍是原有“实现锚定”异常清单（`data-coverage-scope="implementation"`，缺口/孤立筛选、计数、原覆盖数字全部不变）；左侧下方新增独立「CI 验证（@verifies）」卡片（`data-coverage-scope="verification"`，id `ci-verification`）。显示汇总（映射需求/通过/失败/待验证（未运行 · 跳过）/未映射 + 用例计数）、状态筛选（全部/失败/待验证/通过/未映射，`data-verify-filter`）、分页表（需求/CI 状态/映射测试/用例结果/操作，`data-verification-row`、`data-verification-status`）与“导出验证 CSV”。未采集/旧模型仅展示灰色“未采集”说明，不出现绿色或 0% 通过率。
+  - **证据报告 EvidenceReport**：保留原 20 列追溯矩阵 CSV 的列定义、行类型与既有输出（`buildTraceMatrixCsv` / `triggerCsvDownload` 不增加验证列；仅为紧凑自管理模型缺少 legacy 来源字段时补空值回退，完整旧模型输出不变）；新增独立「CI 验证结果（独立口径）」屏显摘要（整体状态、运行元数据、映射/通过/失败/待验证/未映射数量、用例计数、需关注需求表最多 20 行、信任边界），并新增独立按钮「导出 CI 验证 CSV」（`data-action="export-verification-csv"`；未采集时禁用）。打印报告包含该摘要。原有 20 列 CSV 可继续被 QA/历史脚本逐格断言。
+  - **可选验证 CSV 附件**：`buildVerificationCsv` / `triggerVerificationCsvDownload`，文件名为 `TraceWeave_<baseline>_ci-verification.csv`（旧 demo 前缀 `SSY-TraceWeave_`），列为 `requirement_id, requirement_title, requirement_verification_status, test_id, test_name, case_status, duration_ms, message, note`。一行对应“需求×映射用例”；未映射/仅摘要需求也有一行说明；消息使用有界文本并沿用公式注入防护（`csvCell`：前导 `= + - @ tab CR LF` 前置 `'`）；带 UTF-8 BOM、CRLF。它是独立附件，不替换也不追加到 20 列矩阵。未采集时不提供导出。
+- **旧模型兼容**：没有 `verification` 的 trace-model 继续通过 `isTraceModel`；Overview/Coverage/Report 显示“未采集”中性状态，Studio 显示“验证未采集”，不显示绿色、0% 或失败；后续视图照常工作。`verification` 仅有静态 links（`not-collected`）时 Studio 显示对应 `@verifies` 测试为“未运行”，聚合仍为“未采集”。
+
+### 0.4 验证与测试入口（r8）
+
+```bash
+# 类型检查（必须通过；本代理不运行构建，dist 由 lead/构建 agent 重建）
+node studio/node_modules/typescript/bin/tsc --noEmit -p studio/tsconfig.json
+```
+
+- **当前基线浏览器 QA**：`node studio/scripts/qa.mjs`（在 dist 重建后运行）是 r8 自管理 + CI 验证基线，自带本地静态服务器（临时端口）与 Edge/Chromium 探测，使用 Playwright route 注入确定性自管理夹具（含 collected / 静态映射 / 旧模型无 verification / no-tests 四种状态）验证：总览卡片、Studio 徽标/映射测试/有界消息、Coverage 双口径筛选/排序/CSV、EvidenceReport 摘要/独立验证 CSV/原 20 列矩阵不变、以及旧 ADM onboarding 非默认提示；结果写入 `studio/qa-artifacts/qa-report.json` 与 `qa-summary.json`。可用 `CHROME_BIN=…` 指定浏览器、`QA_FILTER=verification` 只跑名称匹配场景。**本代理交付时 dist 尚未重建（由 lead/构建 agent 统一重建），因此该浏览器套件待重建后执行；本次已用 TypeScript 类型检查 + 真实 engine 生成 verification 块的适配器断言 + 全部视图的服务端渲染断言验证代码路径。**
+- **旧 ADM 276 项 QA**：已原样保留为非默认参考 `studio/scripts/qa-legacy-adm.mjs`（仅将产物目录改为 `qa-artifacts-legacy-adm` 并在文件头注明 legacy）。它依赖旧 ADM 默认数据、旧合成文案、旧 Import 页文案与旧内嵌 fallback，**不适用于当前默认自管理 dist**；只应在旧 ADM 分发/夹具上作为历史回归参考运行，不要为让它通过而修改自管理生成数据。
+- 生成数据、后端、平台 console、engine、requirements 均不在 Studio 前端修改范围；本目录仅负责离线 UI 展示与独立口径标注。
+
+---
+
+以下为 rc2 历史记录（保留供追溯；其中“内嵌 24 条 demo / 合成演示”等描述属于旧 ADM 参考夹具，不再是默认发布口径）。
 
 > **rc2 发布阻断项已处理**：第五项主导航由旧「需求全景」改为 **「聚焦追溯」**（`ViewId` 与内部 deep-link 路径仍为 `lineage`，兼容旧链接/后退）。旧的四列全量节点/连线图已从渲染、文案、CSS 入口与最终截图中移除，只在 `data-focus` 检索结果页与选中项的局部证据链上建 DOM；真实 6,000 需求夹具实测通过。
 >

@@ -20,6 +20,9 @@ class DemoArtifactTests(unittest.TestCase):
         cls.h = cls.m["hierarchy"]
 
     def test_expected_file_is_synthetic_and_points_to_ui_source(self):
+        """
+        @verifies TW-LLR-061
+        """
         e = self.expected
         self.assertTrue(e["synthetic"])
         self.assertEqual(e["schemaVersion"], "traceweave.hierarchy-expected/v1")
@@ -150,6 +153,9 @@ class DemoArtifactTests(unittest.TestCase):
                           "unresolvedAnnotations": 0})
 
     def test_demo_carries_synthetic_disclaimers_in_every_top_and_hlr_text(self):
+        """
+        @verifies TW-LLR-061
+        """
         top_hlr = [r for r in self.h["requirements"] if r["level"] in ("TOP", "HLR")]
         self.assertEqual(len(top_hlr), 12)
         for r in top_hlr:
@@ -190,6 +196,9 @@ class DemoArtifactTests(unittest.TestCase):
                          "d93784121cb02c6521ae30f0ffbc269354fbdeb6f1e970eb1127a1c5a1ee7113")
 
     def test_committed_build_reproduces_bit_for_bit_from_demo_inputs(self):
+        """
+        @verifies TW-LLR-064
+        """
         with temp_dir() as tmp:
             out = tmp / "rebuilt.json"
             overlay = tmp / "rebuilt-overlay.json"

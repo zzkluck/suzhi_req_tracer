@@ -20,6 +20,7 @@ from .config import EngineConfig, load_config, with_overrides
 from .errors import ModelError, TraceWeaveError
 from .exporters import build_audit_html, build_trace_csv
 from .modelio import load_model, write_model_json, write_text_atomic
+from .verification import load_verification_run
 from .verify import verify_model
 
 _GENERATED_AT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
@@ -56,6 +57,10 @@ def _load_verified(path: str) -> "tuple[Optional[dict], int]":
 
 
 def command_build(args: argparse.Namespace) -> int:
+    """Build, self-verify and atomically write the canonical model with CLI/config overrides.
+
+    @satisfies TW-LLR-159
+    """
     workspace = Path(args.workspace)
     if not workspace.exists():
         raise TraceWeaveError(f"workspace does not exist: {workspace}")
@@ -72,7 +77,19 @@ def command_build(args: argparse.Namespace) -> int:
         id_pattern=args.id_pattern,
     )
     generated_at = _resolve_generated_at(args.generated_at)
-    model = build_model(workspace, config, generated_at=generated_at, demo=bool(args.demo))
+    verification_run = None
+    if args.verification_run:
+        verification_run = load_verification_run(args.verification_run)
+    model = build_model(
+        workspace,
+        config,
+        generated_at=generated_at,
+        demo=bool(args.demo),
+        verification_run=verification_run,
+        verification_workspace=(
+            Path(args.verification_workspace) if args.verification_workspace else None
+        ),
+    )
     # Never emit a model that our own verifier would reject: fail loudly instead.
     problems = verify_model(model)
     if problems:
@@ -87,11 +104,25 @@ def command_build(args: argparse.Namespace) -> int:
         f"{stats['orphanReferences']} orphan reference(s), {stats['issues']} issue(s)."
     )
     print(f"Wrote {output}")
+    if "verification" in model:
+        verification = model["verification"]
+        summary = verification["summary"]
+        print(
+            f"Verification: {verification['status']} ({summary['status']}); "
+            f"{len(verification['links'])} static link(s), {summary['testCasesTotal']} case(s), "
+            f"{len(summary['passedRequirements'])} passed / {len(summary['failedRequirements'])} failed / "
+            f"{len(summary['pendingRequirements'])} pending requirement(s)."
+        )
     print("Note: coverage is annotation coverage only; it is not verification or certification.")
     return 0
 
 
 def command_verify(args: argparse.Namespace) -> int:
+    """Verify a model file: exit 0 with ``OK`` or 1 with per-problem ``ERROR: <path>`` lines.
+
+    @satisfies TW-LLR-155
+    @satisfies TW-LLR-159
+    """
     model = load_model(args.model)
     errors = verify_model(model)
     if errors:
@@ -106,16 +137,30 @@ def command_verify(args: argparse.Namespace) -> int:
             f" Test domain: {test_stats.get('templates', 0)} templates, {test_stats.get('registeredInstances', 0)} registered instances, "
             f"{test_stats.get('acceptedRuns', 0)} accepted / {test_stats.get('rejectedRuns', 0)} rejected runs."
         )
+    verification_note = ""
+    if "verification" in model:
+        verification = model["verification"]
+        summary = verification["summary"]
+        verification_note = (
+            f" Verification: {verification['status']} ({summary['status']}), "
+            f"{len(verification['links'])} link(s), {summary['testCasesTotal']} case(s), "
+            f"{len(summary['passedRequirements'])} passed / {len(summary['failedRequirements'])} failed / "
+            f"{len(summary['pendingRequirements'])} pending requirement(s)."
+        )
     print(
         f"OK: {args.model} is a consistent {SCHEMA_VERSION} model "
         f"({stats['requirements']} requirements, {stats['covered']} covered, {stats['gaps']} gaps, "
         f"{stats['validLocations']} valid locations, {stats['orphanReferences']} orphan references, "
-        f"{stats['issues']} issues).{test_note}"
+        f"{stats['issues']} issues).{test_note}{verification_note}"
     )
     return 0
 
 
 def command_export_csv(args: argparse.Namespace) -> int:
+    """Verify the model, then atomically write the UTF-8-BOM CSV export.
+
+    @satisfies TW-LLR-157
+    """
     model, code = _load_verified(args.model)
     if model is None:
         return code
@@ -131,6 +176,10 @@ def command_export_csv(args: argparse.Namespace) -> int:
 
 
 def command_export_html(args: argparse.Namespace) -> int:
+    """Verify the model, then atomically write the self-contained HTML export.
+
+    @satisfies TW-LLR-158
+    """
     model, code = _load_verified(args.model)
     if model is None:
         return code
@@ -144,6 +193,10 @@ def command_export_html(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Construct the CLI parser with build/verify/export and optional domain subcommands.
+
+    @satisfies TW-LLR-159
+    """
     parser = argparse.ArgumentParser(
         prog="traceweave",
         description=(
@@ -175,6 +228,21 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--id-pattern", default=None, metavar="REGEX", help="requirement ID token regex (overrides config idPattern)")
     build.add_argument("--demo", action="store_true", help="explicitly mark the output as synthetic demo data with \"demo\": true")
     build.add_argument("--generated-at", default=None, metavar="UTC", help="override generatedAt (ISO-8601 UTC, e.g. 2026-11-18T00:00:00Z) for reproducible builds")
+    build.add_argument(
+        "--verification-run",
+        default=None,
+        metavar="FILE",
+        help="optional normalized traceweave.verification-run/v1 JSON object to join with static @verifies links",
+    )
+    build.add_argument(
+        "--verification-workspace",
+        default=None,
+        metavar="DIR",
+        help=(
+            "optional extra source tree (e.g. the full uploaded snapshot) scanned only for @verifies "
+            "static links; its files are listed in sources.verificationFiles, never in codeFiles/codeContents"
+        ),
+    )
     build.set_defaults(func=command_build)
 
     verify = subparsers.add_parser("verify", help="check schema, statistics and reference consistency of a model")
@@ -221,6 +289,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Run one CLI command, mapping user/input errors to single-line stderr and exit 2.
+
+    @satisfies TW-LLR-159
+    """
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

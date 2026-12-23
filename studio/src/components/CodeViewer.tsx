@@ -356,7 +356,7 @@ export function CodeViewer({
           <div className="empty-facts">
             <div>
               <span>需求来源</span>
-              <strong>DOORS · {requirement.source.status === 'Approved' ? '已批准' : requirement.source.status}</strong>
+              <strong>DOORS · {requirement.source.status === 'Approved' ? '已批准' : requirement.source.status || '未提供'}</strong>
             </div>
             <div>
               <span>有效代码锚点</span>
@@ -385,7 +385,10 @@ export function CodeViewer({
   }
 
   const total = rendered.total;
-  const rangeLabel = `L${activeLocation.commentStartLine}–L${activeLocation.endLine}`;
+  const rangeLabel =
+    typeof activeLocation.commentStartLine === 'number' && typeof activeLocation.endLine === 'number'
+      ? `L${activeLocation.commentStartLine}–L${activeLocation.endLine}`
+      : `L${activeLocation.tagLine ?? activeLocation.evidence ?? '?'}`;
   const dir = file!.includes('/') ? file!.slice(0, file!.lastIndexOf('/') + 1) : '';
   const base = file!.includes('/') ? file!.slice(file!.lastIndexOf('/') + 1) : file!;
 
@@ -449,11 +452,13 @@ export function CodeViewer({
       </header>
 
       <div className="code-meta-strip">
-        <div className="code-crumb" title={activeLocation.signature}>
+        <div className="code-crumb" title={activeLocation.signature || activeLocation.symbol}>
           <span className="crumb-tag">函数</span>
           <span className="crumb-symbol">{activeLocation.symbol}</span>
           <span className="crumb-args">
-            {activeLocation.signature.replace(activeLocation.symbol, '').trim()}
+            {(activeLocation.signature || activeLocation.symbol || '')
+              .replace(activeLocation.symbol || '', '')
+              .trim()}
           </span>
         </div>
         <div className="code-location-pager" aria-label="当前需求的代码锚点">
@@ -500,15 +505,16 @@ export function CodeViewer({
         ref={scrollRef}
         tabIndex={0}
         role="region"
-        aria-label={`${file} 只读源码，第 ${activeLocation.commentStartLine} 至 ${activeLocation.endLine} 行为当前锚点`}
+        aria-label={`${file} 只读源码，第 ${activeLocation.commentStartLine ?? activeLocation.tagLine ?? '?'} 至 ${activeLocation.endLine ?? activeLocation.tagLine ?? '?'} 行为当前锚点`}
       >
         <div className="code-lines" role="presentation">
           {rendered.lines.map((nodes, index) => {
             const n = index + 1;
             const inCommentBlock =
-              n >= activeLocation.commentStartLine && n <= activeLocation.commentEndLine;
+              n >= (activeLocation.commentStartLine ?? activeLocation.tagLine ?? 0) &&
+              n <= (activeLocation.commentEndLine ?? activeLocation.tagLine ?? 0);
             const isTag = n === activeLocation.tagLine;
-            const isAnchor = n === activeLocation.anchorLine;
+            const isAnchor = n === (activeLocation.anchorLine ?? activeLocation.tagLine);
             const isBlock = inCommentBlock || isAnchor;
             const isSiblingTag = siblingLines.has(n);
             const classes = [

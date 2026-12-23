@@ -43,7 +43,10 @@ IMPORTER_ID = "traceweave_engine.gtest.import/1.0.0"
 
 
 class GTestImportError(ValueError):
-    """The XML cannot be interpreted safely; callers must never turn this into a pass."""
+    """The XML cannot be interpreted safely; callers must never turn this into a pass.
+
+    @satisfies TW-LLR-164
+    """
 
 
 def read_bounded_bytes(path: Path | str, limit: int, what: str) -> bytes:
@@ -67,7 +70,10 @@ def read_bounded_bytes(path: Path | str, limit: int, what: str) -> bytes:
 
 
 def load_manifest_file(path: Path | str) -> Any:
-    """Read a CI run manifest JSON file (UTF-8, optional BOM) within the size limit."""
+    """Read a CI run manifest JSON file (UTF-8, optional BOM) within the size limit.
+
+    @satisfies TW-LLR-165
+    """
     raw = read_bounded_bytes(path, MAX_MANIFEST_BYTES, "run manifest")
     try:
         text = raw.decode("utf-8-sig")
@@ -81,7 +87,10 @@ def load_manifest_file(path: Path | str) -> Any:
 
 # --------------------------------------------------------------------------- manifest
 def _command_gtest_filter(command: List[str]) -> Tuple[bool, Optional[str], Optional[str]]:
-    """Return ``(declared, value, conflict)`` for ``--gtest_filter`` in a recorded argv."""
+    """Return ``(declared, value, conflict)`` for ``--gtest_filter`` in a recorded argv.
+
+    @satisfies TW-LLR-165
+    """
     values: List[str] = []
     index = 0
     while index < len(command):
@@ -102,7 +111,10 @@ def _command_gtest_filter(command: List[str]) -> Tuple[bool, Optional[str], Opti
 
 
 def parse_command_repeat(command: Any) -> Tuple[int, Optional[str]]:
-    """Return ``(repeat, problem)`` parsed from ``--gtest_repeat`` in argv (default 1)."""
+    """Return ``(repeat, problem)`` parsed from ``--gtest_repeat`` in argv (default 1).
+
+    @satisfies TW-LLR-165
+    """
     if not isinstance(command, list) or not all(isinstance(x, str) for x in command):
         return 1, None
     values: List[str] = []
@@ -131,6 +143,10 @@ def parse_command_repeat(command: Any) -> Tuple[int, Optional[str]]:
 
 
 def _validate_manifest(manifest: Any) -> List[Dict[str, Any]]:
+    """Validate manifest shape, repository/commit/hash formats, times, command/filter and paths.
+
+    @satisfies TW-LLR-165
+    """
     issues: List[Dict[str, Any]] = []
     if not isinstance(manifest, dict):
         return [issue("TW-RUN-MANIFEST-SHAPE", "error", "run manifest is not a JSON object")]
@@ -249,7 +265,10 @@ def _validate_manifest(manifest: Any) -> List[Dict[str, Any]]:
 
 # --------------------------------------------------------------------------- XML
 def parse_gtest_xml(data: bytes) -> Dict[str, Any]:
-    """Parse one captured GoogleTest XML report.  Never accepts DTD/ENTITY."""
+    """Parse one captured GoogleTest XML report.  Never accepts DTD/ENTITY.
+
+    @satisfies TW-LLR-164
+    """
     if len(data) > MAX_XML_BYTES:
         raise GTestImportError(f"XML exceeds size limit ({MAX_XML_BYTES} bytes)")
     try:
@@ -535,7 +554,11 @@ def import_gtest_run(
     collection_commit: Optional[str] = None,
     source_snapshot_id: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Return one canonical ``testRuns`` entry from raw XML bytes and a manifest object."""
+    """Return one canonical ``testRuns`` entry from raw XML bytes and a manifest object.
+
+    @satisfies TW-LLR-164
+    @satisfies TW-LLR-165
+    """
     issues: List[Dict[str, Any]] = list(_validate_manifest(manifest))
     manifest_dict: Dict[str, Any] = manifest if isinstance(manifest, dict) else {}
     computed_xml = sha256_hex(xml_bytes)

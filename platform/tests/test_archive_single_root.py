@@ -122,6 +122,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_promotes_wrapper_with_nested_files(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest()
         wrapper = dest / "wrapped-project"
         _write(wrapper / "CMakeLists.txt", CMAKE_TEXT)
@@ -146,6 +148,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
         self.assertEqual(_snapshot(dest), before)
 
     def test_preserves_empty_and_hidden_directories(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest()
         wrapper = dest / "project"
         _write(wrapper / "CMakeLists.txt", CMAKE_TEXT)
@@ -166,6 +170,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
         self.assertEqual(_unexpected_temp_entries(dest), [])
 
     def test_extracted_zip_wrapper_is_promoted_by_explicit_call(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest("extracted")
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -195,6 +201,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_top_level_multiple_entries_are_not_promoted(self) -> None:
+        """@verifies TW-LLR-041"""
+
         with self.subTest("already at root with several files"):
             dest = self._dest("root-files")
             _write(dest / "CMakeLists.txt", CMAKE_TEXT)
@@ -229,6 +237,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
             self.assertEqual(_snapshot(dest), before)
 
     def test_wrapper_without_cmake_lists_is_not_promoted(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest()
         wrapper = dest / "project"
         _write(wrapper / "src" / "main.c", "int main(void) { return 0; }\n")
@@ -244,6 +254,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
         self.assertEqual(_unexpected_temp_entries(dest), [])
 
     def test_directory_named_cmake_lists_is_not_a_cmake_file(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest()
         wrapper = dest / "project"
         _write(wrapper / "CMakeLists.txt" / "main.c", "int main(void) { return 0; }\n")
@@ -267,6 +279,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
         self.assertEqual(_unexpected_temp_entries(dest), [])
 
     def test_only_one_layer_is_removed_and_nested_subproject_stays_nested(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest()
         wrapper = dest / "outer"
         _write(wrapper / "CMakeLists.txt", CMAKE_TEXT)
@@ -286,6 +300,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
         self.assertTrue((dest / "inner" / "CMakeLists.txt").is_file())
 
     def test_empty_directory_is_not_promoted(self) -> None:
+        """@verifies TW-LLR-041"""
+
         with self.subTest("completely empty wrapper"):
             dest = self._dest("empty-wrapper")
             (dest / "empty-wrapper").mkdir()
@@ -367,6 +383,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_directory_link_as_wrapper_is_rejected_and_target_is_untouched(self) -> None:
+        """@verifies TW-LLR-041"""
+
         outside = self.root / "outside" / "real-project"
         _write(outside / "CMakeLists.txt", CMAKE_TEXT)
         _write(outside / "src" / "secret.c", "int secret(void) { return 7; }\n")
@@ -407,6 +425,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_failure_at_any_rename_step_rolls_back_completely(self) -> None:
+        """@verifies TW-LLR-041"""
+
         probe = self.root / "_probe"
         probe.mkdir()
         child_names = sorted(os.listdir(_make_rollback_tree(probe)))
@@ -442,6 +462,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
                 self.assertEqual(_unexpected_temp_entries(dest), [])
 
     def test_failure_removing_empty_temp_directory_rolls_back_completely(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest()
         wrapper = _make_rollback_tree(dest)
         before = _snapshot(dest)
@@ -462,6 +484,8 @@ class UnwrapSingleTopDirectoryTests(unittest.TestCase):
         self.assertEqual(_unexpected_temp_entries(dest), [])
 
     def test_unrecoverable_rename_failure_never_loses_files(self) -> None:
+        """@verifies TW-LLR-041"""
+
         dest = self._dest()
         wrapper = _make_rollback_tree(dest)
         contents_before = _snapshot(wrapper)

@@ -6,16 +6,26 @@ from typing import Any, Dict, List
 
 
 def _md(value: object) -> str:
-    """Escape a value for a Markdown table cell / inline code."""
+    """Escape a value for a Markdown table cell / inline code.
+
+    @satisfies TW-LLR-169
+    """
     return str(value if value is not None else "").replace("|", "\\|").replace("\n", " ")
 
 
 def gtest_has_domain(model: Dict[str, Any]) -> bool:
+    """True only when the model carries all three additive test-domain keys.
+
+    @satisfies TW-LLR-169
+    """
     return all(key in model for key in ("tests", "testCases", "testRuns"))
 
 
 def build_gtest_markdown(model: Dict[str, Any]) -> str:
-    """Return a concise Markdown summary of test-domain facts for ``model``."""
+    """Return a concise Markdown summary of test-domain facts for ``model``.
+
+    @satisfies TW-LLR-169
+    """
     if not gtest_has_domain(model):
         raise ValueError("model has no tests/testCases/testRuns domain")
     project = model.get("project", {}) or {}

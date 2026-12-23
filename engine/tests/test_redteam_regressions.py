@@ -132,7 +132,11 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
     ]
 
     def test_redteam_repro_statements_are_not_declarations(self):
-        """The six exact repros: parse_declaration must return None at the statement."""
+        """The six exact repros: parse_declaration must return None at the statement.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-161
+        """
         for statement in ["x = 1;", "x++;", "obj.reset();", 'LOG("hi");', "helper();", "retry:"]:
             with self.subTest(statement=statement):
                 source = "void f(void) {\n    " + statement + "\n}\n"
@@ -142,6 +146,12 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
                 self.assertIsNone(parse_declaration(lexed.tokens, source, brace + 1))
 
     def test_exact_redteam_repros_become_unattached_issue_and_gap(self):
+        """Verify exact redteam repros become unattached issue and gap.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-154
+        @verifies TW-LLR-161
+        """
         for statement in ["x = 1;", "x++;", "obj.reset();", 'LOG("hi");', "helper();", "retry:"]:
             with self.subTest(statement=statement):
                 source = "void f(void) {\n    /// @satisfies SSY-LLR-002\n    " + statement + "\n}\n"
@@ -164,6 +174,11 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
                 self.assertEqual([g["requirementId"] for g in model["gaps"]], ["SSY-LLR-001", "SSY-LLR-002"])
 
     def test_broad_statement_corpus_never_creates_a_location(self):
+        """Verify broad statement corpus never creates a location.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-161
+        """
         for statement in self.STATEMENTS:
             with self.subTest(statement=statement):
                 source = "void f(void) {\n    /// @satisfies SSY-LLR-002\n    " + statement + "\n}\n"
@@ -174,6 +189,11 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
                 self.assertIn("SSY-LLR-002", [g["requirementId"] for g in model["gaps"]])
 
     def test_statement_in_same_comment_group_as_tag_is_rejected(self):
+        """Verify statement in same comment group as tag is rejected.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-161
+        """
         cases = [
             "/** @satisfies SSY-LLR-002 */\n    x = 1;\n",
             "/// Documentation.\n    /// @satisfies SSY-LLR-002\n    obj.reset();\n",
@@ -188,6 +208,11 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
                 self.assertEqual([i["code"] for i in model["issues"]], ["UNATTACHED_ANNOTATION"])
 
     def test_statement_rejection_does_not_hide_the_next_real_declaration(self):
+        """Verify statement rejection does not hide the next real declaration.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-161
+        """
         source = (
             "void f(void) {\n"
             "    /// @satisfies SSY-LLR-002\n"
@@ -203,6 +228,11 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
         self.assertEqual([g["requirementId"] for g in model["gaps"]], ["SSY-LLR-002"])
 
     def test_valid_declarations_around_statements_still_anchor(self):
+        """Verify valid declarations around statements still anchor.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-161
+        """
         declarations = [
             ("int global_value;", "global_value"),
             ("static const uint32_t table[MAX] = {1, 2, 3};", "table"),
@@ -220,6 +250,11 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
                 self.assertEqual(model["stats"]["covered"], 1)
 
     def test_expression_using_a_type_like_identifier_does_not_steal_real_annotations(self):
+        """Verify expression using a type like identifier does not steal real annotations.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-161
+        """
         # Valid annotated functions remain anchored after locals/statements with similar syntax.
         source = (
             "static int state_value;\n"
@@ -237,6 +272,11 @@ class StatementMisanchorRegressionTests(unittest.TestCase):
         self.assertEqual(model["issues"], [])
 
     def test_unambiguous_local_declarations_inside_a_function_still_anchor(self):
+        """Verify unambiguous local declarations inside a function still anchor.
+
+        @verifies TW-LLR-148
+        @verifies TW-LLR-161
+        """
         declarations = {
             "int local = 1;": "local",
             "unsigned long count = 0;": "count",
@@ -278,6 +318,11 @@ class CsvFormulaInjectionRegressionTests(unittest.TestCase):
     SAFE = ["", "Title", "SSY-LLR-001", "normal - dash", "a=b", "user@example.invalid", "'already apostrophe", "''two"]
 
     def test_cell_guard_and_inverse_cover_all_dangerous_prefixes(self):
+        """Verify cell guard and inverse cover all dangerous prefixes.
+
+        @verifies TW-LLR-157
+        @verifies TW-LLR-161
+        """
         for original in self.RISKY:
             with self.subTest(original=original):
                 self.assertTrue(csv_cell_has_formula_risk(original))
@@ -317,6 +362,11 @@ class CsvFormulaInjectionRegressionTests(unittest.TestCase):
         return model
 
     def test_export_csv_never_emits_formula_cells_and_is_reversible(self):
+        """Verify export csv never emits formula cells and is reversible.
+
+        @verifies TW-LLR-157
+        @verifies TW-LLR-161
+        """
         model = self._dangerous_model()
         with tempfile.TemporaryDirectory(prefix="traceweave-redteam-csv-") as tmp:
             model_path = Path(tmp) / "model.json"
@@ -356,6 +406,11 @@ class CsvFormulaInjectionRegressionTests(unittest.TestCase):
         self.assertEqual(model["codeLocations"][0]["evidence"], "@satisfies SSY-LLR-001")
 
     def test_trace_csv_function_applies_same_guard_to_all_cells(self):
+        """Verify trace csv function applies same guard to all cells.
+
+        @verifies TW-LLR-157
+        @verifies TW-LLR-161
+        """
         model = self._dangerous_model()
         text = build_trace_csv(model)
         rows = list(csv.reader(io.StringIO(text, newline="")))
@@ -384,6 +439,11 @@ class StrictJsonAndNumericRegressionTests(unittest.TestCase):
         return self.text.replace('"coveragePct": 100.0', '"coveragePct": ' + token)
 
     def test_verify_model_rejects_nonfinite_in_memory_numbers(self):
+        """Verify verify model rejects nonfinite in memory numbers.
+
+        @verifies TW-LLR-156
+        @verifies TW-LLR-161
+        """
         for bad in (float("nan"), float("inf"), float("-inf")):
             with self.subTest(bad=bad):
                 model = json.loads(self.text)
@@ -395,6 +455,11 @@ class StrictJsonAndNumericRegressionTests(unittest.TestCase):
                 self.assertTrue(any(error.startswith("stats.covered:") for error in verify_model(model)))
 
     def test_load_model_rejects_all_nonfinite_tokens_and_overflow(self):
+        """Verify load model rejects all nonfinite tokens and overflow.
+
+        @verifies TW-LLR-156
+        @verifies TW-LLR-161
+        """
         for token in ("NaN", "Infinity", "-Infinity", "1e999", "-1e999", "1e309"):
             with self.subTest(token=token):
                 path = self.tmp / "bad.json"
@@ -413,6 +478,12 @@ class StrictJsonAndNumericRegressionTests(unittest.TestCase):
                 self.assertIn("integer literal", str(ctx.exception))
 
     def test_verify_cli_rejects_nan_and_huge_integer_without_traceback(self):
+        """Verify verify cli rejects nan and huge integer without traceback.
+
+        @verifies TW-LLR-156
+        @verifies TW-LLR-159
+        @verifies TW-LLR-161
+        """
         cases = [
             ("NaN", "non-finite JSON number 'NaN'"),
             ("Infinity", "non-finite JSON number 'Infinity'"),
@@ -433,6 +504,11 @@ class StrictJsonAndNumericRegressionTests(unittest.TestCase):
                 self.assertIn(needle, stderr)
 
     def test_exports_and_invalid_config_reject_nonfinite_without_writing(self):
+        """Verify exports and invalid config reject nonfinite without writing.
+
+        @verifies TW-LLR-156
+        @verifies TW-LLR-161
+        """
         bad_model = self.tmp / "nan-model.json"
         bad_model.write_text(self.payload("NaN"), encoding="utf-8")
         for command in ("export-csv", "export-html"):
@@ -455,6 +531,11 @@ class StrictJsonAndNumericRegressionTests(unittest.TestCase):
         self.assertNotIn("Traceback", stderr)
 
     def test_finite_json_numbers_and_duplicate_free_model_still_accepted(self):
+        """Verify finite json numbers and duplicate free model still accepted.
+
+        @verifies TW-LLR-156
+        @verifies TW-LLR-161
+        """
         path = self.tmp / "good.json"
         path.write_text(self.text, encoding="utf-8")
         loaded = load_model_from_path(path)
@@ -468,6 +549,11 @@ class BinaryAndSymlinkBoundaryRegressionTests(unittest.TestCase):
     """Finding 4 (LOW): whole-file NUL detection and no following file symlinks."""
 
     def test_nul_after_8192_bytes_skips_entire_code_file(self):
+        """Verify nul after 8192 bytes skips entire code file.
+
+        @verifies TW-LLR-151
+        @verifies TW-LLR-161
+        """
         valid_prefix = b"/** @satisfies SSY-LLR-001 */\nint should_be_skipped(void);\n"
         # The only NUL is well past the old 8192-byte prefix; the first 8192 bytes
         # look like perfectly ordinary C (valid header + spaces).
@@ -488,6 +574,11 @@ class BinaryAndSymlinkBoundaryRegressionTests(unittest.TestCase):
         self.assertNotIn("should_be_skipped", json.dumps(model))
 
     def test_control_ratio_is_measured_over_whole_file_not_prefix(self):
+        """Verify control ratio is measured over whole file not prefix.
+
+        @verifies TW-LLR-151
+        @verifies TW-LLR-161
+        """
         # No NUL; the first 8192 bytes are benign text, while control bytes
         # dominate the whole payload (>30%), so the old prefix-only ratio
         # missed this file but whole-file binary detection must skip it.
@@ -502,6 +593,11 @@ class BinaryAndSymlinkBoundaryRegressionTests(unittest.TestCase):
         self.assertEqual(model["codeContents"], {})
 
     def test_large_nul_free_whitespace_padding_is_still_scanned(self):
+        """Verify large nul free whitespace padding is still scanned.
+
+        @verifies TW-LLR-151
+        @verifies TW-LLR-161
+        """
         raw = b" " * 9000 + b"/** @satisfies SSY-LLR-001 */\nint spaced_real(void);\n"
         model = build_files({
             "requirements/llr.doors.csv": standard_csv(["SSY-LLR-001"]),
@@ -513,6 +609,11 @@ class BinaryAndSymlinkBoundaryRegressionTests(unittest.TestCase):
         self.assertEqual(model["issues"], [])
 
     def test_nul_after_8192_in_snapshot_and_markdown_skips_them(self):
+        """Verify nul after 8192 in snapshot and markdown skips them.
+
+        @verifies TW-LLR-151
+        @verifies TW-LLR-161
+        """
         csv_raw = standard_csv(["SSY-LLR-009"]).encode("utf-8") + b" " * 9000 + b"\x00"
         md_raw = b"## SSY-LLR-008 Markdown\nBody\n" + b" " * 9000 + b"\x00"
         model = build_files({

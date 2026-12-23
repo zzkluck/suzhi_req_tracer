@@ -55,6 +55,8 @@ def csv_cell_has_formula_risk(value: str) -> bool:
     Covers the classic ``= + - @`` prefixes, a leading tab/CR/LF, and those
     characters after leading ASCII whitespace (spreadsheet importers may trim
     leading whitespace before formula recognition).
+
+    @satisfies TW-LLR-157
     """
     if not value:
         return False
@@ -75,6 +77,8 @@ def protect_csv_cell(value: object) -> str:
 
     The canonical JSON model stays the exact source of truth; the guard only
     affects CSV presentation cells.
+
+    @satisfies TW-LLR-157
     """
     text = str(value)
     if text.startswith("'") or csv_cell_has_formula_risk(text):
@@ -83,7 +87,10 @@ def protect_csv_cell(value: object) -> str:
 
 
 def restore_csv_cell(value: str) -> str:
-    """Inverse of :func:`protect_csv_cell` for one parsed CSV cell."""
+    """Inverse of :func:`protect_csv_cell` for one parsed CSV cell.
+
+    @satisfies TW-LLR-157
+    """
     if value.startswith("''"):
         return value[1:]
     if value.startswith("'") and csv_cell_has_formula_risk(value[1:]):
@@ -120,6 +127,8 @@ def build_trace_csv(model: Dict[str, Any], include_tests: bool = False) -> str:
     order, so the i-th entry of Code Files / Symbols / Code Locations / Evidence /
     UIDs describes the same anchor.  Cells containing commas, quotes or newlines
     are quoted by the csv module.  Lines end with CRLF.
+
+    @satisfies TW-LLR-157
     """
     if include_tests and "tests" not in model:
         raise ValueError("include_tests=True requires a model with the optional tests/testCases/testRuns domain")
@@ -219,7 +228,10 @@ def _badge(status: str, label: str | None = None) -> str:
 
 
 def _tests_html(model: Dict[str, Any]) -> List[str]:
-    """Separate test-execution section appended only for ``include_tests=True``."""
+    """Separate test-execution section appended only for ``include_tests=True``.
+
+    @satisfies TW-LLR-158
+    """
     out: List[str] = []
     add = out.append
     tests = model.get("tests", {})
@@ -312,7 +324,15 @@ def _tests_html(model: Dict[str, Any]) -> List[str]:
 
 
 def build_audit_html(model: Dict[str, Any], include_tests: bool = False) -> str:
-    """Return a complete standalone HTML audit summary (inline CSS, no scripts/network assets)."""
+    """Return a complete standalone HTML audit summary (inline CSS, no scripts/network assets).
+
+    Every model-provided value is HTML-escaped; the report carries the
+    coverage-is-not-verification boundary, requirement/anchor/gap/orphan/issue
+    summaries and source hashes.  Test-domain content is appended only when
+    ``include_tests=True``.
+
+    @satisfies TW-LLR-158
+    """
     project = model.get("project", {}) or {}
     if include_tests and "tests" not in model:
         raise ValueError("include_tests=True requires a model with the optional tests/testCases/testRuns domain")

@@ -9,6 +9,7 @@ import sqlite3
 import stat
 import threading
 import unittest
+from unittest import mock
 
 from tests.fakes import CMAKE_SOURCE, FakePipeline, make_zip
 
@@ -163,6 +164,10 @@ class StorageConcurrencyTests(AuditCase):
         self.assertEqual(self.detail(pid)["active"]["evidenceRevisionId"], original)
 
     def test_restart_marks_inflight_jobs_failed_without_requeue(self) -> None:
+        """@verifies TW-LLR-116
+        @verifies TW-LLR-122
+        """
+
         self.start(start_workers=False)
         pid = self.create_project("重启中断")["id"]
         status, _headers, data, raw = self.upload_archive(pid, make_zip(CMAKE_SOURCE))
@@ -191,6 +196,8 @@ class StorageConcurrencyTests(AuditCase):
         self.assertEqual(actions_after.count("job_interrupted"), 1)
 
     def test_audit_log_cannot_be_modified_through_db_or_api(self) -> None:
+        """@verifies TW-LLR-116"""
+
         self.start()
         ctx = self.prepare_active("审计不可改")
         pid = ctx["pid"]
@@ -241,6 +248,31 @@ class StorageConcurrencyTests(AuditCase):
         finally:
             if old_umask is not None:
                 os.umask(old_umask)
+
+    def test_private_paths_are_explicitly_chmodded_independent_of_umask(self) -> None:
+        """@verifies TW-LLR-113"""
+
+        with mock.patch("os.chmod", wraps=os.chmod) as chmod_spy:
+            self.start(start_workers=False)
+        recorded: dict[str, int] = {}
+        for call in chmod_spy.call_args_list:
+            mode = call.args[1] if len(call.args) > 1 else call.kwargs.get("mode")
+            recorded[os.path.abspath(os.fspath(call.args[0]))] = mode
+        data = os.path.abspath(self.data_dir)
+        expected = {
+            data: 0o700,
+            os.path.join(data, "projects"): 0o700,
+            os.path.join(data, "blobs"): 0o700,
+            os.path.join(data, "blobs", "archives"): 0o700,
+            os.path.join(data, "tmp"): 0o700,
+            os.path.join(data, "platform.sqlite3"): 0o600,
+        }
+        for path, mode in expected.items():
+            self.assertEqual(recorded.get(path), mode, f"{path}: {recorded.get(path)!r}")
+        for suffix in ("-wal", "-shm"):
+            sidecar = os.path.join(data, "platform.sqlite3" + suffix)
+            if os.path.exists(sidecar):
+                self.assertEqual(recorded.get(sidecar), 0o600, sidecar)
 
     def test_ids_are_random_hex_and_artifact_hashes_bind_content(self) -> None:
         self.start()

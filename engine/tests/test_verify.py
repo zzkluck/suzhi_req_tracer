@@ -23,9 +23,17 @@ def base_model():
 
 class VerifyAcceptsTests(unittest.TestCase):
     def test_freshly_built_model_is_consistent(self):
+        """Verify freshly built model is consistent.
+
+        @verifies TW-LLR-155
+        """
         self.assertEqual(verify_model(base_model()), [])
 
     def test_optional_fields_are_accepted(self):
+        """Verify optional fields are accepted.
+
+        @verifies TW-LLR-155
+        """
         model = base_model()
         self.assertEqual(verify_model(model), [])
         self.assertIn("codeContents", model)
@@ -42,6 +50,10 @@ class VerifyAcceptsTests(unittest.TestCase):
         self.assertEqual(verify_model(model), [])
 
     def test_non_object_or_missing_top_keys_are_reported_without_crashing(self):
+        """Verify non object or missing top keys are reported without crashing.
+
+        @verifies TW-LLR-155
+        """
         self.assertIn("top level", verify_model([])[0])
         self.assertIn("missing required top-level", verify_model({})[0])
         partial = base_model()
@@ -50,7 +62,10 @@ class VerifyAcceptsTests(unittest.TestCase):
         self.assertTrue(any("missing required top-level" in e and "stats" in e for e in errors))
 
     def test_wrong_leaf_types_and_removed_keys_return_errors_not_exceptions(self):
-        """Systematic type/delete fuzzing over every model path: verify must be total."""
+        """Systematic type/delete fuzzing over every model path: verify must be total.
+
+        @verifies TW-LLR-155
+        """
         model = base_model()
 
         def leaf_paths(value, prefix=()):
@@ -122,6 +137,10 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         return errors
 
     def test_schema_and_header_tampering(self):
+        """Verify schema and header tampering.
+
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m.__setitem__("schemaVersion", "traceweave/v2"), "schemaVersion")
         self.assertCaught(lambda m: m.__setitem__("generatedAt", "yesterday"), "generatedAt")
         self.assertCaught(lambda m: m.__setitem__("generatedAt", "2026-13-40T25:61:61Z"), "generatedAt")
@@ -132,6 +151,10 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m.__setitem__("tool", "not-an-object"), "tool: expected an object")
 
     def test_sources_tampering(self):
+        """Verify sources tampering.
+
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m["sources"]["doorsSnapshots"][0].__setitem__("sha256", "abc"), "sha256")
         self.assertCaught(lambda m: m["sources"]["codeFiles"][0].__setitem__("file", "/abs/src/sample.c"), "relative POSIX path")
         self.assertCaught(lambda m: m["sources"]["codeFiles"].append(copy.deepcopy(m["sources"]["codeFiles"][0])), "duplicate code file")
@@ -141,6 +164,10 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m["sources"].pop("doorsSnapshots"), "sources: missing required key")
 
     def test_requirement_tampering(self):
+        """Verify requirement tampering.
+
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m["requirements"][1].__setitem__("id", m["requirements"][0]["id"]), "duplicate requirement id")
         self.assertCaught(lambda m: m["requirements"][0].__setitem__("title", 17), "title")
         self.assertCaught(lambda m: m["requirements"][0]["source"].__setitem__("kind", "jira"), "source.kind")
@@ -150,6 +177,11 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m["requirements"][0]["source"].pop("objectId"), "source: missing required key")
 
     def test_location_identity_and_status_tampering(self):
+        """Verify location identity and status tampering.
+
+        @verifies TW-LLR-149
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m["codeLocations"][1].__setitem__("uid", m["codeLocations"][0]["uid"]), "duplicate uid")
         self.assertCaught(lambda m: m["codeLocations"][0].__setitem__("uid", "loc-0099"), "sequential canonical id")
         self.assertCaught(lambda m: m["codeLocations"][0].__setitem__("uid", "bad"), "loc-NNNN")
@@ -160,6 +192,11 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m["codeLocations"][1].__setitem__("requirementId", "SSY-LLR-404"), "inconsistent")
 
     def test_location_content_and_line_tampering(self):
+        """Verify location content and line tampering.
+
+        @verifies TW-LLR-149
+        @verifies TW-LLR-155
+        """
         mutate = lambda key, value: (lambda m: m["codeLocations"][0].__setitem__(key, value))  # noqa: E731
         self.assertCaught(mutate("tag", "@not-a-tag"), ".tag")
         self.assertCaught(mutate("symbol", ""), ".symbol")
@@ -178,6 +215,11 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m.__setitem__("codeLocations", {"bad": True}), "codeLocations: expected an array")
 
     def test_stats_tampering_is_recomputed(self):
+        """Verify stats tampering is recomputed.
+
+        @verifies TW-LLR-153
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m["stats"].__setitem__("covered", 99), "stats.covered")
         self.assertCaught(lambda m: m["stats"].__setitem__("coveragePct", 99.9), "stats.coveragePct")
         self.assertCaught(lambda m: m["stats"].__setitem__("validLocations", 0), "stats.validLocations")
@@ -190,6 +232,12 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m.__setitem__("stats", []), "stats: expected an object")
 
     def test_derived_views_tampering(self):
+        """Verify derived views tampering.
+
+        @verifies TW-LLR-149
+        @verifies TW-LLR-154
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m["gaps"].pop(), "gaps: does not match")
         self.assertCaught(lambda m: m["gaps"][0].__setitem__("reason", "unknown"), "gaps: does not match")
         self.assertCaught(lambda m: m["gaps"][0].__setitem__("title", "Wrong"), "gaps: does not match")
@@ -198,6 +246,12 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m["orphans"][0].__setitem__("line", 999), "orphans: does not match")
 
     def test_issue_view_tampering(self):
+        """Verify issue view tampering.
+
+        @verifies TW-LLR-149
+        @verifies TW-LLR-154
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m["issues"][0].__setitem__("id", "ISSUE-9999"), "sequential canonical id ISSUE")
         self.assertCaught(lambda m: m["issues"][0].__setitem__("message", ""), ".message")
         self.assertCaught(lambda m: m["issues"][0].__setitem__("severity", "fatal"), ".severity")
@@ -208,6 +262,10 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m.__setitem__("issues", "no"), "issues: expected an array")
 
     def test_code_contents_tampering(self):
+        """Verify code contents tampering.
+
+        @verifies TW-LLR-155
+        """
         self.assertCaught(lambda m: m["codeContents"].pop("src/sample.c"), "codeContents: missing scanned code file")
         self.assertCaught(lambda m: m["codeContents"].__setitem__("src/ghost.c", "int x;"), "not listed in sources.codeFiles")
         self.assertCaught(lambda m: m["codeContents"].__setitem__("src/sample.c", 42), "decoded source string")
@@ -215,6 +273,10 @@ class VerifyRejectsTamperingTests(unittest.TestCase):
         self.assertCaught(lambda m: m.__setitem__("demo", "yes"), "demo")
 
     def test_readme_claim_coverage_is_not_checked_as_validation(self):
+        """Verify readme claim coverage is not checked as validation.
+
+        @verifies TW-LLR-155
+        """
         # Verify only checks model integrity; an uncovered requirement is a valid model, not an error.
         model = scan_source("int uncovered(void);\n")
         self.assertEqual(model["stats"]["covered"], 0)

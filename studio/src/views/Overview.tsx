@@ -1,7 +1,20 @@
 import { useMemo, useState } from 'react';
 import type { ToastMessage, TraceModel, ViewId } from '../types';
-import { defaultStudioTarget, displayTimestamp, getLinkedLocations, isDemoModel, shortHash } from '../data/model';
+import {
+  defaultStudioTarget,
+  displayTimestamp,
+  getLinkedLocations,
+  getModelSources,
+  isDemoModel,
+  shortHash,
+} from '../data/model';
+import {
+  getVerificationIndex,
+  VERIFICATION_TRUST_LINE_SHORT,
+  verificationRequirementLabel,
+} from '../data/verification';
 import { Icon } from '../components/Icons';
+import { OverallStatusChip } from '../components/Verification';
 
 type OverviewFilter = 'all' | 'anchored' | 'gap';
 
@@ -25,9 +38,17 @@ export function Overview({
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<OverviewFilter>('all');
   const { stats } = model;
-  const snapshot = model.sources.doorsSnapshots[0];
+  const sources = getModelSources(model);
+  const snapshot = sources.doorsSnapshots[0];
   const isDemo = isDemoModel(model);
   const defaultRequirementId = defaultStudioTarget(model)?.requirementId;
+  const verification = getVerificationIndex(model);
+  const verifySummary = verification.summary;
+  const verifyRun = verification.run;
+  const verifyMapped = verifySummary.mappedRequirements;
+  const verifyRunLabel = [verifyRun.producer || verifyRun.source, verifyRun.workflow, verifyRun.runId ? `#${verifyRun.runId}` : '']
+    .filter(Boolean)
+    .join(' · ');
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -69,13 +90,13 @@ export function Overview({
               {isDemo ? (
                 <>
                   <span className="meta-chip meta-chip-demo">合成演示数据</span>
-                  <span className="meta-chip">基线 <strong>{model.project.baseline}</strong></span>
+                  <span className="meta-chip">基线 <strong>{model.project?.baseline || '—'}</strong></span>
                   <span className="meta-plain">DO-178C Level C 风格 · 合成演示</span>
                 </>
               ) : (
                 <>
                   <span className="meta-chip meta-chip-real">当前项目快照</span>
-                  <span className="meta-chip">基线 <strong>{model.project.baseline}</strong></span>
+                  <span className="meta-chip">基线 <strong>{model.project?.baseline || '—'}</strong></span>
                   <span className="meta-plain">本地导入 · 非认证证据</span>
                 </>
               )}
@@ -312,7 +333,7 @@ export function Overview({
             <section className="overview-card coverage-card" aria-labelledby="coverage-title">
               <header className="coverage-head">
                 <h2 id="coverage-title">覆盖摘要</h2>
-                <span className="coverage-scope">基线 {model.project.baseline}</span>
+                <span className="coverage-scope">基线 {model.project?.baseline || '—'}</span>
               </header>
               <div className="coverage-primary">
                 <div className="coverage-label">标注覆盖率</div>
@@ -388,6 +409,141 @@ export function Overview({
               </div>
             </section>
 
+            <section
+              className="overview-card verify-overview-card"
+              aria-labelledby="verify-overview-title"
+              data-verification-card
+              data-verification-state={verification.collected ? 'collected' : 'not-collected'}
+            >
+              <header className="verify-card-head">
+                <div className="verify-card-title-group">
+                  <h2 id="verify-overview-title">CI 验证覆盖</h2>
+                  <span className="verify-scope-chip" title="与实现锚定 @satisfies 分开统计">@verifies · 独立口径</span>
+                </div>
+                <button
+                  type="button"
+                  className="verify-card-link"
+                  onClick={() => onNavigate('graph')}
+                  data-action="open-verification-coverage"
+                >
+                  查看明细
+                  <Icon name="arrowRight" size={13} />
+                </button>
+              </header>
+
+              {!verification.collected ? (
+                <div className="verify-empty" data-verification-empty="not-collected">
+                  <span className="verify-empty-mark">未采集</span>
+                  <p className="verify-empty-title">未采集 CI 验证结果</p>
+                  <p className="verify-empty-copy">
+                    {verification.present
+                      ? verification.links.length > 0
+                        ? `当前快照包含 ${verification.links.length} 条静态 @verifies 映射，但未附带 CI 运行结果。`
+                        : '当前快照标记为未采集 CI 验证结果：未附带运行结果，也没有有效 @verifies 映射（可能存在无效或孤立的 @verifies 标注）。'
+                      : '当前快照未包含 CI 验证结果（旧模型或尚未导入 CI 报告）。'}
+                  </p>
+                  <p className="verify-empty-note">未采集 ≠ 通过，也不会显示为绿色通过状态或通过率。实现锚定与覆盖率不受影响。</p>
+                </div>
+              ) : (
+                <>
+                  <div className="verify-overview-head">
+                    <OverallStatusChip status={verification.overallStatus} />
+                    {verifyRun.hasValue && (
+                      <span className="verify-overview-run" title={verifyRunLabel || verifyRun.source}>
+                        {verifyRunLabel || verifyRun.source || 'CI 报告'}
+                        {verifyRun.reportedAt ? ` · ${displayTimestamp(verifyRun.reportedAt)}` : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="verify-overview-primary">
+                    <span className="verify-overview-primary-label">映射到 CI 用例的需求</span>
+                    <span className="verify-overview-primary-value" data-verify-count="mapped">
+                      {verifyMapped}
+                      <small>/ {verifySummary.totalRequirements} 条 LLR</small>
+                    </span>
+                  </div>
+                  {verifySummary.totalRequirements > 0 && verifyMapped > 0 && (
+                    <div
+                      className="verify-overview-bar"
+                      role="img"
+                      aria-label={`映射需求 ${verifyMapped} / ${verifySummary.totalRequirements}：通过 ${verifySummary.passed}，失败 ${verifySummary.failed}，待验证 ${verifySummary.pending}，未映射 ${verifySummary.unmapped}`}
+                    >
+                      {verifySummary.passed > 0 && (
+                        <i className="verify-overview-bar-seg verify-seg-passed" style={{ width: `${(verifySummary.passed / verifySummary.totalRequirements) * 100}%` }} />
+                      )}
+                      {verifySummary.failed > 0 && (
+                        <i className="verify-overview-bar-seg verify-seg-failed" style={{ width: `${(verifySummary.failed / verifySummary.totalRequirements) * 100}%` }} />
+                      )}
+                      {verifySummary.pending > 0 && (
+                        <i className="verify-overview-bar-seg verify-seg-pending" style={{ width: `${(verifySummary.pending / verifySummary.totalRequirements) * 100}%` }} />
+                      )}
+                      {verifySummary.notRun > 0 && (
+                        <i className="verify-overview-bar-seg verify-seg-neutral" style={{ width: `${(verifySummary.notRun / verifySummary.totalRequirements) * 100}%` }} />
+                      )}
+                      {verifySummary.unmapped > 0 && (
+                        <i className="verify-overview-bar-seg verify-seg-neutral" style={{ width: `${(verifySummary.unmapped / verifySummary.totalRequirements) * 100}%` }} />
+                      )}
+                    </div>
+                  )}
+
+                  <div className="verify-count-grid">
+                    <div className={`verify-count ${verifySummary.passed > 0 ? 'is-passed' : 'is-zero'}`} data-verify-count="passed" title={verificationRequirementLabel('passed')}>
+                      <strong>{verifySummary.passed}</strong>
+                      <span className="verify-count-label">通过</span>
+                      <span className="verify-count-sub">全部映射用例 passed</span>
+                    </div>
+                    <div className={`verify-count ${verifySummary.failed > 0 ? 'is-failed' : 'is-zero'}`} data-verify-count="failed" title={verificationRequirementLabel('failed')}>
+                      <strong>{verifySummary.failed}</strong>
+                      <span className="verify-count-label">失败</span>
+                      <span className="verify-count-sub">含 failed / error</span>
+                    </div>
+                    <div className={`verify-count ${verifySummary.pending > 0 ? 'is-pending' : 'is-zero'}`} data-verify-count="pending" title={verificationRequirementLabel('pending')}>
+                      <strong>{verifySummary.pending}</strong>
+                      <span className="verify-count-label">待验证</span>
+                      <span className="verify-count-sub">
+                        {verifySummary.pendingNotRun > 0
+                          ? `未运行 ${verifySummary.pendingNotRun}`
+                          : verifySummary.pendingSkipped > 0
+                            ? `跳过 ${verifySummary.pendingSkipped}`
+                            : '未运行 / 跳过'}
+                      </span>
+                    </div>
+                    <div className={`verify-count ${verifySummary.unmapped > 0 ? '' : 'is-zero'}`} data-verify-count="unmapped" title={verificationRequirementLabel('unmapped')}>
+                      <strong>{verifySummary.unmapped}</strong>
+                      <span className="verify-count-label">未映射</span>
+                      <span className="verify-count-sub">无 @verifies 映射</span>
+                    </div>
+                  </div>
+
+                  <p className="verify-cases-line">
+                    {verifySummary.casesTotal > 0 ? (
+                      <>
+                        <strong>用例 {verifySummary.casesTotal}</strong>
+                        {' · '}通过 {verifySummary.casesPassed}
+                        {' · '}失败 {verifySummary.casesFailed}
+                        {verifySummary.casesError > 0 ? `（其中错误 ${verifySummary.casesError}）` : ''}
+                        {' · '}跳过 {verifySummary.casesSkipped}
+                        {verifySummary.casesUnknown > 0 ? ` · 未知 ${verifySummary.casesUnknown}` : ''}
+                        {verifySummary.unmappedCases > 0 ? ` · 未映射用例 ${verifySummary.unmappedCases}` : ''}
+                      </>
+                    ) : (
+                      '本次 CI 报告未包含测试用例结果。'
+                    )}
+                  </p>
+                  {verifyMapped === 0 && (
+                    <p className="verify-empty-note" data-verification-empty="no-mapped-requirements">
+                      已采集报告，但没有映射到需求的用例；不计为通过，也不换算通过率。
+                    </p>
+                  )}
+                  <p className="verify-trust is-compact" data-verification-boundary>
+                    <Icon name="info" size={13} />
+                    <span>{VERIFICATION_TRUST_LINE_SHORT}</span>
+                  </p>
+                </>
+              )}
+            </section>
+
                 <details className="source-details">
               <summary>
                 <span className="source-summary-main">
@@ -395,49 +551,64 @@ export function Overview({
                   来源详情
                 </span>
                 <span className="source-summary-meta">
-                  {model.sources.doorsSnapshots.length} 份 DOORS 快照 · {model.sources.codeFiles.length} 个源码文件
+                  {sources.doorsSnapshots.length} 份 DOORS 快照 · {sources.codeFiles.length} 个源码文件{sources.verificationFiles.length > 0 ? ` · ${sources.verificationFiles.length} 个验证文件` : ''}
                 </span>
                 <Icon name="chevronRight" size={15} className="source-chevron" />
               </summary>
               <div className="source-body">
                 {snapshot ? (
-                  <>
-                <dl className="source-kv">
-                  <div><dt>DOORS 模块</dt><dd>{snapshot.module} · v{snapshot.moduleVersion}</dd></div>
-                  <div><dt>离线快照</dt><dd>{snapshot.file}</dd></div>
-                  <div>
-                    <dt>SHA-256</dt>
-                    <dd className="source-hash">
-                      {snapshot.sha256}
-                      <button
-                        type="button"
-                        className="copy-mini"
-                        aria-label="复制 DOORS 快照 SHA-256"
-                        onClick={() => copyHash(snapshot.sha256, snapshot.file)}
-                      >
-                        <Icon name="copy" size={13} />
-                      </button>
-                    </dd>
-                  </div>
-                </dl>
-                <details className="source-files">
-                  <summary>{model.sources.codeFiles.length} 个源码文件与 SHA-256 <Icon name="chevronRight" size={13} /></summary>
-                  <ul>
-                    {model.sources.codeFiles.map((file) => (
-                      <li key={file.file}>
-                        <code>{file.file}</code>
-                        <span title={file.sha256}>{shortHash(file.sha256, 8, 6)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-                <p className="source-foot">
-                  {model.tool.name} v{model.tool.version} · schema {model.schemaVersion} · 生成于 {displayTimestamp(model.generatedAt)}
-                </p>
-                  </>
+                  <dl className="source-kv">
+                    <div><dt>DOORS 模块</dt><dd>{snapshot.module} · v{snapshot.moduleVersion}</dd></div>
+                    <div><dt>离线快照</dt><dd>{snapshot.file}</dd></div>
+                    <div>
+                      <dt>SHA-256</dt>
+                      <dd className="source-hash">
+                        {snapshot.sha256 || '未提供哈希'}
+                        {snapshot.sha256 && (
+                          <button
+                            type="button"
+                            className="copy-mini"
+                            aria-label="复制 DOORS 快照 SHA-256"
+                            onClick={() => copyHash(snapshot.sha256, snapshot.file)}
+                          >
+                            <Icon name="copy" size={13} />
+                          </button>
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
                 ) : (
                   <p className="source-foot">当前项目快照未包含 DOORS 来源条目。</p>
                 )}
+                {sources.codeFiles.length > 0 && (
+                  <details className="source-files">
+                    <summary>{sources.codeFiles.length} 个源码文件与 SHA-256 <Icon name="chevronRight" size={13} /></summary>
+                    <ul>
+                      {sources.codeFiles.map((file) => (
+                        <li key={file.file}>
+                          <code>{file.file}</code>
+                          <span title={file.sha256}>{file.sha256 ? shortHash(file.sha256, 8, 6) : '未提供哈希'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+                {sources.verificationFiles.length > 0 && (
+                  <details className="source-files">
+                    <summary>{sources.verificationFiles.length} 个验证文件（仅 @verifies 映射，不计实现锚点） <Icon name="chevronRight" size={13} /></summary>
+                    <ul>
+                      {sources.verificationFiles.map((file) => (
+                        <li key={file.file}>
+                          <code>{file.file}</code>
+                          <span title={file.sha256}>{file.sha256 ? shortHash(file.sha256, 8, 6) : '未提供哈希'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+                <p className="source-foot">
+                  {model.tool?.name ?? 'TraceWeave'} v{model.tool?.version ?? '—'} · schema {model.schemaVersion} · 生成于 {displayTimestamp(model.generatedAt)}
+                </p>
               </div>
             </details>
           </aside>

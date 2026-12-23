@@ -86,6 +86,10 @@ class ArchiveUploadTests(AuditCase):
         return job
 
     def test_zip_traversal_absolute_backslash_nul_and_control_names_rejected(self) -> None:
+        """@verifies TW-LLR-039
+        @verifies TW-LLR-112
+        """
+
         self.start()
         pid = self.create_project("zip 路径攻击")["id"]
         absolute_target = str(self.root / "abs-escape.txt")
@@ -108,6 +112,10 @@ class ArchiveUploadTests(AuditCase):
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["data", "studio-dist"])
 
     def test_tar_symlink_hardlink_fifo_char_device_and_traversal_rejected(self) -> None:
+        """@verifies TW-LLR-039
+        @verifies TW-LLR-112
+        """
+
         self.start()
         pid = self.create_project("tar 特殊成员")["id"]
         cases = [
@@ -129,6 +137,10 @@ class ArchiveUploadTests(AuditCase):
             self.assertFalse((self.root / "data" / "tmp").joinpath("escaped.txt").exists(), label)
 
     def test_zip_symlink_and_special_modes_duplicates_and_path_conflicts_rejected(self) -> None:
+        """@verifies TW-LLR-039
+        @verifies TW-LLR-112
+        """
+
         self.start()
         pid = self.create_project("zip 符号链接与冲突")["id"]
         link = zip_with([("link", "/etc/passwd", stat.S_IFLNK | 0o777)])
@@ -146,6 +158,11 @@ class ArchiveUploadTests(AuditCase):
         self._assert_failed_clean(pid, normalized_dup, "norm.zip")
 
     def test_archive_size_file_count_and_compression_bomb_limits(self) -> None:
+        """@verifies TW-LLR-039
+        @verifies TW-LLR-050
+        @verifies TW-LLR-112
+        """
+
         limits = Limits(
             max_body_bytes=2_000_000,
             max_upload_bytes=200_000,
@@ -181,6 +198,11 @@ class ArchiveUploadTests(AuditCase):
         self.assertEqual(self.wait_job(data["job"]["id"])["status"], "succeeded")
 
     def test_base64_archive_filename_and_upload_limit_validation(self) -> None:
+        """@verifies TW-LLR-038
+        @verifies TW-LLR-050
+        @verifies TW-LLR-112
+        """
+
         self.start(limits=Limits(max_body_bytes=1_000_000, max_upload_bytes=100))
         pid = self.create_project("base64")["id"]
         valid = base64.b64encode(make_zip(CMAKE_SOURCE)).decode("ascii")
@@ -267,6 +289,8 @@ class ArchiveUploadTests(AuditCase):
         self.assertEqual(err["error"]["details"]["reason"], "source_path_disabled")
 
     def test_nested_archive_is_plain_data_and_overlong_unicode_name_fails_cleanly(self) -> None:
+        """@verifies TW-LLR-112"""
+
         self.start()
         pid = self.create_project("嵌套归档")["id"]
         inner_evil = zip_with([("../inner-escaped.txt", "payload", None)])
@@ -285,6 +309,11 @@ class ArchiveUploadTests(AuditCase):
         self._assert_failed_clean(pid, raw, "long.zip")
 
     def test_repeated_upload_is_content_addressed_and_does_not_overwrite_blob(self) -> None:
+        """@verifies TW-LLR-038
+        @verifies TW-LLR-112
+        @verifies TW-LLR-124
+        """
+
         self.start()
         pid = self.create_project("blob")["id"]
         raw = make_zip(CMAKE_SOURCE)

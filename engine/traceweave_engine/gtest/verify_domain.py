@@ -41,6 +41,10 @@ def _nonempty_str(value: Any) -> bool:
 
 
 def _check_issue_list(errors: List[str], where: str, value: Any) -> bool:
+    """Validate a structured issue array (code, severity, message, optional subject).
+
+    @satisfies TW-LLR-168
+    """
     if not isinstance(value, list):
         errors.append(f"{where}: expected an array")
         return False
@@ -67,6 +71,11 @@ def _check_issue_list(errors: List[str], where: str, value: Any) -> bool:
 
 
 def _check_collection(errors: List[str], collection: Any) -> bool:
+    """Validate the collection block, including the not-collected verification-case state.
+
+    @satisfies TW-LLR-163
+    @satisfies TW-LLR-168
+    """
     if not isinstance(collection, dict):
         errors.append("tests.collection: expected an object")
         return False
@@ -102,6 +111,10 @@ def _check_collection(errors: List[str], collection: Any) -> bool:
 
 
 def _check_source_files(errors: List[str], files: Any) -> Tuple[bool, Dict[str, str]]:
+    """Validate canonical source-file entries and return their digest map.
+
+    @satisfies TW-LLR-168
+    """
     if not isinstance(files, list):
         errors.append("tests.sourceFiles: expected an array")
         return False, {}
@@ -146,6 +159,12 @@ def _check_source_files(errors: List[str], files: Any) -> Tuple[bool, Dict[str, 
 def _check_templates(
     errors: List[str], templates: Any, collection: Optional[Dict[str, Any]], source_files: Optional[Dict[str, str]]
 ) -> bool:
+    """Validate template identity, candidate status, verification declarations and source binding.
+
+    @satisfies TW-LLR-163
+    @satisfies TW-LLR-168
+    @satisfies TW-LLR-169
+    """
     required = (
         "templateKey",
         "registration",
@@ -303,6 +322,11 @@ def _check_templates(
 def _check_test_cases(
     errors: List[str], test_cases: Any, templates: Optional[Dict[str, Dict[str, Any]]]
 ) -> bool:
+    """Validate registered-instance identity and the join to its source template.
+
+    @satisfies TW-LLR-163
+    @satisfies TW-LLR-168
+    """
     required = ("binarySha256", "fullName", "suite", "name", "valueParam", "templateKey", "registration", "listComment")
     if not isinstance(test_cases, list):
         errors.append("testCases: expected an array")
@@ -382,6 +406,12 @@ def _check_test_cases(
 def _check_results(
     errors: List[str], where: str, results: Any, accepted: bool, binary_sha: Optional[str]
 ) -> Optional[Dict[str, int]]:
+    """Validate canonical run outcomes, failure digests and per-run result counters.
+
+    @satisfies TW-LLR-164
+    @satisfies TW-LLR-165
+    @satisfies TW-LLR-168
+    """
     if not isinstance(results, list):
         errors.append(f"{where}.results: expected an array")
         return None
@@ -456,6 +486,11 @@ def _check_results(
 def _check_run(
     errors: List[str], where: str, run: Any, collection_commit: Optional[str]
 ) -> bool:
+    """Validate one stored test run: manifest binding, freshness, filter, repeat and summary.
+
+    @satisfies TW-LLR-165
+    @satisfies TW-LLR-168
+    """
     required = (
         "runId", "accepted", "binding", "framework", "compiler", "command", "filter", "repeat", "exitCode",
         "startedAt", "finishedAt", "rawEvidence", "results", "summary", "issues",
@@ -696,7 +731,12 @@ def _check_run(
 
 
 def verify_tests_domain(model: Dict[str, Any], errors: List[str]) -> None:
-    """Append test-domain consistency problems to ``errors`` (empty means consistent)."""
+    """Append test-domain consistency problems to ``errors`` (empty means consistent).
+
+    @satisfies TW-LLR-166
+    @satisfies TW-LLR-167
+    @satisfies TW-LLR-168
+    """
     keys = ("tests", "testCases", "testRuns")
     present = [key for key in keys if key in model]
     if not present:
